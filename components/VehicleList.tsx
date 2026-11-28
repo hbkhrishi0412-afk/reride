@@ -2387,7 +2387,7 @@ const VehicleList: React.FC<VehicleListProps> = React.memo(({
     ) => (
       <label
         key={`${name}-${value || 'any'}`}
-        className="flex items-center gap-3 py-1.5 cursor-pointer select-none"
+        className="relative flex items-center gap-3 py-1.5 cursor-pointer select-none"
       >
         <span
           className={`relative w-[18px] h-[18px] shrink-0 rounded-full border-2 flex items-center justify-center ${
@@ -2930,10 +2930,11 @@ const VehicleList: React.FC<VehicleListProps> = React.memo(({
     <>
       <div className="min-h-screen bg-[#F7F8FA] relative">
         <div className="relative z-10 used-cars-page grid grid-cols-1 md:grid-cols-[auto_1fr] gap-3 md:gap-4 lg:gap-5 max-w-[1536px] w-full mx-auto px-2 sm:px-3 lg:px-4 xl:px-5 py-3 md:py-4 lg:py-5">
-          {/* overflow-hidden: sticky aside otherwise leaks the tall filter content into
-              document scrollHeight (empty space below the footer + a second scrollbar). */}
-          <aside id="filters" className={`filters hidden md:block md:sticky top-24 self-start overflow-hidden transition-all duration-300 ${isDesktopFilterVisible ? 'w-[232px] lg:w-[252px] opacity-100' : 'w-0 opacity-0 -translate-x-full'}`}>
-              <div className={`bg-white border border-gray-200 rounded-lg shadow-sm max-h-[calc(100vh-7rem)] overflow-y-auto ${isDesktopFilterVisible ? 'block' : 'hidden'}`}>
+          {/* overflow-clip (not overflow-hidden): clips the collapse transition without
+              making <aside> a scroll container that focus-scrolling can scroll empty.
+              Inner `relative` keeps absolute descendants inside the scrollbox. */}
+          <aside id="filters" className={`filters hidden md:block md:sticky top-24 self-start overflow-clip transition-all duration-300 ${isDesktopFilterVisible ? 'w-[232px] lg:w-[252px] opacity-100' : 'w-0 opacity-0 -translate-x-full'}`}>
+              <div className={`relative bg-white border border-gray-200 rounded-lg shadow-sm max-h-[calc(100vh-7rem)] overflow-y-auto ${isDesktopFilterVisible ? 'block' : 'hidden'}`}>
                 <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-4 py-3.5 bg-white border-b border-gray-100">
                   <h2 className="text-lg font-bold text-[#1B2A4A]">{t('listings.filtersTitle')}</h2>
                   <button
