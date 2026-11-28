@@ -938,7 +938,7 @@ const Profile: React.FC<ProfileProps> = ({ currentUser, onUpdateProfile, onUpdat
                           </div>
                           <div>
                             <h3 className="text-lg font-bold text-gray-900">Document Verification</h3>
-                            <p className="text-sm text-gray-600">Upload Aadhar Card and PAN Card</p>
+                            <p className="text-sm text-gray-600">Upload Aadhaar Card and PAN Card</p>
                           </div>
                         </div>
                         <svg 
@@ -953,10 +953,10 @@ const Profile: React.FC<ProfileProps> = ({ currentUser, onUpdateProfile, onUpdat
                       
                       {expandedSection === 'documents' && (
                         <div className="space-y-6">
-                          {/* Aadhar Card */}
+                          {/* Aadhaar Card */}
                           <div className="space-y-4 p-5 rounded-xl border border-gray-200 bg-gray-50">
                         <div className="flex items-center justify-between">
-                          <label className="text-sm font-semibold text-gray-700">Aadhar Card</label>
+                          <label className="text-sm font-semibold text-gray-700">Aadhaar Card</label>
                           {currentUser?.aadharCard?.isVerified && (
                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
                               <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
@@ -977,7 +977,7 @@ const Profile: React.FC<ProfileProps> = ({ currentUser, onUpdateProfile, onUpdat
                           maxLength={12}
                         />
                         <div className="space-y-2">
-                          <label className="text-sm font-semibold text-gray-700">Aadhar Card Document</label>
+                          <label className="text-sm font-semibold text-gray-700">Aadhaar Card Document</label>
                           <div className="flex items-center space-x-4">
                             {formData.aadharDocumentUrl && (
                               <div className="relative">
@@ -991,7 +991,7 @@ const Profile: React.FC<ProfileProps> = ({ currentUser, onUpdateProfile, onUpdat
                                   ) : (
                                     <img
                                       src={formData.aadharDocumentUrl}
-                                      alt="Aadhar Card"
+                                      alt="Aadhaar Card"
                                       className="w-24 h-32 object-cover border-2 border-gray-200 rounded-lg shadow-sm"
                                     />
                                   )

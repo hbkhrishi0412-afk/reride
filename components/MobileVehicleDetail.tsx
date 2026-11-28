@@ -9,6 +9,7 @@ import { MobileImageGallery } from './MobileImageGallery';
 import { MobileShareSheet } from './MobileShareSheet';
 import { MobileEMICalculator } from './MobileEMICalculator';
 import { scrollAppToTop } from '../utils/scrollAppToTop';
+import { calculateMonthlyEmi } from '../utils/numberUtils';
 import { getFollowersCount } from '../services/buyerEngagementService';
 import { MobileVehicleTrustStrip } from './MobileVehicleTrustStrip';
 import { ListingTrustChips } from './ListingTrustChips.js';
@@ -467,15 +468,8 @@ export const MobileVehicleDetail: React.FC<MobileVehicleDetailProps> = ({
     });
   }, [activeTab]);
 
-  // Calculate EMI for display
-  const baseEMI = useMemo(() => {
-    const loanAmount = Math.round(safeVehicle.price * 0.8);
-    const interestRate = 10.5;
-    const tenure = 60;
-    const monthlyRate = interestRate / 12 / 100;
-    if (monthlyRate === 0) return loanAmount / tenure;
-    return Math.round((loanAmount * monthlyRate * Math.pow(1 + monthlyRate, tenure)) / (Math.pow(1 + monthlyRate, tenure) - 1));
-  }, [safeVehicle.price]);
+  // Calculate EMI for display using shared marketplace formula
+  const baseEMI = useMemo(() => calculateMonthlyEmi(safeVehicle.price), [safeVehicle.price]);
 
   const listingAvailable = isListingAvailable(safeVehicle);
 
@@ -656,13 +650,18 @@ export const MobileVehicleDetail: React.FC<MobileVehicleDetailProps> = ({
               {safeVehicle.variant && (
                 <p className="text-sm text-gray-600 mb-2">{safeVehicle.variant}</p>
               )}
+              {safeVehicle.price > 0 && (
+                <p className="text-xl font-bold text-reride-orange mb-1.5" data-no-translate>
+                  {formatCurrency(safeVehicle.price)}
+                </p>
+              )}
               {/* Key Specs */}
-              <div className="flex items-center gap-3 text-sm text-gray-600 mb-2">
-                <span>{safeVehicle.mileage.toLocaleString()} km</span>
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-gray-600 mb-2">
+                <span className="whitespace-nowrap">{safeVehicle.mileage.toLocaleString('en-IN')} km</span>
                 <span>•</span>
-                <span data-no-translate>{translatedFields.fuelType}</span>
+                <span className="whitespace-nowrap" data-no-translate>{translatedFields.fuelType}</span>
                 <span>•</span>
-                <span data-no-translate>{translatedFields.transmission}</span>
+                <span className="whitespace-nowrap" data-no-translate>{translatedFields.transmission}</span>
               </div>
               {/* Location */}
               {(safeVehicle.city || safeVehicle.location) && (

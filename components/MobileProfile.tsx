@@ -676,7 +676,7 @@ export const MobileProfile: React.FC<MobileProfileProps> = ({
               >
                 <div>
                   <h3 className="text-sm font-semibold text-gray-900">Document Verification</h3>
-                  <p className="text-xs text-gray-500">Upload Aadhar Card and PAN Card</p>
+                  <p className="text-xs text-gray-500">Upload Aadhaar Card and PAN Card</p>
                 </div>
                 <svg
                   className={`h-5 w-5 shrink-0 text-gray-400 transition-transform ${docsOpen ? 'rotate-180' : ''}`}
@@ -693,7 +693,7 @@ export const MobileProfile: React.FC<MobileProfileProps> = ({
                 <div className="space-y-4 border-t border-gray-100 px-4 py-4">
                   <div className="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-semibold text-gray-700">Aadhar Card</span>
+                      <span className="text-sm font-semibold text-gray-700">Aadhaar Card</span>
                       {currentUser.aadharCard?.isVerified ? (
                         <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
                           Verified
@@ -720,7 +720,7 @@ export const MobileProfile: React.FC<MobileProfileProps> = ({
                     </div>
                     <div>
                       <label className="mb-2 block text-sm font-semibold text-gray-700">
-                        Aadhar Card Document
+                        Aadhaar Card Document
                       </label>
                       {formData.aadharDocumentUrl ? (
                         <div className="mb-3 relative inline-block">
@@ -731,7 +731,7 @@ export const MobileProfile: React.FC<MobileProfileProps> = ({
                           ) : (
                             <img
                               src={formData.aadharDocumentUrl}
-                              alt="Aadhar Card"
+                              alt="Aadhaar Card"
                               className="h-28 w-20 rounded-lg border border-gray-200 object-cover"
                             />
                           )}

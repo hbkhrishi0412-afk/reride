@@ -93,9 +93,12 @@ const SellerListingsActions: React.FC<SellerListingsActionsProps> = ({
       )}
       <button
         type="button"
+        disabled={vehicle.status !== 'published'}
         onClick={() => run(onBoost)}
-        title="Boost for more visibility"
-        className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold tracking-wide text-white transition hover:brightness-110"
+        title={vehicle.status === 'published' ? 'Boost for more visibility' : 'Publish this listing before boosting'}
+        className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold tracking-wide text-white transition ${
+          vehicle.status === 'published' ? 'hover:brightness-110' : 'cursor-not-allowed opacity-45'
+        }`}
         style={{
           background: 'linear-gradient(135deg, #FF8456 0%, #E85A2A 100%)',
           boxShadow: '0 8px 18px -12px rgba(232, 90, 42, 0.7)',

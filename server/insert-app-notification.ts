@@ -33,26 +33,52 @@ export function buildNotificationRecords(
   return records;
 }
 
-/** Insert in-app notifications. Failures are logged; callers already committed their own write. */
+/** Insert in-app notifications with short-window deduplication so retries cannot spam duplicates. */
 export async function insertAppNotifications(rows: AppNotificationInsert[]): Promise<void> {
-  const wanted = rows
-    .map((row) => ({ ...row, recipientEmail: row.recipientEmail.toLowerCase().trim() }))
-    .filter((row) => row.recipientEmail.includes('@'));
+  const seenBatch = new Set<string>();
+  const wanted: AppNotificationInsert[] = [];
+  for (const row of rows) {
+    const recipientEmail = row.recipientEmail.toLowerCase().trim();
+    if (!recipientEmail.includes('@')) continue;
+    const dedupKey = `${recipientEmail}\0${row.title}\0${row.message}`;
+    if (seenBatch.has(dedupKey)) continue;
+    seenBatch.add(dedupKey);
+    wanted.push({ ...row, recipientEmail });
+  }
   if (!wanted.length) return;
 
   const supabase = getSupabaseAdminClient();
   const emails = [...new Set(wanted.map((row) => row.recipientEmail))];
-  const { data: users, error: lookupError } = await supabase.from('users').select('id, email').in('email', emails);
+  const dedupSince = new Date(Date.now() - 15_000).toISOString();
+  const [{ data: users, error: lookupError }, { data: recentExisting }] = await Promise.all([
+    supabase.from('users').select('id, email').in('email', emails),
+    supabase
+      .from('notifications')
+      .select('recipient_email, message')
+      .in('recipient_email', emails)
+      .gte('created_at', dedupSince),
+  ]);
   if (lookupError) {
     console.error('notification recipient lookup failed:', lookupError.message);
   }
+  const existingKeys = new Set<string>(
+    (recentExisting || []).map(
+      (n: { recipient_email?: string; message?: string }) =>
+        `${String(n.recipient_email || '').toLowerCase().trim()}\0${String(n.message || '')}`,
+    ),
+  );
+  const filteredWanted = wanted.filter(
+    (row) => !existingKeys.has(`${row.recipientEmail}\0${row.message}`),
+  );
+  if (!filteredWanted.length) return;
+
   const idByEmail = new Map<string, string>();
   for (const user of users || []) {
     const email = String(user.email || '').toLowerCase().trim();
     if (email && user.id) idByEmail.set(email, String(user.id));
   }
 
-  const records = buildNotificationRecords(wanted, idByEmail);
+  const records = buildNotificationRecords(filteredWanted, idByEmail);
   if (!records.length) return;
   const { error } = await supabase.from('notifications').insert(records);
   if (error) {

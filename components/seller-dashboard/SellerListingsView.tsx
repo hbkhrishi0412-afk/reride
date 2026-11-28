@@ -85,7 +85,11 @@ export const SellerListingsView: React.FC<{
             My listings
           </h2>
           <p className="mt-1.5 text-sm text-stone-500">
-            {activeListings.length} active · boost to climb search and homepage placement
+            {activeListings.filter((v) => v.status === 'published').length} active
+            {activeListings.some((v) => v.status !== 'published')
+              ? ` of ${activeListings.length} listings`
+              : ''}{' '}
+            · boost to climb search and homepage placement
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

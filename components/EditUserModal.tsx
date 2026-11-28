@@ -565,10 +565,10 @@ const EditUserModal: React.FC<EditUserModalProps> = ({ user, onClose, onSave, on
                         <div className="mt-6 pt-6 border-t border-gray-200">
                             <h3 className="text-sm font-medium text-reride-text-dark dark:text-reride-text-dark mb-4">Document Verification</h3>
                             
-                            {/* Aadhar Card Verification */}
+                            {/* Aadhaar Card Verification */}
                             <div className="mb-4 p-4 bg-gray-50 rounded-lg">
                                 <div className="flex items-center justify-between mb-2">
-                                    <label className="block text-sm font-medium text-reride-text-dark dark:text-reride-text-dark">Aadhar Card</label>
+                                    <label className="block text-sm font-medium text-reride-text-dark dark:text-reride-text-dark">Aadhaar Card</label>
                                     {user.aadharCard?.isVerified ? (
                                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
                                             <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">

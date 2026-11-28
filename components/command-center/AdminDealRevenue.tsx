@@ -86,7 +86,7 @@ export const AdminDealRevenue: React.FC = () => {
                 <div className="flex-1 h-6 bg-slate-100 rounded-full overflow-hidden">
                   <div
                     className="h-full bg-reride-orange rounded-full transition-all"
-                    style={{ width: `${Math.max(4, (step.count / maxFunnel) * 100)}%` }}
+                    style={{ width: `${step.count > 0 ? Math.max(4, (step.count / maxFunnel) * 100) : 0}%` }}
                   />
                 </div>
                 <span className="text-xs font-bold text-slate-700 w-8 text-right">{step.count}</span>

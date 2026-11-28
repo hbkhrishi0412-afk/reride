@@ -97,6 +97,7 @@ const Header: React.FC<HeaderProps> = memo(({
     const serviceProviderMenuRef = useRef<HTMLDivElement>(null);
     const mobileMenuRef = useRef<HTMLDivElement>(null);
     const moreMenuRef = useRef<HTMLDivElement>(null);
+    const moreOpenedByHoverAtRef = useRef(0);
 
     const unreadNotifications = useMemo(() => 
         notifications.filter(n => !n.isRead), [notifications]
@@ -309,12 +310,18 @@ const Header: React.FC<HeaderProps> = memo(({
                                 <div
                                     className="relative"
                                     ref={moreMenuRef}
-                                    onMouseEnter={isMdUp ? () => setIsMoreMenuOpen(true) : undefined}
+                                    onMouseEnter={isMdUp ? () => {
+                                        if (!isMoreMenuOpen) moreOpenedByHoverAtRef.current = Date.now();
+                                        setIsMoreMenuOpen(true);
+                                    } : undefined}
                                     onMouseLeave={isMdUp ? () => setIsMoreMenuOpen(false) : undefined}
                                 >
                                     <button
                                         type="button"
-                                        onClick={() => setIsMoreMenuOpen((p) => !p)}
+                                        onClick={() => {
+                                            if (isMoreMenuOpen && Date.now() - moreOpenedByHoverAtRef.current < 350) return;
+                                            setIsMoreMenuOpen((p) => !p);
+                                        }}
                                         className="inline-flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-4 font-semibold text-gray-700 transition-all duration-300 hover:-translate-y-0.5 hover:bg-gradient-to-r hover:bg-orange-50 hover:text-reride-orange text-[15px]"
                                         aria-expanded={isMoreMenuOpen}
                                         aria-haspopup="menu"

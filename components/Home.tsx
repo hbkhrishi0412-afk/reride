@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { useTranslation } from 'react-i18next';
 import { VehicleCategory, View as ViewEnum, type Vehicle, type View } from '../types';
 import { getFirstValidImage, optimizeImageUrl } from '../utils/imageUtils';
+import { calculateMonthlyEmi } from '../utils/numberUtils';
 import { matchesLocation } from '../utils/cityMapping';
 import { countCityVehicles } from '../utils/storefrontDiscoveryCounts';
 import LazyImage from './LazyImage';
@@ -363,15 +364,8 @@ const Home: React.FC<HomeProps> = ({
         container.scrollBy({ left: delta, behavior: 'smooth' });
     };
 
-    // Rough EMI estimate: 5-year loan at ~10% APR, 20% down payment.
-    // Display-only — this is intentionally a directional figure, not a real quote.
-    const estimateEmi = (price: number) => {
-        const principal = price * 0.8;
-        const monthlyRate = 0.10 / 12;
-        const months = 60;
-        const emi = (principal * monthlyRate * Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1);
-        return Math.round(emi / 100) * 100;
-    };
+    // Shared EMI estimate (20% down payment, 10.5% APR, 60 months) matching VehicleCard & VehicleDetail.
+    const estimateEmi = (price: number) => calculateMonthlyEmi(price);
 
     const showSkeletons =
         isCatalogLoading &&
@@ -1386,7 +1380,7 @@ const Home: React.FC<HomeProps> = ({
                                         }}
                                         className="text-sm text-gray-600 hover:text-orange-700 hover:underline"
                                     >
-                                        {t('home.explore.usedCarsIn', { city, defaultValue: `Used cars in ${city}` })}
+                                        {t('nav.buyDropdown.usedCarsInCity', { city, defaultValue: 'Used cars in {{city}}' })}
                                     </a>
                                 </li>
                             ))}

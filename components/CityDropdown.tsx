@@ -1,5 +1,5 @@
 import { logInfo } from '../utils/logger.js';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Vehicle } from '../types';
 import { getDisplayNameForCity, CITY_MAPPING } from '../utils/cityMapping';
@@ -17,6 +17,7 @@ const CityDropdown: React.FC<CityDropdownProps> = ({ allVehicles, onCitySelect, 
   const { t } = useTranslation();
   const isMdUp = useIsMdUp();
   const [isOpen, setIsOpen] = useState(false);
+  const openedByHoverAtRef = useRef(0);
   const [cities, setCities] = useState<string[]>([]);
 
   // Extract unique cities from vehicles data and normalize to display names
@@ -70,12 +71,18 @@ const CityDropdown: React.FC<CityDropdownProps> = ({ allVehicles, onCitySelect, 
   return (
     <div
       className="relative"
-      onMouseEnter={isMdUp ? () => setIsOpen(true) : undefined}
+      onMouseEnter={isMdUp ? () => {
+        if (!isOpen) openedByHoverAtRef.current = Date.now();
+        setIsOpen(true);
+      } : undefined}
       onMouseLeave={isMdUp ? () => setIsOpen(false) : undefined}
     >
       <button
         type="button"
-        onClick={() => setIsOpen((o) => !o)}
+        onClick={() => {
+          if (isOpen && Date.now() - openedByHoverAtRef.current < 350) return;
+          setIsOpen((o) => !o);
+        }}
         className="inline-flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-4 text-[15px] font-semibold text-gray-700 transition-all duration-300 hover:-translate-y-0.5 hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 hover:text-blue-600"
         aria-expanded={isOpen}
         aria-haspopup="true"

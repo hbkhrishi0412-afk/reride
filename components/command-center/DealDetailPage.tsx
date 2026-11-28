@@ -531,7 +531,9 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
                 ...(deal.assignedAdminEmail
                   ? [{ role: 'Assigned admin', name: deal.assignedAdminEmail, email: '' }]
                   : []),
-              ].map((p) => (
+              ].map((p) => {
+                const showEmail = Boolean(p.email) && (role === 'admin' || deal.chatStatus === 'accepted');
+                return (
                 <li key={p.role} className="flex items-center gap-2.5 min-w-0">
                   <span
                     className="shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center uppercase"
@@ -542,10 +544,11 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
                   <div className="min-w-0">
                     <p className="text-[10px] uppercase tracking-wide text-slate-400">{p.role}</p>
                     <p className="text-sm font-semibold text-slate-900 truncate">{p.name}</p>
-                    {p.email && <p className="text-xs text-slate-500 truncate">{p.email}</p>}
+                    {showEmail && <p className="text-xs text-slate-500 truncate">{p.email}</p>}
                   </div>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           </Section>
         </div>

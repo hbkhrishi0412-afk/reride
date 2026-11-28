@@ -319,6 +319,8 @@ const en = {
   'sellerDashboard.hotLeads.noSearchResults': 'No matches. Try a different search or filter.',
   'sellerDashboard.hotLeads.openDeal': 'Open deal',
   'sellerDashboard.hotLeads.tasksNeedAttention': '{{count}} need your attention',
+  'sellerDashboard.hotLeads.tasksNeedAttention_one': '{{count}} needs your attention',
+  'sellerDashboard.hotLeads.tasksNeedAttention_other': '{{count}} need your attention',
   'sellerDashboard.hotLeads.caughtUp': "You're all caught up — share listings to get more interest",
   'sellerDashboard.deadlines.selectDayHint': 'Tap a date to see pending cases for that day.',
   'sellerDashboard.nav.analytics': 'Analytics',

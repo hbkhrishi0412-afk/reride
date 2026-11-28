@@ -1806,7 +1806,13 @@ app.post('/api/users', (req, res) => {
     action === 'request-password-reset' ||
     action === 'complete-password-reset' ||
     action === 'refresh-token' ||
-    action === 'logout'
+    action === 'logout' ||
+    action === 'send-otp-whatsapp' ||
+    action === 'verify-otp-whatsapp' ||
+    action === 'send-otp-messagebot' ||
+    action === 'verify-otp-messagebot' ||
+    action === 'verify-otp-karix' ||
+    action === 'verify-otp-firebase'
   ) {
     return delegateToMainHandler(req, res);
   }

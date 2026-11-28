@@ -48,25 +48,48 @@ function loadGisScript(): Promise<void> {
   if (scriptPromise) return scriptPromise;
 
   scriptPromise = new Promise<void>((resolve, reject) => {
+    const fail = (el?: HTMLScriptElement | null) => {
+      scriptPromise = null;
+      try {
+        el?.remove();
+      } catch {
+        /* ignore */
+      }
+      const err = new Error('Failed to load Google Sign-In');
+      err.name = 'GisUnavailableError';
+      reject(err);
+    };
+
     const existing = document.querySelector<HTMLScriptElement>(`script[src="${GIS_SCRIPT_SRC}"]`);
     if (existing) {
       if (window.google?.accounts?.id) {
         resolve();
         return;
       }
-      existing.addEventListener('load', () => resolve(), { once: true });
-      existing.addEventListener('error', () => reject(new Error('Failed to load Google Sign-In')), {
-        once: true,
-      });
-      return;
+      // Remove any stale/CSP-blocked script tag from a prior failed load so we retry cleanly.
+      existing.remove();
     }
+
     const script = document.createElement('script');
     script.src = GIS_SCRIPT_SRC;
     script.async = true;
-    script.onload = () => resolve();
+    let settled = false;
+    const timeoutId = window.setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      fail(script);
+    }, 6_000);
+    script.onload = () => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeoutId);
+      resolve();
+    };
     script.onerror = () => {
-      scriptPromise = null;
-      reject(new Error('Failed to load Google Sign-In'));
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeoutId);
+      fail(script);
     };
     document.head.appendChild(script);
   }).catch((err: unknown) => {

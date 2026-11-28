@@ -23,6 +23,7 @@ import useIsMobileApp from './hooks/useIsMobileApp';
 import { CLIENT_POLL_INTERVALS_MS } from './utils/clientPolling.js';
 import { isCapacitorNativeApp } from './utils/isCapacitorNative';
 import { setCapacitorAndroidBackHandler } from './utils/capacitorAndroidBack';
+import { scrollAppToTop } from './utils/scrollAppToTop';
 import { tryHardwareBack } from './utils/hardwareBackRegistry';
 // Layout/utility components that are always needed - keep as eager imports
 import MobileLayout from './components/MobileLayout';
@@ -1594,6 +1595,11 @@ const AppContent: React.FC = () => {
     setCurrentView(viewEnum);
     // search/hash: HashRouter keeps ?view=detail&id= in the hash, so pathname stays "/".
   }, [setCurrentView, routerLocation.pathname, routerLocation.search, routerLocation.hash]);
+
+  // Reset scroll position on SPA route/view changes so new pages never open mid-scroll.
+  useEffect(() => {
+    scrollAppToTop();
+  }, [routerLocation.pathname, currentView]);
 
   const deepLinkSawDetailRef = React.useRef(false);
   useEffect(() => {

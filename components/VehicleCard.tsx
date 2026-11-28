@@ -10,6 +10,7 @@ import { useTranslatedFields } from '../hooks/useTranslatedText.js';
 import { PriceFairnessBadge } from './PriceInsights.js';
 import type { BuyerVisibleDealLabel } from '../utils/vehiclePricing.js';
 import { isEffectivelyFeatured } from '../utils/listingPromotion.js';
+import { calculateMonthlyEmi } from '../utils/numberUtils.js';
 import { airbagLabel } from '../utils/vehicleCardAirbags.js';
 
 interface VehicleCardProps {
@@ -108,7 +109,7 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
   const bags = airbagLabel(vehicle.features);
   const subtitle = [vehicle.variant, bags].filter(Boolean).join(' - ');
   const mileageLabel = `${Math.round(vehicle.mileage).toLocaleString('en-IN')} km`;
-  const emiAmount = Math.round(vehicle.price / 60).toLocaleString('en-IN');
+  const emiAmount = calculateMonthlyEmi(vehicle.price).toLocaleString('en-IN');
   const rtoCode = (vehicle.rto || vehicle.registrationNumber?.slice(0, 4) || '').toUpperCase();
 
   const specs = [

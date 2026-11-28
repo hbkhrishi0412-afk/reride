@@ -96,7 +96,12 @@ export async function sendWhatsAppOTP(
     if (response.ok && Array.isArray(json.messages) && json.messages.length > 0) {
       return { success: true };
     }
-    return { success: false, error: 'WhatsApp delivery failed' };
+    // Server-only log detail: the API route logs this and returns a generic reason to the client.
+    const metaError = json.error as { code?: number; message?: string } | undefined;
+    return {
+      success: false,
+      error: metaError ? `Meta ${metaError.code}: ${metaError.message}` : 'WhatsApp delivery failed',
+    };
   } catch {
     return { success: false, error: 'WhatsApp delivery failed' };
   } finally {

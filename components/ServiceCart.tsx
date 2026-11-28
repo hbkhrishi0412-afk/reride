@@ -226,8 +226,6 @@ const BOOKING_OPTION_SELECTED =
     'border-indigo-500 bg-indigo-50/70';
 const STEP_BADGE =
     'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white font-black text-sm';
-const STEP_BADGE_MUTED =
-    'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-400 font-black text-sm';
 const BOOKING_INPUT =
     'w-full rounded-xl px-3.5 py-3 text-sm bg-white text-gray-900 placeholder-gray-400 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-colors';
 
@@ -342,6 +340,8 @@ const ServiceCart: React.FC<Props> = ({
     const [extrasPanelOpen, setExtrasPanelOpen] = useState(false);
     const [showAllAddons, setShowAllAddons] = useState(false);
     const configureSectionRef = useRef<HTMLDivElement>(null);
+    const servicesSectionRef = useRef<HTMLElement>(null);
+    const workshopSectionRef = useRef<HTMLElement>(null);
     const { isMobileApp } = useIsMobileApp();
     const keyboardInset = useVisualViewportBottomInset();
     const mobileBottomNavOffset = isMobileApp
@@ -709,12 +709,8 @@ const ServiceCart: React.FC<Props> = ({
     const [bookingFlowStep, setBookingFlowStep] = useState<1 | 2>(1);
     const checkoutBarBottom = `calc(${mobileBottomNavOffset} + ${keyboardInset}px)`;
     const mobileScrollPaddingBottom = isMobileApp
-        ? bookingFlowStep === 2
-            ? `calc(8rem + 56px + env(safe-area-inset-bottom, 0px) + ${keyboardInset}px)`
-            : `calc(2rem + 56px + env(safe-area-inset-bottom, 0px) + ${keyboardInset}px)`
-        : bookingFlowStep === 2
-            ? `calc(7rem + ${keyboardInset}px)`
-            : `calc(2rem + ${keyboardInset}px)`;
+        ? `calc(8rem + 56px + env(safe-area-inset-bottom, 0px) + ${keyboardInset}px)`
+        : `calc(7rem + ${keyboardInset}px)`;
     const [editingAddressId, setEditingAddressId] = useState<string | null>(null);
     const [addressForm, setAddressForm] = useState<Partial<Address>>({});
 
@@ -1254,6 +1250,36 @@ const ServiceCart: React.FC<Props> = ({
         });
     }, [availableProviders, providerTotals]);
 
+    const lowestWorkshopEstimate = useMemo(() => {
+        if (items.length === 0) return undefined;
+        for (const p of sortedAvailableProviders) {
+            const pt = providerTotals[p.id];
+            if (pt?.complete && pt.total > 0) return pt.total;
+        }
+        return undefined;
+    }, [items.length, sortedAvailableProviders, providerTotals]);
+
+    const handleStep1PrimaryAction = useCallback(() => {
+        if (canProceedToStep2) {
+            setBookingFlowStep(2);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+        }
+        if (items.length === 0) {
+            servicesSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+        }
+        if (selectedProviders.length === 0) {
+            workshopSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }, [canProceedToStep2, items.length, selectedProviders.length]);
+
+    const step1CtaLabel = canProceedToStep2
+        ? 'Continue →'
+        : items.length === 0
+          ? 'Choose services'
+          : 'Choose a workshop ↓';
+
     const selectedProviderPrimary = useMemo(() => {
         if (selectedProviders.length === 0) return undefined;
         return sortedAvailableProviders.find((p) => p.id === selectedProviders[0]);
@@ -1583,7 +1609,11 @@ const ServiceCart: React.FC<Props> = ({
                 }
             >
                 <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-xl font-black text-gray-900">My Service Requests</h2>
+                    {!embedTrackOnly ? (
+                        <h2 className="text-xl font-black text-gray-900">My Service Requests</h2>
+                    ) : (
+                        <span className="sr-only">My Service Requests</span>
+                    )}
                     <button
                         type="button"
                         onClick={() => void loadCustomerRequests('refresh-click')}
@@ -1869,7 +1899,7 @@ const ServiceCart: React.FC<Props> = ({
                             </div>
                             <div>
                                 <h1 className="text-xl sm:text-2xl font-black leading-tight text-slate-900">Book a service</h1>
-                                <p className="text-slate-500 mt-0.5 text-xs sm:text-sm">Pick a workshop → add services → confirm</p>
+                                <p className="text-slate-600 mt-0.5 text-xs sm:text-sm">Choose services → pick a workshop → confirm</p>
                             </div>
                         </div>
                         {!isLoggedIn && (
@@ -1899,8 +1929,8 @@ const ServiceCart: React.FC<Props> = ({
                         {[
                             {
                                 n: 1,
-                                title: 'Workshop & services',
-                                desc: 'Pick and add',
+                                title: 'Services & workshop',
+                                desc: 'Choose and pick',
                                 done: canProceedToStep2 && bookingFlowStep === 2,
                                 active: bookingFlowStep === 1,
                                 disabled: false,
@@ -1968,9 +1998,13 @@ const ServiceCart: React.FC<Props> = ({
                         })}
                     </ol>
                     {bookingFlowStep === 1 && step1Blockers.length > 0 && (
-                        <p className="mt-2 text-[11px] sm:text-xs text-amber-700">
-                            To unlock Step 2: {step1Blockers.join(' · ')}
-                        </p>
+                        <button
+                            type="button"
+                            onClick={handleStep1PrimaryAction}
+                            className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-amber-800 hover:text-amber-950 underline underline-offset-2"
+                        >
+                            <span>To unlock Step 2: {step1Blockers.join(' · ')}</span>
+                        </button>
                     )}
                 </nav>
 
@@ -2145,32 +2179,26 @@ const ServiceCart: React.FC<Props> = ({
                         {bookingFlowStep === 1 && (
                         <>
                         {/* Card 1 — Services */}
-                        <section className={BOOKING_SURFACE}>
-                            <header className="flex items-start justify-between gap-3 mb-5">
-                                <div className="flex items-start gap-3 min-w-0">
-                                    <span className={STEP_BADGE}>A</span>
-                                    <div className="min-w-0">
-                                        <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
-                                            Choose services
-                                        </h2>
-                                        <p className="text-xs text-slate-500 mt-1">
-                                            {selectedServiceTypes.length === 0
-                                                ? 'Tap one or more services'
-                                                : selectedServiceTypes.length > 1
-                                                  ? `${selectedServiceTypes.length} selected`
-                                                  : '1 selected · pick a workshop next'}
-                                        </p>
-                                    </div>
+                        <section ref={servicesSectionRef} className={BOOKING_SURFACE}>
+                            <header className="flex items-start justify-between gap-3 mb-4">
+                                <div className="min-w-0">
+                                    <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+                                        Choose services
+                                    </h2>
+                                    <p className="text-xs text-slate-600 mt-1">
+                                        {bookingSummaryGroups.length === 0
+                                            ? 'Tap one or more services'
+                                            : bookingSummaryGroups.length === 1
+                                              ? selectedProviderId
+                                                  ? '1 service selected'
+                                                  : '1 service selected · pick a workshop next'
+                                              : `${bookingSummaryGroups.length} services selected`}
+                                    </p>
                                 </div>
-                                {items.length > 0 && (
-                                    <span className="shrink-0 rounded-full bg-gradient-to-r from-indigo-500/10 to-purple-500/10 px-3 py-1 text-[11px] font-black text-indigo-700 tabular-nums ring-1 ring-indigo-200/60">
-                                        {items.length} added
-                                    </span>
-                                )}
                             </header>
                             {!selectedProviderId && items.length > 0 && (
-                                <div className="mb-4 flex items-center gap-2 rounded-[14px] bg-indigo-50/70 px-3.5 py-2.5 text-[11px] text-indigo-800/80 ring-1 ring-indigo-100">
-                                    <svg className="w-3.5 h-3.5 shrink-0 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <div className="mb-4 flex items-center gap-2 rounded-[14px] bg-indigo-50/70 px-3.5 py-2.5 text-xs text-indigo-900 ring-1 ring-indigo-100">
+                                    <svg className="w-4 h-4 shrink-0 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
                                     <span>Exact prices lock in once you pick a workshop.</span>
@@ -2195,7 +2223,7 @@ const ServiceCart: React.FC<Props> = ({
                                             role="checkbox"
                                             aria-checked={isSelected}
                                             onClick={() => selectServiceForBooking(pkg.id)}
-                                            className={`${BOOKING_OPTION_BASE} flex items-center justify-between gap-3 ${
+                                            className={`${BOOKING_OPTION_BASE} flex items-center justify-between gap-3 min-h-[44px] ${
                                                 isSelected ? BOOKING_OPTION_SELECTED : 'bg-white'
                                             }`}
                                         >
@@ -2212,16 +2240,11 @@ const ServiceCart: React.FC<Props> = ({
                                                     </svg>
                                                 </span>
                                                 <div className="min-w-0">
-                                                    <div className="text-sm font-bold text-gray-900 flex items-center gap-1.5 min-w-0">
-                                                        <span className="truncate">{pkg.name}</span>
-                                                        {inCart && (
-                                                            <span className="shrink-0 rounded-md px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wide bg-gradient-to-r from-indigo-500 to-purple-600 text-white">
-                                                                Selected
-                                                            </span>
-                                                        )}
+                                                    <div className="text-sm font-bold text-gray-900 truncate">
+                                                        {pkg.name}
                                                     </div>
                                                     {pkg.description && !selectedProviderId && (
-                                                        <div className="text-[11px] text-gray-500 truncate mt-0.5">
+                                                        <div className="text-xs text-slate-600 truncate mt-0.5">
                                                             {pkg.description}
                                                         </div>
                                                     )}
@@ -2234,14 +2257,14 @@ const ServiceCart: React.FC<Props> = ({
                                                             ₹{displayPrice!.toLocaleString('en-IN')}
                                                         </span>
                                                     ) : (
-                                                        <span className="text-[11px] text-slate-400 font-medium italic">At checkout</span>
+                                                        <span className="text-xs text-slate-500 font-medium italic">At checkout</span>
                                                     )
                                                 ) : hasUpfrontPrice ? (
                                                     <span className="text-sm font-black text-indigo-700">
                                                         From ₹{displayPrice!.toLocaleString('en-IN')}
                                                     </span>
                                                 ) : (
-                                                    <span className="text-[11px] text-slate-400/80 font-normal">View on selection</span>
+                                                    <span className="text-xs text-slate-500 font-normal">View on selection</span>
                                                 )}
                                             </span>
                                         </button>
@@ -2251,29 +2274,24 @@ const ServiceCart: React.FC<Props> = ({
                         </section>
 
                         {/* Card 2 — Workshop / provider */}
-                        <section className={BOOKING_SURFACE}>
-                            <header className="flex items-start justify-between gap-3 mb-5">
-                                <div className="flex items-start gap-3 min-w-0">
-                                    <span className={selectedServiceTypes.length === 0 ? STEP_BADGE_MUTED : STEP_BADGE}>
-                                        B
-                                    </span>
-                                    <div className="min-w-0">
-                                        <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
-                                            Pick a workshop
-                                        </h2>
-                                        <p className="text-xs text-slate-500 mt-1">
-                                            {selectedServiceTypes.length === 0
-                                                ? `${sortedAvailableProviders.length} workshops nearby`
-                                                : `${sortedAvailableProviders.length} ${sortedAvailableProviders.length === 1 ? 'workshop' : 'workshops'} for your services`}
-                                        </p>
-                                    </div>
+                        <section ref={workshopSectionRef} className={BOOKING_SURFACE}>
+                            <header className="flex items-start justify-between gap-3 mb-4">
+                                <div className="min-w-0">
+                                    <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+                                        Pick a workshop
+                                    </h2>
+                                    <p className="text-xs text-slate-600 mt-1">
+                                        {bookingSummaryGroups.length === 0
+                                            ? `${sortedAvailableProviders.length} ${sortedAvailableProviders.length === 1 ? 'workshop' : 'workshops'} nearby`
+                                            : `${sortedAvailableProviders.length} ${sortedAvailableProviders.length === 1 ? 'workshop' : 'workshops'} for your services`}
+                                    </p>
                                 </div>
                                 {onUseMyLocation && (
                                     <button
                                         type="button"
                                         onClick={onUseMyLocation}
                                         disabled={isLocating}
-                                        className="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50 px-2.5 py-1.5 rounded-md disabled:opacity-60"
+                                        className="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50 px-3 py-2 rounded-lg min-h-[44px] disabled:opacity-60"
                                     >
                                         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0L6.343 16.657A8 8 0 1117.657 16.657z" />
@@ -2336,7 +2354,7 @@ const ServiceCart: React.FC<Props> = ({
                                                                     {p.name}
                                                                 </div>
                                                                 {p.isVerified && (
-                                                                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-emerald-700 ring-1 ring-emerald-200/80 shrink-0">
+                                                                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-emerald-700 ring-1 ring-emerald-200/80 shrink-0">
                                                                         <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" /></svg>
                                                                         Verified Partner
                                                                     </span>
@@ -2344,18 +2362,18 @@ const ServiceCart: React.FC<Props> = ({
                                                             </div>
                                                             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
                                                                 {rating != null && (
-                                                                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-black text-amber-700 ring-1 ring-amber-200/70">
+                                                                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-black text-amber-800 ring-1 ring-amber-200/70">
                                                                         <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>
                                                                         {rating.toFixed(1)}
                                                                     </span>
                                                                 )}
                                                                 {reviewCount != null && reviewCount > 0 && (
-                                                                    <span className="text-[11px] font-medium text-slate-500">
+                                                                    <span className="text-xs font-medium text-slate-600">
                                                                         {reviewCount.toLocaleString('en-IN')} reviews
                                                                     </span>
                                                                 )}
                                                                 {completedJobs != null && completedJobs > 0 && (
-                                                                    <span className="text-[11px] font-medium text-slate-500">
+                                                                    <span className="text-xs font-medium text-slate-600">
                                                                         {completedJobs.toLocaleString('en-IN')} jobs completed
                                                                     </span>
                                                                 )}
@@ -2367,10 +2385,10 @@ const ServiceCart: React.FC<Props> = ({
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <div className="text-[11px] text-gray-500 mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                                                    <div className="text-xs text-slate-600 mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
                                                         {p.city && p.city !== 'Unknown' ? (
                                                             <span className="inline-flex items-center gap-1">
-                                                                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0L6.343 16.657A8 8 0 1117.657 16.657zM15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                                                                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0L6.343 16.657A8 8 0 1117.657 16.657zM15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                                                                 {p.city}
                                                             </span>
                                                         ) : null}
@@ -2378,7 +2396,7 @@ const ServiceCart: React.FC<Props> = ({
                                                         {etaMin != null ? <span>~{etaMin} min</span> : null}
                                                     </div>
                                                     {(!pTotals || pTotals.total <= 0) && items.length > 0 && (
-                                                        <div className="text-[11px] text-amber-700/90 mt-2 font-medium">
+                                                        <div className="text-xs text-amber-800 mt-2 font-medium">
                                                             Final price confirmed at booking.
                                                         </div>
                                                     )}
@@ -2428,16 +2446,13 @@ const ServiceCart: React.FC<Props> = ({
                             ) : activeWebsitePackage && (
                         <section className={`${BOOKING_SURFACE} ring-2 ring-indigo-200/50`}>
                             <header className="flex items-start justify-between gap-3 mb-4">
-                                <div className="flex items-start gap-3 min-w-0">
-                                    <span className={STEP_BADGE}>C</span>
-                                    <div className="min-w-0">
-                                        <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
-                                            Optional add-ons
-                                        </h2>
-                                        <p className="text-xs text-slate-500 mt-0.5">
-                                            Skip this step if the standard package is enough
-                                        </p>
-                                    </div>
+                                <div className="min-w-0">
+                                    <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+                                        Optional add-ons
+                                    </h2>
+                                    <p className="text-xs text-slate-600 mt-0.5">
+                                        Skip this step if the standard package is enough
+                                    </p>
                                 </div>
                                 <button
                                     type="button"
@@ -2549,65 +2564,46 @@ const ServiceCart: React.FC<Props> = ({
                         </div>
                         )}
 
-                        {/* Continue button (mobile) — desktop uses sticky summary card */}
-                        <div className="lg:hidden mt-2 flex flex-col gap-2">
-                            {bookingSummaryGroups.length > 0 && (
-                                <div className="rounded-xl border border-slate-200/90 bg-white px-3.5 py-3 shadow-sm">
-                                    <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-2">
-                                        Your services
-                                    </div>
-                                    <ul className="space-y-2">
-                                        {bookingSummaryGroups.map((group) => (
-                                            <li
-                                                key={group.packageId}
-                                                className="flex items-start gap-2 rounded-lg bg-slate-50 px-2 py-1.5"
-                                            >
-                                                <div className="min-w-0 flex-1">
-                                                    <div className="truncate text-sm font-semibold text-slate-900">
-                                                        {group.name}
-                                                    </div>
-                                                    {group.subLineCount > 0 && (
-                                                        <div className="text-[10px] text-slate-500">
-                                                            {group.hasFullParent
-                                                                ? 'Full package'
-                                                                : `${group.subLineCount} add-on${group.subLineCount === 1 ? '' : 's'}`}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => removeBookingLine(group.packageId)}
-                                                    aria-label={`Remove ${group.name}`}
-                                                    className="shrink-0 rounded-md p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
-                                                    title="Remove"
-                                                >
-                                                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                                    </svg>
-                                                </button>
-                                            </li>
-                                        ))}
-                                    </ul>
+                        {/* Selected services list (mobile) — action bar is sticky at bottom */}
+                        {bookingSummaryGroups.length > 0 && (
+                            <div className="lg:hidden mt-2 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-sm">
+                                <div className="text-xs font-bold uppercase tracking-wide text-slate-600 mb-2">
+                                    Your services ({bookingSummaryGroups.length})
                                 </div>
-                            )}
-                            {step1Blockers.length > 0 && (
-                                <p className="text-xs text-amber-800 text-center">
-                                    {step1Blockers.join(' · ')}
-                                </p>
-                            )}
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    if (!canProceedToStep2) return;
-                                    setBookingFlowStep(2);
-                                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                                }}
-                                disabled={!canProceedToStep2}
-                                className="w-full rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-3.5 text-sm font-black text-white shadow-lg shadow-indigo-500/30 transition hover:from-indigo-700 hover:to-purple-700 disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none min-h-[44px]"
-                            >
-                                Continue →
-                            </button>
-                        </div>
+                                <ul className="space-y-2">
+                                    {bookingSummaryGroups.map((group) => (
+                                        <li
+                                            key={group.packageId}
+                                            className="flex items-center gap-2 rounded-xl bg-slate-50 pl-3 pr-1 py-1"
+                                        >
+                                            <div className="min-w-0 flex-1 py-1">
+                                                <div className="truncate text-sm font-semibold text-slate-900">
+                                                    {group.name}
+                                                </div>
+                                                {group.subLineCount > 0 && (
+                                                    <div className="text-xs text-slate-600">
+                                                        {group.hasFullParent
+                                                            ? 'Full package'
+                                                            : `${group.subLineCount} add-on${group.subLineCount === 1 ? '' : 's'}`}
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => removeBookingLine(group.packageId)}
+                                                aria-label={`Remove ${group.name}`}
+                                                className="shrink-0 inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+                                                title="Remove"
+                                            >
+                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                                </svg>
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
                         </>
                         )}
 
@@ -2999,37 +2995,44 @@ const ServiceCart: React.FC<Props> = ({
 
                     <aside className="order-2 flex flex-col gap-4 min-w-0 w-full lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
                         {bookingFlowStep === 1 && (
-                        <section className="max-lg:hidden w-full min-w-0 max-w-full rounded-2xl bg-slate-900 text-white p-5 sm:p-6">
+                        <section className="max-lg:hidden w-full min-w-0 max-w-full rounded-2xl bg-white border border-slate-200 shadow-sm text-slate-900 p-5 sm:p-6">
                             <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-sm font-black uppercase tracking-wider text-white/90">Your booking</h3>
-                                {totals.total > 0 && (
-                                    <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/10 text-white/80">Estimate</span>
+                                <h3 className="text-sm font-black uppercase tracking-wider text-slate-900">Your booking</h3>
+                                {(totals.total > 0 || lowestWorkshopEstimate != null) && (
+                                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/70">
+                                        {totals.total > 0 ? 'Estimate' : 'Starting est.'}
+                                    </span>
                                 )}
                             </div>
                             <div className="space-y-4 text-sm">
-                                <div className="rounded-xl border border-white/10 p-3.5">
-                                    <div className="text-[10px] font-bold uppercase tracking-wide text-slate-400 mb-2">Services</div>
-                                    {items.length === 0 ? (
-                                        <div className="flex items-center gap-2 text-slate-500 text-xs">
-                                            <span className="h-8 w-8 rounded-lg border border-white/10 flex items-center justify-center shrink-0">
-                                                <svg className="w-4 h-4 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+                                <div className="rounded-xl border border-slate-200/90 bg-slate-50/50 p-3.5">
+                                    <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wide text-slate-600 mb-2">
+                                        <span>Services</span>
+                                        {bookingSummaryGroups.length > 0 && (
+                                            <span className="tabular-nums text-indigo-700">{bookingSummaryGroups.length}</span>
+                                        )}
+                                    </div>
+                                    {bookingSummaryGroups.length === 0 ? (
+                                        <div className="flex items-center gap-2 text-slate-600 text-xs">
+                                            <span className="h-8 w-8 rounded-lg border border-slate-200 bg-white flex items-center justify-center shrink-0 text-slate-400">
+                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
                                             </span>
-                                            <span className="italic">None selected yet</span>
+                                            <span>None selected yet</span>
                                         </div>
                                     ) : (
-                                        <ul className="space-y-2">
+                                        <ul className="space-y-1.5">
                                             {bookingSummaryGroups.map((group) => (
                                                 <li
                                                     key={group.packageId}
-                                                    className="flex items-start gap-2 rounded-lg bg-white/5 px-2 py-1.5"
+                                                    className="flex items-center gap-2 rounded-lg bg-white border border-slate-200/80 pl-2.5 pr-0.5 py-0.5"
                                                 >
-                                                    <span className="h-1.5 w-1.5 mt-2 rounded-full bg-indigo-400 shrink-0" />
-                                                    <div className="min-w-0 flex-1">
-                                                        <div className="truncate text-sm font-medium text-white/95">
+                                                    <span className="h-1.5 w-1.5 rounded-full bg-indigo-500 shrink-0" />
+                                                    <div className="min-w-0 flex-1 py-1">
+                                                        <div className="truncate text-sm font-medium text-slate-900">
                                                             {group.name}
                                                         </div>
                                                         {group.subLineCount > 0 && (
-                                                            <div className="text-[10px] text-slate-400">
+                                                            <div className="text-xs text-slate-600">
                                                                 {group.hasFullParent
                                                                     ? 'Full package'
                                                                     : `${group.subLineCount} add-on${group.subLineCount === 1 ? '' : 's'}`}
@@ -3040,10 +3043,10 @@ const ServiceCart: React.FC<Props> = ({
                                                         type="button"
                                                         onClick={() => removeBookingLine(group.packageId)}
                                                         aria-label={`Remove ${group.name}`}
-                                                        className="shrink-0 rounded-md p-1.5 text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+                                                        className="shrink-0 inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-md text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
                                                         title="Remove"
                                                     >
-                                                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                                                         </svg>
                                                     </button>
@@ -3052,48 +3055,61 @@ const ServiceCart: React.FC<Props> = ({
                                         </ul>
                                     )}
                                 </div>
-                                <div className="rounded-xl border border-white/10 p-3.5">
-                                    <div className="text-[10px] font-bold uppercase tracking-wide text-slate-400 mb-2">Workshop</div>
+                                <div className="rounded-xl border border-slate-200/90 bg-slate-50/50 p-3.5">
+                                    <div className="text-xs font-bold uppercase tracking-wide text-slate-600 mb-2">Workshop</div>
                                     {selectedProviderPrimary ? (
-                                        <div className="text-white/95 text-sm font-semibold truncate">{selectedProviderPrimary.name}</div>
+                                        <div className="text-slate-900 text-sm font-semibold truncate">{selectedProviderPrimary.name}</div>
                                     ) : (
-                                        <div className="flex items-center gap-2 text-slate-500 text-xs">
-                                            <span className="h-8 w-8 rounded-lg border border-white/10 flex items-center justify-center shrink-0">
-                                                <svg className="w-4 h-4 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5" /></svg>
-                                            </span>
-                                            <span className="italic">None selected yet</span>
+                                        <div className="flex items-center justify-between gap-2 text-slate-600 text-xs">
+                                            <div className="flex items-center gap-2 min-w-0">
+                                                <span className="h-8 w-8 rounded-lg border border-slate-200 bg-white flex items-center justify-center shrink-0 text-slate-400">
+                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5" /></svg>
+                                                </span>
+                                                <span>None selected yet</span>
+                                            </div>
+                                            {sortedAvailableProviders.length > 0 && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => workshopSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                                                    className="shrink-0 text-xs font-semibold text-indigo-700 hover:text-indigo-900 underline underline-offset-2"
+                                                >
+                                                    Pick ↓
+                                                </button>
+                                            )}
                                         </div>
                                     )}
                                 </div>
-                                <div className="flex items-baseline justify-between pt-1 border-t border-white/10">
-                                    <span className="text-slate-400 text-xs font-bold uppercase tracking-wide">Est. total</span>
-                                    <span className="text-2xl font-black tabular-nums text-white">
-                                        {totals.total > 0 ? `₹${totals.total.toLocaleString('en-IN')}` : '—'}
+                                <div className="flex items-baseline justify-between pt-3 border-t border-slate-200">
+                                    <span className="text-slate-600 text-xs font-bold uppercase tracking-wide">Est. total</span>
+                                    <span className="text-2xl font-black tabular-nums text-slate-900">
+                                        {totals.total > 0
+                                            ? `₹${totals.total.toLocaleString('en-IN')}`
+                                            : lowestWorkshopEstimate != null
+                                              ? `From ₹${lowestWorkshopEstimate.toLocaleString('en-IN')}`
+                                              : '—'}
                                     </span>
                                 </div>
                                 {totals.total <= 0 && (
-                                    <p className="text-[11px] text-slate-500 italic text-center -mt-1">Updates as you choose services</p>
+                                    <p className="text-xs text-slate-600 text-center -mt-1">
+                                        {lowestWorkshopEstimate != null
+                                            ? 'Final price locks in once you pick a workshop'
+                                            : 'Updates as you choose services'}
+                                    </p>
                                 )}
                             </div>
                             <button
                                 type="button"
-                                onClick={() => {
-                                    if (!canProceedToStep2) return;
-                                    setBookingFlowStep(2);
-                                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                                }}
-                                disabled={!canProceedToStep2}
-                                className="mt-5 w-full rounded-xl bg-white text-indigo-900 hover:bg-indigo-50 px-4 py-3 text-sm font-black transition-colors disabled:cursor-not-allowed disabled:bg-white disabled:text-slate-400 min-h-[44px]"
+                                onClick={handleStep1PrimaryAction}
+                                className={`mt-5 w-full rounded-xl px-4 py-3 text-sm font-black transition-colors min-h-[44px] ${
+                                    canProceedToStep2
+                                        ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:from-indigo-700 hover:to-purple-700 shadow-sm'
+                                        : 'bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100'
+                                }`}
                             >
-                                Continue →
+                                {step1CtaLabel}
                             </button>
-                            {!canProceedToStep2 && (
-                                <p className="mt-2 text-[11px] text-amber-300/90 text-center">
-                                    {step1Blockers[0]}
-                                </p>
-                            )}
                             {canProceedToStep2 && !extrasPanelOpen && showServicePackageBuilder && (
-                                <p className="mt-2 text-[10px] text-slate-400 text-center">
+                                <p className="mt-2 text-xs text-slate-600 text-center">
                                     Add-ons are optional — continue when ready
                                 </p>
                             )}
@@ -3278,6 +3294,45 @@ const ServiceCart: React.FC<Props> = ({
                         )}
                     </aside>
                 </div>
+                {bookingFlowStep === 1 && (
+                <div
+                    className="lg:hidden fixed left-0 right-0 z-50 border-t border-slate-200/90 bg-white/95 backdrop-blur-md shadow-[0_-8px_32px_rgba(0,0,0,0.08)]"
+                    style={{
+                        bottom: checkoutBarBottom,
+                        paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom, 0px))',
+                    }}
+                    role="region"
+                    aria-label="Booking progress and total"
+                >
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-3 py-2.5">
+                        <div className="min-w-0 flex-1">
+                            <div className="text-xs font-medium text-slate-600 truncate">
+                                {bookingSummaryGroups.length === 0
+                                    ? 'No services selected'
+                                    : `${bookingSummaryGroups.length} ${bookingSummaryGroups.length === 1 ? 'service' : 'services'}${selectedProviderPrimary ? ` · ${selectedProviderPrimary.name}` : ''}`}
+                            </div>
+                            <div className="text-base font-black tabular-nums text-slate-900 leading-tight">
+                                {totals.total > 0
+                                    ? `₹${totals.total.toLocaleString('en-IN')}`
+                                    : lowestWorkshopEstimate != null
+                                      ? `From ₹${lowestWorkshopEstimate.toLocaleString('en-IN')}`
+                                      : '—'}
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={handleStep1PrimaryAction}
+                            className={`shrink-0 rounded-xl px-4 py-2.5 text-sm font-bold min-h-[44px] transition-colors ${
+                                canProceedToStep2
+                                    ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-sm hover:from-indigo-700 hover:to-purple-700'
+                                    : 'bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100'
+                            }`}
+                        >
+                            {step1CtaLabel}
+                        </button>
+                    </div>
+                </div>
+                )}
                 {bookingFlowStep === 2 && (
                 <div
                     className="lg:hidden fixed left-0 right-0 z-50 border-t border-slate-200/90 bg-white/95 backdrop-blur-md shadow-[0_-8px_32px_rgba(0,0,0,0.08)]"
@@ -3290,14 +3345,14 @@ const ServiceCart: React.FC<Props> = ({
                 >
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-2 sm:gap-3 py-2.5">
                         <div className="min-w-0 flex-1">
-                            <div className="text-[10px] uppercase tracking-wide text-slate-500">Total</div>
+                            <div className="text-xs font-medium uppercase tracking-wide text-slate-600">Total</div>
                             <div className="text-base font-bold tabular-nums text-slate-900 leading-tight">
                                 {totals.complete ? `₹${totals.total.toLocaleString('en-IN')}` : 'Pending quote'}
                             </div>
                         </div>
                         <a
                             href="#service-booking-payment-summary"
-                            className="shrink-0 text-xs font-semibold text-indigo-600 py-1"
+                            className="shrink-0 text-xs font-semibold text-indigo-700 py-2 px-1"
                         >
                             Breakdown
                         </a>
@@ -3305,7 +3360,7 @@ const ServiceCart: React.FC<Props> = ({
                             type="button"
                             onClick={handleSubmit}
                             disabled={checkoutReadiness.length > 0}
-                            className="shrink-0 min-w-[7.5rem] rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-indigo-700 hover:to-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="shrink-0 min-w-[7.5rem] min-h-[44px] rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-indigo-700 hover:to-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {isLoggedIn ? 'Place order' : 'Sign in'}
                         </button>

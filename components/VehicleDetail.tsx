@@ -11,6 +11,7 @@ import VerificationBadge from './VerificationBadge';
 import { useApp } from './AppProvider';
 import { isCompareDisabledForVehicle } from '../utils/compareList.js';
 import { scrollAppToTop } from '../utils/scrollAppToTop';
+import { calculateMonthlyEmi } from '../utils/numberUtils';
 import { getVehicleListingUrl } from '../utils/whatsappShare.js';
 import { ListingStockBadge } from './ListingStockBadge.js';
 import { ListingTrustStatusBar } from './ListingTrustStatusBar.js';
@@ -688,15 +689,8 @@ export const VehicleDetail: React.FC<VehicleDetailProps> = ({ vehicle, onBack: o
     }).format(value);
   };
 
-  // Calculate EMI for display
-  const baseEMI = useMemo(() => {
-    const loanAmount = Math.round(safeVehicle.price * 0.8);
-    const interestRate = 10.5;
-    const tenure = 60;
-    const monthlyRate = interestRate / 12 / 100;
-    if (monthlyRate === 0) return loanAmount / tenure;
-    return Math.round((loanAmount * monthlyRate * Math.pow(1 + monthlyRate, tenure)) / (Math.pow(1 + monthlyRate, tenure) - 1));
-  }, [safeVehicle.price]);
+  // Calculate EMI for display using shared marketplace formula
+  const baseEMI = useMemo(() => calculateMonthlyEmi(safeVehicle.price), [safeVehicle.price]);
 
   return (
     <>
@@ -1503,9 +1497,9 @@ export const VehicleDetail: React.FC<VehicleDetailProps> = ({ vehicle, onBack: o
                             onClick={openChecklistTab}
                             className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold text-gray-800 hover:bg-gray-50 transition-colors"
                           >
-                            <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-[#E53935] text-[11px] font-bold text-white" aria-hidden>
-                              A
-                            </span>
+                            <svg className="h-4 w-4 text-reride-orange shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                            </svg>
                             {t('vehicle.detail.checklist', 'Checklist')}
                           </button>
 
@@ -1632,7 +1626,7 @@ export const VehicleDetail: React.FC<VehicleDetailProps> = ({ vehicle, onBack: o
                             </p>
                           ) : null}
 
-                          <ListingTrustStatusBar vehicle={safeVehicle} />
+                          <ListingTrustStatusBar vehicle={safeVehicle} metOnly />
                         </div>
                       </div>
                   </div>

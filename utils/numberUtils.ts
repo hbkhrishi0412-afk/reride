@@ -51,3 +51,18 @@ export function phoneDisplayCompact(raw: string | undefined | null): string {
   }
   return raw.trim();
 }
+
+/**
+ * Shared monthly EMI calculation used across Homepage, VehicleCard, and VehicleDetail.
+ * Standard assumption: 20% down payment (80% LTV), 10.5% APR, 60-month tenure.
+ */
+export function calculateMonthlyEmi(price: number, interestRatePct = 10.5, tenureMonths = 60, ltv = 0.8): number {
+  if (!Number.isFinite(price) || price <= 0) return 0;
+  const loanAmount = Math.round(price * ltv);
+  const monthlyRate = interestRatePct / 12 / 100;
+  if (monthlyRate === 0) return Math.round(loanAmount / tenureMonths);
+  return Math.round(
+    (loanAmount * monthlyRate * Math.pow(1 + monthlyRate, tenureMonths)) /
+      (Math.pow(1 + monthlyRate, tenureMonths) - 1),
+  );
+}

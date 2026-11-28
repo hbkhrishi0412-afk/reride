@@ -168,9 +168,14 @@ class DataService {
           credentials: credentialsMode
         };
 
-        // Check cache for GET requests (never cache per-user authenticated inventory)
+        // Check cache for GET requests (never cache per-user authenticated inventory or admin /users)
         const isUserScopedGet =
-          endpoint.includes('action=seller-mine') || endpoint.includes('action=admin-all');
+          endpoint.includes('action=seller-mine') ||
+          endpoint.includes('action=admin-all') ||
+          endpoint === '/users' ||
+          (endpoint.startsWith('/users?') &&
+            !endpoint.includes('role=seller') &&
+            !endpoint.includes('role=service_provider'));
         const authFingerprint = isUserScopedGet
           ? (this.getAuthHeaders().Authorization || 'anon')
           : '';
@@ -222,11 +227,9 @@ class DataService {
             const controller = new AbortController();
             timeoutId = setTimeout(() => controller.abort(), fetchTimeoutMs);
 
-            // Reduce noise: only emit detailed URL diagnostics for vehicles listing.
-            const shouldDebugVehicles = endpoint.includes('/vehicles');
-            if (shouldDebugVehicles) {
-              // eslint-disable-next-line no-console
-              console.info('VEHICLES_API_URLS', { primaryUrl, fallbackUrl });
+            // Only log vehicle API URL diagnostics in development
+            if (this.isDevelopment && endpoint.includes('/vehicles')) {
+              logInfo('VEHICLES_API_URLS', { primaryUrl, fallbackUrl });
             }
 
             const resp = await fetch(primaryUrl, {
@@ -1023,7 +1026,7 @@ class DataService {
     const nativeVehiclesPageLimit = 30;
     const maxNativeVehiclesCacheChars = 2_000_000; // ~2MB; generous limit so full dataset fits in cache
 
-    const cacheKey = 'reRideVehicles_prod';
+    const cacheKey = includeAllStatuses ? 'reRideVehicles_admin_prod' : 'reRideVehicles_prod';
     if (isNativeWebView) {
       try {
         const raw = localStorage.getItem(cacheKey);

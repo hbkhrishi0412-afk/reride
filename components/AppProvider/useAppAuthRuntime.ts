@@ -80,6 +80,30 @@ export function useAppAuthRuntime({
   const logoutInProgressRef = useRef(false);
   /** Stays true after explicit logout until the next login/register — prevents silent re-auth */
   const sessionRestoreBlockedRef = useRef(false);
+  const EXPLICIT_LOGOUT_KEY = 'reride_explicit_logout';
+  const isExplicitlyLoggedOut = (): boolean => {
+    try {
+      return (
+        localStorage.getItem(EXPLICIT_LOGOUT_KEY) === '1' ||
+        sessionStorage.getItem(EXPLICIT_LOGOUT_KEY) === '1'
+      );
+    } catch {
+      return false;
+    }
+  };
+  const setExplicitLogoutFlag = (value: boolean) => {
+    try {
+      if (value) {
+        localStorage.setItem(EXPLICIT_LOGOUT_KEY, '1');
+        sessionStorage.setItem(EXPLICIT_LOGOUT_KEY, '1');
+      } else {
+        localStorage.removeItem(EXPLICIT_LOGOUT_KEY);
+        sessionStorage.removeItem(EXPLICIT_LOGOUT_KEY);
+      }
+    } catch {
+      /* ignore */
+    }
+  };
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const currentUserRef = useRef<User | null>(null);
   currentUserRef.current = currentUser;
@@ -97,6 +121,11 @@ export function useAppAuthRuntime({
         /* non-fatal — proceed with whatever localStorage has */
       }
       if (cancelled) return;
+      if (isExplicitlyLoggedOut()) {
+        clearPersistedUserSession();
+        clearSupabaseAuthStorage();
+        return;
+      }
       if (!localStorage.getItem('reRideCurrentUser')) return;
 
       const authenticated = await isPersistedSessionAuthenticated();
@@ -135,6 +164,11 @@ export function useAppAuthRuntime({
   const handleLogout = useCallback(async () => {
     logoutInProgressRef.current = true;
     sessionRestoreBlockedRef.current = true;
+    setExplicitLogoutFlag(true);
+    // Wipe client session synchronously before awaits so rapid full-page navigation cannot restore it.
+    setCurrentUser(null);
+    clearPersistedUserSession();
+    clearSupabaseAuthStorage();
     try {
       // Local sign-out only: default global signOut() revokes on Supabase (logout?scope=global)
       // and returns 403 when the access token is already expired, which blocks logout.
@@ -339,6 +373,7 @@ export function useAppAuthRuntime({
         return;
       }
       sessionRestoreBlockedRef.current = false;
+      setExplicitLogoutFlag(false);
       // CRITICAL: Validate user object before setting
       if (!user || !user.email || !user.role) {
         logError('❌ Invalid user object in handleLogin:', {
@@ -741,7 +776,7 @@ export function useAppAuthRuntime({
 
     const restoreFromSupabaseSession = async (session: Session | null) => {
       if (cancelled || currentUserRef.current) return;
-      if (logoutInProgressRef.current || sessionRestoreBlockedRef.current) return;
+      if (logoutInProgressRef.current || sessionRestoreBlockedRef.current || isExplicitlyLoggedOut()) return;
       if (!session?.user?.email) return;
 
       const uid = session.user.id;
@@ -848,6 +883,7 @@ export function useAppAuthRuntime({
   const handleRegister = useCallback(
     (user: User) => {
       sessionRestoreBlockedRef.current = false;
+      setExplicitLogoutFlag(false);
       // CRITICAL: Validate user object before setting
       if (!user || !user.email || !user.role) {
         logError('❌ Invalid user object in handleRegister:', {

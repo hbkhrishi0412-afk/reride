@@ -485,7 +485,8 @@ html {
 
 .home-section-heading {
   position: relative;
-  display: inline-block;
+  display: block;
+  width: fit-content;
 }
 .home-section-heading::after {
   content: '';
