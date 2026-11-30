@@ -4,6 +4,9 @@
  */
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { supportEmail } from '../../constants/legalContact.js';
+import { resolveRateLimit } from '../../lib/rate-limit-resolver.js';
+import { getSecurityConfig } from '../../utils/security-config.js';
+import { getTrustedClientIP } from '../../utils/trusted-client-ip.js';
 
 const NOMINATIM_HEADERS = {
   'User-Agent': 'ReRide-App/1.0 (https://www.reride.co.in)',
@@ -125,6 +128,13 @@ async function handleForwardSearch(req: VercelRequest, res: VercelResponse) {
 export async function handleGeocode(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'GET') {
     return res.status(405).json({ success: false, reason: 'Method not allowed' });
+  }
+
+  const limits = getSecurityConfig().ENDPOINT_RATE_LIMITS.GEOCODE;
+  const rate = await resolveRateLimit('geocode', getTrustedClientIP(req), limits);
+  if (!rate.allowed) {
+    res.setHeader('Retry-After', String(Math.max(1, Math.ceil(limits.WINDOW_MS / 1000))));
+    return res.status(429).json({ success: false, reason: 'Too many location requests. Please wait a moment.' });
   }
 
   const pathname = (req.url ?? '').split('?')[0];

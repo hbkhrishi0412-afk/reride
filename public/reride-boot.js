@@ -160,11 +160,6 @@
       dns1.href = 'https://nominatim.openstreetmap.org';
       document.head.appendChild(dns1);
 
-      var dns2 = document.createElement('link');
-      dns2.rel = 'dns-prefetch';
-      dns2.href = 'https://i.pravatar.cc';
-      document.head.appendChild(dns2);
-
       var font = document.createElement('link');
       font.rel = 'preload';
       font.as = 'style';

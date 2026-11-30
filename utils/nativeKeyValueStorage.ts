@@ -37,38 +37,43 @@ function withNativeKvLock<T>(label: string, op: () => Promise<T>): Promise<T> {
   return chained;
 }
 
-async function trySecure() {
+async function trySecure(): Promise<{
+  plugin: typeof import('@aparajita/capacitor-secure-storage').SecureStorage;
+} | null> {
   if (secureUnavailable) return null;
   try {
     const { SecureStorage } = await import('@aparajita/capacitor-secure-storage');
-    return SecureStorage;
+    // Wrap in a plain object so `async` return never probes `.then` on Capacitor's Proxy.
+    return { plugin: SecureStorage };
   } catch {
     secureUnavailable = true;
     return null;
   }
 }
 
-async function preferences() {
+async function preferences(): Promise<{
+  plugin: typeof import('@capacitor/preferences').Preferences;
+}> {
   const { Preferences } = await import('@capacitor/preferences');
-  return Preferences;
+  return { plugin: Preferences };
 }
 
 export type KvBackend = 'secure' | 'preferences' | 'none';
 
 export async function nativeKvGet(key: string): Promise<string | null> {
   return withNativeKvLock(`get:${key}`, async () => {
-    const S = await trySecure();
-    if (S) {
+    const secure = await trySecure();
+    if (secure) {
       try {
-        return await S.getItem(key);
+        return await secure.plugin.getItem(key);
       } catch {
         // Native Keychain not implemented (e.g. iOS SPM build) — switch to Preferences for the session.
         secureUnavailable = true;
       }
     }
     try {
-      const P = await preferences();
-      const res = await P.get({ key });
+      const prefs = await preferences();
+      const res = await prefs.plugin.get({ key });
       return res.value ?? null;
     } catch {
       return null;
@@ -78,18 +83,18 @@ export async function nativeKvGet(key: string): Promise<string | null> {
 
 export async function nativeKvSet(key: string, value: string): Promise<KvBackend> {
   return withNativeKvLock(`set:${key}`, async () => {
-    const S = await trySecure();
-    if (S) {
+    const secure = await trySecure();
+    if (secure) {
       try {
-        await S.setItem(key, value);
+        await secure.plugin.setItem(key, value);
         return 'secure';
       } catch {
         secureUnavailable = true;
       }
     }
     try {
-      const P = await preferences();
-      await P.set({ key, value });
+      const prefs = await preferences();
+      await prefs.plugin.set({ key, value });
       return 'preferences';
     } catch {
       return 'none';
@@ -99,18 +104,18 @@ export async function nativeKvSet(key: string, value: string): Promise<KvBackend
 
 export async function nativeKvRemove(key: string): Promise<void> {
   await withNativeKvLock(`remove:${key}`, async () => {
-    const S = await trySecure();
-    if (S) {
+    const secure = await trySecure();
+    if (secure) {
       try {
-        await S.removeItem(key);
+        await secure.plugin.removeItem(key);
       } catch {
         secureUnavailable = true;
       }
     }
     // Always clear the Preferences fallback copy too, so a key can never linger in either store.
     try {
-      const P = await preferences();
-      await P.remove({ key });
+      const prefs = await preferences();
+      await prefs.plugin.remove({ key });
     } catch {
       /* ignore */
     }

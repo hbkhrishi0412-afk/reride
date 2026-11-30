@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { TFunction } from 'i18next';
+import { pushHardwareBackHandler } from '../utils/hardwareBackRegistry';
 
 export interface MobileSortSheetProps {
   isOpen: boolean;
@@ -35,6 +36,14 @@ export const MobileSortSheet: React.FC<MobileSortSheetProps> = ({
       body.style.overflow = prev;
     };
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    return pushHardwareBackHandler(() => {
+      onClose();
+      return true;
+    });
+  }, [isOpen, onClose]);
 
   if (!isOpen || !portalTarget) return null;
 

@@ -25,7 +25,7 @@ describe('resolveTestDriveStatus', () => {
   });
 
   it('stays pending while the deal has not reached the test drive', () => {
-    expect(resolveTestDriveStatus(request, [request], lead('inspection_completed'))).toBe('pending');
+    expect(resolveTestDriveStatus(request, [request], lead('offer_accepted'))).toBe('pending');
   });
 });
 

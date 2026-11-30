@@ -1,10 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { User } from '../types.js';
 import { View as ViewEnum } from '../types.js';
 import { FOOTER_HELP_AND_LEGAL_ITEMS } from '../constants/helpLegalNav.js';
 import { homeViewForActor, isServiceProviderActor } from '../utils/serviceProviderAccess.js';
 import { mobileSellDestination } from '../utils/mobileSellNav';
+import { pushHardwareBackHandler } from '../utils/hardwareBackRegistry';
 
 interface MobileHeaderProps {
   onNavigate: (view: ViewEnum) => void;
@@ -74,6 +75,14 @@ const MobileHeader: React.FC<MobileHeaderProps> = ({
       setInternalShowMenu(false);
     }
   };
+  useEffect(() => {
+    if (!showMenu) return;
+    return pushHardwareBackHandler(() => {
+      if (onToggleMenu) onToggleMenu();
+      else setInternalShowMenu(false);
+      return true;
+    });
+  }, [showMenu, onToggleMenu]);
   const toggleMenu = () => {
     if (onToggleMenu) onToggleMenu();
     else setInternalShowMenu((prev) => !prev);

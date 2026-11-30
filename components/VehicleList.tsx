@@ -31,6 +31,7 @@ import { useApp } from './AppProvider';
 import { compareVehiclesForListingSort } from '../utils/vehicleListSort.js';
 import type { TrustFilterValue } from '../utils/listingTrust.js';
 import { vehicleMatchesTrustFilter } from '../utils/listingTrust.js';
+import { trackEvent, trackSearch } from '../utils/analytics.js';
 // Lazy load location data when needed
 
 interface VehicleListProps {
@@ -1459,6 +1460,27 @@ const VehicleList: React.FC<VehicleListProps> = React.memo(({
 
     return [...filtered].sort((a, b) => compareVehiclesForListingSort(a, b, sortOrder));
   }, [vehicles, categoryFilter, makeFilter, modelFilter, priceRange, selectedPriceBuckets, mileageRange, fuelTypeFilter, transmissionFilter, ownershipFilter, trustFilter, yearFilter, yearBounds, sortOrder, isWishlistMode, wishlist, stateFilter, isStateFilterUserSet, selectedCity, searchQuery]);
+
+  const searchTrackingInitializedRef = useRef(false);
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (!searchTrackingInitializedRef.current) {
+      searchTrackingInitializedRef.current = true;
+      if (!trimmed && categoryFilter === 'ALL' && !selectedCity) return;
+    }
+    const timer = setTimeout(() => {
+      if (trimmed) {
+        trackSearch(trimmed);
+      }
+      trackEvent('search_executed', {
+        query_len: trimmed.length,
+        category: String(categoryFilter),
+        city: String(selectedCity || ''),
+        result_count: processedVehicles.length,
+      });
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [searchQuery, categoryFilter, selectedCity, processedVehicles.length]);
   
   const committedFilterCategoryMap = useMemo(
     () =>

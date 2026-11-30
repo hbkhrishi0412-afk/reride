@@ -33,7 +33,6 @@ import { View } from '../types';
 import { getDealLead } from '../services/dealService';
 import DealStageChip from './DealStageChip';
 import { maskVehicleIdentifier } from '../utils/vehiclePrivacy';
-import VehicleJsonLd from './VehicleJsonLd';
 import { hasSellerDisclosureReport } from '../utils/listingTrust.js';
 import { getPublishedVehicleDetail } from '../services/dataService.js';
 import { findVehicleByIdentity, getCanonicalPrimaryKey, vehicleIdsEqual } from '../utils/vehicleIdentity.js';
@@ -694,7 +693,6 @@ export const VehicleDetail: React.FC<VehicleDetailProps> = ({ vehicle, onBack: o
 
   return (
     <>
-      <VehicleJsonLd vehicle={safeVehicle} />
       <div className="bg-[#F7F8FA] dark:bg-[#F7F8FA] animate-fade-in vehicle-detail-page">
           <div className="mx-auto w-full max-w-[1600px] py-3 sm:py-4 lg:py-5 px-3 sm:px-5 lg:px-6 xl:px-8">
               <button type="button" onClick={onBackToHome} className="mb-3 text-sm text-gray-600 hover:text-gray-900 font-medium transition-colors flex items-center gap-2">
@@ -708,8 +706,11 @@ export const VehicleDetail: React.FC<VehicleDetailProps> = ({ vehicle, onBack: o
                   {/* Left Column: Media and Details */}
                   <div className="min-w-0 space-y-3">
                     {safeVehicle.videoUrl && (
-                      <div className="flex space-x-2 border-b-2 border-gray-200">
+                      <div role="tablist" aria-label={t('vehicle.detail.mediaTabs', { defaultValue: 'Vehicle media' })} className="flex space-x-2 border-b-2 border-gray-200">
                         <button
+                          type="button"
+                          role="tab"
+                          aria-selected={activeMediaTab === 'images'}
                           onClick={() => setActiveMediaTab('images')}
                           className={`py-2 px-4 font-semibold transition-colors ${
                             activeMediaTab === 'images'
@@ -720,6 +721,9 @@ export const VehicleDetail: React.FC<VehicleDetailProps> = ({ vehicle, onBack: o
                           {t('vehicle.detail.media.images')}
                         </button>
                         <button
+                          type="button"
+                          role="tab"
+                          aria-selected={activeMediaTab === 'video'}
                           onClick={() => setActiveMediaTab('video')}
                           className={`py-2 px-4 font-semibold transition-colors ${
                             activeMediaTab === 'video'
@@ -865,8 +869,17 @@ export const VehicleDetail: React.FC<VehicleDetailProps> = ({ vehicle, onBack: o
                     {/* Tab Navigation - Reride Style */}
                     <div className="mt-4 lg:mt-5 border border-gray-200 rounded-lg overflow-hidden bg-white shadow-sm" ref={detailTabsRef}>
                       <div className="bg-white border-b border-gray-200 overflow-x-auto">
-                        <div className="flex space-x-0.5 min-w-max sm:min-w-0">
+                        <div
+                          role="tablist"
+                          aria-label={t('vehicle.detail.tabsAria', { defaultValue: 'Vehicle specifications and inspection' })}
+                          className="flex space-x-0.5 min-w-max sm:min-w-0"
+                        >
                           <button
+                            type="button"
+                            role="tab"
+                            id="vehicle-tab-overview"
+                            aria-selected={activeTab === 'overview'}
+                            aria-controls="vehicle-detail-tabpanel"
                             onClick={() => setActiveTab('overview')}
                             className={`px-3 sm:px-4 py-2.5 font-bold text-xs sm:text-sm uppercase transition-colors relative ${
                               activeTab === 'overview'
@@ -881,6 +894,11 @@ export const VehicleDetail: React.FC<VehicleDetailProps> = ({ vehicle, onBack: o
                           </button>
                           {hasSellerDisclosureReport(safeVehicle) && (
                             <button
+                              type="button"
+                              role="tab"
+                              id="vehicle-tab-disclosure"
+                              aria-selected={activeTab === 'disclosure'}
+                              aria-controls="vehicle-detail-tabpanel"
                               onClick={() => setActiveTab('disclosure')}
                               className={`px-3 sm:px-4 py-2.5 font-bold text-xs sm:text-sm uppercase transition-colors relative ${
                                 activeTab === 'disclosure'
@@ -896,6 +914,11 @@ export const VehicleDetail: React.FC<VehicleDetailProps> = ({ vehicle, onBack: o
                           )}
                           {safeVehicle.certifiedInspection && (
                             <button
+                              type="button"
+                              role="tab"
+                              id="vehicle-tab-report"
+                              aria-selected={activeTab === 'report'}
+                              aria-controls="vehicle-detail-tabpanel"
                               onClick={() => setActiveTab('report')}
                               className={`px-3 sm:px-4 py-2.5 font-bold text-xs sm:text-sm uppercase transition-colors relative ${
                                 activeTab === 'report'
@@ -910,6 +933,11 @@ export const VehicleDetail: React.FC<VehicleDetailProps> = ({ vehicle, onBack: o
                             </button>
                           )}
                           <button
+                            type="button"
+                            role="tab"
+                            id="vehicle-tab-vahan"
+                            aria-selected={activeTab === 'vahan'}
+                            aria-controls="vehicle-detail-tabpanel"
                             onClick={() => setActiveTab('vahan')}
                             className={`px-3 sm:px-4 py-2.5 font-bold text-xs sm:text-sm uppercase transition-colors relative ${
                               activeTab === 'vahan'
@@ -924,6 +952,11 @@ export const VehicleDetail: React.FC<VehicleDetailProps> = ({ vehicle, onBack: o
                           </button>
                           {PRICE_ANALYSIS_ENABLED && (
                           <button
+                            type="button"
+                            role="tab"
+                            id="vehicle-tab-price"
+                            aria-selected={activeTab === 'price'}
+                            aria-controls="vehicle-detail-tabpanel"
                             onClick={() => setActiveTab('price')}
                             className={`px-3 sm:px-4 py-2.5 font-bold text-xs sm:text-sm uppercase transition-colors relative ${
                               activeTab === 'price'
@@ -941,7 +974,12 @@ export const VehicleDetail: React.FC<VehicleDetailProps> = ({ vehicle, onBack: o
                       </div>
 
                       {/* Tab Content */}
-                      <div className="bg-white">
+                      <div
+                        id="vehicle-detail-tabpanel"
+                        role="tabpanel"
+                        aria-labelledby={`vehicle-tab-${activeTab}`}
+                        className="bg-white"
+                      >
                         {activeTab === 'overview' && (
                           <div className="p-4 sm:p-5">
                             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5">

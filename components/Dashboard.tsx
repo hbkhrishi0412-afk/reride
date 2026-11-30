@@ -573,13 +573,25 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
         if (!v || typeof v.views !== 'number') return sum;
         return sum + v.views;
       }, 0);
-      
+
+      const viewsLast7Days = safeFilteredPublishedListings.reduce((sum, v) => {
+        if (!v || typeof v.viewsLast7Days !== 'number') return sum;
+        return sum + v.viewsLast7Days;
+      }, 0);
+
+      const viewsLast30Days = safeFilteredPublishedListings.reduce((sum, v) => {
+        if (!v || typeof v.viewsLast30Days !== 'number') return sum;
+        return sum + v.viewsLast30Days;
+      }, 0);
+
       const totalInquiries = countInquiriesForVehicles(
         safeFilteredPublishedListings,
         safeConversations,
         seller?.email,
         seller?.id,
       );
+      const inquiryConversionRate =
+        totalViews > 0 ? Math.round((totalInquiries / totalViews) * 1000) / 10 : 0;
       
       const chartLabels = safeFilteredPublishedListings.map(v => {
         if (!v) return '';
@@ -612,7 +624,15 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
           },
         ],
       };
-      return { totalSalesValue, totalViews, totalInquiries, chartData };
+      return {
+        totalSalesValue,
+        totalViews,
+        totalInquiries,
+        viewsLast7Days,
+        viewsLast30Days,
+        inquiryConversionRate,
+        chartData,
+      };
     } catch (error) {
       // Return safe defaults if computation fails
       if (process.env.NODE_ENV === 'development') {
@@ -622,6 +642,9 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
         totalSalesValue: 0,
         totalViews: 0,
         totalInquiries: 0,
+        viewsLast7Days: 0,
+        viewsLast30Days: 0,
+        inquiryConversionRate: 0,
         chartData: {
           labels: [],
           datasets: [

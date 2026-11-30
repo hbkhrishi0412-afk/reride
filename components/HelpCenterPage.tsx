@@ -64,10 +64,11 @@ const HelpCenterPage: React.FC<HelpCenterPageProps> = ({ faqItems, onNavigate })
 
       <input
         type="search"
+        aria-label={t('help.searchPlaceholder', { defaultValue: 'Search help articles…' })}
         placeholder={t('help.searchPlaceholder', { defaultValue: 'Search help articles…' })}
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        className="w-full p-3 sm:p-4 border border-gray-300 rounded-xl focus:outline-none bg-white text-base sm:text-lg mb-4 min-h-[44px]"
+        className="w-full p-3 sm:p-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-base sm:text-lg mb-4 min-h-[44px]"
       />
 
       <div className="flex flex-wrap gap-2 mb-8">

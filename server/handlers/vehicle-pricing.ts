@@ -12,6 +12,9 @@ import {
 } from '../../utils/vehiclePricing.js';
 import { fetchIndianBlueBookValuation } from '../../lib/indianBlueBook.js';
 import { fetchSurepassVehicleValuation } from '../../lib/surepassVehiclePricing.js';
+import { resolveRateLimit } from '../../lib/rate-limit-resolver.js';
+import { getSecurityConfig } from '../../utils/security-config.js';
+import { getTrustedClientIP } from '../../utils/trusted-client-ip.js';
 import {
   USE_SUPABASE,
   supabaseVehicleService,
@@ -179,6 +182,16 @@ export async function handleVehiclePricing(
   const cached = cache.get(key);
   if (cached && cached.expiresAt > Date.now()) {
     return res.status(200).json({ ...cached.payload, cached: true });
+  }
+
+  const limits = getSecurityConfig().ENDPOINT_RATE_LIMITS.VEHICLE_PRICING;
+  const rate = await resolveRateLimit('vehicle-pricing', getTrustedClientIP(req), limits);
+  if (!rate.allowed) {
+    res.setHeader('Retry-After', String(Math.max(1, Math.ceil(limits.WINDOW_MS / 1000))));
+    return res.status(429).json({
+      success: false,
+      reason: 'Too many valuation requests. Please try again later.',
+    });
   }
 
   try {

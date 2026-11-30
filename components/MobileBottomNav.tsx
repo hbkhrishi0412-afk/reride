@@ -92,7 +92,7 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = React.memo(({
         </svg>
         )
       ),
-      badge: isCustomer ? undefined : inboxCount
+      badge: inboxCount
     },
     {
       id: 'menu',
@@ -201,7 +201,7 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = React.memo(({
                 type="button"
                 aria-label={tabLabel}
                 aria-current={isActive ? 'page' : undefined}
-                className="flex min-h-[48px] min-w-0 h-full flex-col items-center justify-center gap-0.5 relative group outline-none focus:outline-none focus-visible:outline-none touch-manipulation"
+                className="flex min-h-[48px] min-w-0 h-full flex-col items-center justify-center gap-0.5 relative group rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-inset touch-manipulation"
                 style={{ 
                   transition: 'color 0.25s ease, transform 0.2s ease',
                   WebkitTapHighlightColor: 'transparent'

@@ -6,7 +6,6 @@ Allow: /
 
 # Sitemap location
 Sitemap: https://www.reride.co.in/sitemap.xml
-Sitemap: https://reride.co.in/sitemap.xml
 
 # Disallow admin and API from crawling (optional - keep API private)
 Disallow: /api/
@@ -25,6 +24,8 @@ Allow: /car-services
 Allow: /compare
 Allow: /pricing
 Allow: /support
+Allow: /help
+Allow: /safety-center
 Allow: /faq
 Allow: /privacy-policy
 Allow: /terms-of-service

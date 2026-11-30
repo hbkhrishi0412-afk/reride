@@ -13,6 +13,7 @@ import {
   openRazorpayDealAssistanceCheckout,
   isRazorpayConfiguredInClient,
 } from '../services/razorpayPlanPayment.js';
+import { trackEvent } from '../utils/analytics.js';
 
 interface DealTimelinePanelProps {
   lead: DealLead;
@@ -106,6 +107,7 @@ export const DealTimelinePanel: React.FC<DealTimelinePanelProps> = ({
       try {
         const updated = await advanceDealStage(lead.id, stage, payload, label);
         onLeadUpdated(updated);
+        trackEvent('deal_stage_updated', { stage, role: currentUserRole });
         if (stage !== 'offer_made') {
           const latest = updated.timeline?.[updated.timeline.length - 1]?.label;
           void onSendPipelineMessage?.(`Deal update: ${latest || label || stage.replace(/_/g, ' ')}`);
@@ -118,7 +120,7 @@ export const DealTimelinePanel: React.FC<DealTimelinePanelProps> = ({
         setLoading(false);
       }
     },
-    [lead.id, onLeadUpdated, onNotify, onSendPipelineMessage],
+    [lead.id, onLeadUpdated, onNotify, onSendPipelineMessage, currentUserRole],
   );
 
   const handleAcceptChat = async () => {
@@ -126,6 +128,7 @@ export const DealTimelinePanel: React.FC<DealTimelinePanelProps> = ({
     try {
       const updated = await acceptDealChat(lead.id, conversationId);
       onLeadUpdated(updated);
+      trackEvent('deal_stage_updated', { stage: 'chat_accepted', role: currentUserRole });
       void onSendPipelineMessage?.('Deal update: Seller accepted the chat. You can message now.');
     } catch (err) {
       notifyUser(onNotify, err instanceof Error ? err.message : 'Failed to accept chat');
@@ -143,6 +146,7 @@ export const DealTimelinePanel: React.FC<DealTimelinePanelProps> = ({
         response === 'countered' ? Number(counterAmount) : undefined,
       );
       onLeadUpdated(updated);
+      trackEvent('deal_stage_updated', { stage: `offer_${response}`, role: currentUserRole });
       if (response === 'countered' && counterAmount) {
         onSendPipelineMessage?.('Counter offer sent via Deal Room.', 'offer', {
           offerPrice: Number(counterAmount),

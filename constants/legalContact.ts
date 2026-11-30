@@ -14,3 +14,7 @@ export const grievanceEmail = (env.VITE_GRIEVANCE_EMAIL || 'grievance@reride.co.
 export const privacyEmail = (env.VITE_PRIVACY_EMAIL || 'privacy@reride.co.in').trim();
 
 export const supportEmail = (env.VITE_SUPPORT_EMAIL || 'support@reride.co.in').trim();
+
+/** Public UPI payee shown on the manual "Bank / UPI proof" tab. Empty = section hidden. */
+export const paymentUpiId = (env.VITE_PAYMENT_UPI_ID || '').trim();
+export const paymentUpiQrUrl = (env.VITE_PAYMENT_UPI_QR_URL || '').trim();

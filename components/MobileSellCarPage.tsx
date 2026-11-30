@@ -8,6 +8,9 @@ import { useCamera } from '../hooks/useMobileFeatures';
 import { fetchVehicleSpecs } from '../services/vehicleSpecsService';
 import { verifyVahanRegistration } from '../services/vehicleTrustService';
 import { getBrowserAccessTokenForApi } from '../utils/authStorage.js';
+import { readSellCarDraft, saveSellCarDraft, clearSellCarDraft } from '../utils/sellCarDraft';
+import { trackEvent } from '../utils/analytics.js';
+import { estimateSellCarFairRange } from '../utils/vehiclePricing';
 import AutoT from './AutoT';
 
 interface MobileSellCarPageProps {
@@ -387,9 +390,14 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
     });
   };
 
-  const [currentStep, setCurrentStep] = useState(0);
+  // Photos are not carried over the login redirect (data URLs would exceed sessionStorage quota).
+  const [draft] = useState(() =>
+    readSellCarDraft<{ currentStep: number; registrationNumber: string; customerContact: string; carDetails: Record<string, string> }>(),
+  );
+  useEffect(() => { clearSellCarDraft(); }, []);
+  const [currentStep, setCurrentStep] = useState(draft?.currentStep ?? 0);
   const [stepError, setStepError] = useState('');
-  const [registrationNumber, setRegistrationNumber] = useState('');
+  const [registrationNumber, setRegistrationNumber] = useState(draft?.registrationNumber ?? '');
   const [carDetails, setCarDetails] = useState({
     registration: '',
     make: '',
@@ -406,15 +414,27 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
     expectedPrice: '',
     // Vahan verification fields
     engineNumber: '',
-    chassisNumber: ''
+    chassisNumber: '',
+    ...draft?.carDetails,
   });
+  const fairPriceRange = useMemo(
+    () =>
+      estimateSellCarFairRange({
+        make: carDetails.make,
+        model: carDetails.model,
+        variant: carDetails.variant,
+        year: carDetails.year,
+        kilometers: carDetails.kilometers,
+      }),
+    [carDetails.make, carDetails.model, carDetails.variant, carDetails.year, carDetails.kilometers],
+  );
   
   const [carData, setCarData] = useState<ScrapedCarData | null>(null);
   const [availableModels, setAvailableModels] = useState<string[]>([]);
   const [availableVariants, setAvailableVariants] = useState<string[]>([]);
   const [isVerifying, setIsVerifying] = useState(false);
   const [registrationError, setRegistrationError] = useState('');
-  const [customerContact, setCustomerContact] = useState('');
+  const [customerContact, setCustomerContact] = useState(draft?.customerContact ?? '');
   const [contactError, setContactError] = useState('');
   const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -521,7 +541,15 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
   const handleNextStep = () => {
     setStepError('');
     prepareWizardStepChange();
-    setCurrentStep(prev => Math.min(prev + 1, totalSteps - 1));
+    setCurrentStep(prev => {
+      const next = Math.min(prev + 1, totalSteps - 1);
+      trackEvent('sell_flow_step', {
+        step: next,
+        shell: 'mobile',
+        auth: Boolean(getBrowserAccessTokenForApi()),
+      });
+      return next;
+    });
     resetSellCarScrollPositions();
   };
 
@@ -625,9 +653,15 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
     }
 
     if (!getBrowserAccessTokenForApi()) {
+      trackEvent('sell_flow_submitted', {
+        success: false,
+        auth_gated: true,
+        has_photos: vehicleImages.length > 0,
+      });
       const message = 'Please sign in to submit your car details.';
       setSubmitError(message);
       addToast?.(message, 'error');
+      saveSellCarDraft({ currentStep, registrationNumber, customerContact, carDetails });
       onNavigate(ViewEnum.CUSTOMER_LOGIN);
       return;
     }
@@ -681,15 +715,30 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
         ...(imagesForSubmit.length > 0 ? { vehicleImages: imagesForSubmit } : {}),
       });
       if (result.success) {
+        trackEvent('sell_flow_submitted', {
+          success: true,
+          auth_gated: false,
+          has_photos: imagesForSubmit.length > 0,
+        });
         prepareWizardStepChange();
         setCurrentStep(9);
         resetSellCarScrollPositions();
       } else {
+        trackEvent('sell_flow_submitted', {
+          success: false,
+          auth_gated: false,
+          has_photos: imagesForSubmit.length > 0,
+        });
         const message = result.error || result.message || 'Could not submit. Please try again.';
         setSubmitError(message);
         addToast?.(message, 'error');
       }
     } catch (err) {
+      trackEvent('sell_flow_submitted', {
+        success: false,
+        auth_gated: false,
+        has_photos: vehicleImages.length > 0,
+      });
       console.error(err);
       const message = err instanceof Error ? err.message : 'Could not submit. Please try again.';
       setSubmitError(message);
@@ -1058,6 +1107,29 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
                 className="w-full px-4 py-4 text-lg rounded-xl border-2 border-gray-200 focus:border-orange-500 focus:outline-none"
                 style={{ minHeight: '56px' }}
               />
+              {fairPriceRange ? (
+                <div
+                  className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-orange-200 bg-orange-50/70 px-3 py-2 text-xs text-slate-700"
+                  data-testid="sell-fair-price-guide"
+                >
+                  <span>
+                    Estimated market range:{' '}
+                    <strong className="text-slate-900">
+                      ₹{fairPriceRange.low.toLocaleString('en-IN')} – ₹{fairPriceRange.high.toLocaleString('en-IN')}
+                    </strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCarDetails(prev => ({ ...prev, expectedPrice: String(fairPriceRange.mid) }));
+                      setStepError('');
+                    }}
+                    className="shrink-0 rounded-lg bg-white px-2.5 py-1 font-semibold text-orange-700 border border-orange-200 hover:bg-orange-100"
+                  >
+                    Use ₹{fairPriceRange.mid.toLocaleString('en-IN')}
+                  </button>
+                </div>
+              ) : null}
             </div>
           </div>
         );

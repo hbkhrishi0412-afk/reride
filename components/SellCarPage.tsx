@@ -10,6 +10,9 @@ import { useAutoT } from '../hooks/useAutoT';
 import { useApp } from './AppProvider';
 import { verifyVahanRegistration } from '../services/vehicleTrustService';
 import { getBrowserAccessTokenForApi } from '../utils/authStorage.js';
+import { trackEvent } from '../utils/analytics.js';
+import { estimateSellCarFairRange } from '../utils/vehiclePricing';
+import { readSellCarDraft, saveSellCarDraft, clearSellCarDraft } from '../utils/sellCarDraft';
 
 interface SellCarPageProps {
   onNavigate: (view: ViewEnum) => void;
@@ -126,11 +129,26 @@ const POPULAR_METRO_LOCATIONS: readonly { label: string; state: string; district
 
 /* ---------------- Main component ---------------- */
 
+type SellCarDraft = {
+  currentStep: number;
+  sellerType: 'individual' | 'dealer';
+  registrationNumber: string;
+  customerContact: string;
+  carDetails: Record<string, string>;
+  selectedYear: string;
+  selectedOwnership: string;
+  selectedFuelType: string;
+  selectedKilometers: string;
+  selectedTransmission: string;
+};
+
 const SellCarPage: React.FC<SellCarPageProps> = ({ onNavigate }) => {
   const { addToast } = useApp();
-  const [currentStep, setCurrentStep] = useState(0);
-  const [sellerType, setSellerType] = useState<'individual' | 'dealer'>('individual');
-  const [registrationNumber, setRegistrationNumber] = useState('');
+  const [draft] = useState(() => readSellCarDraft<SellCarDraft>());
+  useEffect(() => { clearSellCarDraft(); }, []);
+  const [currentStep, setCurrentStep] = useState(draft?.currentStep ?? 0);
+  const [sellerType, setSellerType] = useState<'individual' | 'dealer'>(draft?.sellerType ?? 'individual');
+  const [registrationNumber, setRegistrationNumber] = useState(draft?.registrationNumber ?? '');
   const [carDetails, setCarDetails] = useState({
     registration: '',
     make: '',
@@ -144,7 +162,8 @@ const SellCarPage: React.FC<SellCarPageProps> = ({ onNavigate }) => {
     fuelType: '',
     transmission: '',
     condition: '',
-    expectedPrice: ''
+    expectedPrice: '',
+    ...draft?.carDetails,
   });
 
   const [carData, setCarData] = useState<ScrapedCarData | null>(null);
@@ -156,12 +175,12 @@ const SellCarPage: React.FC<SellCarPageProps> = ({ onNavigate }) => {
   const [inputFocused, setInputFocused] = useState(false);
   const [, /* hoveredBrand */ /* setHoveredBrand */] = useState<string | null>(null);
   const [registrationError, setRegistrationError] = useState('');
-  const [selectedYear, setSelectedYear] = useState('');
-  const [selectedOwnership, setSelectedOwnership] = useState('');
-  const [selectedFuelType, setSelectedFuelType] = useState('');
-  const [selectedKilometers, setSelectedKilometers] = useState('');
-  const [selectedTransmission, setSelectedTransmission] = useState('');
-  const [customerContact, setCustomerContact] = useState('');
+  const [selectedYear, setSelectedYear] = useState(draft?.selectedYear ?? '');
+  const [selectedOwnership, setSelectedOwnership] = useState(draft?.selectedOwnership ?? '');
+  const [selectedFuelType, setSelectedFuelType] = useState(draft?.selectedFuelType ?? '');
+  const [selectedKilometers, setSelectedKilometers] = useState(draft?.selectedKilometers ?? '');
+  const [selectedTransmission, setSelectedTransmission] = useState(draft?.selectedTransmission ?? '');
+  const [customerContact, setCustomerContact] = useState(draft?.customerContact ?? '');
   const [contactError, setContactError] = useState('');
   const [manualMake, setManualMake] = useState('');
   const [manualModel, setManualModel] = useState('');
@@ -380,7 +399,15 @@ const SellCarPage: React.FC<SellCarPageProps> = ({ onNavigate }) => {
   const handleNextStep = () => {
     setIsAnimating(true);
     setTimeout(() => {
-      setCurrentStep(prev => Math.min(prev + 1, totalSteps - 1));
+      setCurrentStep(prev => {
+        const next = Math.min(prev + 1, totalSteps - 1);
+        trackEvent('sell_flow_step', {
+          step: next,
+          shell: 'web',
+          auth: Boolean(getBrowserAccessTokenForApi()),
+        });
+        return next;
+      });
       setIsAnimating(false);
     }, 260);
   };
@@ -505,7 +532,9 @@ const SellCarPage: React.FC<SellCarPageProps> = ({ onNavigate }) => {
 
   const submitCarData = async () => {
     if (!getBrowserAccessTokenForApi()) {
+      trackEvent('sell_flow_submitted', { success: false, auth_gated: true, has_photos: false });
       addToast('Please sign in to submit your car details.', 'error');
+      saveSellCarDraft({ currentStep, sellerType, registrationNumber, customerContact, carDetails, selectedYear, selectedOwnership, selectedFuelType, selectedKilometers, selectedTransmission } satisfies SellCarDraft);
       onNavigate(ViewEnum.CUSTOMER_LOGIN);
       return;
     }
@@ -529,12 +558,15 @@ const SellCarPage: React.FC<SellCarPageProps> = ({ onNavigate }) => {
       setIsLoading(true);
       const result = await sellCarAPI.submitCarData(carSubmissionData);
       if (result.success) {
+        trackEvent('sell_flow_submitted', { success: true, auth_gated: false, has_photos: false });
         addToast('Car details submitted successfully! We will contact you soon.', 'success');
         onNavigate(ViewEnum.HOME);
       } else {
+        trackEvent('sell_flow_submitted', { success: false, auth_gated: false, has_photos: false });
         addToast(result.error || 'Failed to submit car details. Please check your connection and try again.', 'error');
       }
     } catch (error) {
+      trackEvent('sell_flow_submitted', { success: false, auth_gated: false, has_photos: false });
       console.error('Error submitting car data:', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       addToast(`Failed to submit car details: ${errorMessage}. Please check your connection and try again.`, 'error');
@@ -567,6 +599,18 @@ const SellCarPage: React.FC<SellCarPageProps> = ({ onNavigate }) => {
     if (selectedTransmission) chips.push({ label: 'Gearbox', value: selectedTransmission });
     return chips;
   }, [carDetails, selectedTransmission]);
+
+  const fairPriceRange = useMemo(
+    () =>
+      estimateSellCarFairRange({
+        make: carDetails.make,
+        model: carDetails.model,
+        variant: carDetails.variant,
+        year: carDetails.year,
+        kilometers: carDetails.kilometers,
+      }),
+    [carDetails.make, carDetails.model, carDetails.variant, carDetails.year, carDetails.kilometers],
+  );
 
   /* ---------------- Step renderers ---------------- */
 
@@ -1352,6 +1396,17 @@ const SellCarPage: React.FC<SellCarPageProps> = ({ onNavigate }) => {
                 <dd className={`font-semibold ${v ? 'text-gray-900' : 'text-gray-300'}`}>{v || '—'}</dd>
               </div>
             ))}
+            {fairPriceRange ? (
+              <div
+                className="flex items-center justify-between gap-2 pt-2 mt-2 border-t border-orange-200/70"
+                data-testid="sell-fair-price-guide"
+              >
+                <dt className="text-orange-700 font-medium">Estimated market range</dt>
+                <dd className="font-bold text-gray-900">
+                  ₹{fairPriceRange.low.toLocaleString('en-IN')} – ₹{fairPriceRange.high.toLocaleString('en-IN')}
+                </dd>
+              </div>
+            ) : null}
           </dl>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Z_INDEX } from '../utils/zIndex';
+import { pushHardwareBackHandler } from '../utils/hardwareBackRegistry';
 
 interface MobileFilterSheetProps {
   isOpen: boolean;
@@ -31,6 +32,14 @@ export const MobileFilterSheet: React.FC<MobileFilterSheetProps> = ({
     if (typeof document === 'undefined') return;
     setPortalTarget(document.body);
   }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    return pushHardwareBackHandler(() => {
+      onClose();
+      return true;
+    });
+  }, [isOpen, onClose]);
 
   // Prevent body scroll when sheet is open (single lock — avoid position:fixed jump)
   useEffect(() => {

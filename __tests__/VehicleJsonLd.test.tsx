@@ -1,7 +1,8 @@
 import React from 'react';
-import { render } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import { HelmetProvider } from 'react-helmet-async';
 import { VehicleJsonLd } from '../components/VehicleJsonLd';
+import SEO from '../components/SEO';
 import { VehicleCategory } from '../vehicle-category';
 
 const vehicle = {
@@ -15,7 +16,7 @@ const vehicle = {
   images: ['https://cdn.example.com/nexon.jpg'],
 } as const;
 
-describe('VehicleJsonLd', () => {
+describe('VehicleJsonLd & SEO tags', () => {
   it('renders application/ld+json scripts', () => {
     render(
       <HelmetProvider>
@@ -26,5 +27,28 @@ describe('VehicleJsonLd', () => {
     expect(scripts.length).toBeGreaterThanOrEqual(1);
     const parsed = JSON.parse(scripts[0].textContent || '{}');
     expect(parsed['@type']).toBe('Organization');
+  });
+
+  it('renders og:locale and selects summary vs summary_large_image for twitter:card', async () => {
+    const { rerender } = render(
+      <HelmetProvider>
+        <SEO title="Home" path="/" />
+      </HelmetProvider>,
+    );
+    await waitFor(() => {
+      expect(document.querySelector('meta[property="og:locale"]')?.getAttribute('content')).toBe('en_IN');
+      expect(document.querySelector('meta[name="twitter:card"]')?.getAttribute('content')).toBe('summary');
+    });
+
+    rerender(
+      <HelmetProvider>
+        <SEO title="Creta" path="/vehicle/42" image="https://cdn.example.com/creta.jpg" />
+      </HelmetProvider>,
+    );
+    await waitFor(() => {
+      expect(document.querySelector('meta[name="twitter:card"]')?.getAttribute('content')).toBe(
+        'summary_large_image',
+      );
+    });
   });
 });

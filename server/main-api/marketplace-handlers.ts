@@ -5,6 +5,7 @@ import { verifyViewTrackToken } from '../../utils/view-track-token.js';
 import { BOOST_PACKAGES, CREDIT_FEATURED_PACKAGE_ID } from '../../constants/boost.js';
 import { isEffectivelyFeatured } from '../../utils/listingPromotion.js';
 import { claimRazorpayPayment, verifyRazorpayPayment } from '../../lib/razorpay.js';
+import { verifyClaimedVahanSnapshot } from '../../lib/vahanVerification.js';
 import type { User as AuthUser } from '@supabase/supabase-js';
 import { passwordFingerprint } from '../../utils/security.js';
 import { resolveRateLimit } from '../../lib/rate-limit-resolver.js';
@@ -4779,11 +4780,11 @@ async function handleVehicles(req: VercelRequest, res: VercelResponse, _options:
         (sanitizedBody.category as VehicleCategory) || VehicleCategory.FOUR_WHEELER,
       );
     }
-    if ('vahanSnapshot' in body && body.vahanSnapshot && typeof body.vahanSnapshot === 'object') {
-      sanitizedBody.vahanSnapshot = body.vahanSnapshot;
-    }
-    if ('vahanVerifiedAt' in body && typeof body.vahanVerifiedAt === 'string') {
-      sanitizedBody.vahanVerifiedAt = body.vahanVerifiedAt;
+    // Trust fields are server-owned: a client verification claim is kept only if the server re-verifies the RC.
+    const serverVahan = await verifyClaimedVahanSnapshot(body.vahanSnapshot, sanitizedBody.registrationNumber);
+    if (serverVahan) {
+      sanitizedBody.vahanSnapshot = serverVahan;
+      sanitizedBody.vahanVerifiedAt = serverVahan.verifiedAt;
     }
     // Client form uses noOfOwners; legacy/alternate key is numberOfOwners
     if (sanitizedBody.noOfOwners === undefined && body.numberOfOwners !== undefined) {
@@ -4951,12 +4952,20 @@ async function handleVehicles(req: VercelRequest, res: VercelResponse, _options:
           ((sanitizedUpdate.category ?? existingVehicle.category) as VehicleCategory) || VehicleCategory.FOUR_WHEELER,
         );
       }
-      // Trust verification snapshot lives in vehicles.metadata via supabase-vehicle-service.
-      if ('vahanSnapshot' in rawUpdate && rawUpdate.vahanSnapshot && typeof rawUpdate.vahanSnapshot === 'object') {
-        sanitizedUpdate.vahanSnapshot = rawUpdate.vahanSnapshot;
-      }
-      if ('vahanVerifiedAt' in rawUpdate && typeof rawUpdate.vahanVerifiedAt === 'string') {
-        sanitizedUpdate.vahanVerifiedAt = rawUpdate.vahanVerifiedAt;
+      // Trust fields are server-owned. Keep the stored verification unless the RC changed (then re-check any claim).
+      const normalizeRc = (v: unknown) => String(v ?? '').trim().toUpperCase();
+      const rcChanged =
+        'registrationNumber' in sanitizedUpdate &&
+        normalizeRc(sanitizedUpdate.registrationNumber) !== normalizeRc(existingVehicle.registrationNumber);
+      if (rcChanged || !existingVehicle.vahanVerifiedAt) {
+        const serverVahan = await verifyClaimedVahanSnapshot(
+          rawUpdate.vahanSnapshot,
+          sanitizedUpdate.registrationNumber ?? existingVehicle.registrationNumber,
+        );
+        if (serverVahan || rcChanged) {
+          sanitizedUpdate.vahanSnapshot = serverVahan;
+          sanitizedUpdate.vahanVerifiedAt = serverVahan?.verifiedAt ?? null;
+        }
       }
       if (auth.user?.role === 'admin') {
         for (const key of ADMIN_ONLY_UPDATE_FIELDS) {

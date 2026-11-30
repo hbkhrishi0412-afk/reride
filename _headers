@@ -25,5 +25,5 @@
 # Security headers
 /*
   X-XSS-Protection: 1; mode=block
-  Permissions-Policy: geolocation=(), microphone=(), camera=()
+  Permissions-Policy: geolocation=(self), microphone=(self), camera=(self)
 

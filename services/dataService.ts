@@ -1833,7 +1833,6 @@ class DataService {
       location: credentials.location || 'Mumbai', // Default location if not provided
       status: 'active',
       createdAt: new Date().toISOString(),
-      avatarUrl: `https://i.pravatar.cc/150?u=${credentials.email}`,
       subscriptionPlan: credentials.role === 'seller' ? 'free' : undefined,
       featuredCredits: credentials.role === 'seller' ? 0 : undefined,
       usedCertifications: credentials.role === 'seller' ? 0 : undefined,

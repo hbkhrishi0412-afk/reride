@@ -44,6 +44,7 @@ export default function SEO({
   const fullDescription = description || 'Buy and sell used cars and bikes in India. Browse listings, compare details, and contact sellers by call, chat, or WhatsApp.';
   const canonical = path.startsWith('http') ? path : `${BASE_URL.replace(/\/$/, '')}${path.startsWith('/') ? path : '/' + path}`;
   const imageUrl = image && (image.startsWith('http') || image.startsWith('data:')) ? image : image ? `${BASE_URL}${image.startsWith('/') ? image : '/' + image}` : `${BASE_URL}/icon-512.png`;
+  const hasCustomImage = Boolean(image && !imageUrl.endsWith('/icon-512.png'));
 
   return (
     <Helmet>
@@ -53,6 +54,7 @@ export default function SEO({
       <link rel="canonical" href={canonical} />
       {/* Open Graph */}
       <meta property="og:type" content={type} />
+      <meta property="og:locale" content="en_IN" />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={fullDescription} />
       <meta property="og:url" content={canonical} />
@@ -61,7 +63,7 @@ export default function SEO({
       {price != null && <meta property="product:price:amount" content={String(price)} />}
       {currency && <meta property="product:price:currency" content={currency} />}
       {/* Twitter Card */}
-      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:card" content={hasCustomImage ? 'summary_large_image' : 'summary'} />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={fullDescription} />
       <meta name="twitter:image" content={imageUrl} />

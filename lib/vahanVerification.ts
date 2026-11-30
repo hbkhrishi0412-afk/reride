@@ -209,3 +209,17 @@ export async function fetchVahanByRegistration(
     return { snapshot: null, failureReason: 'api_error' };
   }
 }
+
+/**
+ * Listing payloads may echo a client-side "surepass" snapshot. Only trust it after the server re-checks the RC.
+ * ponytail: one paid Surepass call per create (or RC change) that claims verification; upgrade = signed lookup token from vahan-verify.
+ */
+export async function verifyClaimedVahanSnapshot(
+  claimed: unknown,
+  registrationNumber: unknown,
+): Promise<VahanSnapshot | null> {
+  const claimsSurepass = (claimed as { source?: unknown } | null)?.source === 'surepass';
+  const rc = typeof registrationNumber === 'string' ? registrationNumber.trim() : '';
+  if (!claimsSurepass || !rc) return null;
+  return (await fetchVahanByRegistration(rc)).snapshot;
+}

@@ -428,12 +428,21 @@ const Header: React.FC<HeaderProps> = memo(({
 
                                 {currentUser ? (
                                     <div className="relative" ref={userMenuRef}>
-                                        <button onClick={() => setIsUserMenuOpen(p => !p)} className="flex items-center gap-2 p-2 hover:bg-white rounded-lg transition-colors">
-                                            <img 
-                                                src={currentUser.avatarUrl || `https://i.pravatar.cc/40?u=${currentUser.email}`} 
-                                                alt="User" 
-                                                className="h-8 w-8 rounded-full"
-                                            />
+                                        <button type="button" onClick={() => setIsUserMenuOpen(p => !p)} className="flex items-center gap-2 p-2 hover:bg-white rounded-lg transition-colors" aria-label={t('nav.myProfile')}>
+                                            {currentUser.avatarUrl ? (
+                                                <img
+                                                    src={currentUser.avatarUrl}
+                                                    alt={currentUser.name || 'User'}
+                                                    className="h-8 w-8 rounded-full object-cover"
+                                                />
+                                            ) : (
+                                                <div
+                                                    className="h-8 w-8 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center text-white text-sm font-bold"
+                                                    aria-hidden="true"
+                                                >
+                                                    {(currentUser.name || currentUser.email || 'U').charAt(0).toUpperCase()}
+                                                </div>
+                                            )}
                                         </button>
                                         {isUserMenuOpen && (
                                             <div className="absolute top-full right-0 mt-2 w-48 bg-white rounded-md shadow-lg border dark:border-gray-200 animate-fade-in z-20">

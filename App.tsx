@@ -25,6 +25,7 @@ import { isCapacitorNativeApp } from './utils/isCapacitorNative';
 import { setCapacitorAndroidBackHandler } from './utils/capacitorAndroidBack';
 import { scrollAppToTop } from './utils/scrollAppToTop';
 import { tryHardwareBack } from './utils/hardwareBackRegistry';
+import { trackPageView } from './utils/analytics';
 // Layout/utility components that are always needed - keep as eager imports
 import MobileLayout from './components/MobileLayout';
 import MobileLocationModalHost from './components/MobileLocationModalHost';
@@ -2177,6 +2178,16 @@ const AppContent: React.FC = () => {
       }),
     [currentView, routerLocation.pathname, selectedVehicle, selectedCity, publicSellerProfile?.name],
   );
+
+  const lastTrackedPathRef = React.useRef<string>(
+    typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search}` : '',
+  );
+  useEffect(() => {
+    const nextPath = `${routerLocation.pathname}${routerLocation.search}`;
+    if (nextPath === lastTrackedPathRef.current) return;
+    lastTrackedPathRef.current = nextPath;
+    trackPageView(nextPath, seoMeta.title);
+  }, [routerLocation.pathname, routerLocation.search, seoMeta.title]);
 
   const appViewRenderer = (
     <AppViewRenderer

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { Vehicle, User } from '../types';
 import { logWarn, logDebug } from '../utils/logger';
 import { stringifyVehicleForSession } from '../utils/vehicleSessionCache';
+import { trackEvent, trackVehicleView } from '../utils/analytics';
 
 type UpdateVehicleFn = (
   id: number,
@@ -52,6 +53,17 @@ export function useTrackVehicleView(
           return {};
         });
         if (!data || typeof data.views !== 'number') return;
+
+        trackVehicleView(
+          String(vehicleId),
+          `${vehicle.year ?? ''} ${vehicle.make ?? ''} ${vehicle.model ?? ''}`.trim(),
+        );
+        trackEvent('listing_viewed', {
+          vehicle_id: vehicleId,
+          category: String(vehicle.category || ''),
+          city: String(vehicle.city || ''),
+          price: Number(vehicle.price || 0),
+        });
 
         try {
           const stored = sessionStorage.getItem('selectedVehicle');

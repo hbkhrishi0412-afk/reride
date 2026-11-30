@@ -152,15 +152,39 @@ export async function handleServices(req: VercelRequest, res: VercelResponse) {
     }
 
     if (req.method === 'PATCH') {
-      const { id, ...updates } = req.body as Partial<Service> & { id: string };
-      
+      const body = (req.body ?? {}) as Partial<Service> & { id?: string };
+      const id = body.id;
+
       if (!id) {
         return res.status(400).json({ error: 'Missing service id' });
       }
 
+      const allowedKeys: Array<keyof Omit<Service, 'id'>> = [
+        'name',
+        'display_name',
+        'description',
+        'base_price',
+        'min_price',
+        'max_price',
+        'price_range',
+        'icon_name',
+        'active',
+        'display_order',
+        'metadata',
+      ];
+      const sanitizedUpdates: Partial<Service> = {};
+      for (const key of allowedKeys) {
+        if (body[key] !== undefined) {
+          (sanitizedUpdates as Record<string, unknown>)[key] = body[key];
+        }
+      }
+      if (Object.keys(sanitizedUpdates).length === 0) {
+        return res.status(400).json({ error: 'No valid update fields provided' });
+      }
+
       const { data, error } = await supabase
         .from('services')
-        .update(updates)
+        .update(sanitizedUpdates)
         .eq('id', id)
         .select()
         .single();

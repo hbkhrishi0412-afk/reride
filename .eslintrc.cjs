@@ -157,6 +157,12 @@ module.exports = {
         'no-useless-escape': 'off',
       },
     },
+    {
+      files: ['**/*.check.ts'],
+      rules: {
+        'no-console': 'off',
+      },
+    },
   ],
 };
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import type { User, SupportTicket } from '../types';
+import { supportEmail } from '../constants/legalContact';
 import AutoT from './AutoT';
 import { useAutoT } from '../hooks/useAutoT';
 
@@ -129,6 +130,10 @@ export const MobileSupportPage: React.FC<MobileSupportPageProps> = ({ currentUse
       setTimeout(() => setIsSuccess(false), 5000);
     } catch (error) {
       console.error('Failed to submit ticket:', error);
+      setErrors((prev) => ({
+        ...prev,
+        submit: errSubmit || 'Unable to submit ticket right now. Please try again.',
+      }));
     } finally {
       setIsSubmitting(false);
     }
@@ -240,12 +245,17 @@ export const MobileSupportPage: React.FC<MobileSupportPageProps> = ({ currentUse
             <IconMail size={17} stroke={2} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[10.5px] uppercase tracking-[0.16em] font-semibold text-slate-400">
+            <p className="text-[10.5px] uppercase tracking-[0.16em] font-semibold text-slate-600">
               <AutoT i18nKey="support.mobile.email.label" />
             </p>
-            <p className="text-[13.5px] font-semibold text-slate-900 truncate tracking-tight" style={{ letterSpacing: '-0.01em' }} data-no-translate>
-              support@reride.app
-            </p>
+            <a
+              href={`mailto:${supportEmail}`}
+              className="block text-[13.5px] font-semibold text-slate-900 truncate tracking-tight hover:underline"
+              style={{ letterSpacing: '-0.01em' }}
+              data-no-translate
+            >
+              {supportEmail}
+            </a>
           </div>
         </div>
       </div>
@@ -270,7 +280,7 @@ export const MobileSupportPage: React.FC<MobileSupportPageProps> = ({ currentUse
         </div>
 
         {errors.submit && (
-          <p className="text-[11px] text-rose-600 font-semibold rounded-xl px-3 py-2 bg-rose-50 border border-rose-100" data-no-translate>
+          <p role="alert" className="text-[11px] text-rose-600 font-semibold rounded-xl px-3 py-2 bg-rose-50 border border-rose-100" data-no-translate>
             {errors.submit}
           </p>
         )}

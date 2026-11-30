@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ChatMessage, Conversation, DealLead, User } from '../../types';
+import { useOptionalToast } from '../../contexts/ToastContext';
 import DealStageChip from '../DealStageChip';
 import DealTimelinePanel from '../DealTimelinePanel';
 
@@ -19,6 +20,7 @@ export type DealRoomSectionProps = {
     payload?: Record<string, unknown>,
   ) => void;
   onStartDealRoom?: () => void;
+  onNotify?: (message: string, type?: 'success' | 'error' | 'info' | 'warning') => void;
   /** Max-height class for the scrollable timeline panel */
   panelMaxHeightClass?: string;
   toggleAccentClass?: string;
@@ -39,11 +41,15 @@ export const DealRoomSection: React.FC<DealRoomSectionProps> = ({
   currentUser,
   onSendPipelineMessage,
   onStartDealRoom,
+  onNotify,
   panelMaxHeightClass = 'max-h-80',
   toggleAccentClass = 'text-reride-orange',
   showOpenDealRoomCta = true,
 }) => {
   const { t } = useTranslation();
+  const toast = useOptionalToast();
+  const resolvedNotify: DealRoomSectionProps['onNotify'] =
+    onNotify ?? (toast ? (message, type = 'info') => toast.addToast(message, type) : undefined);
 
   if (!dealLead && currentUserRole === 'customer' && conversation.vehicleId && showOpenDealRoomCta && onStartDealRoom) {
     return (
@@ -114,6 +120,7 @@ export const DealRoomSection: React.FC<DealRoomSectionProps> = ({
             conversationId={conversation.id}
             onLeadUpdated={onDealLeadUpdated}
             onSendPipelineMessage={onSendPipelineMessage}
+            onNotify={resolvedNotify}
           />
         </div>
       ) : null}

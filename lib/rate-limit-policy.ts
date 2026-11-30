@@ -62,6 +62,8 @@ function isUploadPath(path: string): boolean {
 function isAuthSensitivePath(path: string, method: string, isAuthenticated: boolean): boolean {
   if (path.includes('/login')) return true;
   if (path.includes('/send-otp') || path.includes('/verify-otp')) return true;
+  // Admin-only sell-car listing endpoints should not fall back to high-limit public-read when unauthenticated.
+  if (isReadMethod(method) && path.includes('/sell-car') && !isAuthenticated) return true;
   // Login / register / refresh-token — only when caller is not already signed in.
   if (!isReadMethod(method) && path.includes('/users') && !isAuthenticated) return true;
   return false;
@@ -79,8 +81,7 @@ function isPublicCatalogRead(path: string, method: string): boolean {
     path.includes('/settings') ||
     path.includes('/services') ||
     path.includes('/service-providers') ||
-    path.includes('/vehicle-trust') ||
-    path.includes('/sell-car')
+    path.includes('/vehicle-trust')
   );
 }
 

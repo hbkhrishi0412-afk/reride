@@ -3,6 +3,7 @@ import type { SubscriptionPlan } from '../types';
 import { createPaymentRequest } from '../services/paymentService';
 import { isRazorpayConfiguredInClient, openRazorpayPlanCheckout } from '../services/razorpayPlanPayment';
 import { logInfo } from '../utils/logger.js';
+import { paymentUpiId, paymentUpiQrUrl } from '../constants/legalContact';
 import { ModalShell } from './primitives/ModalShell';
 
 interface PaymentRequestModalProps {
@@ -191,9 +192,21 @@ const PaymentRequestModal: React.FC<PaymentRequestModalProps> = ({
             </div>
           ) : (
             <form className="space-y-4" onSubmit={handleSubmit}>
+              {paymentUpiId && (
+                <div className="p-3 bg-gray-50 rounded-lg border border-gray-200 text-sm text-gray-800 text-center">
+                  <p>
+                    Pay <strong>₹{amount.toLocaleString('en-IN')}</strong> to UPI ID{' '}
+                    <strong className="font-mono break-all">{paymentUpiId}</strong>
+                  </p>
+                  {paymentUpiQrUrl && (
+                    <img src={paymentUpiQrUrl} alt="ReRide UPI QR code" className="mx-auto mt-3 w-40 h-40" loading="lazy" />
+                  )}
+                </div>
+              )}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Payment Method</label>
+                <label htmlFor="payment-method-select" className="block text-sm font-medium text-gray-700 mb-2">Payment Method</label>
                 <select
+                  id="payment-method-select"
                   value={paymentMethod}
                   onChange={(e) => setPaymentMethod(e.target.value as 'upi' | 'bank_transfer' | 'card' | 'other')}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
@@ -206,10 +219,11 @@ const PaymentRequestModal: React.FC<PaymentRequestModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="payment-transaction-id" className="block text-sm font-medium text-gray-700 mb-2">
                   Transaction ID / Reference Number *
                 </label>
                 <input
+                  id="payment-transaction-id"
                   type="text"
                   value={transactionId}
                   onChange={(e) => setTransactionId(e.target.value)}
@@ -226,8 +240,9 @@ const PaymentRequestModal: React.FC<PaymentRequestModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Payment Proof (Optional)</label>
+                <label htmlFor="payment-proof-note" className="block text-sm font-medium text-gray-700 mb-2">Payment Proof (Optional)</label>
                 <textarea
+                  id="payment-proof-note"
                   value={paymentProof}
                   onChange={(e) => setPaymentProof(e.target.value)}
                   placeholder="Screenshot URL or payment note"

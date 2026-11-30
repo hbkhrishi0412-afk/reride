@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { swapToPlaceholderOnError } from '../utils/imageUtils';
+import { pushHardwareBackHandler } from '../utils/hardwareBackRegistry';
 
 interface MobileImageGalleryProps {
   images: string[];
@@ -280,7 +281,14 @@ export const MobileImageGallery: React.FC<MobileImageGalleryProps> = ({
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    const unregisterBack = pushHardwareBackHandler(() => {
+      onClose();
+      return true;
+    });
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      unregisterBack();
+    };
   }, [currentIndex, onClose, goToNext, goToPrevious]);
 
   if (images.length === 0) {

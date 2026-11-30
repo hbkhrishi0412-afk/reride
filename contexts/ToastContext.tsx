@@ -30,6 +30,10 @@ export function useToast(): ToastContextType {
   return ctx;
 }
 
+export function useOptionalToast(): ToastContextType | undefined {
+  return useContext(ToastContext);
+}
+
 export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const counterRef = useRef(0);

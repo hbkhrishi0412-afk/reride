@@ -101,19 +101,30 @@ async function handleCreateFAQ(req: VercelRequest, res: VercelResponse, faqsPath
       return;
     }
 
-    const faqData = req.body;
-    
-    if (!faqData.question || !faqData.answer || !faqData.category) {
+    const faqData = (req.body ?? {}) as Record<string, unknown>;
+    const rawQuestion = typeof faqData.question === 'string' ? faqData.question.trim() : '';
+    const rawAnswer = typeof faqData.answer === 'string' ? faqData.answer.trim() : '';
+    const rawCategory = typeof faqData.category === 'string' ? faqData.category.trim() : '';
+
+    if (!rawQuestion || !rawAnswer || !rawCategory) {
       return res.status(400).json({
         success: false,
         error: 'Missing required fields: question, answer, category'
       });
     }
 
+    const [question, answer, category] = await Promise.all([
+      core.sanitizeString(rawQuestion.slice(0, 500)),
+      core.sanitizeString(rawAnswer.slice(0, 5000)),
+      core.sanitizeString(rawCategory.slice(0, 100)),
+    ]);
+
     const id = newEntityId('faq');
     const faq = {
-      ...faqData,
       id,
+      question,
+      answer,
+      category,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
@@ -142,7 +153,7 @@ async function handleUpdateFAQ(req: VercelRequest, res: VercelResponse, faqsPath
     }
 
     const { id } = req.query;
-    const updateData = req.body;
+    const updateData = (req.body ?? {}) as Record<string, unknown>;
 
     if (!id) {
       return res.status(400).json({
@@ -159,10 +170,20 @@ async function handleUpdateFAQ(req: VercelRequest, res: VercelResponse, faqsPath
       });
     }
 
-    await core.adminUpdate(faqsPath, String(id), {
-      ...updateData,
-      updatedAt: new Date().toISOString()
-    });
+    const sanitizedUpdate: Record<string, unknown> = {
+      updatedAt: new Date().toISOString(),
+    };
+    if (typeof updateData.question === 'string' && updateData.question.trim()) {
+      sanitizedUpdate.question = await core.sanitizeString(updateData.question.trim().slice(0, 500));
+    }
+    if (typeof updateData.answer === 'string' && updateData.answer.trim()) {
+      sanitizedUpdate.answer = await core.sanitizeString(updateData.answer.trim().slice(0, 5000));
+    }
+    if (typeof updateData.category === 'string' && updateData.category.trim()) {
+      sanitizedUpdate.category = await core.sanitizeString(updateData.category.trim().slice(0, 100));
+    }
+
+    await core.adminUpdate(faqsPath, String(id), sanitizedUpdate);
 
     return res.status(200).json({
       success: true,
@@ -323,12 +344,25 @@ async function handleCreateSupportTicket(
       return res.status(403).json({ success: false, error: 'Unauthorized support ticket creation' });
     }
 
+    const [sanitizedUserName, sanitizedSubject, sanitizedMessage] = await Promise.all([
+      core.sanitizeString(String(ticketData.userName || '').slice(0, 200)),
+      core.sanitizeString(String(ticketData.subject || '').slice(0, 300)),
+      core.sanitizeString(String(ticketData.message || '').slice(0, 5000)),
+    ]);
+
+    if (!sanitizedUserName.trim() || !sanitizedSubject.trim() || !sanitizedMessage.trim()) {
+      return res.status(400).json({
+        success: false,
+        error: 'Missing required fields: userEmail, userName, subject, message'
+      });
+    }
+
     const id = newEntityId('ticket');
     const ticket = {
       userEmail: isAdmin ? sanitizedEmail : normalizedAuthEmail,
-      userName: String(ticketData.userName || '').slice(0, 200),
-      subject: String(ticketData.subject || '').slice(0, 300),
-      message: String(ticketData.message || '').slice(0, 5000),
+      userName: sanitizedUserName.trim(),
+      subject: sanitizedSubject.trim(),
+      message: sanitizedMessage.trim(),
       id,
       status: 'Open',
       createdAt: new Date().toISOString(),

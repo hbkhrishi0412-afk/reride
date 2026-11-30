@@ -109,6 +109,14 @@ export const SECURITY_CONFIG = {
       MAX_REQUESTS: 60,
       WINDOW_MS: 15 * 60 * 1000,
     },
+    GEOCODE: {
+      MAX_REQUESTS: envInt('GEOCODE_RATE_LIMIT_MAX', 30, 30),
+      WINDOW_MS: 60 * 1000,
+    },
+    VEHICLE_PRICING: {
+      MAX_REQUESTS: envInt('VEHICLE_PRICING_RATE_LIMIT_MAX', 30, 20),
+      WINDOW_MS: 15 * 60 * 1000,
+    },
   },
 
   // CORS Configuration

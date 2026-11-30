@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import LocationModal from './LocationModal';
+import { pushHardwareBackHandler } from '../utils/hardwareBackRegistry';
 
 interface MobileLocationModalHostProps {
   userLocation: string;
@@ -26,6 +27,14 @@ export const MobileLocationModalHost: React.FC<MobileLocationModalHostProps> = (
     window.addEventListener('reride:open-location-modal', open);
     return () => window.removeEventListener('reride:open-location-modal', open);
   }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    return pushHardwareBackHandler(() => {
+      setIsOpen(false);
+      return true;
+    });
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

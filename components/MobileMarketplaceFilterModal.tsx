@@ -4,6 +4,7 @@ import type { TFunction } from 'i18next';
 import type { MobileFilterCategoryId } from './mobileFilterTypes.js';
 import { useFocusTrap } from '../utils/focusTrap';
 import { Z_INDEX } from '../utils/zIndex';
+import { pushHardwareBackHandler } from '../utils/hardwareBackRegistry';
 
 const SIDEBAR_ITEMS: { id: MobileFilterCategoryId; labelKey: string }[] = [
   { id: 'price', labelKey: 'listings.mobileFilter.catPrice' },
@@ -51,7 +52,14 @@ export const MobileMarketplaceFilterModal: React.FC<MobileMarketplaceFilterModal
       if (event.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    const unregisterBack = pushHardwareBackHandler(() => {
+      onClose();
+      return true;
+    });
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      unregisterBack();
+    };
   }, [isOpen, onClose]);
 
   // Ensure the portal target exists (only on the client).

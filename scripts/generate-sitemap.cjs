@@ -21,10 +21,15 @@ const STATIC_ROUTES = [
   { loc: '/pricing', changefreq: 'weekly', priority: '0.6' },
   { loc: '/about-us', changefreq: 'monthly', priority: '0.5' },
   { loc: '/faq', changefreq: 'monthly', priority: '0.5' },
+  { loc: '/help', changefreq: 'monthly', priority: '0.5' },
   { loc: '/support', changefreq: 'monthly', priority: '0.5' },
   { loc: '/safety-center', changefreq: 'monthly', priority: '0.5' },
   { loc: '/privacy-policy', changefreq: 'yearly', priority: '0.3' },
   { loc: '/terms-of-service', changefreq: 'yearly', priority: '0.3' },
+  { loc: '/refund-policy', changefreq: 'yearly', priority: '0.3' },
+  { loc: '/complaint-resolution', changefreq: 'yearly', priority: '0.3' },
+  { loc: '/fraud-policy', changefreq: 'yearly', priority: '0.3' },
+  { loc: '/cookie-policy', changefreq: 'yearly', priority: '0.3' },
   { loc: '/delete-account', changefreq: 'yearly', priority: '0.3' },
 ];
 

@@ -248,6 +248,58 @@ export function estimateFairUsedPrice(
   return Math.round(onRoad * Math.max(0.22, ageFactor * kmFactor));
 }
 
+export function parseKilometerRangeMidpoint(raw: string | number | undefined): number {
+  if (typeof raw === 'number' && Number.isFinite(raw) && raw >= 0) return raw;
+  const text = String(raw || '').trim();
+  if (!text) return 35000;
+  const nums = text
+    .split(/[-–—to]+/i)
+    .map((part) => Number(part.replace(/[^\d]/g, '')))
+    .filter((n) => Number.isFinite(n) && n > 0 || partZeroMatch(text));
+  if (nums.length >= 2) {
+    return Math.round((nums[0] + nums[1]) / 2);
+  }
+  if (nums.length === 1) {
+    return text.includes('+') ? Math.round(nums[0] * 1.1) : nums[0];
+  }
+  return 35000;
+}
+
+function partZeroMatch(text: string): boolean {
+  return /(^|[^\d])0\s*[-–—]/.test(text);
+}
+
+export function estimateSellCarFairRange(input: {
+  make?: string;
+  model?: string;
+  variant?: string;
+  year?: string | number;
+  kilometers?: string | number;
+}): { low: number; mid: number; high: number } | null {
+  const make = input.make?.trim();
+  const model = input.model?.trim();
+  const yearNum = Number(input.year);
+  if (!make || !model || !Number.isFinite(yearNum) || yearNum < 1990) return null;
+
+  const mileage = parseKilometerRangeMidpoint(input.kilometers);
+  const mid = estimateFairUsedPrice({
+    make,
+    model,
+    variant: input.variant?.trim() || undefined,
+    year: yearNum,
+    mileage,
+  });
+  if (!mid || mid <= 0) return null;
+
+  const roundThousand = (v: number) => Math.max(10000, Math.round(v / 1000) * 1000);
+  const roundedMid = roundThousand(mid);
+  return {
+    low: roundThousand(mid * 0.92),
+    mid: roundedMid,
+    high: roundThousand(mid * 1.08),
+  };
+}
+
 function percentile(sorted: number[], p: number): number {
   if (sorted.length === 0) return 0;
   const idx = Math.floor(sorted.length * p);

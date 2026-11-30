@@ -52,6 +52,9 @@ export type SellerAnalyticsData = {
   totalSalesValue: number;
   totalViews: number;
   totalInquiries: number;
+  viewsLast7Days?: number;
+  viewsLast30Days?: number;
+  inquiryConversionRate?: number;
   chartData: SellerAnalyticsChartData;
 };
 
@@ -69,7 +72,26 @@ export const SellerAnalyticsView: React.FC<{
   filteredPublishedListings,
   analyticsData,
   sellerVehicles,
-}) => (
+}) => {
+  const views7d =
+    analyticsData.viewsLast7Days ??
+    filteredPublishedListings.reduce(
+      (sum, v) => sum + (v && typeof v.viewsLast7Days === 'number' ? v.viewsLast7Days : 0),
+      0,
+    );
+  const views30d =
+    analyticsData.viewsLast30Days ??
+    filteredPublishedListings.reduce(
+      (sum, v) => sum + (v && typeof v.viewsLast30Days === 'number' ? v.viewsLast30Days : 0),
+      0,
+    );
+  const conversionRate =
+    analyticsData.inquiryConversionRate ??
+    (analyticsData.totalViews > 0
+      ? Math.round((analyticsData.totalInquiries / analyticsData.totalViews) * 1000) / 10
+      : 0);
+
+  return (
   <div className="space-y-6">
     <SellerPremiumPanel
       eyebrow="Insights"
@@ -77,7 +99,7 @@ export const SellerAnalyticsView: React.FC<{
       description="Performance across listings, views, and inquiries."
       actions={
         <label className="inline-flex items-center gap-2 text-sm text-stone-600">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-400">Month</span>
+          <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-600">Month</span>
           <select
             id="month-selector"
             value={selectedMonth}
@@ -131,6 +153,36 @@ export const SellerAnalyticsView: React.FC<{
           icon={
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+          }
+        />
+      </div>
+
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard
+          title="Views (Last 7 Days)"
+          value={views7d.toLocaleString('en-IN')}
+          icon={
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+          }
+        />
+        <StatCard
+          title="Views (Last 30 Days)"
+          value={views30d.toLocaleString('en-IN')}
+          icon={
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          }
+        />
+        <StatCard
+          title="Inquiry Conversion"
+          value={`${conversionRate.toFixed(1)}%`}
+          icon={
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           }
         />
@@ -249,4 +301,5 @@ export const SellerAnalyticsView: React.FC<{
       </div>
     </SellerPremiumPanel>
   </div>
-);
+  );
+};

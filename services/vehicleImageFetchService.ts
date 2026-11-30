@@ -43,7 +43,7 @@ export async function getImageUrlForVehicle(
   year: number | string
 ): Promise<string> {
   const query = [make, model, String(year), 'car'].filter(Boolean).join(' ');
-  const accessKey = process.env.UNSPLASH_ACCESS_KEY || process.env.VITE_UNSPLASH_ACCESS_KEY;
+  const accessKey = process.env.UNSPLASH_ACCESS_KEY;
 
   if (accessKey && accessKey.trim() && !accessKey.includes('your_')) {
     try {
