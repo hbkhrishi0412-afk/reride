@@ -135,6 +135,7 @@ const MobileHeader: React.FC<MobileHeaderProps> = ({
       },
       { icon: <DealerIcon />, label: t('nav.dealers'), view: ViewEnum.DEALER_PROFILES, tint: '#475569', hidden: isProviderActor },
       { icon: <ServiceIcon />, label: t('nav.carServices'), view: ViewEnum.CAR_SERVICES, tint: '#475569' },
+      { icon: <ServiceIcon />, label: t('nav.parking', { defaultValue: 'Parking' }), view: ViewEnum.PARKING, tint: '#475569' },
       {
         icon: <CompareIcon />,
         label: t('nav.compareCount', { count: compareCount }),

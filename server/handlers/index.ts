@@ -16,6 +16,7 @@ export { handleSupportChat } from './support-chat.js';
 export { handleVehicleTrust } from './vehicle-trust.js';
 export { handleDeals } from './deals.js';
 export { handleComplaints } from './complaints.js';
+export { handleParking } from './parking.js';
 export { validateAdvanceStage } from './deals/stage-validation.js';
 export { handleDealComplaints } from './deals/deal-complaints.js';
 export { handleStageHandlers } from './deals/stage-handlers.js';

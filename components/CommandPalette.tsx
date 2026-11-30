@@ -43,6 +43,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose, onNavi
       { id: 'home', title: 'Go to Home', icon: ICONS.HOME, action: () => { onNavigate(View.HOME); onClose(); }, section: 'Navigation' },
       { id: 'used_cars', title: 'Browse Used Cars', icon: ICONS.SEARCH, action: () => { onNavigate(View.USED_CARS); onClose(); }, section: 'Navigation' },
       { id: 'car_services', title: 'Car Services', icon: ICONS.SERVICE, action: () => { onNavigate(View.CAR_SERVICES); onClose(); }, section: 'Navigation' },
+      { id: 'parking', title: 'Parking: rent or list a spot', icon: ICONS.SERVICE, action: () => { onNavigate(View.PARKING); onClose(); }, section: 'Navigation' },
       { id: 'safety', title: 'Trust & Safety', icon: ICONS.SHIELD, action: () => { onNavigate(View.SAFETY_CENTER); onClose(); }, section: 'Navigation' },
       { id: 'pricing', title: 'View Pricing', icon: ICONS.PRICE, action: () => { onNavigate(View.PRICING); onClose(); }, section: 'Navigation' },
       { id: 'sell_car', title: 'Sell a Car', icon: ICONS.SELL, action: () => { onNavigate(View.SELL_CAR); onClose(); }, section: 'Navigation' },

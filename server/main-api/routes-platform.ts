@@ -155,6 +155,7 @@ const MARKETPLACE_SEGMENTS = [
   '/vehicle-trust',
   '/deals',
   '/complaints',
+  '/parking',
   '/vehicle-data',
   '/system',
   '/utils',

@@ -1,0 +1,49 @@
+import React from 'react';
+import { render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+
+const mockSpot = {
+  id: '11111111-1111-4111-8111-111111111111', title: 'Covered slot near Metro', description: '', spotType: 'society',
+  vehicleTypes: ['car'], locality: 'Indiranagar', city: 'Bengaluru', lat: null, lng: null, photos: [], amenities: ['covered'],
+  hourlyPrice: 40, monthlyPrice: 2500, availDays: [0, 1, 2, 3, 4, 5, 6], availStartMin: 0, availEndMin: 1440,
+  verified: true, ratingAvg: 4.5, ratingCount: 2, quote: null,
+};
+jest.mock('../services/parkingService', () => ({
+  ParkingApiError: class extends Error {},
+  geocodeAddress: async () => [],
+  searchSpots: async () => ({ spots: [mockSpot] }),
+  getSpot: async () => ({ spot: mockSpot, busy: [], reviews: [] }),
+  getQuote: async () => ({ available: true }),
+  fetchMyBookings: async () => ({ bookings: [] }),
+}));
+
+
+const at = async (path: string, user: object | null = null) => {
+  const { default: ParkingHub } = await import('../components/parking/ParkingHub');
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <ParkingHub currentUser={user as never} onNavigate={() => undefined} />
+    </MemoryRouter>,
+  );
+};
+
+describe('ParkingHub routes', () => {
+  it('shows search results on /parking', async () => {
+    await at('/parking?city=Bengaluru');
+    expect(await screen.findByText('Covered slot near Metro')).toBeTruthy();
+  });
+
+  it('shows the booking panel with a live total on a spot page', async () => {
+    await at(`/parking/spot/${mockSpot.id}?mode=hourly&date=${new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10)}&time=600&hours=2`);
+    expect(await screen.findByRole('heading', { name: 'Covered slot near Metro' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /sign in to book/i })).toBeTruthy();
+    expect(await screen.findByText('₹80')).toBeTruthy();
+  });
+
+  it('gates listing and dashboard behind sign-in', async () => {
+    await at('/parking/list');
+    expect(screen.getByText(/sign in to list your spot/i)).toBeTruthy();
+    await at('/parking/my');
+    await waitFor(() => expect(screen.getByText(/sign in to see your parking/i)).toBeTruthy());
+  });
+});

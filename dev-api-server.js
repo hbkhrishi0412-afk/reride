@@ -3459,7 +3459,8 @@ app.get('/api/vehicle-pricing', async (req, res) => {
 });
 
 // Reverse geocode for location auto-detect (proxies Nominatim for mobile WebView)
-app.get('/api/geocode/reverse', async (req, res) => {
+// Forward search (address suggestions) goes through the same handler; it picks the mode from the path.
+app.get(['/api/geocode/reverse', '/api/geocode/search'], async (req, res) => {
   try {
     const { handleGeocode } = await import('./server/handlers/geocode.ts');
     await handleGeocode(req, res);
@@ -3539,6 +3540,16 @@ app.all('/api/complaints', async (req, res) => {
   } catch (error) {
     console.error('complaints error:', error);
     return res.status(500).json({ success: false, reason: 'Complaints API error' });
+  }
+});
+
+app.all('/api/parking', async (req, res) => {
+  try {
+    const { handleParking } = await import('./server/handlers/parking.ts');
+    await handleParking(req, res, {});
+  } catch (error) {
+    console.error('parking error:', error);
+    return res.status(500).json({ success: false, reason: 'Parking API error' });
   }
 });
 

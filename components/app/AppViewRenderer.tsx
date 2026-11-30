@@ -103,6 +103,7 @@ const Profile = React.lazy(() => import('../Profile'));
 const SellerProfilePage = React.lazy(() => import('../SellerProfilePage'));
 const DealerProfiles = React.lazy(() => import('../DealerProfiles'));
 const CarServices = React.lazy(() => import('../CarServices'));
+const ParkingHub = React.lazy(() => import('../parking/ParkingHub'));
 const ServiceDetail = React.lazy(() => import('../ServiceDetail'));
 const CarServiceLogin = React.lazy(() => import('../CarServiceLogin'));
 const CarServiceDashboard = React.lazy(() => import('../CarServiceDashboard'));
@@ -1267,6 +1268,9 @@ switch (currentView) {
 
   case ViewEnum.CAR_SERVICES:
     return <CarServices onNavigate={navigate} />;
+
+  case ViewEnum.PARKING:
+    return <ParkingHub currentUser={currentUser} onNavigate={navigate} />;
 
   case ViewEnum.SERVICE_DETAIL:
     return (

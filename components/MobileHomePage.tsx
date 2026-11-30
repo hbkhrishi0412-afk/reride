@@ -1284,6 +1284,14 @@ export const MobileHomePage: React.FC<MobileHomePageProps> = React.memo(({
           >
             {t('nav.carServices')}
           </button>
+          <button
+            type="button"
+            onClick={() => onNavigate(ViewEnum.PARKING)}
+            className="mt-2 w-full border border-white/40 text-white py-3 rounded-xl font-semibold text-[14px] active:scale-[0.98] transition-transform"
+            style={{ minHeight: '48px' }}
+          >
+            {t('nav.parking', { defaultValue: 'Rent or list parking' })}
+          </button>
         </div>
       </div>
 

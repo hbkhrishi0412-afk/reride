@@ -62,6 +62,16 @@ export function computePageSeoMeta(params: {
           'Book periodic service, AC, diagnostics, and more. ReRide connects you with trusted workshops across India.',
         path: '/car-services',
       };
+    case View.PARKING: {
+      const isLanding = !pathname || pathname.replace(/\/+$/, '') === '/parking';
+      return {
+        title: 'Rent Parking Spots by the Hour or Month',
+        description:
+          'Find safe parking near home or work, or earn from your empty society, office or home spot. Book by the hour or month on ReRide.',
+        path: isLanding ? '/parking' : pathname,
+        noIndex: !isLanding,
+      };
+    }
     case View.SERVICE_DETAIL:
       return {
         title: 'Service details',

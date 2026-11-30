@@ -7,6 +7,7 @@ const API_PATH_SEGMENTS: ReadonlyArray<{ needle: string; route: string }> = [
   { needle: '/vehicle-trust', route: '/api/vehicle-trust' },
   { needle: '/deals', route: '/api/deals' },
   { needle: '/complaints', route: '/api/complaints' },
+  { needle: '/parking', route: '/api/parking' },
   { needle: '/vehicle-data', route: '/api/vehicle-data' },
   { needle: '/buyer-activity', route: '/api/buyer-activity' },
   { needle: '/conversations', route: '/api/conversations' },

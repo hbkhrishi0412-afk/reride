@@ -83,6 +83,10 @@ export async function dispatchMarketplaceRoute(
     const { handleComplaints } = await import('../handlers/complaints.js');
     return await handleComplaints(req, res, handlerOptions);
   }
+  if (matchesApiRoute(pathname, '/api/parking')) {
+    const { handleParking } = await import('../handlers/parking.js');
+    return await handleParking(req, res, handlerOptions);
+  }
   if (matchesApiRoute(pathname, '/api/vehicle-data')) {
     try {
       return await handleVehicleData(req, res, handlerOptions);
@@ -170,6 +174,10 @@ export async function dispatchMarketplaceRewrite(
   if (matchesApiRoute(checkPath, '/api/complaints')) {
     const { handleComplaints } = await import('../handlers/complaints.js');
     return await handleComplaints(req, res, handlerOptions);
+  }
+  if (matchesApiRoute(checkPath, '/api/parking')) {
+    const { handleParking } = await import('../handlers/parking.js');
+    return await handleParking(req, res, handlerOptions);
   }
   if (matchesApiRoute(checkPath, '/api/service-providers/register')) {
     const { handleServiceProviderRegister } = await import('../handlers/service-providers.js');

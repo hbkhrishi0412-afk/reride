@@ -56,12 +56,13 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = React.memo(({
       )
     },
     {
-      id: 'car-service',
-      label: t('nav.bottomService'),
-      view: ViewEnum.CAR_SERVICES,
+      id: 'parking',
+      label: t('nav.parking', { defaultValue: 'Parking' }),
+      view: ViewEnum.PARKING,
       icon: (active: boolean) => (
-        <svg className="w-6 h-6" fill={active ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24" strokeWidth={active ? 0 : 2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={active ? 2.5 : 2}>
+          <rect x="4" y="3" width="16" height="18" rx="3" />
+          <path strokeLinecap="round" strokeLinejoin="round" d="M10 17V8h3a2.5 2.5 0 010 5h-3" />
         </svg>
       )
     },

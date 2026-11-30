@@ -43,6 +43,7 @@ import {
     LazyImportUsersModal,
     LazyAdminServiceOps,
     LazyServiceManagement,
+    LazyParkingReview,
     LazySellCarAdmin,
     LazyAdminDealCenter,
     LazyAdminRcQueue,
@@ -230,12 +231,12 @@ interface AdminPanelProps {
     onCertificationApproval: (vehicleId: number, decision: 'approved' | 'rejected') => void;
 }
 
-type AdminView = 'analytics' | 'users' | 'listings' | 'moderation' | 'certificationRequests' | 'vehicleData' | 'sellCarAdmin' | 'dealLeads' | 'assistanceQueue' | 'rcQueue' | 'dealComplaints' | 'complaintCases' | 'dealRevenue' | 'fraudDashboard' | 'auditLog' | 'settings' | 'support' | 'faq' | 'payments' | 'planManagement' | 'serviceOps' | 'serviceManagement';
+type AdminView = 'analytics' | 'users' | 'listings' | 'moderation' | 'certificationRequests' | 'vehicleData' | 'sellCarAdmin' | 'dealLeads' | 'assistanceQueue' | 'rcQueue' | 'dealComplaints' | 'complaintCases' | 'dealRevenue' | 'fraudDashboard' | 'auditLog' | 'settings' | 'support' | 'faq' | 'payments' | 'planManagement' | 'serviceOps' | 'serviceManagement' | 'parkingReview';
 
 const ADMIN_VIEWS = new Set<AdminView>([
     'analytics', 'users', 'listings', 'moderation', 'certificationRequests', 'vehicleData',
     'sellCarAdmin', 'dealLeads', 'assistanceQueue', 'rcQueue', 'dealComplaints', 'complaintCases', 'dealRevenue', 'fraudDashboard', 'auditLog', 'settings', 'support', 'faq', 'payments',
-    'planManagement', 'serviceOps', 'serviceManagement',
+    'planManagement', 'serviceOps', 'serviceManagement', 'parkingReview',
 ]);
 
 function parseAdminTabFromUrl(value: string | null): AdminView | null {
@@ -1407,6 +1408,7 @@ const AdminPanel: React.FC<AdminPanelProps> = (props) => {
                         { view: 'rcQueue' as const, label: 'RC queue' },
                         { view: 'dealComplaints' as const, label: 'Deal complaints' },
                         { view: 'vehicleData' as const, label: 'Vehicle data' },
+                        { view: 'parkingReview' as const, label: 'Parking review' },
                     ],
                 },
                 {
@@ -2755,6 +2757,8 @@ const AdminPanel: React.FC<AdminPanelProps> = (props) => {
                 return withAdminViewSuspense(<LazyAdminServiceOps />);
             case 'serviceManagement':
                 return withAdminViewSuspense(<LazyServiceManagement />);
+            case 'parkingReview':
+                return withAdminViewSuspense(<LazyParkingReview />);
             default:
                 return null;
         }

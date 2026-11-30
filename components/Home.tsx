@@ -1324,13 +1324,22 @@ const Home: React.FC<HomeProps> = ({
                             </div>
                         ))}
                     </div>
-                    <button
-                        type="button"
-                        onClick={() => onNavigate(ViewEnum.CAR_SERVICES)}
-                        className="bg-white text-orange-600 px-7 py-3 rounded-full font-semibold text-sm hover:bg-orange-50 transition-colors shadow-md"
-                    >
-                        {t('nav.carServices')}
-                    </button>
+                    <div className="flex flex-wrap items-center justify-center gap-3">
+                        <button
+                            type="button"
+                            onClick={() => onNavigate(ViewEnum.CAR_SERVICES)}
+                            className="bg-white text-orange-600 px-7 py-3 rounded-full font-semibold text-sm hover:bg-orange-50 transition-colors shadow-md"
+                        >
+                            {t('nav.carServices')}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => onNavigate(ViewEnum.PARKING)}
+                            className="border border-white/60 text-white px-7 py-3 rounded-full font-semibold text-sm hover:bg-white/10 transition-colors"
+                        >
+                            {t('nav.parking', { defaultValue: 'Rent or list parking' })}
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -1394,6 +1403,7 @@ const Home: React.FC<HomeProps> = ({
                             {[
                                 { view: ViewEnum.DEALER_PROFILES, label: t('footer.dealerNetwork') },
                                 { view: ViewEnum.CAR_SERVICES, label: t('nav.carServices') },
+                                { view: ViewEnum.PARKING, label: t('nav.parking', { defaultValue: 'Rent or list parking' }) },
                                 { view: ViewEnum.SAFETY_CENTER, label: t('footer.howDealsWork', { defaultValue: 'How deals work' }) },
                                 { view: ViewEnum.HELP_CENTER, label: t('home.explore.helpFaq', { defaultValue: 'Help & FAQ' }) },
                             ].map((link) => (

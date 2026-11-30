@@ -44,7 +44,7 @@ const BuyerDashboard: React.FC<BuyerDashboardProps> = ({
   const { t } = useTranslation();
   const { comparisonCategory, setActiveChat, addToast } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState<'deals' | 'overview' | 'searches' | 'activity' | 'alerts' | 'serviceTrack'>('deals');
+  const [activeTab, setActiveTab] = useState<'deals' | 'overview' | 'searches' | 'alerts' | 'serviceTrack'>('deals');
   const selectedDealId = searchParams.get('deal');
   // Removed unused showSaveSearchModal state
   const [savedSearches, setSavedSearches] = useState<SavedSearch[]>(
@@ -61,10 +61,9 @@ const BuyerDashboard: React.FC<BuyerDashboardProps> = ({
     });
   }, [setSearchParams]);
 
-  // Load recently viewed only when overview or activity tab is shown
+  // Load recently viewed once per user so the stat card count stays accurate across tabs
   useEffect(() => {
     if (!currentUser?.email) return;
-    if (activeTab !== 'overview' && activeTab !== 'activity') return;
     const fetchRecentlyViewed = async () => {
       try {
         const ids = await buyerService.getRecentlyViewed(currentUser.email);
@@ -74,7 +73,7 @@ const BuyerDashboard: React.FC<BuyerDashboardProps> = ({
       }
     };
     fetchRecentlyViewed();
-  }, [currentUser?.email, activeTab]);
+  }, [currentUser?.email]);
 
   const publishedVehicles = useMemo(
     () => (vehicles || []).filter((v) => v && v.status === 'published'),
@@ -206,11 +205,6 @@ const BuyerDashboard: React.FC<BuyerDashboardProps> = ({
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
                   ) },
-                  { id: 'activity' as const, label: t('buyerDashboard.tab.recentActivity'), icon: (
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                  ) },
                   { id: 'alerts' as const, label: t('buyerDashboard.tab.alerts'), icon: (
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-5 5v-5zM4.828 7l2.586 2.586a2 2 0 002.828 0L12.828 7H4.828z"/>
@@ -304,7 +298,7 @@ const BuyerDashboard: React.FC<BuyerDashboardProps> = ({
             label={t('buyerDashboard.stat.recentlyViewed')}
             value={recentlyViewed.length}
             icon="👁️"
-            onClick={() => setActiveTab('activity')}
+            onClick={() => setActiveTab('overview')}
             iconGradient="from-purple-500 to-indigo-500"
             accent="purple"
           />
@@ -543,38 +537,6 @@ const BuyerDashboard: React.FC<BuyerDashboardProps> = ({
                         </div>
                       );
                     })}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Activity Tab */}
-            {activeTab === 'activity' && (
-              <div role="tabpanel" id="buyer-panel-activity" aria-labelledby="buyer-tab-activity">
-                <h3 className="text-xl font-bold text-gray-900 mb-6">
-                  {t('buyerDashboard.recentActivity')}
-                </h3>
-                {recentlyViewed.length === 0 ? (
-                  <EmptyState
-                    icon="👁️"
-                    title={t('buyerDashboard.noRecentActivity')}
-                    action={{ label: t('buyerDashboard.browseVehicles'), onClick: () => onNavigate(View.USED_CARS) }}
-                  />
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {recentlyViewed.map(vehicle => (
-                      <VehicleCard
-                        key={vehicle.id}
-                        vehicle={vehicle}
-                        onSelect={onSelectVehicle}
-                        onToggleCompare={onToggleCompare}
-                        isSelectedForCompare={comparisonList.includes(vehicle.id)}
-                        onToggleWishlist={onToggleWishlist}
-                        isInWishlist={wishlist.includes(vehicle.id)}
-                        isCompareDisabled={isCompareDisabledForVehicle(vehicle, comparisonList, comparisonCategory)}
-                        onViewSellerProfile={onViewSellerProfile}
-                      />
-                    ))}
                   </div>
                 )}
               </div>

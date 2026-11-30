@@ -58,6 +58,7 @@ export function pathToView(path: string): View {
   if (normalizedPath === '/used-cars') return View.USED_CARS;
   if (normalizedPath === '/new-cars') return View.USED_CARS;
   if (normalizedPath === '/car-services') return View.CAR_SERVICES;
+  if (normalizedPath === '/parking' || normalizedPath.startsWith('/parking/')) return View.PARKING;
   if (normalizedPath === '/car-services/detail') return View.SERVICE_DETAIL;
   if (normalizedPath === '/car-services/login') return View.CAR_SERVICE_LOGIN;
   if (normalizedPath === '/car-services/dashboard') return View.CAR_SERVICE_DASHBOARD;
@@ -111,6 +112,7 @@ export const VIEW_TO_PATH_MAP: Partial<Record<View, string>> = {
   [View.HOME]: '/',
   [View.USED_CARS]: '/used-cars',
   [View.CAR_SERVICES]: '/car-services',
+  [View.PARKING]: '/parking',
   [View.SERVICE_DETAIL]: '/car-services/detail',
   [View.CAR_SERVICE_LOGIN]: '/car-services/login',
   [View.CAR_SERVICE_DASHBOARD]: '/car-services/dashboard',

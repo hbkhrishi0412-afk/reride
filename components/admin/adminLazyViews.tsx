@@ -27,6 +27,9 @@ export const LazyImportVehiclesModal = React.lazy(() => import('../ImportVehicle
 export const LazyImportUsersModal = React.lazy(() => import('../ImportUsersModal'));
 export const LazyAdminServiceOps = React.lazy(() => import('../AdminServiceOps'));
 export const LazyServiceManagement = React.lazy(() => import('../ServiceManagement'));
+export const LazyParkingReview = React.lazy(() =>
+  import('../parking/MyParking').then((m) => ({ default: m.ReviewTab })),
+);
 export const LazySellCarAdmin = React.lazy(() => import('../SellCarAdmin'));
 export const LazyAdminDealCenter = React.lazy(() => import('../command-center/AdminDealCenter'));
 export const LazyAdminRcQueue = React.lazy(() => import('../command-center/AdminRcQueue'));

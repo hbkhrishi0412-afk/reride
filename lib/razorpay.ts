@@ -75,18 +75,21 @@ function razorpayAuthHeader(keyId: string, keySecret: string): string {
   return `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString('base64')}`;
 }
 
-/** Creates an order priced on the server; the client never chooses the amount. */
-export async function createRazorpayOrder(
+/**
+ * Creates an order for an amount the server already computed (e.g. a parking booking).
+ * `productId` is echoed into the order notes and re-checked by verifyRazorpayPayment.
+ */
+export async function createRazorpayOrderForAmount(
   productId: string,
   payerEmail: string,
+  amountPaise: number,
 ): Promise<{ ok: true; orderId: string; amount: number; currency: string; keyId: string } | Fail> {
   const keyId = process.env.RAZORPAY_KEY_ID;
   const keySecret = process.env.RAZORPAY_KEY_SECRET;
   if (!keyId || !keySecret) {
     return fail(503, 'Online payments are not configured. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET on the server.');
   }
-  const price = await resolveRazorpayProductPrice(productId);
-  if (!price) return fail(400, 'This product cannot be purchased online.');
+  if (!Number.isInteger(amountPaise) || amountPaise < 100) return fail(400, 'Invalid payment amount.');
 
   let rzRes: Response;
   try {
@@ -94,7 +97,7 @@ export async function createRazorpayOrder(
       method: 'POST',
       headers: { Authorization: razorpayAuthHeader(keyId, keySecret), 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        amount: Math.round(price.priceInr * 100),
+        amount: amountPaise,
         currency: 'INR',
         receipt: `reride_${Date.now()}`,
         payment_capture: 1,
@@ -109,6 +112,44 @@ export async function createRazorpayOrder(
     return fail(502, rz?.error?.description || rz?.description || 'Razorpay order failed');
   }
   return { ok: true, orderId: String(rz.id), amount: Number(rz.amount), currency: String(rz.currency), keyId };
+}
+
+/** Creates an order priced on the server; the client never chooses the amount. */
+export async function createRazorpayOrder(
+  productId: string,
+  payerEmail: string,
+): Promise<{ ok: true; orderId: string; amount: number; currency: string; keyId: string } | Fail> {
+  if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+    return fail(503, 'Online payments are not configured. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET on the server.');
+  }
+  const price = await resolveRazorpayProductPrice(productId);
+  if (!price) return fail(400, 'This product cannot be purchased online.');
+  return createRazorpayOrderForAmount(productId, payerEmail, Math.round(price.priceInr * 100));
+}
+
+/** Refunds a captured payment. Razorpay rejects a second refund beyond the captured amount, so retries are safe. */
+export async function refundRazorpayPayment(
+  paymentId: string,
+  amountPaise: number,
+  notes: Record<string, string> = {},
+): Promise<{ ok: true; refundId: string } | Fail> {
+  const keyId = process.env.RAZORPAY_KEY_ID;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  if (!keyId || !keySecret) return fail(503, 'Online payments are not configured.');
+  if (!Number.isInteger(amountPaise) || amountPaise < 100) return fail(400, 'Invalid refund amount.');
+  let rzRes: Response;
+  try {
+    rzRes = await razorpayFetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}/refund`, {
+      method: 'POST',
+      headers: { Authorization: razorpayAuthHeader(keyId, keySecret), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: amountPaise, speed: 'normal', notes }),
+    });
+  } catch {
+    return fail(504, 'Razorpay refund timed out.');
+  }
+  const rz = (await rzRes.json().catch(() => ({}))) as Record<string, any>;
+  if (!rzRes.ok) return fail(502, rz?.error?.description || 'Razorpay refund failed');
+  return { ok: true, refundId: String(rz.id) };
 }
 
 /**

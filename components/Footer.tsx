@@ -64,6 +64,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <NavButton view={View.SAFETY_CENTER}>{t('footer.howDealsWork', { defaultValue: 'How deals work' })}</NavButton>
               <NavButton view={View.DEALER_PROFILES}>{t('footer.dealerNetwork')}</NavButton>
               <NavButton view={View.CAR_SERVICES}>{t('nav.carServices')}</NavButton>
+              <NavButton view={View.PARKING}>{t('nav.parking', { defaultValue: 'Parking' })}</NavButton>
             </div>
           </div>
 

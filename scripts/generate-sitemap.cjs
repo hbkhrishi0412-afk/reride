@@ -17,6 +17,7 @@ const STATIC_ROUTES = [
   { loc: '/sell-car', changefreq: 'weekly', priority: '0.8' },
   { loc: '/dealers', changefreq: 'daily', priority: '0.7' },
   { loc: '/car-services', changefreq: 'daily', priority: '0.8' },
+  { loc: '/parking', changefreq: 'daily', priority: '0.7' },
   { loc: '/compare', changefreq: 'weekly', priority: '0.6' },
   { loc: '/pricing', changefreq: 'weekly', priority: '0.6' },
   { loc: '/about-us', changefreq: 'monthly', priority: '0.5' },
