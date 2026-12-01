@@ -331,7 +331,7 @@ const te: Record<string, string> = {
     'మీ వాహనాన్ని ఉచితంగా లిస్ట్ చేయండి మరియు మీ నగరంలోని కొనుగోలుదారులతో కనెక్ట్ అవ్వండి',
   'mobile.home.heroSub':
     'చాట్ చేసే ముందు RC చూడండి. తనిఖీ చేయండి, టోకెన్ చెల్లించండి, యాజమాన్యం బదిలీ చేయండి, అన్నీ ఒకే డీల్ రూమ్‌లో.',
-  'search.placeholderMobile': 'బ్రాండ్, మోడల్, బడ్జెట్ ద్వారా శోధించండి...',
+  'search.placeholderMobile': 'బ్రాండ్, మోడల్ లేదా బడ్జెట్',
   'mobile.home.browseAllCars': 'అన్ని కార్లు బ్రౌజ్ చేయండి',
   'mobile.home.exploreLocation': 'స్థానం ప్రకారం అన్వేషించండి',
   'mobile.home.cityAria': '{{name}}, {{count}} వాహనాలు',

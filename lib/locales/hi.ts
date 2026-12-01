@@ -488,7 +488,7 @@ const hi: Record<string, string> = {
   'mobile.home.listVehicle': 'अपना वाहन मुफ्त में लिस्ट करें और अपने शहर के खरीदारों से जुड़ें',
   'mobile.home.heroSub':
     'चैट से पहले RC देखें। जाँच करें, टोकन दें और ओनरशिप ट्रांसफ़र करें, सब एक डील रूम में।',
-  'search.placeholderMobile': 'ब्रांड, मॉडल, बजट से खोजें...',
+  'search.placeholderMobile': 'ब्रांड, मॉडल या बजट',
   'mobile.home.browseAllCars': 'सभी कारें ब्राउज़ करें',
   'mobile.home.exploreLocation': 'स्थान के अनुसार खोजें',
   'mobile.home.cityAria': '{{name}}, {{count}} वाहन',

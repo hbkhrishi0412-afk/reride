@@ -605,7 +605,7 @@ const en = {
   'mobile.home.listVehicle': 'List your vehicle for free and connect with buyers in your city',
   'mobile.home.heroSub':
     'Check the RC before you chat. Inspect, pay a token and transfer ownership, all in one deal room.',
-  'search.placeholderMobile': 'Search by brand, model, budget...',
+  'search.placeholderMobile': 'Brand, model or budget',
   'mobile.home.browseAllCars': 'Browse All Cars',
   'mobile.home.exploreLocation': 'Explore by Location',
   'mobile.home.cityAria': '{{name}}, {{count}} vehicles',

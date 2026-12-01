@@ -331,7 +331,7 @@ const ta: Record<string, string> = {
     'உங்கள் வாகனத்தை இலவசமாக பட்டியலிட்டு உங்கள் நகர வாங்குபவர்களுடன் இணைக',
   'mobile.home.heroSub':
     'சாட் செய்வதற்கு முன் RC-ஐ சரிபார்க்கவும். ஆய்வு செய்யுங்கள், டோக்கன் செலுத்துங்கள், உரிமையை மாற்றுங்கள், அனைத்தும் ஒரே டீல் ரூமில்.',
-  'search.placeholderMobile': 'பிராண்ட், மாதிரி, பட்ஜெட் மூலம் தேடு...',
+  'search.placeholderMobile': 'பிராண்ட், மாடல் அல்லது பட்ஜெட்',
   'mobile.home.browseAllCars': 'அனைத்து கார்களையும் உலாவு',
   'mobile.home.exploreLocation': 'இடத்தின்படி ஆராய்',
   'mobile.home.cityAria': '{{name}}, {{count}} வாகனங்கள்',

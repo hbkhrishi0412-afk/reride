@@ -24,6 +24,8 @@ import {
 import DealRoomHeroPreview from './DealRoomHeroPreview';
 import { HomeCategoryTiles } from './home/HomeCategoryTiles';
 import { HomeCityGrid } from './home/HomeCityGrid';
+import { HomeParkingSection } from './home/HomeParkingSection';
+import { HomeServicesHero } from './home/HomeServicesHero';
 import {
   RECENTLY_VIEWED_CHANGED_EVENT,
   getLocalRecentIds,
@@ -528,13 +530,15 @@ export const MobileHomePage: React.FC<MobileHomePageProps> = React.memo(({
           >
             {t('home.premiumUsedCars')}
           </h1>
-          <p className="text-white/85 text-[13px] text-center mb-5 px-2 leading-snug hero-rise hero-rise-3">
+          <p className="text-white text-[14px] text-center mb-3 px-1 leading-snug hero-rise hero-rise-3 [text-shadow:0_1px_8px_rgba(0,0,0,0.7)]">
             {t('mobile.home.heroSub')}
           </p>
 
+          <HomeServicesHero compact />
+
           {/* Search Bar */}
           <div
-            className="home-search-glow bg-white rounded-2xl overflow-hidden hero-rise hero-rise-4"
+            className="home-search-glow mt-3 bg-white rounded-2xl overflow-hidden hero-rise hero-rise-4"
           >
             <div className="flex items-center gap-2 px-3.5 py-2.5">
               <svg className="w-5 h-5 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -579,6 +583,10 @@ export const MobileHomePage: React.FC<MobileHomePageProps> = React.memo(({
                 {t('common.search')}
               </button>
             </div>
+          </div>
+
+          <div className="mt-3">
+            <DealRoomHeroPreview compact />
           </div>
 
           {/* Budget quick-filter chips — the most-used filter on a mobile
@@ -647,7 +655,6 @@ export const MobileHomePage: React.FC<MobileHomePageProps> = React.memo(({
       </div>
 
       <div className="px-4 pt-4 pb-2 space-y-3">
-        <DealRoomHeroPreview compact />
         {onBrowseAllIndia ? (
           <PopularCitiesChips
             cities={cities.map((c) => ({ name: c.name, count: c.total }))}
@@ -1182,6 +1189,9 @@ export const MobileHomePage: React.FC<MobileHomePageProps> = React.memo(({
           </div>
         </div>
       </div>
+
+      {/* ReRide Parking */}
+      <HomeParkingSection compact />
 
       {/* Popular dealers */}
         <div ref={trendingRef} className={`reveal-on-scroll px-4 py-8 ${HOME_SECTION_BG.trending}`}>

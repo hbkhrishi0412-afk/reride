@@ -19,6 +19,8 @@ import {
 import DealRoomHeroPreview from './DealRoomHeroPreview';
 import { HomeCategoryTiles } from './home/HomeCategoryTiles';
 import { HomeCityGrid } from './home/HomeCityGrid';
+import { HomeParkingSection } from './home/HomeParkingSection';
+import { HomeServicesHero } from './home/HomeServicesHero';
 import { showVerifiedListingBadge } from '../utils/listingTrust';
 import {
     getLocalRecentIds,
@@ -99,15 +101,6 @@ const Home: React.FC<HomeProps> = ({
 
     const activeLocationFilter =
         selectedCity.trim() && !/^all of india$/i.test(selectedCity.trim()) ? selectedCity.trim() : '';
-
-    const localizedRecommendations = useMemo(
-        () =>
-            (activeLocationFilter
-                ? recommendations.filter((v) => matchesLocation(v.city, v.state, activeLocationFilter))
-                : recommendations
-            ).slice(0, 8),
-        [recommendations, activeLocationFilter]
-    );
 
     const publishedVehicles = useMemo(() => {
         const base = allVehicles.filter((v) => v && v.status === 'published');
@@ -593,7 +586,7 @@ const Home: React.FC<HomeProps> = ({
                     
                     {/* Subheading */}
                     <p 
-                        className="hero-rise hero-rise-3 mb-8 max-w-2xl mx-auto lg:mx-0"
+                        className="hero-rise hero-rise-3 mb-4 max-w-2xl mx-auto lg:mx-0"
                         style={{
                             fontSize: 'clamp(14px, 1.45vw, 16px)',
                             fontWeight: 400,
@@ -604,6 +597,8 @@ const Home: React.FC<HomeProps> = ({
                     >
                         {t('home.marketingSubhead')}
                     </p>
+
+                    <HomeServicesHero />
 
                     <div className="hero-rise hero-rise-3 mb-8 lg:hidden">
                         <DealRoomHeroPreview compact />
@@ -1104,46 +1099,6 @@ const Home: React.FC<HomeProps> = ({
                 </div>
             ) : null}
 
-            {localizedRecommendations.length > 0 && (
-                <div className={`py-16 md:py-20 px-4 ${HOME_SECTION_BG.recommendations}`}>
-                    <div className="max-w-7xl mx-auto">
-                        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
-                            <div className="space-y-3 text-center md:text-left">
-                                <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.15em] text-orange-700">
-                                    <span className="h-px w-6 bg-orange-300"></span>
-                                    For You
-                                </span>
-                                <h2 className="home-section-heading text-3xl md:text-4xl font-bold text-gray-900 tracking-tight leading-tight">{t('mobile.home.recommended')}</h2>
-                            </div>
-                            <button
-                                onClick={() => onNavigate(ViewEnum.USED_CARS)}
-                                className="self-center md:self-end inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full border border-gray-300 text-gray-800 font-medium text-sm hover:border-orange-600 hover:text-orange-700 transition-colors"
-                            >
-                                {t('home.recent.viewAll')}
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                                </svg>
-                            </button>
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6">
-                            {localizedRecommendations.map((vehicle) => (
-                                <VehicleCard
-                                    key={vehicle.id}
-                                    vehicle={vehicle}
-                                    onSelect={onSelectVehicle}
-                                    onToggleCompare={onToggleCompare}
-                                    isSelectedForCompare={comparisonList.includes(vehicle.id)}
-                                    onToggleWishlist={onToggleWishlist}
-                                    isInWishlist={wishlist.includes(vehicle.id)}
-                                    isCompareDisabled={isCompareDisabledForVehicle(vehicle, comparisonList, comparisonCategory)}
-                                    onViewSellerProfile={onViewSellerProfile}
-                                />
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            )}
-
             {/* Explore by Location Section — postcard-style cards (matches mobile design) */}
             <div className={`py-16 md:py-20 px-4 ${HOME_SECTION_BG.cities}`}>
                 <div className="max-w-7xl mx-auto">
@@ -1244,6 +1199,9 @@ const Home: React.FC<HomeProps> = ({
                     />
                 </div>
             </div>
+
+            {/* ReRide Parking */}
+            <HomeParkingSection />
 
             {/* Sell Car Steps Section */}
             <div ref={sellRef} className={`reveal-on-scroll py-16 md:py-20 px-4 ${HOME_SECTION_BG.sell}`}>

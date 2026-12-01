@@ -40,7 +40,41 @@ export const DealRoomHeroPreview: React.FC<DealRoomHeroPreviewProps> = ({
         </span>
       </div>
 
-      <div className={`grid ${compact ? 'grid-cols-1' : 'grid-cols-[1fr_0.9fr]'}`}>
+      {compact ? (
+        <div className="space-y-2 px-3.5 py-3">
+          <p className="text-[12px] leading-snug text-stone-700">
+            {t('home.dealPreview.msg1', { defaultValue: 'RC copy is on the listing. Can we inspect Saturday?' })}
+          </p>
+          <ol className="space-y-1.5">
+            {STEPS.map((step) => (
+              <li key={step.key} className="flex items-center gap-1.5 text-[12px]">
+                <span
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-bold ${
+                    step.done
+                      ? 'bg-emerald-600 text-white'
+                      : 'current' in step && step.current
+                        ? 'bg-orange-500 text-white'
+                        : step.key === 'rc'
+                          ? 'bg-emerald-600 text-white'
+                          : 'border border-stone-300 bg-white text-stone-400'
+                  }`}
+                >
+                  {step.done || step.key === 'rc' ? '✓' : 'current' in step && step.current ? '•' : ''}
+                </span>
+                <span className={`min-w-0 flex-1 ${step.key === 'rc' || step.done ? 'font-semibold text-stone-900' : 'text-stone-600'}`}>
+                  {t(step.labelKey, { defaultValue: step.fallback })}
+                </span>
+                {step.key === 'rc' && (
+                  <span className="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-700">
+                    Included
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : (
+      <div className="grid grid-cols-[1fr_0.9fr]">
         <div className="space-y-2 border-stone-200/70 px-3.5 py-3 md:border-r">
           <p className="text-[11px] font-medium text-stone-500">
             {t('home.dealPreview.thread', { defaultValue: 'Buyer · Seller' })}
@@ -53,55 +87,42 @@ export const DealRoomHeroPreview: React.FC<DealRoomHeroPreviewProps> = ({
           </div>
         </div>
 
-        {!compact && (
           <div className="hidden space-y-2 px-3.5 py-3 md:block">
             <p className="text-[11px] font-medium text-stone-500">
               {t('home.dealPreview.milestones', { defaultValue: 'Milestones' })}
             </p>
             <ol className="space-y-1.5">
               {STEPS.map((step) => (
-                <li key={step.key} className="flex items-center gap-2 text-[12px]">
+                <li key={step.key} className="flex items-center gap-1.5 text-[12px]">
                   <span
                     className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-bold ${
                       step.done
                         ? 'bg-emerald-600 text-white'
                         : 'current' in step && step.current
                           ? 'bg-orange-500 text-white'
-                          : 'border border-stone-300 bg-white text-stone-400'
+                          : step.key === 'rc'
+                            ? 'bg-emerald-600 text-white'
+                            : 'border border-stone-300 bg-white text-stone-400'
                     }`}
                   >
-                    {step.done ? '✓' : 'current' in step && step.current ? '•' : ''}
+                    {step.done || step.key === 'rc' ? '✓' : 'current' in step && step.current ? '•' : ''}
                   </span>
-                  <span className={step.done ? 'text-stone-800' : 'text-stone-500'}>
+                  <span className={`min-w-0 flex-1 truncate ${step.key === 'rc' || step.done ? 'font-semibold text-stone-900' : 'text-stone-500'}`}>
                     {t(step.labelKey, { defaultValue: step.fallback })}
                   </span>
+                  {step.key === 'rc' && (
+                    <span className="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-700">
+                      Included
+                    </span>
+                  )}
                 </li>
               ))}
             </ol>
           </div>
-        )}
       </div>
-
-      {compact && (
-        <div className="flex gap-1 border-t border-stone-200/80 px-3 py-2">
-          {STEPS.map((step) => (
-            <span
-              key={step.key}
-              className={`flex-1 truncate rounded-md px-1.5 py-1 text-center text-[9px] font-semibold ${
-                step.done
-                  ? 'bg-emerald-50 text-emerald-800'
-                  : 'current' in step && step.current
-                    ? 'bg-orange-50 text-orange-700'
-                    : 'bg-stone-100 text-stone-500'
-              }`}
-            >
-              {t(step.labelKey, { defaultValue: step.fallback })}
-            </span>
-          ))}
-        </div>
       )}
 
-      <div className="flex items-center justify-between border-t border-stone-200/80 bg-white px-3.5 py-2 text-[11px] text-stone-600">
+      <div className="flex items-center justify-between gap-2 border-t border-stone-200/80 bg-white px-3.5 py-2 text-[11px] text-stone-600">
         <span>{t('home.dealPreview.rcLine', { defaultValue: 'RC on file · MH12' })}</span>
         <span className="font-semibold text-stone-900">
           {t('home.dealPreview.tracked', { defaultValue: 'Tracked to RC' })}

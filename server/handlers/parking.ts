@@ -942,10 +942,14 @@ async function hideBooking(body: Row, res: VercelResponse, supabase: Supabase, a
   const id = String(body.bookingId || '');
   if (!UUID_RE.test(id)) return fail(res, 400, 'Invalid booking id.');
   const { data: b } = await supabase.from('parking_bookings').select('*').eq('id', id).maybeSingle();
-  const isOwner = !!b && b.owner_email === actor.email;
-  if (!b || (!isOwner && b.renter_email !== actor.email)) return fail(res, 404, 'Booking not found.');
+  const isOwner = !!b && String(b.owner_email || '').toLowerCase() === actor.email;
+  if (!b || (!isOwner && String(b.renter_email || '').toLowerCase() !== actor.email)) return fail(res, 404, 'Booking not found.');
   if (!['cancelled', 'completed', 'expired'].includes(b.status)) return fail(res, 400, 'Cancel or finish this booking before removing it.');
-  await supabase.from('parking_bookings').update(isOwner ? { owner_hidden: true } : { renter_hidden: true }).eq('id', id);
+  const { error } = await supabase
+    .from('parking_bookings')
+    .update(isOwner ? { owner_hidden: true } : { renter_hidden: true })
+    .eq('id', id);
+  if (error) return fail(res, 500, error.message);
   return send(res, 200, { success: true });
 }
 
