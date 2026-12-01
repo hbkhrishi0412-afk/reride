@@ -47,6 +47,7 @@ describe('ParkingHub routes', () => {
   it('shows the booking panel with a live total on a spot page', async () => {
     await at(`/parking/spot/${mockSpot.id}?mode=hourly&date=${new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10)}&time=600&hours=2`);
     expect(await screen.findByRole('heading', { name: 'Covered slot near Metro' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /view area on google maps/i }).getAttribute('href')).toContain('query=Indiranagar');
     expect(screen.getByRole('button', { name: /sign in to book/i })).toBeTruthy();
     expect(await screen.findByText('₹80')).toBeTruthy();
   });

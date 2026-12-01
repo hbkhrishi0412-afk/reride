@@ -31,6 +31,7 @@ import {
   field,
   ghostBtn,
   labelCls,
+  mapsLink,
   primaryBtn,
   useParkingToast,
 } from './parkingUi';
@@ -234,6 +235,9 @@ const ParkingSpotDetail: React.FC<Props> = ({ id, currentUser, onLogin }) => {
             {[spot.locality, spot.city].filter(Boolean).join(', ')}
             <span className="ml-2 text-sm text-gray-500">· Exact address shared after booking</span>
           </p>
+          <a href={mapsLink(spot.lat, spot.lng, [spot.locality, spot.city].filter(Boolean).join(', '))} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm font-semibold text-orange-700 underline">
+            View area on Google Maps
+          </a>
           {spot.ownerName && <p className="mt-1 text-sm text-gray-500">Hosted by {spot.ownerName}</p>}
           {/* On phones the booking panel sits below the details; give a direct way to reach it. */}
           <a href="#book" onClick={(e) => { e.preventDefault(); document.getElementById('book')?.scrollIntoView({ behavior: 'smooth' }); }} className={`${primaryBtn} mt-4 w-full lg:hidden`}>

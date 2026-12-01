@@ -26,6 +26,7 @@ import {
   errMsg,
   field,
   ghostBtn,
+  mapsLink,
   primaryBtn,
   useParkingToast,
 } from './parkingUi';
@@ -52,10 +53,7 @@ function useLoad<T>(fn: () => Promise<T>) {
 const windowText = (b: ParkingBooking) =>
   `${formatIst(b.startsAt, b.bookingType === 'hourly')} → ${formatIst(b.endsAt, b.bookingType === 'hourly')}`;
 
-const mapsHref = (b: ParkingBooking) => {
-  const q = b.lat != null && b.lng != null ? `${b.lat},${b.lng}` : [b.addressLine, b.spotCity].filter(Boolean).join(', ');
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
-};
+const mapsHref = (b: ParkingBooking) => mapsLink(b.lat, b.lng, [b.addressLine, b.spotCity].filter(Boolean).join(', '));
 
 const Loading: React.FC = () => <div className="flex justify-center py-16"><Spinner className="h-7 w-7" /></div>;
 

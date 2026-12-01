@@ -106,6 +106,10 @@ export function useParkingToast() {
   );
 }
 
+/** Google Maps search link: pinned coordinates when we have them, otherwise the text query. */
+export const mapsLink = (lat: number | null | undefined, lng: number | null | undefined, fallbackQuery: string) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lat != null && lng != null ? `${lat},${lng}` : fallbackQuery)}`;
+
 export const errMsg = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong. Please try again.');
 
 /** 30-minute start-time options for pickers: [{ value: minutes, label }]. */
