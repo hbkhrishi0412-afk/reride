@@ -93,6 +93,12 @@ const ParkingSearch: React.FC = () => {
     setSp(next);
   };
 
+  const pick = (key: 'mode' | 'vehicle', value: string) => {
+    const next = new URLSearchParams(spKey);
+    next.set(key, value);
+    setSp(next);
+  };
+
   const unitLabel = active
     ? active.mode === 'hourly'
       ? `${active.hours} hr${active.hours > 1 ? 's' : ''}`
@@ -139,7 +145,7 @@ const ParkingSearch: React.FC = () => {
                 key={m}
                 type="button"
                 aria-pressed={mode === m}
-                onClick={() => setMode(m)}
+                onClick={() => { setMode(m); pick('mode', m); }}
                 className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition ${mode === m ? 'bg-white text-orange-600 shadow' : 'text-gray-600 hover:text-gray-900'}`}
               >
                 {m === 'hourly' ? 'By the hour' : 'By the month'}
@@ -152,7 +158,7 @@ const ParkingSearch: React.FC = () => {
                 key={v}
                 type="button"
                 aria-pressed={vehicle === v}
-                onClick={() => setVehicle(v)}
+                onClick={() => { setVehicle(v); pick('vehicle', v); }}
                 className={`rounded-lg px-4 py-1.5 text-sm font-semibold capitalize transition ${vehicle === v ? 'bg-white text-orange-600 shadow' : 'text-gray-600 hover:text-gray-900'}`}
               >
                 {v}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 const mockSpot = {
@@ -8,10 +8,11 @@ const mockSpot = {
   hourlyPrice: 40, monthlyPrice: 2500, availDays: [0, 1, 2, 3, 4, 5, 6], availStartMin: 0, availEndMin: 1440,
   verified: true, ratingAvg: 4.5, ratingCount: 2, quote: null,
 };
+const mockSearch = jest.fn(async (_filters: object) => ({ spots: [mockSpot] }));
 jest.mock('../services/parkingService', () => ({
   ParkingApiError: class extends Error {},
   geocodeAddress: async () => [],
-  searchSpots: async () => ({ spots: [mockSpot] }),
+  searchSpots: (filters: object) => mockSearch(filters),
   getSpot: async () => ({ spot: mockSpot, busy: [], reviews: [] }),
   getQuote: async () => ({ available: true }),
   fetchMyBookings: async () => ({ bookings: [] }),
@@ -31,6 +32,16 @@ describe('ParkingHub routes', () => {
   it('shows search results on /parking', async () => {
     await at('/parking?city=Bengaluru');
     expect(await screen.findByText('Covered slot near Metro')).toBeTruthy();
+  });
+
+  it('applies the vehicle and booking-type toggles without pressing Search', async () => {
+    await at('/parking');
+    fireEvent.click(screen.getByRole('button', { name: /bike/i }));
+    await waitFor(() => expect(mockSearch).toHaveBeenLastCalledWith(expect.objectContaining({ vehicle: 'bike' })));
+    fireEvent.click(screen.getByRole('button', { name: 'By the month' }));
+    await waitFor(() =>
+      expect(mockSearch).toHaveBeenLastCalledWith(expect.objectContaining({ vehicle: 'bike', mode: 'monthly' })),
+    );
   });
 
   it('shows the booking panel with a live total on a spot page', async () => {
