@@ -20,6 +20,7 @@ import {
 } from '../../services/parkingService';
 import { validateImageFile } from '../../services/imageUploadService';
 import { formatMinuteOfDay } from '../../utils/parkingPricing';
+import { areasFor } from '../../utils/parkingAreas';
 import {
   AMENITY_LABEL,
   DAY_LABELS,
@@ -203,6 +204,7 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
   }
   if (loading) return <div className="flex justify-center py-32"><Spinner className="h-8 w-8" /></div>;
 
+  const fixedAreas = areasFor(form.city);
   const hourly = form.offerHourly ? Number(form.hourlyPrice) : null;
   const monthly = form.offerMonthly ? Number(form.monthlyPrice) : null;
 
@@ -214,6 +216,7 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
     }
     if (s === 1) {
       if (form.addressLine.trim().length < 5 || form.city.trim().length < 2) return 'Enter the full address and city.';
+      if (fixedAreas.length && !form.locality) return 'Choose the area from the list.';
       if (form.pincode && !/^\d{6}$/.test(form.pincode)) return 'Pincode must be 6 digits.';
       if (!form.photos.length) return 'Add at least one photo of the spot.';
     }
@@ -420,7 +423,16 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
                 <label htmlFor="ls-loc" className={labelCls}>Area / locality</label>
-                <input id="ls-loc" className={field} maxLength={80} value={form.locality} onChange={(e) => set('locality', e.target.value)} placeholder="Indiranagar" />
+                {fixedAreas.length ? (
+                  <select id="ls-loc" className={field} value={form.locality} onChange={(e) => set('locality', e.target.value)}>
+                    <option value="">Choose area</option>
+                    {[...new Set([...fixedAreas, form.locality].filter(Boolean))].map((a) => (
+                      <option key={a} value={a}>{a}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <input id="ls-loc" className={field} maxLength={80} value={form.locality} onChange={(e) => set('locality', e.target.value)} placeholder="Indiranagar" />
+                )}
               </div>
               <div>
                 <label htmlFor="ls-city" className={labelCls}>City</label>

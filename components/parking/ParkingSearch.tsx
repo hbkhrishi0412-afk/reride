@@ -12,6 +12,7 @@ import {
 } from '../../utils/parkingPricing';
 import type { QuoteInput } from '../../utils/parkingPricing';
 import type { ParkingVehicleType } from '../../types/parking';
+import { areasFor } from '../../utils/parkingAreas';
 import ParkingSpotCard from './ParkingSpotCard';
 import { EmptyState, ErrorNote, TIME_OPTIONS, errMsg, field, ghostBtn, labelCls, primaryBtn } from './parkingUi';
 
@@ -189,7 +190,7 @@ const ParkingSearch: React.FC = () => {
             <label htmlFor="pk-area" className={labelCls}>Area (optional)</label>
             <input id="pk-area" list="pk-areas" className={field} placeholder="e.g. Banjara Hills" value={area} onChange={(e) => setArea(e.target.value)} autoComplete="off" />
             <datalist id="pk-areas">
-              {areas.map((a) => (
+              {(areasFor(city).length ? areasFor(city) : areas).map((a) => (
                 <option key={a} value={a} />
               ))}
             </datalist>
