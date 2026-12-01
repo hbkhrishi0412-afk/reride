@@ -21,7 +21,7 @@ import {
   type HandlerOptions,
 } from '../handler-shared.js';
 import { insertAppNotifications } from '../insert-app-notification.js';
-import { PARKING_SERVICE_CITIES, serviceCityFor } from '../../utils/parkingAreas.js';
+import { PARKING_SERVICE_CITY_VALUES, serviceCityDbValues, serviceCityFor } from '../../utils/parkingAreas.js';
 import {
   refundRazorpayPayment,
   verifyRazorpayPayment,
@@ -52,6 +52,8 @@ interface Actor {
 }
 
 const MAX_SPOTS_PER_OWNER = 5;
+// ponytail: urban road distance averages ~1.4x straight-line Haversine; upgrade path is a routing/distance-matrix API if exact turn-by-turn road km is needed.
+const ROAD_DETOUR_FACTOR = 1.4;
 const MAX_OPEN_HOLDS_PER_RENTER = 3;
 const LIVE_STATUSES = ['pending_payment', 'confirmed', 'checked_in'];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -394,9 +396,14 @@ async function search(req: VercelRequest, res: VercelResponse, supabase: Supabas
   let query = supabase.from('parking_spots').select('*').eq('status', 'active');
 
   // Only cities we serve. Spots outside them are never returned.
-  query = query.in('city', PARKING_SERVICE_CITIES);
   const city = String(q.city || '').trim().slice(0, 60);
-  if (city) query = query.ilike('city', escapeLike(city));
+  if (city) {
+    const cityValues = serviceCityDbValues(city);
+    if (!cityValues.length) return send(res, 200, { success: true, spots: [] });
+    query = query.in('city', cityValues);
+  } else {
+    query = query.in('city', PARKING_SERVICE_CITY_VALUES);
+  }
   const text = String(q.q || '').trim().slice(0, 60);
   if (text) {
     const like = `%${escapeLike(text).replace(/[,()]/g, ' ')}%`;
@@ -421,8 +428,9 @@ async function search(req: VercelRequest, res: VercelResponse, supabase: Supabas
   const radiusKm = Math.min(Math.max(Number(q.radiusKm) || 5, 0.5), 50);
   const distances = new Map<string, number>();
   if (near) {
-    const dLat = radiusKm / 111;
-    const dLng = radiusKm / (111 * Math.cos((lat * Math.PI) / 180));
+    const straightKm = radiusKm / ROAD_DETOUR_FACTOR;
+    const dLat = straightKm / 111;
+    const dLng = straightKm / (111 * Math.cos((lat * Math.PI) / 180));
     query = query.gte('lat', lat - dLat).lte('lat', lat + dLat).gte('lng', lng - dLng).lte('lng', lng + dLng);
   }
 
@@ -433,7 +441,7 @@ async function search(req: VercelRequest, res: VercelResponse, supabase: Supabas
 
   if (near) {
     for (const s of spots) {
-      const d = calculateDistance(lat, lng, Number(s.lat), Number(s.lng));
+      const d = calculateDistance(lat, lng, Number(s.lat), Number(s.lng)) * ROAD_DETOUR_FACTOR;
       if (Number.isFinite(d) && d <= radiusKm) distances.set(s.id, d);
     }
     spots = spots.filter((s) => distances.has(s.id)).sort((a, b) => (distances.get(a.id) ?? 0) - (distances.get(b.id) ?? 0));

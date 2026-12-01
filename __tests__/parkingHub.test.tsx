@@ -74,6 +74,15 @@ describe('ParkingHub routes', () => {
     expect(await screen.findByText('Covered slot near Metro')).toBeTruthy();
   });
 
+  it('shows the map when Map view is selected even with zero matching spots', async () => {
+    mockSearch.mockResolvedValueOnce({ spots: [] });
+    await at('/parking?city=Hyderabad');
+    expect(await screen.findByText('No spots match yet')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^map$/i }));
+    expect(screen.getByLabelText('Parking spots on a map')).toBeTruthy();
+    expect(screen.getByText('No spots match yet')).toBeTruthy();
+  });
+
   it('gates listing and dashboard behind sign-in', async () => {
     await at('/parking/list');
     expect(screen.getByText(/sign in to list your spot/i)).toBeTruthy();

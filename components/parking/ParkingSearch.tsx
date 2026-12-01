@@ -95,7 +95,7 @@ const ParkingSearch: React.FC = () => {
 
   const [hits, setHits] = useState<ParkingSearchHit[] | null>(null);
   // Set when the results are a radius search rather than an exact area match.
-  const [nearby, setNearby] = useState<{ label: string; fromArea: boolean } | null>(null);
+  const [nearby, setNearby] = useState<{ label: string; fromArea: boolean; center: [number, number] } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -119,7 +119,7 @@ const ParkingSearch: React.FC = () => {
     const here = params.get('lat') && params.get('lng') && Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
     // Typed area first. If it has no spots (or no area was typed), search within radiusKm of the area or city centre.
     const run = async () => {
-      if (here) return { spots: (await searchSpots({ ...base, near: { ...here, radiusKm } })).spots, nearby: { label: 'your location', fromArea: false } };
+      if (here) return { spots: (await searchSpots({ ...base, near: { ...here, radiusKm } })).spots, nearby: { label: 'your location', fromArea: false, center: [here.lat, here.lng] as [number, number] } };
       if (city && !serviceCityFor(city)) return { spots: [], nearby: null };
       let text: ParkingSearchHit[] | null = null;
       if (q) {
@@ -132,7 +132,7 @@ const ParkingSearch: React.FC = () => {
       // No centre to measure from: fall back to the plain city or area search.
       if (!place) return { spots: text ?? (await searchSpots({ city, ...base })).spots, nearby: null };
       const near = await searchSpots({ ...base, near: { lat: place.lat, lng: place.lon, radiusKm } });
-      return { spots: near.spots, nearby: { label: q || city, fromArea: !!q } };
+      return { spots: near.spots, nearby: { label: q || city, fromArea: !!q, center: [place.lat, place.lon] as [number, number] } };
     };
     run()
       .then((r) => {
@@ -444,30 +444,42 @@ const ParkingSearch: React.FC = () => {
               <div key={i} className="h-72 animate-pulse rounded-2xl bg-gray-200" />
             ))}
           </div>
-        ) : shown && shown.length > 0 ? (
-          view === 'map' ? (
-            <ParkingResultsMap spots={shown} mode={mode} onOpen={(id) => navigate(spotPath(id))} />
-          ) : (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {shown.map((s) => (
-                <ParkingSpotCard key={s.id} spot={s} unitLabel={unitLabel} href={spotPath(s.id)} />
-              ))}
-            </div>
-          )
         ) : !error ? (
-          <EmptyState
-            title="No spots match yet"
-            body={hits?.length ? 'Your filters hid every spot. Try removing one.' : 'Try another time, a nearby city, or list your own spot. New spots are added every day.'}
-            action={
-              <div className="flex flex-wrap justify-center gap-2">
-                {(spotType || amenities.length > 0 || maxPrice > 0) && (
-                  <button type="button" className={ghostBtn} onClick={clearFilters}>Clear filters</button>
-                )}
-                {active && <button type="button" className={ghostBtn} onClick={clearDates}>Clear dates</button>}
-                <button type="button" className={ghostBtn} onClick={() => navigate('/parking/list')}>List your spot</button>
-              </div>
-            }
-          />
+          <div className="space-y-4">
+            {view === 'map' && (
+              <ParkingResultsMap
+                spots={shown ?? []}
+                mode={mode}
+                center={nearby?.center}
+                city={sp.get('city') || undefined}
+                radiusKm={nearby ? radiusKm : undefined}
+                onOpen={(id) => navigate(spotPath(id))}
+              />
+            )}
+            {shown && shown.length > 0 ? (
+              view === 'list' && (
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {shown.map((s) => (
+                    <ParkingSpotCard key={s.id} spot={s} unitLabel={unitLabel} href={spotPath(s.id)} />
+                  ))}
+                </div>
+              )
+            ) : (
+              <EmptyState
+                title="No spots match yet"
+                body={hits?.length ? 'Your filters hid every spot. Try removing one.' : 'Try another time, a nearby city, or list your own spot. New spots are added every day.'}
+                action={
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {(spotType || amenities.length > 0 || maxPrice > 0) && (
+                      <button type="button" className={ghostBtn} onClick={clearFilters}>Clear filters</button>
+                    )}
+                    {active && <button type="button" className={ghostBtn} onClick={clearDates}>Clear dates</button>}
+                    <button type="button" className={ghostBtn} onClick={() => navigate('/parking/list')}>List your spot</button>
+                  </div>
+                }
+              />
+            )}
+          </div>
         ) : null}
       </section>
 

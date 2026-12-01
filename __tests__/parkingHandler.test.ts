@@ -61,6 +61,10 @@ describe('parking handler gatekeeping', () => {
     expect(five.json.spots[0].distanceKm).toBeLessThan(five.json.spots[1].distanceKm);
     const one = await call('GET', 'search', {}, { lat: '17.4511', lng: '78.6843', radiusKm: '1' });
     expect(one.json.spots.map((s: { id: string }) => s.id)).toEqual(['near']);
+    // Abids -> Rampally is ~18.9 km straight-line (~26–29 km by road), so a 25 km search must exclude it.
+    mockState.row = [spot('rampally', 17.4552, 78.6409)] as unknown as Record<string, unknown>;
+    const abids = await call('GET', 'search', {}, { lat: '17.3897', lng: '78.4765', radiusKm: '25' });
+    expect(abids.json.spots).toEqual([]);
   });
 
   it('lets an owner remove only a finished booking, and only from their own side', async () => {

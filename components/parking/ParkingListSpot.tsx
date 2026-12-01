@@ -355,7 +355,7 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
           setGeoQuery(searchLabel);
         }
         setForm((f) => {
-          const nextCity = detectedCity || f.city;
+          const nextCity = (detectedCity ? serviceCityFor(detectedCity) || detectedCity : '') || f.city;
           const nextLocality = detectedLocality ? matchArea(nextCity, detectedLocality) : f.locality;
           return {
             ...f,

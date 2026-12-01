@@ -21,7 +21,7 @@ const HYDERABAD_AREAS = [
   'Champapet', 'Chaitanyapuri', 'Dilsukhnagar', 'Gaddiannaram', 'Habsiguda', 'Hastinapuram', 'Hayathnagar',
   'Kothapet', 'L B Nagar', 'Lingojiguda', 'Mailardevpally', 'Mansoorabad', 'Meerpet', 'Mettuguda', 'Nacharam',
   'Nagole', 'Ramanthapur', 'Saroornagar', 'Tarnaka', 'Uppal', 'Vanasthalipuram', 'Bairamalguda', 'Boduppal',
-  'Ghatkesar', 'Peerzadiguda', 'Medipally', 'Keesara', 'Sainikpuri',
+  'Ghatkesar', 'Peerzadiguda', 'Medipally', 'Keesara', 'Rampally', 'Sainikpuri',
   // West & Financial District
   'Allwyn Colony', 'Balanagar', 'Bachupally', 'Bharathi Nagar', 'Chanda Nagar', 'Chandanagar', 'Financial District',
   'Fateh Nagar', 'Gachibowli', 'Gowlidoddi', 'HITEC City', 'Hafeezpet', 'Hydernagar', 'Kondapur', 'Kothaguda',
@@ -53,9 +53,37 @@ const PARKING_AREAS: Record<string, string[]> = {
 /** Cities we serve right now. Listings and search are limited to these. */
 export const PARKING_SERVICE_CITIES = ['Hyderabad', 'Secunderabad'];
 
-/** Canonical service-city name for a typed city (case-insensitive), or undefined when we don't serve it. */
+// Nominatim returns Greater Hyderabad's outer districts for areas like Rampally, Ghatkesar, Shamshabad and Kompally.
+const HYDERABAD_METRO_VARIANTS = [
+  'Hyderabad',
+  'Greater Hyderabad',
+  'Medchal–Malkajgiri',
+  'Medchal-Malkajgiri',
+  'Medchal Malkajgiri',
+  'Medchal',
+  'Rangareddy',
+  'Ranga Reddy',
+];
+
+const HYDERABAD_METRO_ALIASES = new Set(
+  HYDERABAD_METRO_VARIANTS.map((v) => v.toLowerCase().replace(/[\u2010-\u2015]/g, '-').replace(/\s+/g, ' ')),
+);
+
+/** All stored city spellings accepted for search (covers existing listings saved under Greater Hyderabad districts). */
+export const PARKING_SERVICE_CITY_VALUES = [...new Set([...PARKING_SERVICE_CITIES, ...HYDERABAD_METRO_VARIANTS])];
+
+/** Stored city spellings that match a canonical service city. */
+export function serviceCityDbValues(city: string): string[] {
+  const canonical = serviceCityFor(city);
+  if (!canonical) return [];
+  return canonical === 'Hyderabad' ? HYDERABAD_METRO_VARIANTS : [canonical];
+}
+
+/** Canonical service-city name for a typed or reverse-geocoded city, or undefined when we don't serve it. */
 export function serviceCityFor(city: string): string | undefined {
-  return PARKING_SERVICE_CITIES.find((c) => c.toLowerCase() === city.trim().toLowerCase());
+  const norm = city.trim().toLowerCase().replace(/[\u2010-\u2015]/g, '-').replace(/\s+/g, ' ');
+  if (HYDERABAD_METRO_ALIASES.has(norm)) return 'Hyderabad';
+  return PARKING_SERVICE_CITIES.find((c) => c.toLowerCase() === norm);
 }
 
 export function areasFor(city: string): string[] {
