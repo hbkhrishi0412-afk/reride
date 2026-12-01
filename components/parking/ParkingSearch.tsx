@@ -43,6 +43,9 @@ const ParkingSearch: React.FC = () => {
   const slot = useMemo(() => nextSlotIst(), []);
 
   const [city, setCity] = useState(sp.get('city') || '');
+  const [area, setArea] = useState(sp.get('q') || '');
+  // Area suggestions come from the unfiltered city results, so they don't shrink as you narrow the search.
+  const [areas, setAreas] = useState<string[]>([]);
   const [mode, setMode] = useState<'hourly' | 'monthly'>(sp.get('mode') === 'monthly' ? 'monthly' : 'hourly');
   const [vehicle, setVehicle] = useState<ParkingVehicleType>(sp.get('vehicle') === 'bike' ? 'bike' : 'car');
   const [date, setDate] = useState(sp.get('date') || slot.date);
@@ -65,11 +68,16 @@ const ParkingSearch: React.FC = () => {
     setError(null);
     searchSpots({
       city: params.get('city') || '',
+      q: params.get('q') || '',
       vehicle: (params.get('vehicle') as ParkingVehicleType) || '',
       window: windowFromParams(params),
       mode: (params.get('mode') as 'hourly' | 'monthly') || '',
     })
-      .then((r) => !cancelled && setHits(r.spots))
+      .then((r) => {
+        if (cancelled) return;
+        setHits(r.spots);
+        if (!params.get('q')) setAreas([...new Set(r.spots.map((s) => s.locality).filter(Boolean))].sort());
+      })
       .catch((e) => !cancelled && (setHits([]), setError(errMsg(e))))
       .finally(() => !cancelled && setLoading(false));
     return () => {
@@ -81,6 +89,7 @@ const ParkingSearch: React.FC = () => {
     e.preventDefault();
     const next = new URLSearchParams({ mode, vehicle });
     if (city.trim()) next.set('city', city.trim());
+    if (area.trim()) next.set('q', area.trim());
     if (mode === 'hourly') {
       next.set('date', date);
       next.set('time', String(time));
@@ -167,19 +176,28 @@ const ParkingSearch: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
-          <div className="md:col-span-4">
+          <div className="md:col-span-3">
             <label htmlFor="pk-city" className={labelCls}>City</label>
-            <input id="pk-city" list="pk-cities" className={field} placeholder="e.g. Bengaluru" value={city} onChange={(e) => setCity(e.target.value)} autoComplete="off" />
+            <input id="pk-city" list="pk-cities" className={field} placeholder="e.g. Hyderabad" value={city} onChange={(e) => setCity(e.target.value)} autoComplete="off" />
             <datalist id="pk-cities">
               {HOME_DISCOVERY_CITY_ORDER.map((c) => (
                 <option key={c} value={c} />
               ))}
             </datalist>
           </div>
+          <div className="md:col-span-3">
+            <label htmlFor="pk-area" className={labelCls}>Area (optional)</label>
+            <input id="pk-area" list="pk-areas" className={field} placeholder="e.g. Banjara Hills" value={area} onChange={(e) => setArea(e.target.value)} autoComplete="off" />
+            <datalist id="pk-areas">
+              {areas.map((a) => (
+                <option key={a} value={a} />
+              ))}
+            </datalist>
+          </div>
 
           {mode === 'hourly' ? (
             <>
-              <div className="md:col-span-3">
+              <div className="md:col-span-2">
                 <label htmlFor="pk-date" className={labelCls}>Date</label>
                 <input id="pk-date" type="date" min={today} className={field} value={date} onChange={(e) => setDate(e.target.value)} required />
               </div>
@@ -191,7 +209,7 @@ const ParkingSearch: React.FC = () => {
                   ))}
                 </select>
               </div>
-              <div className="md:col-span-1">
+              <div className="md:col-span-2">
                 <label htmlFor="pk-hours" className={labelCls}>Hours</label>
                 <select id="pk-hours" className={field} value={hours} onChange={(e) => setHours(Number(e.target.value))}>
                   {Array.from({ length: PARKING_MAX_HOURS }, (_, i) => i + 1).map((h) => (
@@ -206,7 +224,7 @@ const ParkingSearch: React.FC = () => {
                 <label htmlFor="pk-start" className={labelCls}>Start date</label>
                 <input id="pk-start" type="date" min={today} className={field} value={startDate} onChange={(e) => setStartDate(e.target.value)} required />
               </div>
-              <div className="md:col-span-1">
+              <div className="md:col-span-2">
                 <label htmlFor="pk-months" className={labelCls}>Months</label>
                 <select id="pk-months" className={field} value={months} onChange={(e) => setMonths(Number(e.target.value))}>
                   {Array.from({ length: PARKING_MAX_MONTHS }, (_, i) => i + 1).map((m) => (
@@ -217,7 +235,7 @@ const ParkingSearch: React.FC = () => {
             </>
           )}
 
-          <div className="flex items-end md:col-span-2">
+          <div className="md:col-span-12">
             <button type="submit" className={`${primaryBtn} w-full`}>Search</button>
           </div>
         </div>
@@ -231,7 +249,12 @@ const ParkingSearch: React.FC = () => {
             {!loading && hits && <span className="ml-2 text-base font-medium text-gray-500">({hits.length})</span>}
           </h2>
           {active && (
-            <button type="button" className="text-sm font-semibold text-orange-600 hover:underline" onClick={() => setSp(new URLSearchParams(city.trim() ? { city: city.trim() } : {}))}>
+            <button type="button" className="text-sm font-semibold text-orange-600 hover:underline" onClick={() => {
+                const keep = new URLSearchParams();
+                if (city.trim()) keep.set('city', city.trim());
+                if (area.trim()) keep.set('q', area.trim());
+                setSp(keep);
+              }}>
               Clear dates
             </button>
           )}

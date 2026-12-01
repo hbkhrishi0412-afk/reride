@@ -44,6 +44,13 @@ describe('ParkingHub routes', () => {
     );
   });
 
+  it('sends the typed area to the search as q', async () => {
+    await at('/parking?city=Hyderabad');
+    fireEvent.change(screen.getByLabelText(/area/i), { target: { value: 'Banjara' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    await waitFor(() => expect(mockSearch).toHaveBeenLastCalledWith(expect.objectContaining({ city: 'Hyderabad', q: 'Banjara' })));
+  });
+
   it('shows the booking panel with a live total on a spot page', async () => {
     await at(`/parking/spot/${mockSpot.id}?mode=hourly&date=${new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10)}&time=600&hours=2`);
     expect(await screen.findByRole('heading', { name: 'Covered slot near Metro' })).toBeTruthy();
