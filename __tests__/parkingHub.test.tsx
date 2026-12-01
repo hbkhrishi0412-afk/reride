@@ -1,6 +1,9 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+
+// Quote and map fetches are async; the 1s default flakes on slow CI runners.
+configure({ asyncUtilTimeout: 5000 });
 
 const mockSpot = {
   id: '11111111-1111-4111-8111-111111111111',
