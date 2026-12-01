@@ -23,7 +23,8 @@ import { isCapacitorNative } from '../utils/apiConfig.js';
 
 export type GoogleOAuthRole = 'customer' | 'seller' | 'service_provider';
 
-const GOOGLE_SIGN_IN_TIMEOUT_MS = 50_000;
+/** Covers mobile GIS button overlay wait (see webGoogleSignIn renderButton path). */
+const GOOGLE_SIGN_IN_TIMEOUT_MS = 140_000;
 const GOOGLE_BACKEND_SYNC_TIMEOUT_MS = 20_000;
 
 function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {

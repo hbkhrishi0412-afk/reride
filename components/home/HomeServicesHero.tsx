@@ -72,9 +72,7 @@ export const HomeServicesHero: React.FC<HomeServicesHeroProps> = ({ compact = fa
               P
             </span>
             <span className="text-[13px] font-bold leading-tight">Parking</span>
-            <span className="mt-1 text-[11px] leading-snug text-stone-600">
-              Live in {CITIES}.
-            </span>
+            <span className="mt-1 text-[11px] leading-snug text-stone-600">Live in {CITIES}.</span>
           </button>
           <button
             type="button"

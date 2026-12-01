@@ -19,7 +19,11 @@ import {
   signInWithGoogleNative,
   signOutGoogleNativeIfAvailable,
 } from '../utils/nativeGoogleSignIn.js';
-import { shouldTryWebGoogleIdToken, signInWithGoogleWebIdToken } from '../utils/webGoogleSignIn.js';
+import {
+  isMobileWebBrowser,
+  shouldTryWebGoogleIdToken,
+  signInWithGoogleWebIdToken,
+} from '../utils/webGoogleSignIn.js';
 import {
   getNativeOAuthRedirectUrl,
   openGoogleOAuthUrl,
@@ -158,7 +162,8 @@ function mapGoogleProviderError(message: string): string | undefined {
 }
 
 const NATIVE_GOOGLE_SIGN_IN_TIMEOUT_MS = 45_000;
-const WEB_GOOGLE_ID_TOKEN_TIMEOUT_MS = 45_000;
+/** Long enough for mobile GIS button overlay (user may take a moment to tap). */
+const WEB_GOOGLE_ID_TOKEN_TIMEOUT_MS = 130_000;
 
 async function exchangeGoogleIdToken(
   idToken: string,
@@ -217,8 +222,9 @@ export const signInWithGoogle = async (): Promise<OAuthSignInResult> => {
       }
     }
 
-    // Website: GIS FedCM / One Tap → id token (same speed class as native Credential Manager).
-    // Fall back to full-page OAuth only when the prompt cannot be shown.
+    // Website: GIS One Tap / button → id token (avoids Google mobile OAuth consent 400).
+    // Desktop may fall back to full-page OAuth; mobile must not (consent often returns
+    // "400 malformed" after account pick — known Google mobile browser issue).
     if (!useExternalBrowser && shouldTryWebGoogleIdToken()) {
       try {
         const { idToken } = await Promise.race([
@@ -236,6 +242,15 @@ export const signInWithGoogle = async (): Promise<OAuthSignInResult> => {
         if (name === 'AbortError') {
           return { success: false, reason: 'Sign in was canceled' };
         }
+        if (isMobileWebBrowser()) {
+          console.warn('[ReRide] Mobile web Google ID-token sign-in failed:', webErr);
+          return {
+            success: false,
+            reason:
+              (webErr instanceof Error && webErr.message) ||
+              'Google sign-in could not finish on this browser. Close other Google tabs and try again, or use email/OTP.',
+          };
+        }
         if (name !== 'GisUnavailableError') {
           console.warn(
             '[ReRide] Web Google ID-token sign-in failed; falling back to OAuth.',
@@ -243,6 +258,15 @@ export const signInWithGoogle = async (): Promise<OAuthSignInResult> => {
           );
         }
       }
+    }
+
+    // Mobile web: never open full-page Google OAuth — consent URL frequently 400s.
+    if (!useExternalBrowser && isMobileWebBrowser()) {
+      return {
+        success: false,
+        reason:
+          'Google sign-in is temporarily unavailable in this mobile browser. Try email/OTP, or open ReRide on desktop.',
+      };
     }
 
     const redirectTo = getOAuthRedirectUrl();
