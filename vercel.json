@@ -6,7 +6,7 @@
   "framework": "vite",
   "functions": {
     "api/main.ts": {
-      "includeFiles": "{server,lib,utils,services}/**"
+      "includeFiles": "{server,lib,utils,services,types}/**"
     },
     "api/platform.ts": {
       "includeFiles": "{server,lib,utils,services}/**"
