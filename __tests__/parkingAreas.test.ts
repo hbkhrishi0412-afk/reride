@@ -6,6 +6,12 @@ describe('parking area list', () => {
     expect(areasFor('SECUNDERABAD')).toEqual(expect.arrayContaining(['Paradise Circle', 'Secunderabad Cantonment']));
   });
 
+  it('is sorted A to Z', () => {
+    const list = areasFor('Hyderabad');
+    expect(list).toEqual([...list].sort((a, b) => a.localeCompare(b)));
+    expect(list[0]).toBe('Abids');
+  });
+
   it('returns nothing for cities without a fixed list (free-text area)', () => {
     expect(areasFor('Bengaluru')).toEqual([]);
   });

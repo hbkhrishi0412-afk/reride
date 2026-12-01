@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import type LType from 'leaflet';
 import { CITY_COORDINATES } from '../../constants/location';
-import { getLeafletBasemapConfig } from '../../utils/mapTileLayer';
+import { addLeafletBasemap } from '../../utils/mapTileLayer';
 
 interface Props {
   lat: number | null;
@@ -11,6 +11,8 @@ interface Props {
 }
 
 const DEFAULT_CENTER: [number, number] = [17.385, 78.4867]; // Hyderabad
+// Zoom 12 shows only city names; 14 shows localities and main roads.
+const CITY_ZOOM = 14;
 
 const PIN_HTML =
   '<div style="width:28px;height:36px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.35));">' +
@@ -34,6 +36,13 @@ const ParkingMapPicker: React.FC<Props> = ({ lat, lng, city, onPick }) => {
   const leafletRef = useRef<typeof LType | null>(null);
   const onPickRef = useRef(onPick);
   onPickRef.current = onPick;
+  // Set when the pin moved because the user tapped/dragged on the map, so we don't re-center and zoom under their finger.
+  const pickedOnMap = useRef(false);
+
+  const pickFromMap = (a: number, b: number) => {
+    pickedOnMap.current = true;
+    onPickRef.current(a, b);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -50,11 +59,10 @@ const ParkingMapPicker: React.FC<Props> = ({ lat, lng, city, onPick }) => {
         const initial: [number, number] = hasPin ? [lat, lng] : cityCenter(city);
         const map = L.map(hostRef.current, {
           center: initial,
-          zoom: hasPin ? 16 : 12,
+          zoom: hasPin ? 16 : CITY_ZOOM,
           scrollWheelZoom: true,
         });
-        const basemap = getLeafletBasemapConfig();
-        L.tileLayer(basemap.url, basemap.options).addTo(map);
+        addLeafletBasemap(L, map);
 
         const icon = L.divIcon({
           html: PIN_HTML,
@@ -70,7 +78,7 @@ const ParkingMapPicker: React.FC<Props> = ({ lat, lng, city, onPick }) => {
             const m = L.marker([a, b], { draggable: true, icon }).addTo(map);
             m.on('dragend', () => {
               const p = m.getLatLng();
-              onPickRef.current(p.lat, p.lng);
+              pickFromMap(p.lat, p.lng);
             });
             markerRef.current = m;
           }
@@ -80,7 +88,7 @@ const ParkingMapPicker: React.FC<Props> = ({ lat, lng, city, onPick }) => {
 
         map.on('click', (e: LType.LeafletMouseEvent) => {
           placeMarker(e.latlng.lat, e.latlng.lng);
-          onPickRef.current(e.latlng.lat, e.latlng.lng);
+          pickFromMap(e.latlng.lat, e.latlng.lng);
         });
 
         mapRef.current = map;
@@ -115,12 +123,22 @@ const ParkingMapPicker: React.FC<Props> = ({ lat, lng, city, onPick }) => {
       const m = L.marker([lat, lng], { draggable: true, icon }).addTo(map);
       m.on('dragend', () => {
         const p = m.getLatLng();
-        onPickRef.current(p.lat, p.lng);
+        pickFromMap(p.lat, p.lng);
       });
       markerRef.current = m;
     }
+    if (pickedOnMap.current) {
+      pickedOnMap.current = false;
+      return;
+    }
     map.setView([lat, lng], Math.max(map.getZoom(), 16), { animate: true });
   }, [lat, lng]);
+
+  // No pin yet: follow the city the user typed, so the map isn't stuck on the default city.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (map && lat == null) map.setView(cityCenter(city), CITY_ZOOM);
+  }, [city, lat]);
 
   return (
     <div className="mt-3">
@@ -130,7 +148,7 @@ const ParkingMapPicker: React.FC<Props> = ({ lat, lng, city, onPick }) => {
       <div
         ref={hostRef}
         aria-label="Pin your parking spot on the map"
-        className="h-64 w-full overflow-hidden rounded-xl border border-gray-300 bg-gray-100"
+        className="relative z-0 h-64 w-full overflow-hidden rounded-xl border border-gray-300 bg-gray-100"
       />
     </div>
   );

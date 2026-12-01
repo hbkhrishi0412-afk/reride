@@ -49,8 +49,16 @@ const PARKING_AREAS: Record<string, string[]> = {
   Secunderabad: SECUNDERABAD_AREAS,
 };
 
-/** Areas for a city name (case-insensitive). Empty when the city has no fixed list. */
+/** Areas for a city name (case-insensitive), sorted A to Z. Empty when the city has no fixed list. */
+/** Cities we serve right now. Listings and search are limited to these. */
+export const PARKING_SERVICE_CITIES = ['Hyderabad', 'Secunderabad'];
+
+/** Canonical service-city name for a typed city (case-insensitive), or undefined when we don't serve it. */
+export function serviceCityFor(city: string): string | undefined {
+  return PARKING_SERVICE_CITIES.find((c) => c.toLowerCase() === city.trim().toLowerCase());
+}
+
 export function areasFor(city: string): string[] {
   const key = Object.keys(PARKING_AREAS).find((c) => c.toLowerCase() === city.trim().toLowerCase());
-  return key ? PARKING_AREAS[key] : [];
+  return key ? [...PARKING_AREAS[key]].sort((a, b) => a.localeCompare(b)) : [];
 }

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { User } from '../../types';
 import {
@@ -20,8 +20,9 @@ import {
 } from '../../services/parkingService';
 import { validateImageFile } from '../../services/imageUploadService';
 import { formatMinuteOfDay } from '../../utils/parkingPricing';
-import { areasFor } from '../../utils/parkingAreas';
-import { fetchReverseGeocodeAddress } from '../../utils/reverseGeocode';
+import { areasFor, serviceCityFor } from '../../utils/parkingAreas';
+import { getCurrentPositionUnified } from '../../utils/getCurrentPositionUnified';
+import { fetchReverseGeocode } from '../../utils/reverseGeocode';
 import ParkingMapPicker from './ParkingMapPicker';
 import {
   AMENITY_LABEL,
@@ -36,6 +37,7 @@ import {
   ghostBtn,
   labelCls,
   primaryBtn,
+  toggle,
   useParkingToast,
 } from './parkingUi';
 
@@ -131,8 +133,20 @@ const fromSpot = (s: ParkingSpotOwner): Form => ({
   ownerConfirmedPermission: true,
 });
 
-function toggle<T>(list: T[], item: T): T[] {
-  return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
+function joinUnique(parts: Array<string | undefined>): string {
+  const out: string[] = [];
+  for (const raw of parts) {
+    const s = raw?.trim();
+    if (s && !out.some((x) => x.toLowerCase() === s.toLowerCase())) out.push(s);
+  }
+  return out.join(', ');
+}
+
+function matchArea(city: string, detected: string): string {
+  const clean = detected.trim();
+  if (!clean) return '';
+  const fixed = areasFor(city);
+  return fixed.find((a) => a.toLowerCase() === clean.toLowerCase()) || clean;
 }
 
 const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
@@ -151,6 +165,10 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
   // Suggestions for the query they belong to; hidden automatically once the query changes.
   const [geo, setGeo] = useState<{ q: string; items: GeoHit[] } | null>(null);
   const [geoBusy, setGeoBusy] = useState(false);
+  const [pinLookup, setPinLookup] = useState<'idle' | 'loading' | 'failed'>('idle');
+  const skipGeoSearchRef = useRef<string | null>(null);
+  const reverseAbortRef = useRef<AbortController | null>(null);
+  const geoBoxRef = useRef<HTMLDivElement | null>(null);
 
   const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm((f) => ({ ...f, [key]: value }));
 
@@ -174,11 +192,12 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
   // (Hooks must stay above the early returns below.)
   useEffect(() => {
     const q = geoQuery.trim();
-    if (q.length < 3) {
+    if (q.length < 3 || (skipGeoSearchRef.current !== null && q === skipGeoSearchRef.current)) {
       setGeo(null);
       setGeoBusy(false);
       return;
     }
+    skipGeoSearchRef.current = null;
     let cancelled = false;
     setGeoBusy(true);
     const t = setTimeout(() => {
@@ -192,6 +211,17 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
       clearTimeout(t);
     };
   }, [geoQuery]);
+
+  useEffect(() => {
+    const onPointerDown = (e: MouseEvent) => {
+      if (geoBoxRef.current && !geoBoxRef.current.contains(e.target as Node)) setGeo(null);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      reverseAbortRef.current?.abort();
+    };
+  }, []);
 
   if (!currentUser) {
     return (
@@ -217,7 +247,8 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
       if (form.title.trim().length < 3) return 'Give your spot a short title.';
     }
     if (s === 1) {
-      if (form.addressLine.trim().length < 5 || form.city.trim().length < 2) return 'Enter the full address and city.';
+      if (form.addressLine.trim().length < 5) return 'Enter the full address.';
+      if (!serviceCityFor(form.city)) return 'We only list spots in Hyderabad city for now.';
       if (fixedAreas.length && !form.locality) return 'Choose the area from the list.';
       if (form.pincode && !/^\d{6}$/.test(form.pincode)) return 'Pincode must be 6 digits.';
       if (!form.photos.length) return 'Add at least one photo of the spot.';
@@ -265,50 +296,92 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
   };
 
   const pickHit = (r: GeoHit) => {
-    setForm((f) => ({
-      ...f,
-      lat: r.lat,
-      lng: r.lon,
-      city: f.city || r.city,
-      state: f.state || r.state,
-      addressLine: f.addressLine || r.displayName,
-    }));
+    reverseAbortRef.current?.abort();
+    const label = r.displayName.trim();
+    skipGeoSearchRef.current = label;
+    setGeoQuery(label);
     setGeo(null);
+    setPinLookup('idle');
+    const pin = (r.postcode || '').replace(/\D/g, '').slice(0, 6);
+    setForm((f) => {
+      const nextCity = r.city || f.city;
+      const nextLocality = r.locality ? matchArea(nextCity, r.locality) : f.locality;
+      return {
+        ...f,
+        lat: r.lat,
+        lng: r.lon,
+        city: nextCity,
+        state: r.state || f.state,
+        locality: nextLocality,
+        pincode: pin.length === 6 ? pin : f.pincode,
+        addressLine: label || f.addressLine,
+      };
+    });
   };
 
   const pickCoords = (lat: number, lng: number) => {
+    reverseAbortRef.current?.abort();
+    const ac = new AbortController();
+    reverseAbortRef.current = ac;
+
     setForm((f) => ({ ...f, lat, lng }));
-    void fetchReverseGeocodeAddress(lat, lng)
-      .then((addr) => {
-        if (!addr || !Object.keys(addr).length) return;
-        const detectedCity = addr.city || addr.town || addr.municipality || addr.state_district || '';
-        const detectedLocality = addr.suburb || addr.neighbourhood || addr.quarter || addr.locality || '';
-        const street = [addr.house_number, addr.road || addr.pedestrian || addr.residential, detectedLocality].filter(Boolean).join(', ');
+    setGeo(null);
+    setPinLookup('loading');
+
+    void fetchReverseGeocode(lat, lng, ac.signal)
+      .then(({ address: addr, displayName }) => {
+        if (ac.signal.aborted) return;
+        const detectedCity =
+          addr.city || addr.town || addr.municipality || addr.city_district || addr.state_district || addr.county || '';
+        const detectedLocality =
+          addr.suburb || addr.neighbourhood || addr.quarter || addr.locality || addr.village || addr.hamlet || addr.residential || '';
+        const cleanDisplay = displayName.replace(/,\s*India$/i, '').trim();
+        const street =
+          joinUnique([
+            addr.amenity || addr.building || addr.house_number,
+            addr.road || addr.pedestrian || addr.residential,
+            detectedLocality,
+          ]) || cleanDisplay;
         const pin = (addr.postcode || '').replace(/\D/g, '').slice(0, 6);
+        const searchLabel = cleanDisplay || joinUnique([street, detectedCity, addr.state, pin]);
+
+        if (!searchLabel && !detectedCity && !street) {
+          setPinLookup('failed');
+          return;
+        }
+
+        if (searchLabel) {
+          skipGeoSearchRef.current = searchLabel;
+          setGeoQuery(searchLabel);
+        }
         setForm((f) => {
-          const nextCity = f.city || detectedCity;
-          const fixed = areasFor(nextCity);
-          const matchedFixed = fixed.find((a) => a.toLowerCase() === detectedLocality.toLowerCase());
+          const nextCity = detectedCity || f.city;
+          const nextLocality = detectedLocality ? matchArea(nextCity, detectedLocality) : f.locality;
           return {
             ...f,
             city: nextCity,
-            state: f.state || addr.state || '',
-            pincode: f.pincode || (pin.length === 6 ? pin : ''),
-            locality: f.locality || (fixed.length ? matchedFixed || '' : detectedLocality),
-            addressLine: f.addressLine || street,
+            state: addr.state || f.state,
+            pincode: pin.length === 6 ? pin : f.pincode,
+            locality: nextLocality,
+            addressLine: street || f.addressLine,
           };
         });
+        setPinLookup('idle');
       })
-      .catch(() => undefined);
+      .catch((err) => {
+        if (ac.signal.aborted || (err instanceof DOMException && err.name === 'AbortError')) return;
+        setPinLookup('failed');
+      });
   };
 
-  const useMyLocation = () => {
-    if (!navigator.geolocation) return setError('Location is not available on this device.');
-    navigator.geolocation.getCurrentPosition(
-      (pos) => pickCoords(pos.coords.latitude, pos.coords.longitude),
-      () => setError('We could not read your location. Allow location access, search, or drop a pin on the map.'),
-      { enableHighAccuracy: true, timeout: 10_000 },
-    );
+  const useMyLocation = async () => {
+    setError(null);
+    try {
+      const pos = await getCurrentPositionUnified();
+      pickCoords(pos.coords.latitude, pos.coords.longitude);
+    } catch {
+      setError('We could not read your location. Allow location access, search, or drop a pin on the map.');
+    }
   };
 
   const submit = async () => {
@@ -422,11 +495,42 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
           <>
             <div>
               <label htmlFor="ls-geo" className={labelCls}>Find your location</label>
-              <div className="relative">
-                <input id="ls-geo" role="combobox" aria-expanded={!!geo?.items.length} aria-controls="ls-geo-list" autoComplete="off" className={field} placeholder="Start typing your building, area or city" value={geoQuery} onChange={(e) => setGeoQuery(e.target.value)} />
-                {geoBusy && <Spinner className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2" />}
+              <div className="relative" ref={geoBoxRef}>
+                <input
+                  id="ls-geo"
+                  role="combobox"
+                  aria-expanded={!!geo?.items.length}
+                  aria-controls="ls-geo-list"
+                  autoComplete="off"
+                  className={`${field} pr-9`}
+                  placeholder="Start typing your building, area or city"
+                  value={geoQuery}
+                  onChange={(e) => {
+                    skipGeoSearchRef.current = null;
+                    setGeoQuery(e.target.value);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') setGeo(null);
+                  }}
+                />
+                {geoBusy ? (
+                  <Spinner className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2" />
+                ) : geoQuery ? (
+                  <button
+                    type="button"
+                    aria-label="Clear location search"
+                    onClick={() => {
+                      skipGeoSearchRef.current = null;
+                      setGeoQuery('');
+                      setGeo(null);
+                    }}
+                    className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+                  >
+                    ×
+                  </button>
+                ) : null}
                 {geo && geo.q === geoQuery.trim() && (
-                  <ul id="ls-geo-list" role="listbox" className="absolute z-[1000] mt-1 max-h-72 w-full overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-lg">
+                  <ul id="ls-geo-list" role="listbox" className="absolute z-[1100] mt-1 max-h-72 w-full overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-lg">
                     {geo.items.map((r) => (
                       <li key={`${r.lat},${r.lon}`} role="option" aria-selected={false}>
                         <button type="button" className="w-full px-3 py-2.5 text-left text-sm text-gray-800 hover:bg-orange-50" onClick={() => pickHit(r)}>
@@ -438,10 +542,21 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
                   </ul>
                 )}
               </div>
-              <button type="button" onClick={useMyLocation} className="mt-2 text-sm font-semibold text-orange-600 hover:underline">Use my current location</button>
+              <button type="button" onClick={() => void useMyLocation()} className="mt-2 text-sm font-semibold text-orange-600 hover:underline">Use my current location</button>
+              {form.lat != null && [form.locality, form.city].some(Boolean) && (
+                <p className="mt-2 text-sm font-semibold text-gray-900">{[form.locality, form.city].filter(Boolean).join(', ')}</p>
+              )}
               <ParkingMapPicker lat={form.lat} lng={form.lng} city={form.city} onPick={pickCoords} />
-              {form.lat != null && form.lng != null && (
+              {pinLookup === 'loading' && (
+                <p className="mt-2 flex items-center gap-2 text-sm text-gray-600">
+                  <Spinner className="h-3.5 w-3.5" /> Finding address for pinned location…
+                </p>
+              )}
+              {form.lat != null && form.lng != null && pinLookup === 'idle' && (
                 <p className="mt-2 text-sm font-medium text-emerald-700">Location pinned ({form.lat.toFixed(4)}, {form.lng.toFixed(4)}). Renters only see an approximate area until they book.</p>
+              )}
+              {form.lat != null && form.lng != null && pinLookup === 'failed' && (
+                <p className="mt-2 text-sm text-amber-700">Location pinned ({form.lat.toFixed(4)}, {form.lng.toFixed(4)}). We couldn&apos;t look up the address automatically — please enter it below.</p>
               )}
             </div>
             <div>
@@ -465,7 +580,7 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
               </div>
               <div>
                 <label htmlFor="ls-city" className={labelCls}>City</label>
-                <input id="ls-city" className={field} maxLength={60} value={form.city} onChange={(e) => set('city', e.target.value)} placeholder="Bengaluru" />
+                <input id="ls-city" className={field} maxLength={60} value={form.city} onChange={(e) => set('city', e.target.value)} placeholder="Hyderabad" />
               </div>
               <div>
                 <label htmlFor="ls-pin" className={labelCls}>Pincode</label>

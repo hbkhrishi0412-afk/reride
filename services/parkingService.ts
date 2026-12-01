@@ -45,9 +45,11 @@ export interface SearchFilters {
   amenities?: string[];
   window?: QuoteInput | null;
   mode?: 'hourly' | 'monthly' | '';
+  /** Only spots within radiusKm of this point, nearest first. */
+  near?: { lat: number; lng: number; radiusKm: number };
 }
 
-export type ParkingSearchHit = ParkingSpotPublic & { quote: { amountPaise: number; units: number } | null };
+export type ParkingSearchHit = ParkingSpotPublic & { quote: { amountPaise: number; units: number } | null; distanceKm?: number | null };
 
 export const searchSpots = (f: SearchFilters) =>
   call<{ spots: ParkingSearchHit[] }>('search', {
@@ -57,6 +59,9 @@ export const searchSpots = (f: SearchFilters) =>
       vehicle: f.vehicle,
       spotType: f.spotType,
       maxPrice: f.maxPrice,
+      lat: f.near?.lat,
+      lng: f.near?.lng,
+      radiusKm: f.near?.radiusKm,
       amenities: f.amenities?.join(','),
       ...(f.window ? quoteParams(f.window) : { mode: f.mode }),
     },
@@ -165,9 +170,9 @@ export async function uploadParkingPhoto(file: File, email: string): Promise<str
 /** Forward-geocode a free-text address (rate-limited server proxy over OpenStreetMap). */
 export async function geocodeAddress(
   query: string,
-): Promise<Array<{ displayName: string; city: string; state: string; lat: number; lon: number }>> {
+): Promise<Array<{ displayName: string; city: string; state: string; locality?: string; postcode?: string; lat: number; lon: number }>> {
   const res = await authenticatedFetch(`/api/geocode/search?${qs({ q: query })}`);
-  const out = await handleApiResponse<{ results: Array<{ displayName: string; city: string; state: string; lat: number; lon: number }> }>(res);
+  const out = await handleApiResponse<{ results: Array<{ displayName: string; city: string; state: string; locality?: string; postcode?: string; lat: number; lon: number }> }>(res);
   if (!out.success) throw new ParkingApiError(out.reason || 'Location search failed.');
   return out.data?.results ?? [];
 }

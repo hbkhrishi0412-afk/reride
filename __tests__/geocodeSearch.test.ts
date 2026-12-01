@@ -68,4 +68,27 @@ describe('geocode forward search', () => {
     expect(out.json.results[0].city).toBe('Hyderabad');
     expect(out.json.results.some((r: any) => r.city === 'Pokhara')).toBe(false);
   });
+
+  it('retries with leading words dropped when the full phrase has no hits', async () => {
+    global.fetch = jest.fn(async (url: string | URL) => {
+      const s = String(url);
+      const hit = /[?&]q=rampally&/.test(s); // only the bare area name resolves upstream
+      if (s.includes('photon.komoot.io')) {
+        return {
+          ok: true,
+          json: async () => ({
+            // Full phrase gets fuzzy junk (as real Photon does), which must not beat the area-name retry.
+            features: hit
+              ? [{ properties: { osm_id: 3, name: 'Rampally', state: 'Telangana', countrycode: 'IN' }, geometry: { coordinates: [78.5, 17.5] } }]
+              : [{ properties: { osm_id: 4, name: 'Ramalayam', district: 'Defence Colony', state: 'Telangana', countrycode: 'IN' }, geometry: { coordinates: [78.4, 17.4] } }],
+          }),
+        } as any;
+      }
+      return { ok: true, json: async () => [] } as any;
+    }) as any;
+
+    const out = await runSearch('havens colony rampally');
+    expect(out.status).toBe(200);
+    expect(out.json.results.map((r: any) => r.displayName)).toEqual(['Rampally, Telangana']);
+  });
 });

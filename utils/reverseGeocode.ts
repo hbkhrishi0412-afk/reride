@@ -55,15 +55,29 @@ export function labelFromNearestCatalogCoordinate(
   return getDisplayNameForCity(bestName);
 }
 
-async function fetchNominatimDirect(lat: number, lon: number): Promise<Record<string, string>> {
+export type ReverseGeocodeResult = {
+  address: Record<string, string>;
+  displayName: string;
+};
+
+async function fetchNominatimDirect(
+  lat: number,
+  lon: number,
+  externalSignal?: AbortSignal,
+): Promise<ReverseGeocodeResult> {
   const url =
     `https://nominatim.openstreetmap.org/reverse?format=json` +
     `&lat=${encodeURIComponent(String(lat))}` +
     `&lon=${encodeURIComponent(String(lon))}` +
-    `&zoom=14&addressdetails=1&accept-language=en` +
+    `&zoom=18&addressdetails=1&accept-language=en` +
     `&email=${encodeURIComponent(supportEmail)}`;
 
   const ac = new AbortController();
+  const onExternalAbort = () => ac.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) ac.abort();
+    else externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+  }
   const tid = window.setTimeout(() => ac.abort(), 6500);
   try {
     const response = await fetch(url, {
@@ -75,21 +89,22 @@ async function fetchNominatimDirect(lat: number, lon: number): Promise<Record<st
       },
     });
     if (!response.ok) throw new Error('nominatim-failed');
-    const data = (await response.json()) as { address?: Record<string, string> };
-    return data.address ?? {};
+    const data = (await response.json()) as { address?: Record<string, string>; display_name?: string };
+    return { address: data.address ?? {}, displayName: data.display_name ?? '' };
   } finally {
     clearTimeout(tid);
+    if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
   }
 }
 
 const REVERSE_GEO_API_TIMEOUT_MS = 7000;
 
 /** Server proxy first (reliable in Capacitor), then direct Nominatim as fallback. */
-export async function fetchReverseGeocodeAddress(
+export async function fetchReverseGeocode(
   lat: number,
   lon: number,
   externalSignal?: AbortSignal,
-): Promise<Record<string, string>> {
+): Promise<ReverseGeocodeResult> {
   const ac = new AbortController();
   const onExternalAbort = () => ac.abort();
   if (externalSignal) {
@@ -108,20 +123,36 @@ export async function fetchReverseGeocodeAddress(
       { method: 'GET', signal: ac.signal },
     );
     if (response.ok) {
-      const data = (await response.json()) as { success?: boolean; address?: Record<string, string> };
-      if (data.success && data.address) return data.address;
+      const data = (await response.json()) as {
+        success?: boolean;
+        address?: Record<string, string>;
+        displayName?: string;
+      };
+      if (data.success && (data.address || data.displayName)) {
+        return { address: data.address ?? {}, displayName: data.displayName ?? '' };
+      }
     }
   } catch {
+    if (externalSignal?.aborted) throw new DOMException('Aborted', 'AbortError');
     // fall through to direct Nominatim
   } finally {
     if (tid !== undefined) window.clearTimeout(tid);
     if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
   }
 
-  if (typeof window !== 'undefined') {
-    return fetchNominatimDirect(lat, lon);
+  if (typeof window !== 'undefined' && !externalSignal?.aborted) {
+    return fetchNominatimDirect(lat, lon, externalSignal);
   }
-  return {};
+  return { address: {}, displayName: '' };
+}
+
+export async function fetchReverseGeocodeAddress(
+  lat: number,
+  lon: number,
+  externalSignal?: AbortSignal,
+): Promise<Record<string, string>> {
+  const result = await fetchReverseGeocode(lat, lon, externalSignal);
+  return result.address;
 }
 
 /**

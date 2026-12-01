@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import type { ParkingSearchHit } from '../../services/parkingService';
 import { formatRupees } from '../../utils/parkingPricing';
 import { AMENITY_LABEL, SPOT_TYPE_LABEL, Stars } from './parkingUi';
@@ -7,15 +8,14 @@ interface Props {
   spot: ParkingSearchHit;
   /** e.g. "3 hrs" / "1 month" — shown next to the quoted total when a time window was searched. */
   unitLabel?: string;
-  onOpen: (id: string) => void;
+  href: string;
 }
 
-const ParkingSpotCard: React.FC<Props> = ({ spot, unitLabel, onOpen }) => {
+const ParkingSpotCard: React.FC<Props> = ({ spot, unitLabel, href }) => {
   const photo = spot.photos[0];
   return (
-    <button
-      type="button"
-      onClick={() => onOpen(spot.id)}
+    <Link
+      to={href}
       className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-100">
@@ -29,6 +29,11 @@ const ParkingSpotCard: React.FC<Props> = ({ spot, unitLabel, onOpen }) => {
         <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-gray-800 shadow">
           {SPOT_TYPE_LABEL[spot.spotType]}
         </span>
+        {spot.distanceKm != null && (
+          <span className="absolute left-3 top-12 rounded-full bg-orange-500 px-2.5 py-1 text-xs font-bold text-white shadow">
+            {spot.distanceKm} km away
+          </span>
+        )}
         {spot.verified && (
           <span className="absolute right-3 top-3 rounded-full bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow">
             Verified
@@ -75,7 +80,7 @@ const ParkingSpotCard: React.FC<Props> = ({ spot, unitLabel, onOpen }) => {
           )}
         </div>
       </div>
-    </button>
+    </Link>
   );
 };
 

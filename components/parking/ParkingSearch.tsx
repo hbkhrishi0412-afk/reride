@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { HOME_DISCOVERY_CITY_ORDER, HOME_HERO_SURFACE } from '../../constants/homeDiscovery';
-import { searchSpots, type ParkingSearchHit } from '../../services/parkingService';
+import { HOME_HERO_SURFACE } from '../../constants/homeDiscovery';
+import { geocodeAddress, searchSpots, type ParkingSearchHit } from '../../services/parkingService';
 import {
   PARKING_MAX_HOURS,
   PARKING_MAX_MONTHS,
@@ -11,10 +11,30 @@ import {
   todayIst,
 } from '../../utils/parkingPricing';
 import type { QuoteInput } from '../../utils/parkingPricing';
-import type { ParkingVehicleType } from '../../types/parking';
-import { areasFor } from '../../utils/parkingAreas';
+import {
+  PARKING_AMENITIES,
+  PARKING_SPOT_TYPES,
+  type ParkingAmenity,
+  type ParkingSpotType,
+  type ParkingVehicleType,
+} from '../../types/parking';
+import { PARKING_SERVICE_CITIES, areasFor, serviceCityFor } from '../../utils/parkingAreas';
+import { getCurrentPositionUnified } from '../../utils/getCurrentPositionUnified';
 import ParkingSpotCard from './ParkingSpotCard';
-import { EmptyState, ErrorNote, TIME_OPTIONS, errMsg, field, ghostBtn, labelCls, primaryBtn } from './parkingUi';
+import ParkingResultsMap from './ParkingResultsMap';
+import {
+  AMENITY_LABEL,
+  EmptyState,
+  ErrorNote,
+  SPOT_TYPE_LABEL,
+  TIME_OPTIONS,
+  errMsg,
+  field,
+  ghostBtn,
+  labelCls,
+  primaryBtn,
+  toggle,
+} from './parkingUi';
 
 /** Reads a bookable time window from the URL, or null when the visitor has not picked one yet. */
 export function windowFromParams(sp: URLSearchParams): QuoteInput | null {
@@ -31,6 +51,18 @@ export function windowFromParams(sp: URLSearchParams): QuoteInput | null {
   }
   return null;
 }
+
+const RADIUS_KM = [1, 5, 25];
+/** Radius from the URL, else 5 km around a typed area or your location, else 25 km around the city centre. */
+const radiusFor = (params: URLSearchParams) => {
+  const r = Number(params.get('r'));
+  return RADIUS_KM.includes(r) ? r : params.get('q') || params.get('lat') ? 5 : 25;
+};
+
+const PRICE_STEPS = { hourly: [20, 40, 60, 100, 200], monthly: [1000, 2500, 5000, 10000] };
+const priceFor = (s: ParkingSearchHit, mode: 'hourly' | 'monthly') => (mode === 'monthly' ? s.monthlyPrice : s.hourlyPrice);
+const selectCls =
+  'rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-800 shadow-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/30';
 
 const STEPS = [
   { n: '1', title: 'Search', body: 'Pick your area, dates and vehicle. We only show spots that are actually free.' },
@@ -54,8 +86,16 @@ const ParkingSearch: React.FC = () => {
   const [hours, setHours] = useState(Number(sp.get('hours') || 2));
   const [startDate, setStartDate] = useState(sp.get('startDate') || todayIst());
   const [months, setMonths] = useState(Number(sp.get('months') || 1));
+  const [view, setView] = useState<'list' | 'map'>('list');
+  const [spotType, setSpotType] = useState<ParkingSpotType | ''>('');
+  const [amenities, setAmenities] = useState<ParkingAmenity[]>([]);
+  const [maxPrice, setMaxPrice] = useState(0);
+  const [sort, setSort] = useState<'rec' | 'price' | 'rating' | 'distance'>('rec');
+  const [locating, setLocating] = useState(false);
 
   const [hits, setHits] = useState<ParkingSearchHit[] | null>(null);
+  // Set when the results are a radius search rather than an exact area match.
+  const [nearby, setNearby] = useState<{ label: string; fromArea: boolean } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -67,17 +107,39 @@ const ParkingSearch: React.FC = () => {
     let cancelled = false;
     setLoading(true);
     setError(null);
-    searchSpots({
-      city: params.get('city') || '',
-      q: params.get('q') || '',
+    const q = params.get('q') || '';
+    const city = params.get('city') || '';
+    const base = {
       vehicle: (params.get('vehicle') as ParkingVehicleType) || '',
       window: windowFromParams(params),
       mode: (params.get('mode') as 'hourly' | 'monthly') || '',
-    })
+    };
+    const radiusKm = radiusFor(params);
+    const [lat, lng] = [Number(params.get('lat')), Number(params.get('lng'))];
+    const here = params.get('lat') && params.get('lng') && Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+    // Typed area first. If it has no spots (or no area was typed), search within radiusKm of the area or city centre.
+    const run = async () => {
+      if (here) return { spots: (await searchSpots({ ...base, near: { ...here, radiusKm } })).spots, nearby: { label: 'your location', fromArea: false } };
+      if (city && !serviceCityFor(city)) return { spots: [], nearby: null };
+      let text: ParkingSearchHit[] | null = null;
+      if (q) {
+        text = (await searchSpots({ city, q, ...base })).spots;
+        if (text.length) return { spots: text, nearby: null };
+      } else if (!city) {
+        return { spots: (await searchSpots(base)).spots, nearby: null };
+      }
+      const [place] = await geocodeAddress([q, city].filter(Boolean).join(', '));
+      // No centre to measure from: fall back to the plain city or area search.
+      if (!place) return { spots: text ?? (await searchSpots({ city, ...base })).spots, nearby: null };
+      const near = await searchSpots({ ...base, near: { lat: place.lat, lng: place.lon, radiusKm } });
+      return { spots: near.spots, nearby: { label: q || city, fromArea: !!q } };
+    };
+    run()
       .then((r) => {
         if (cancelled) return;
         setHits(r.spots);
-        if (!params.get('q')) setAreas([...new Set(r.spots.map((s) => s.locality).filter(Boolean))].sort());
+        setNearby(r.nearby);
+        if (!q) setAreas([...new Set(r.spots.map((s) => s.locality).filter(Boolean))].sort());
       })
       .catch((e) => !cancelled && (setHits([]), setError(errMsg(e))))
       .finally(() => !cancelled && setLoading(false));
@@ -108,6 +170,37 @@ const ParkingSearch: React.FC = () => {
     setSp(next);
   };
 
+  // Drops only the date fields, so the booking type and vehicle stay in the URL and on screen.
+  const clearDates = () => {
+    const next = new URLSearchParams(spKey);
+    ['date', 'time', 'hours', 'startDate', 'months'].forEach((k) => next.delete(k));
+    setSp(next);
+  };
+
+  const clearFilters = () => {
+    setSpotType('');
+    setAmenities([]);
+    setMaxPrice(0);
+  };
+
+  const nearMe = async () => {
+    setLocating(true);
+    setError(null);
+    try {
+      const pos = await getCurrentPositionUnified();
+      const next = new URLSearchParams(spKey);
+      next.set('lat', pos.coords.latitude.toFixed(5));
+      next.set('lng', pos.coords.longitude.toFixed(5));
+      setSp(next);
+    } catch {
+      setError('We could not read your location. Allow location access or search by area.');
+    } finally {
+      setLocating(false);
+    }
+  };
+
+  const spotPath = (id: string) => `/parking/spot/${id}${spKey ? `?${spKey}` : ''}`;
+
   const unitLabel = active
     ? active.mode === 'hourly'
       ? `${active.hours} hr${active.hours > 1 ? 's' : ''}`
@@ -115,11 +208,27 @@ const ParkingSearch: React.FC = () => {
     : undefined;
 
   const today = todayIst();
+  const radiusKm = radiusFor(sp);
+
+  // ponytail: filters and sort run on the (up to 100) rows the server returns; upgrade path is server-side ORDER BY for price.
+  const shown = useMemo(() => {
+    if (!hits) return null;
+    const out = hits.filter(
+      (s) =>
+        (!spotType || s.spotType === spotType) &&
+        amenities.every((a) => s.amenities.includes(a)) &&
+        (!maxPrice || (priceFor(s, mode) ?? Infinity) <= maxPrice),
+    );
+    if (sort === 'price') return out.sort((a, b) => (priceFor(a, mode) ?? Infinity) - (priceFor(b, mode) ?? Infinity));
+    if (sort === 'rating') return out.sort((a, b) => b.ratingAvg - a.ratingAvg);
+    if (sort === 'distance') return out.sort((a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity));
+    return out;
+  }, [hits, spotType, amenities, maxPrice, sort, mode]);
 
   return (
     <div className="bg-gray-50 pb-16">
       {/* Hero + search */}
-      <section className="relative px-4 pb-24 pt-12 text-white md:pb-28 md:pt-16" style={{ background: HOME_HERO_SURFACE }}>
+      <section className="relative px-4 pb-20 pt-8 text-white md:pb-28 md:pt-16" style={{ background: HOME_HERO_SURFACE }}>
         <div className="mx-auto max-w-5xl text-center">
           <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-white/90">
             ReRide Parking
@@ -145,7 +254,7 @@ const ParkingSearch: React.FC = () => {
       <form
         onSubmit={submit}
         aria-label="Search parking"
-        className="relative z-10 mx-auto -mt-16 max-w-5xl rounded-2xl border border-gray-200 bg-white p-4 text-gray-900 shadow-xl md:-mt-20 md:p-6"
+        className="relative z-10 mx-4 -mt-16 max-w-5xl rounded-2xl border border-gray-200 bg-white p-4 text-gray-900 shadow-xl md:-mt-20 md:p-6 lg:mx-auto"
       >
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <div role="group" aria-label="Booking type" className="inline-flex rounded-xl bg-gray-100 p-1">
@@ -154,7 +263,7 @@ const ParkingSearch: React.FC = () => {
                 key={m}
                 type="button"
                 aria-pressed={mode === m}
-                onClick={() => { setMode(m); pick('mode', m); }}
+                onClick={() => { setMode(m); setMaxPrice(0); pick('mode', m); }}
                 className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition ${mode === m ? 'bg-white text-orange-600 shadow' : 'text-gray-600 hover:text-gray-900'}`}
               >
                 {m === 'hourly' ? 'By the hour' : 'By the month'}
@@ -181,7 +290,7 @@ const ParkingSearch: React.FC = () => {
             <label htmlFor="pk-city" className={labelCls}>City</label>
             <input id="pk-city" list="pk-cities" className={field} placeholder="e.g. Hyderabad" value={city} onChange={(e) => setCity(e.target.value)} autoComplete="off" />
             <datalist id="pk-cities">
-              {HOME_DISCOVERY_CITY_ORDER.map((c) => (
+              {PARKING_SERVICE_CITIES.map((c) => (
                 <option key={c} value={c} />
               ))}
             </datalist>
@@ -247,19 +356,85 @@ const ParkingSearch: React.FC = () => {
         <div className="mb-4 flex items-end justify-between">
           <h2 className="text-xl font-bold text-gray-900 md:text-2xl">
             {active ? 'Available spots' : sp.get('city') ? `Parking spots in ${sp.get('city')}` : 'Popular parking spots'}
-            {!loading && hits && <span className="ml-2 text-base font-medium text-gray-500">({hits.length})</span>}
+            {!loading && shown && <span className="ml-2 text-base font-medium text-gray-500">({shown.length})</span>}
           </h2>
           {active && (
-            <button type="button" className="text-sm font-semibold text-orange-600 hover:underline" onClick={() => {
-                const keep = new URLSearchParams();
-                if (city.trim()) keep.set('city', city.trim());
-                if (area.trim()) keep.set('q', area.trim());
-                setSp(keep);
-              }}>
+            <button type="button" className="text-sm font-semibold text-orange-600 hover:underline" onClick={clearDates}>
               Clear dates
             </button>
           )}
         </div>
+
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <select aria-label="Spot type" className={selectCls} value={spotType} onChange={(e) => setSpotType(e.target.value as ParkingSpotType | '')}>
+            <option value="">All types</option>
+            {PARKING_SPOT_TYPES.map((t) => (
+              <option key={t} value={t}>{SPOT_TYPE_LABEL[t]}</option>
+            ))}
+          </select>
+          <select aria-label="Max price" className={selectCls} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))}>
+            <option value={0}>Any price</option>
+            {PRICE_STEPS[mode].map((p) => (
+              <option key={p} value={p}>Up to ₹{p.toLocaleString('en-IN')}{mode === 'hourly' ? '/hr' : '/mo'}</option>
+            ))}
+          </select>
+          <select aria-label="Sort by" className={selectCls} value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
+            <option value="rec">Recommended</option>
+            <option value="price">Price: low to high</option>
+            <option value="rating">Top rated</option>
+            <option value="distance" disabled={!nearby}>Nearest first</option>
+          </select>
+          <button type="button" className={ghostBtn} onClick={() => void nearMe()} disabled={locating}>
+            {locating ? 'Locating…' : 'Near me'}
+          </button>
+          <div role="group" aria-label="View" className="ml-auto inline-flex rounded-lg bg-gray-100 p-1">
+            {(['list', 'map'] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={view === v}
+                onClick={() => setView(v)}
+                className={`rounded-md px-3 py-1 text-sm font-semibold capitalize ${view === v ? 'bg-white text-orange-600 shadow' : 'text-gray-600 hover:text-gray-900'}`}
+              >
+                {v}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div role="group" aria-label="Amenities" className="mb-4 flex flex-wrap gap-2">
+          {PARKING_AMENITIES.map((a) => (
+            <button
+              key={a}
+              type="button"
+              aria-pressed={amenities.includes(a)}
+              onClick={() => setAmenities(toggle(amenities, a))}
+              className={`rounded-full border px-3 py-1 text-sm font-medium ${amenities.includes(a) ? 'border-orange-500 bg-orange-50 text-orange-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}
+            >
+              {AMENITY_LABEL[a]}
+            </button>
+          ))}
+        </div>
+
+        {nearby && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-orange-50 px-4 py-3 text-sm text-gray-800">
+            <span>
+              {nearby.fromArea ? `No spots in ${nearby.label}. Showing spots around it` : `Showing spots around ${nearby.label}`} within {radiusKm} km.
+            </span>
+            <div role="group" aria-label="Search radius" className="inline-flex rounded-lg bg-white p-1">
+              {RADIUS_KM.map((km) => (
+                <button
+                  key={km}
+                  type="button"
+                  aria-pressed={radiusKm === km}
+                  onClick={() => { const next = new URLSearchParams(spKey); next.set('r', String(km)); setSp(next); }}
+                  className={`rounded-md px-3 py-1 text-sm font-semibold ${radiusKm === km ? 'bg-orange-500 text-white' : 'text-gray-600 hover:text-gray-900'}`}
+                >
+                  {km} km
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <ErrorNote message={error} />
 
@@ -269,17 +444,29 @@ const ParkingSearch: React.FC = () => {
               <div key={i} className="h-72 animate-pulse rounded-2xl bg-gray-200" />
             ))}
           </div>
-        ) : hits && hits.length > 0 ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {hits.map((s) => (
-              <ParkingSpotCard key={s.id} spot={s} unitLabel={unitLabel} onOpen={(id) => navigate(`/parking/spot/${id}${spKey ? `?${spKey}` : ''}`)} />
-            ))}
-          </div>
+        ) : shown && shown.length > 0 ? (
+          view === 'map' ? (
+            <ParkingResultsMap spots={shown} mode={mode} onOpen={(id) => navigate(spotPath(id))} />
+          ) : (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {shown.map((s) => (
+                <ParkingSpotCard key={s.id} spot={s} unitLabel={unitLabel} href={spotPath(s.id)} />
+              ))}
+            </div>
+          )
         ) : !error ? (
           <EmptyState
             title="No spots match yet"
-            body="Try another time, a nearby city, or list your own spot. New spots are added every day."
-            action={<button type="button" className={ghostBtn} onClick={() => navigate('/parking/list')}>List your spot</button>}
+            body={hits?.length ? 'Your filters hid every spot. Try removing one.' : 'Try another time, a nearby city, or list your own spot. New spots are added every day.'}
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                {(spotType || amenities.length > 0 || maxPrice > 0) && (
+                  <button type="button" className={ghostBtn} onClick={clearFilters}>Clear filters</button>
+                )}
+                {active && <button type="button" className={ghostBtn} onClick={clearDates}>Clear dates</button>}
+                <button type="button" className={ghostBtn} onClick={() => navigate('/parking/list')}>List your spot</button>
+              </div>
+            }
           />
         ) : null}
       </section>

@@ -30,7 +30,7 @@ async function handleReverseGeocode(req: VercelRequest, res: VercelResponse) {
     `https://nominatim.openstreetmap.org/reverse?format=json` +
     `&lat=${encodeURIComponent(String(lat))}` +
     `&lon=${encodeURIComponent(String(lon))}` +
-    `&zoom=14&addressdetails=1&accept-language=en` +
+    `&zoom=18&addressdetails=1&accept-language=en` +
     `&email=${encodeURIComponent(supportEmail)}`;
 
   try {
@@ -64,6 +64,8 @@ interface ForwardLocation {
   city: string;
   state: string;
   district: string;
+  locality?: string;
+  postcode?: string;
   lat: number;
   lon: number;
   type: string;
@@ -117,6 +119,8 @@ async function searchPhoton(q: string, countryCode: string, limit: number): Prom
         city: p.city || p.district || p.county || '',
         state: p.state || '',
         district: p.district || p.county || '',
+        locality: p.locality || p.district || '',
+        postcode: p.postcode || '',
         lat: Number(coords[1]),
         lon: Number(coords[0]),
         type: p.type || 'place',
@@ -172,6 +176,8 @@ async function searchNominatim(q: string, countryCode: string, limit: number): P
         city,
         state,
         district,
+        locality: addr.suburb || addr.neighbourhood || addr.quarter || addr.locality || addr.village || '',
+        postcode: addr.postcode || '',
         lat: parseFloat(r.lat),
         lon: parseFloat(r.lon),
         type: r.type,
@@ -183,22 +189,12 @@ async function searchNominatim(q: string, countryCode: string, limit: number): P
   }
 }
 
-async function handleForwardSearch(req: VercelRequest, res: VercelResponse) {
-  const q = (firstQueryParam(req.query.q) ?? '').trim();
-  if (!q || q.length < 2) {
-    return res.status(400).json({ success: false, reason: 'Query too short' });
-  }
-
-  const limit = Math.min(parseInt(firstQueryParam(req.query.limit) ?? '8', 10) || 8, 15);
-  const countryCode = firstQueryParam(req.query.country) ?? 'in';
-
-  // Photon handles partial/type-ahead queries (e.g. "hotel annapurna hyder"); fall back to Nominatim for exact addresses.
+// Photon handles partial/type-ahead queries (e.g. "hotel annapurna hyder"); fall back to Nominatim for exact addresses.
+// Returns null only when both upstreams failed.
+async function searchUpstream(q: string, countryCode: string, limit: number): Promise<ForwardLocation[] | null> {
   const photon = await searchPhoton(q, countryCode, limit);
   const nominatim = !photon || photon.length < 3 ? await searchNominatim(q, countryCode, limit) : null;
-
-  if (photon === null && nominatim === null) {
-    return res.status(502).json({ success: false, reason: 'Search upstream failed' });
-  }
+  if (photon === null && nominatim === null) return null;
 
   const seen = new Set<string>();
   const merged: ForwardLocation[] = [];
@@ -210,8 +206,35 @@ async function handleForwardSearch(req: VercelRequest, res: VercelResponse) {
     merged.push(item);
     if (merged.length >= limit) break;
   }
+  return merged;
+}
 
-  return res.status(200).json({ success: true, results: merged });
+async function handleForwardSearch(req: VercelRequest, res: VercelResponse) {
+  const q = (firstQueryParam(req.query.q) ?? '').trim();
+  if (!q || q.length < 2) {
+    return res.status(400).json({ success: false, reason: 'Query too short' });
+  }
+
+  const limit = Math.min(parseInt(firstQueryParam(req.query.limit) ?? '8', 10) || 8, 15);
+  const countryCode = firstQueryParam(req.query.country) ?? 'in';
+
+  // "havens colony rampally" has no upstream hits, but "rampally" does. Retry with leading words dropped
+  // so the user still gets a pin in the right area.
+  // ponytail: at most 3 tries (2 upstream calls each); upgrade path is one cached combined query.
+  // Photon fuzzy-matches the full phrase to junk ("Ramalayam", "SubCentre") that never names the area,
+  // so only accept hits containing the last word (the area in Indian addresses), or the fallback never runs.
+  const words = q.split(/\s+/);
+  const area = words[words.length - 1].toLowerCase();
+  for (let i = 0; i < Math.min(words.length, 3); i++) {
+    const results = await searchUpstream(words.slice(i).join(' '), countryCode, limit);
+    if (results === null && i === 0) {
+      return res.status(502).json({ success: false, reason: 'Search upstream failed' });
+    }
+    const hits = results?.filter((r) => r.displayName.toLowerCase().includes(area));
+    if (hits?.length) return res.status(200).json({ success: true, results: hits });
+  }
+
+  return res.status(200).json({ success: true, results: [] });
 }
 
 export async function handleGeocode(req: VercelRequest, res: VercelResponse) {

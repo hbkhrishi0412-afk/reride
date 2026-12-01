@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 const mockSpot = {
   id: '11111111-1111-4111-8111-111111111111', title: 'Covered slot near Metro', description: '', spotType: 'society',
-  vehicleTypes: ['car'], locality: 'Indiranagar', city: 'Bengaluru', lat: null, lng: null, photos: [], amenities: ['covered'],
+  vehicleTypes: ['car'], locality: 'Banjara Hills', city: 'Hyderabad', lat: null, lng: null, photos: [], amenities: ['covered'],
   hourlyPrice: 40, monthlyPrice: 2500, availDays: [0, 1, 2, 3, 4, 5, 6], availStartMin: 0, availEndMin: 1440,
   verified: true, ratingAvg: 4.5, ratingCount: 2, quote: null,
 };
@@ -30,7 +30,7 @@ const at = async (path: string, user: object | null = null) => {
 
 describe('ParkingHub routes', () => {
   it('shows search results on /parking', async () => {
-    await at('/parking?city=Bengaluru');
+    await at('/parking?city=Hyderabad');
     expect(await screen.findByText('Covered slot near Metro')).toBeTruthy();
   });
 
@@ -54,9 +54,24 @@ describe('ParkingHub routes', () => {
   it('shows the booking panel with a live total on a spot page', async () => {
     await at(`/parking/spot/${mockSpot.id}?mode=hourly&date=${new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10)}&time=600&hours=2`);
     expect(await screen.findByRole('heading', { name: 'Covered slot near Metro' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: /view area on google maps/i }).getAttribute('href')).toContain('query=Indiranagar');
+    expect(screen.getByRole('link', { name: /view area on google maps/i }).getAttribute('href')).toContain('query=Banjara');
     expect(screen.getByRole('button', { name: /sign in to book/i })).toBeTruthy();
     expect(await screen.findByText('₹80')).toBeTruthy();
+  });
+
+  it('keeps the vehicle toggle when clearing dates', async () => {
+    await at(`/parking?vehicle=bike&mode=hourly&date=${new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10)}&time=600&hours=2`);
+    fireEvent.click(await screen.findByRole('button', { name: 'Clear dates' }));
+    await waitFor(() => expect(mockSearch).toHaveBeenLastCalledWith(expect.objectContaining({ vehicle: 'bike' })));
+  });
+
+  it('filters results by amenity and clears the filter', async () => {
+    await at('/parking?city=Hyderabad');
+    expect(await screen.findByText('Covered slot near Metro')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'EV charging' }));
+    expect(screen.queryByText('Covered slot near Metro')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(await screen.findByText('Covered slot near Metro')).toBeTruthy();
   });
 
   it('gates listing and dashboard behind sign-in', async () => {

@@ -13,6 +13,7 @@ import { randomInt } from 'crypto';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import {
   USE_SUPABASE,
+  calculateDistance,
   getSupabaseAdminClient,
   supabaseUserService,
   authenticateRequestDual,
@@ -20,6 +21,7 @@ import {
   type HandlerOptions,
 } from '../handler-shared.js';
 import { insertAppNotifications } from '../insert-app-notification.js';
+import { PARKING_SERVICE_CITIES, serviceCityFor } from '../../utils/parkingAreas.js';
 import {
   refundRazorpayPayment,
   verifyRazorpayPayment,
@@ -242,8 +244,9 @@ async function parseSpotInput(body: Row, isCreate: boolean): Promise<Parsed<Row>
   if (!vehicleTypes.length) return { ok: false, reason: 'Choose at least one vehicle type (car or bike).' };
 
   const addressLine = await clean(body.addressLine, 200);
-  const city = await clean(body.city, 60);
-  if (addressLine.length < 5 || city.length < 2) return { ok: false, reason: 'Enter the full address and city.' };
+  const city = serviceCityFor(await clean(body.city, 60));
+  if (addressLine.length < 5) return { ok: false, reason: 'Enter the full address.' };
+  if (!city) return { ok: false, reason: 'We only list spots in Hyderabad city for now.' };
   const pincode = await clean(body.pincode, 6);
   if (pincode && !/^\d{6}$/.test(pincode)) return { ok: false, reason: 'Pincode must be 6 digits.' };
 
@@ -390,6 +393,8 @@ async function search(req: VercelRequest, res: VercelResponse, supabase: Supabas
   const q = req.query as Row;
   let query = supabase.from('parking_spots').select('*').eq('status', 'active');
 
+  // Only cities we serve. Spots outside them are never returned.
+  query = query.in('city', PARKING_SERVICE_CITIES);
   const city = String(q.city || '').trim().slice(0, 60);
   if (city) query = query.ilike('city', escapeLike(city));
   const text = String(q.q || '').trim().slice(0, 60);
@@ -409,9 +414,30 @@ async function search(req: VercelRequest, res: VercelResponse, supabase: Supabas
     .filter((a) => (PARKING_AMENITIES as readonly string[]).includes(a));
   if (amenities.length) query = query.contains('amenities', amenities);
 
+  // Radius search around a point: SQL bounding box first, then exact distance below.
+  const lat = Number(q.lat);
+  const lng = Number(q.lng);
+  const near = !!(q.lat && q.lng) && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+  const radiusKm = Math.min(Math.max(Number(q.radiusKm) || 5, 0.5), 50);
+  const distances = new Map<string, number>();
+  if (near) {
+    const dLat = radiusKm / 111;
+    const dLng = radiusKm / (111 * Math.cos((lat * Math.PI) / 180));
+    query = query.gte('lat', lat - dLat).lte('lat', lat + dLat).gte('lng', lng - dLng).lte('lng', lng + dLng);
+  }
+
+  // ponytail: the 100-row cap applies before the radius check, so a very dense 10 km area can miss spots; upgrade path is PostGIS ST_DWithin.
   const { data, error } = await query.order('rating_avg', { ascending: false }).order('created_at', { ascending: false }).limit(100);
   if (error) return fail(res, 500, error.message);
   let spots: Row[] = data || [];
+
+  if (near) {
+    for (const s of spots) {
+      const d = calculateDistance(lat, lng, Number(s.lat), Number(s.lng));
+      if (Number.isFinite(d) && d <= radiusKm) distances.set(s.id, d);
+    }
+    spots = spots.filter((s) => distances.has(s.id)).sort((a, b) => (distances.get(a.id) ?? 0) - (distances.get(b.id) ?? 0));
+  }
 
   const quotes = new Map<string, { amountPaise: number; units: number }>();
   const hasWindow = mode && (q.start || q.startDate);
@@ -444,6 +470,7 @@ async function search(req: VercelRequest, res: VercelResponse, supabase: Supabas
     spots: spots.map((s) => ({
       ...mapPublicSpot(s, names.get(String(s.owner_email).toLowerCase())),
       quote: quotes.get(s.id) ?? null,
+      distanceKm: near ? Math.round((distances.get(s.id) ?? 0) * 10) / 10 : null,
     })),
   });
 }

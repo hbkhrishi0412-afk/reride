@@ -15,7 +15,7 @@ import { isRerideStaffPick } from '../utils/staffPick.js';
 import { getPublicDealerRating } from '../utils/dealerRatingDisplay.js';
 import { searchLocations } from '../utils/reverseGeocode.js';
 import { copyTextToClipboard } from '../utils/copyToClipboard.js';
-import { getLeafletBasemapConfig } from '../utils/mapTileLayer.js';
+import { addLeafletBasemap } from '../utils/mapTileLayer.js';
 
 // Fix for default marker icons in Leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -152,10 +152,7 @@ export const DealerMap: React.FC<{
       map.fitBounds(bounds, { padding: [50, 50], maxZoom: 12 });
     }
 
-    // CARTO free tiles watermark "API KEY REQUIRED" without a key — use OSM by default
-    // (optional VITE_CARTO_API_KEY / VITE_MAP_TILE_URL via getLeafletBasemapConfig).
-    const basemap = getLeafletBasemapConfig();
-    L.tileLayer(basemap.url, basemap.options).addTo(map);
+    addLeafletBasemap(L, map);
 
     mapRef.current = map;
     markersLayerRef.current = L.layerGroup().addTo(map);

@@ -22,6 +22,12 @@ jest.mock('../server/handler-shared.js', () => ({
   supabaseUserService: { findByEmail: async (email: string) => ({ email, name: 'Test', role: mockState.user?.role }) },
   authenticateRequestDual: async () => (mockState.user ? { isValid: true, user: mockState.user } : { isValid: false }),
   sanitizeString: async (s: string) => s,
+  // Same formula as the real helper in server/handler-shared.ts.
+  calculateDistance: (lat1: number, lng1: number, lat2: number, lng2: number) => {
+    const r = (d: number) => (d * Math.PI) / 180;
+    const a = Math.sin(r(lat2 - lat1) / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(r(lng2 - lng1) / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  },
 }));
 jest.mock('../server/insert-app-notification.js', () => ({ insertAppNotifications: async () => undefined }));
 jest.mock('../lib/razorpay.js', () => ({
@@ -41,6 +47,20 @@ describe('parking handler gatekeeping', () => {
     mockState.user = null;
     mockState.row = null;
     mockState.updates = [];
+  });
+
+  it('radius search keeps only spots within the radius, nearest first', async () => {
+    const spot = (id: string, lat: number | null, lng: number | null) => ({
+      id, status: 'active', owner_email: 'o@x.in', title: id, city: 'Hyderabad', locality: 'Malkajgiri',
+      lat, lng, hourly_price: 40, monthly_price: null, vehicle_types: ['car'], photos: [], amenities: [],
+    });
+    // Malkajgiri centre ~ (17.4511, 78.6843). "near" is ~0.4 km away, "mid" ~3 km, "far" ~20 km, "none" has no coordinates.
+    mockState.row = [spot('far', 17.63, 78.68), spot('none', null, null), spot('mid', 17.48, 78.68), spot('near', 17.4550, 78.6843)] as unknown as Record<string, unknown>;
+    const five = await call('GET', 'search', {}, { lat: '17.4511', lng: '78.6843', radiusKm: '5' });
+    expect(five.json.spots.map((s: { id: string }) => s.id)).toEqual(['near', 'mid']);
+    expect(five.json.spots[0].distanceKm).toBeLessThan(five.json.spots[1].distanceKm);
+    const one = await call('GET', 'search', {}, { lat: '17.4511', lng: '78.6843', radiusKm: '1' });
+    expect(one.json.spots.map((s: { id: string }) => s.id)).toEqual(['near']);
   });
 
   it('lets an owner remove only a finished booking, and only from their own side', async () => {
@@ -81,6 +101,14 @@ describe('parking handler gatekeeping', () => {
     expect((await call('POST', 'create-spot', { title: '' })).status).toBe(400);
     expect((await call('POST', 'book', { spotId: 'nope' })).status).toBe(400);
     expect((await call('POST', 'whatever')).status).toBe(404);
+  });
+
+  it('refuses listings outside the service cities', async () => {
+    mockState.user = { email: 'u@x.in', role: 'customer' };
+    const body = { title: 'Covered slot', spotType: 'society', vehicleTypes: ['car'], addressLine: '123 Main Road' };
+    const out = await call('POST', 'create-spot', { ...body, city: 'Bengaluru' });
+    expect(out.status).toBe(400);
+    expect(out.json.reason).toMatch(/only list spots in Hyderabad city/i);
   });
 
   it('reserves a pay-at-spot booking immediately with access code and 1h deadline', async () => {

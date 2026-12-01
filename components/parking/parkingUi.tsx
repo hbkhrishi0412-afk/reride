@@ -112,5 +112,9 @@ export const mapsLink = (lat: number | null | undefined, lng: number | null | un
 
 export const errMsg = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong. Please try again.');
 
+export function toggle<T>(list: T[], item: T): T[] {
+  return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
+}
+
 /** 30-minute start-time options for pickers: [{ value: minutes, label }]. */
 export const TIME_OPTIONS = Array.from({ length: 48 }, (_, i) => i * 30);
