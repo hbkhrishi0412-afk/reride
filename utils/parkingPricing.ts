@@ -6,7 +6,6 @@
  * Money is integer paise throughout; spot prices are whole rupees.
  */
 
-export const PARKING_COMMISSION_RATE = 0.1;
 export const PARKING_HOLD_MINUTES = 10;
 export const PARKING_MAX_ADVANCE_DAYS = 90;
 export const PARKING_MAX_HOURS = 12;
@@ -43,8 +42,6 @@ export type QuoteResult =
       endsAt: Date;
       units: number;
       amountPaise: number;
-      platformFeePaise: number;
-      ownerPayoutPaise: number;
     }
   | { ok: false; reason: string };
 
@@ -91,12 +88,6 @@ export function formatMinuteOfDay(min: number): string {
   const suffix = h24 >= 12 ? 'PM' : 'AM';
   const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
   return `${h12}:${mm} ${suffix}`;
-}
-
-/** Platform commission comes out of the owner's price; the renter pays exactly the listed price. */
-export function splitAmount(amountPaise: number): { platformFeePaise: number; ownerPayoutPaise: number } {
-  const platformFeePaise = Math.round(amountPaise * PARKING_COMMISSION_RATE);
-  return { platformFeePaise, ownerPayoutPaise: amountPaise - platformFeePaise };
 }
 
 export function quoteBooking(spot: PricingSpot, input: QuoteInput, now: Date = new Date()): QuoteResult {
@@ -152,7 +143,7 @@ export function quoteBooking(spot: PricingSpot, input: QuoteInput, now: Date = n
     units = months;
   }
 
-  return { ok: true, mode: input.mode, startsAt, endsAt, units, amountPaise, ...splitAmount(amountPaise) };
+  return { ok: true, mode: input.mode, startsAt, endsAt, units, amountPaise };
 }
 
 export interface CancellableBooking {

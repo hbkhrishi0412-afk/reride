@@ -6,7 +6,6 @@ import {
   nextSlotIst,
   quoteBooking,
   refundForCancellation,
-  splitAmount,
   type PricingSpot,
 } from '../utils/parkingPricing';
 
@@ -25,9 +24,9 @@ const hourly = (iso: string, hours: number, spot = ALL_DAY) =>
   quoteBooking(spot, { mode: 'hourly', start: new Date(iso), hours }, NOW);
 
 describe('hourly quotes', () => {
-  it('prices in paise and takes the commission out of the owner share', () => {
+  it('prices in paise at the listed rate, with no platform fee', () => {
     const q = hourly('2026-12-01T06:30:00Z', 3);
-    expect(q).toMatchObject({ ok: true, amountPaise: 12000, platformFeePaise: 1200, ownerPayoutPaise: 10800 });
+    expect(q).toMatchObject({ ok: true, amountPaise: 12000 });
     if (q.ok) expect(q.endsAt.toISOString()).toBe('2026-12-01T09:30:00.000Z');
   });
 
@@ -102,11 +101,6 @@ describe('cancellation refunds', () => {
 });
 
 describe('helpers', () => {
-  it('splits odd amounts without losing a paisa', () => {
-    const { platformFeePaise, ownerPayoutPaise } = splitAmount(12345);
-    expect(platformFeePaise + ownerPayoutPaise).toBe(12345);
-  });
-
   it('converts IST pickers to UTC and finds the next bookable half-hour', () => {
     expect(istDateTimeToIso('2026-12-02', 9 * 60 + 30)).toBe('2026-12-02T04:00:00.000Z');
     expect(nextSlotIst(new Date('2026-12-01T05:00:00Z'))).toEqual({ date: '2026-12-01', minutes: 660 }); // 10:30 → 11:00
