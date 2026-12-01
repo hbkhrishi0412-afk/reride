@@ -43,6 +43,16 @@ describe('parking handler gatekeeping', () => {
     mockState.updates = [];
   });
 
+  it('lets an owner remove only a finished booking, and only from their own side', async () => {
+    mockState.user = { email: 'owner@x.in', role: 'customer' };
+    const id = '33333333-3333-4333-8333-333333333333';
+    mockState.row = { id, owner_email: 'owner@x.in', renter_email: 'renter@x.in', status: 'confirmed' };
+    expect((await call('POST', 'hide-booking', { bookingId: id })).status).toBe(400);
+    mockState.row = { id, owner_email: 'owner@x.in', renter_email: 'renter@x.in', status: 'completed' };
+    expect((await call('POST', 'hide-booking', { bookingId: id })).status).toBe(200);
+    expect(mockState.updates).toEqual([{ owner_hidden: true }]);
+  });
+
   it('never turns a finished pay-at-spot stay into a ReRide payout', async () => {
     mockState.user = { email: 'renter@x.in', role: 'customer' };
     await call('GET', 'my-bookings');

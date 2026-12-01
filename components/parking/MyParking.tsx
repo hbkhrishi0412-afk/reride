@@ -10,6 +10,7 @@ import {
   cancelBooking,
   checkInBooking,
   fetchMyBookings,
+  hideBooking,
   fetchMySpots,
   fetchOwnerBookings,
   markBookingPaid,
@@ -98,6 +99,17 @@ const BookingsTab: React.FC<{ highlight: string | null }> = ({ highlight }) => {
   const [cancelling, setCancelling] = useState<string | null>(null);
   const [reviewing, setReviewing] = useState<string | null>(null);
 
+  const doHide = async (id: string) => {
+    if (!window.confirm('Remove this booking from your list? It stays in ReRide records.')) return;
+    try {
+      await hideBooking(id);
+      toast('Removed from your list.', 'success');
+      reload();
+    } catch (e) {
+      toast(errMsg(e), 'error');
+    }
+  };
+
   const doCancel = async (id: string) => {
     try {
       const r = await cancelBooking(id);
@@ -160,6 +172,7 @@ const BookingsTab: React.FC<{ highlight: string | null }> = ({ highlight }) => {
             <div className="mt-4 flex flex-wrap gap-2">
               {(b.status === 'pending_payment' || b.status === 'confirmed') && cancelling !== b.id && <button type="button" className={ghostBtn} onClick={() => setCancelling(b.id)}>Cancel booking</button>}
               {b.status === 'completed' && !b.reviewed && reviewing !== b.id && <button type="button" className={ghostBtn} onClick={() => setReviewing(b.id)}>Leave a review</button>}
+              {(b.status === 'cancelled' || b.status === 'completed') && <button type="button" className={ghostBtn} onClick={() => void doHide(b.id)}>Remove</button>}
             </div>
             {cancelling === b.id && (
               <div className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
@@ -208,6 +221,11 @@ const OwnerRow: React.FC<{ b: ParkingBooking; onChange: () => void }> = ({ b, on
         {b.payoutStatus === 'paid' ? ' (paid)' : b.payoutStatus === 'pending' ? ' (payout pending)' : ''}
       </p>
       {b.renterPhone && <p className="mt-1 text-sm">Renter: <a className="text-orange-700 underline" href={`tel:${b.renterPhone}`}>{b.renterPhone}</a></p>}
+      {(b.status === 'cancelled' || b.status === 'completed') && (
+        <div className="mt-4">
+          <button type="button" className={ghostBtn} disabled={busy} onClick={() => { if (window.confirm('Remove this booking from your list? Your payout records are kept.')) void run(() => hideBooking(b.id), 'Removed from your list.'); }}>Remove</button>
+        </div>
+      )}
       {b.status === 'pending_payment' && (
         <div className="mt-4 space-y-2">
           {b.holdExpiresAt && <p className="text-xs text-amber-800">Auto-cancels if unpaid by {formatIst(b.holdExpiresAt)}.</p>}

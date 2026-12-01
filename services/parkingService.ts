@@ -90,6 +90,7 @@ export const setSpotStatus = (id: string, status: 'active' | 'paused') => call<{
 
 export const cancelBooking = (bookingId: string) =>
   call<{ refundPaise: number; refundStatus: 'none' | 'processed' | 'failed'; refundDue: number }>('cancel', { body: { bookingId } });
+export const hideBooking = (bookingId: string) => call<object>('hide-booking', { body: { bookingId } });
 export const markBookingPaid = (bookingId: string) => call<object>('mark-paid', { body: { bookingId } });
 export const checkInBooking = (bookingId: string, code: string) => call<object>('check-in', { body: { bookingId, code } });
 export const reviewBooking = (bookingId: string, rating: number, comment: string) =>

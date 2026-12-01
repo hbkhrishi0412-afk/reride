@@ -615,7 +615,7 @@ async function ownerBookings(res: VercelResponse, supabase: Supabase, actor: Act
     rows.filter((b) => b.payout_status === status).reduce((n, b) => n + (b.owner_payout_paise || 0), 0);
   return send(res, 200, {
     success: true,
-    bookings: rows.map((b) => mapBooking(b, 'owner', byId.get(b.spot_id))),
+    bookings: rows.filter((b) => !b.owner_hidden).map((b) => mapBooking(b, 'owner', byId.get(b.spot_id))),
     summary: { pendingPayoutPaise: sum('pending'), paidPaise: sum('paid') },
   });
 }
@@ -678,7 +678,7 @@ async function myBookings(res: VercelResponse, supabase: Supabase, actor: Actor)
   const reviewed = new Set((reviews || []).map((r: Row) => r.booking_id));
   const now = Date.now();
   const visible = rows.filter(
-    (b) => b.status !== 'pending_payment' || (b.hold_expires_at && new Date(b.hold_expires_at).getTime() > now),
+    (b) => !b.renter_hidden && (b.status !== 'pending_payment' || (b.hold_expires_at && new Date(b.hold_expires_at).getTime() > now)),
   );
   return send(res, 200, {
     success: true,
@@ -902,6 +902,18 @@ async function review(body: Row, res: VercelResponse, supabase: Supabase, actor:
   return send(res, 201, { success: true });
 }
 
+/** Removes a finished booking from the caller's own list. The row stays for payouts and admin. */
+async function hideBooking(body: Row, res: VercelResponse, supabase: Supabase, actor: Actor) {
+  const id = String(body.bookingId || '');
+  if (!UUID_RE.test(id)) return fail(res, 400, 'Invalid booking id.');
+  const { data: b } = await supabase.from('parking_bookings').select('*').eq('id', id).maybeSingle();
+  const isOwner = !!b && b.owner_email === actor.email;
+  if (!b || (!isOwner && b.renter_email !== actor.email)) return fail(res, 404, 'Booking not found.');
+  if (!['cancelled', 'completed', 'expired'].includes(b.status)) return fail(res, 400, 'Cancel or finish this booking before removing it.');
+  await supabase.from('parking_bookings').update(isOwner ? { owner_hidden: true } : { renter_hidden: true }).eq('id', id);
+  return send(res, 200, { success: true });
+}
+
 // ── Admin actions ───────────────────────────────────────────────────────────
 
 async function adminSpots(req: VercelRequest, res: VercelResponse, supabase: Supabase) {
@@ -1013,6 +1025,7 @@ export async function handleParking(req: VercelRequest, res: VercelResponse, _op
       case 'POST mark-paid': return await markPaid(body, res, supabase, actor);
       case 'POST check-in': return await checkIn(body, res, supabase, actor);
       case 'POST review': return await review(body, res, supabase, actor);
+      case 'POST hide-booking': return await hideBooking(body, res, supabase, actor);
       default: return fail(res, 404, 'Unknown parking action.');
     }
   } catch (error) {
