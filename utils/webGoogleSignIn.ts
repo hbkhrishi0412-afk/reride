@@ -303,9 +303,7 @@ function renderButtonForIdToken(
       });
     } catch (e) {
       finish(() => {
-        const err = new Error(
-          e instanceof Error ? e.message : 'Google Sign-In button unavailable'
-        );
+        const err = new Error(e instanceof Error ? e.message : 'Google Sign-In button unavailable');
         err.name = 'GisUnavailableError';
         reject(err);
       });
