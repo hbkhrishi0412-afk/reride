@@ -352,8 +352,9 @@ async function sweepBookings(supabase: Supabase) {
     .lt('hold_expires_at', nowIso);
   await supabase
     .from('parking_bookings')
-    // Payout becomes owed only once the stay is over (checkout).
-    .update({ status: 'completed', payout_status: 'pending', updated_at: nowIso })
+    // payout_status is left alone: pay-at-spot stays are 'void' (owner already has the cash), online-paid ones are 'pending'
+    // from confirmPayment and only surface to admin payouts once status is 'completed'.
+    .update({ status: 'completed', updated_at: nowIso })
     .in('status', ['confirmed', 'checked_in'])
     .lt('ends_at', nowIso);
 }

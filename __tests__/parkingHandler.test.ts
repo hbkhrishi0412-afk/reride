@@ -3,6 +3,7 @@ const mockState = {
   user: null as null | { email: string; role: string },
   // When set, every query resolves to this single row (enough to walk the booking path).
   row: null as null | Record<string, unknown>,
+  updates: [] as Record<string, unknown>[],
 };
 
 // Chainable stand-in for the Supabase query builder: every call returns itself, awaiting yields the canned result.
@@ -10,7 +11,9 @@ const mockChain: unknown = new Proxy(() => undefined, {
   get: (_t, p) =>
     p === 'then'
       ? (resolve: (v: unknown) => void) => resolve({ data: mockState.row ?? [], count: 0, error: null })
-      : () => mockChain,
+      : p === 'update'
+        ? (patch: Record<string, unknown>) => (mockState.updates.push(patch), mockChain)
+        : () => mockChain,
 });
 
 jest.mock('../server/handler-shared.js', () => ({
@@ -37,6 +40,14 @@ describe('parking handler gatekeeping', () => {
   beforeEach(() => {
     mockState.user = null;
     mockState.row = null;
+    mockState.updates = [];
+  });
+
+  it('never turns a finished pay-at-spot stay into a ReRide payout', async () => {
+    mockState.user = { email: 'renter@x.in', role: 'customer' };
+    await call('GET', 'my-bookings');
+    expect(mockState.updates.some((u) => u.status === 'completed')).toBe(true);
+    expect(mockState.updates.some((u) => u.payout_status === 'pending')).toBe(false);
   });
 
   it('lets anyone browse', async () => {

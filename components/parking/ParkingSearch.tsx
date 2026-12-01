@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { HOME_DISCOVERY_CITY_ORDER, HOME_HERO_SURFACE } from '../../constants/homeDiscovery';
 import { searchSpots, type ParkingSearchHit } from '../../services/parkingService';
 import {
-  PARKING_COMMISSION_RATE,
   PARKING_MAX_HOURS,
   PARKING_MAX_MONTHS,
   formatMinuteOfDay,
@@ -34,8 +33,8 @@ export function windowFromParams(sp: URLSearchParams): QuoteInput | null {
 
 const STEPS = [
   { n: '1', title: 'Search', body: 'Pick your area, dates and vehicle. We only show spots that are actually free.' },
-  { n: '2', title: 'Book & pay', body: 'Pay securely with UPI, card or netbanking. Free cancellation before the deadline.' },
-  { n: '3', title: 'Park', body: 'Get the exact address and an access code after payment. Show it on arrival.' },
+  { n: '2', title: 'Reserve', body: 'Book in seconds with no upfront payment. You get the exact address and an access code right away.' },
+  { n: '3', title: 'Park & pay', body: 'Pay the owner directly (cash or UPI) and show your access code on arrival.' },
 ];
 
 const ParkingSearch: React.FC = () => {
@@ -120,7 +119,7 @@ const ParkingSearch: React.FC = () => {
             <span className="block text-orange-300">Or earn from the one you don&apos;t use.</span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base text-white/85 md:text-lg">
-            Rent society, office and home parking by the hour or the month. Verified owners, secure payment, free cancellation.
+            Rent society, office and home parking by the hour or the month. Verified owners, no upfront payment, free cancellation.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <button type="button" className={primaryBtn} onClick={() => navigate('/parking/list')}>
@@ -283,7 +282,7 @@ const ParkingSearch: React.FC = () => {
               <h2 className="text-2xl font-bold md:text-3xl">Got a spot sitting empty?</h2>
               <p className="mt-3 text-white/80">
                 Your society slot while you&apos;re at work, an office bay after hours, or a spare driveway. Set your own price and hours.
-                You keep {Math.round((1 - PARKING_COMMISSION_RATE) * 100)}% of every booking.
+                No commission: renters pay you directly.
               </p>
               <button type="button" className={`${primaryBtn} mt-6`} onClick={() => navigate('/parking/list')}>
                 Start earning
@@ -293,7 +292,7 @@ const ParkingSearch: React.FC = () => {
               {[
                 'Free to list. No monthly fees.',
                 'You choose the days, hours and price.',
-                'Every booking is prepaid, so no chasing for rent.',
+                'Unpaid bookings auto-cancel before they start, so your spot is never blocked.',
                 'Pause your listing any time.',
               ].map((t) => (
                 <li key={t} className="flex gap-3">

@@ -19,7 +19,7 @@ import {
   type SpotPayload,
 } from '../../services/parkingService';
 import { validateImageFile } from '../../services/imageUploadService';
-import { PARKING_COMMISSION_RATE, formatMinuteOfDay } from '../../utils/parkingPricing';
+import { formatMinuteOfDay } from '../../utils/parkingPricing';
 import {
   AMENITY_LABEL,
   DAY_LABELS,
@@ -195,7 +195,7 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
       <div className="mx-auto max-w-xl px-4 py-16">
         <EmptyState
           title="Sign in to list your spot"
-          body="It takes about 3 minutes. We use your account to pay you and to keep renters and owners safe."
+          body="It takes about 3 minutes. We use your account to keep renters and owners safe."
           action={<button type="button" className={primaryBtn} onClick={onLogin}>Sign in or create an account</button>}
         />
       </div>
@@ -205,7 +205,6 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
 
   const hourly = form.offerHourly ? Number(form.hourlyPrice) : null;
   const monthly = form.offerMonthly ? Number(form.monthlyPrice) : null;
-  const keep = 1 - PARKING_COMMISSION_RATE;
 
   const stepError = (s: number): string | null => {
     if (s === 0) {
@@ -332,7 +331,7 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
     <div className="mx-auto max-w-3xl px-4 py-6 md:py-10">
       <button type="button" onClick={() => navigate('/parking')} className="mb-4 text-sm font-semibold text-orange-600 hover:underline">← Parking</button>
       <h1 className="text-2xl font-extrabold tracking-tight text-gray-900 md:text-3xl">{editId ? 'Edit your listing' : 'List your parking spot'}</h1>
-      <p className="mt-1 text-gray-600">Free to list. You keep {Math.round(keep * 100)}% of every booking.</p>
+      <p className="mt-1 text-gray-600">Free to list. No commission: renters pay you directly at the spot.</p>
 
       <ol className="mt-6 flex gap-2" aria-label="Progress">
         {STEPS.map((label, i) => (
@@ -467,7 +466,6 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
                   <div className="mt-3">
                     <label htmlFor="ls-hr" className="sr-only">Price per hour in rupees</label>
                     <div className="flex items-center gap-2"><span className="text-lg font-bold">₹</span><input id="ls-hr" inputMode="numeric" className={field} placeholder="40" value={form.hourlyPrice} onChange={(e) => set('hourlyPrice', e.target.value.replace(/\D/g, ''))} /><span className="text-sm text-gray-600">/hr</span></div>
-                    {hourly ? <p className="mt-2 text-xs text-gray-600">You receive ₹{(hourly * keep).toFixed(0)} per hour after the platform fee.</p> : null}
                   </div>
                 )}
               </div>
@@ -479,7 +477,6 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
                   <div className="mt-3">
                     <label htmlFor="ls-mo" className="sr-only">Price per month in rupees</label>
                     <div className="flex items-center gap-2"><span className="text-lg font-bold">₹</span><input id="ls-mo" inputMode="numeric" className={field} placeholder="2500" value={form.monthlyPrice} onChange={(e) => set('monthlyPrice', e.target.value.replace(/\D/g, ''))} /><span className="text-sm text-gray-600">/mo</span></div>
-                    {monthly ? <p className="mt-2 text-xs text-gray-600">You receive ₹{Math.round(monthly * keep).toLocaleString('en-IN')} per month after the platform fee.</p> : null}
                   </div>
                 )}
               </div>
