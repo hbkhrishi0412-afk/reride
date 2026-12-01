@@ -21,6 +21,7 @@ describe('Home Parking showcase', () => {
 
     expect(screen.getByText(/RC transfer, parking and car service/i)).toBeTruthy();
     expect(screen.getByText('RC transfer')).toBeTruthy();
+    expect(screen.getByText('Tracked in every deal room.')).toBeTruthy();
     expect(screen.getByText('Parking')).toBeTruthy();
     expect(screen.getByText('Car service')).toBeTruthy();
     expect(screen.getByText(new RegExp(PARKING_SERVICE_CITIES.join(' & ')))).toBeTruthy();
@@ -36,6 +37,18 @@ describe('Home Parking showcase', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Book car service' }));
     expect(screen.getByTestId('loc').textContent).toBe('/car-services');
+  });
+
+  it('compact mobile uses the same RC transfer card copy as website', () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <HomeServicesHero compact />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('Tracked in every deal room.')).toBeTruthy();
+    expect(screen.queryByText('Official ownership transfer')).toBeNull();
+    expect(screen.getByRole('button', { name: 'See RC transfer' })).toBeTruthy();
   });
 
   it('renders HomeParkingSection with city & mode quick-search links', () => {
