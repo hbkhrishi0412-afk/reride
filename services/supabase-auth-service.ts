@@ -133,6 +133,12 @@ function mapGoogleProviderError(message: string): string | undefined {
       'Do not put www.reride.co.in there — that belongs in Supabase Redirect URLs only.'
     );
   }
+  if (m.includes('malformed')) {
+    return (
+      'Google sign-in was interrupted on this browser. Close the Google tab, return here, and try again ' +
+      'using the Google account already signed into the browser (avoid “Use another account” on mobile).'
+    );
+  }
   if (m.includes('access_denied') || m.includes('user denied')) {
     return 'Sign in was canceled.';
   }

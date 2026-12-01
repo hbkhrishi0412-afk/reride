@@ -34,9 +34,19 @@ declare global {
 
 let scriptPromise: Promise<void> | null = null;
 
+/** iOS Safari / Chrome iOS: FedCM + account switching often ends at Google's 400 "malformed" page. */
+function isIosMobileBrowser(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+}
+
 export function shouldTryWebGoogleIdToken(): boolean {
   if (typeof window === 'undefined') return false;
   if (Capacitor.isNativePlatform()) return false;
+  // Prefer full-page OAuth on iOS browsers — GIS/FedCM is unreliable there and can hit
+  // accounts.google.com 400 "request is malformed" when switching Google accounts.
+  if (isIosMobileBrowser()) return false;
   return Boolean(getNativeGoogleWebClientId());
 }
 
@@ -157,10 +167,11 @@ export async function signInWithGoogleWebIdToken(): Promise<{ idToken: string }>
 
     googleId.initialize({
       client_id: clientId,
-      // Returning users: auto-select the last account when FedCM allows it.
-      auto_select: true,
+      // Auto-select + FedCM are fine on desktop Chrome; avoid on narrow/mobile UAs where
+      // Google's account switcher can navigate to authuser=unknown → HTTP 400 malformed.
+      auto_select: false,
       cancel_on_tap_outside: true,
-      use_fedcm_for_prompt: true,
+      use_fedcm_for_prompt: !/Android|Mobile/i.test(navigator.userAgent || ''),
       context: 'signin',
       callback: (response: CredentialResponse) => {
         finish(() => {
