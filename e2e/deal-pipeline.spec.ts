@@ -3,7 +3,11 @@ import { loginAsCustomer, loginAsSeller, prepareE2EPage } from './helpers/auth';
 import { fetchPublishedVehicles } from './helpers/catalog';
 
 test.describe('Deal pipeline (buyer)', () => {
-  test('logged-in customer can start a tracked deal from vehicle detail', async ({ page, request, baseURL }) => {
+  test('logged-in customer can start a tracked deal from vehicle detail', async ({
+    page,
+    request,
+    baseURL,
+  }) => {
     const published = await fetchPublishedVehicles(request);
     test.skip(published.length === 0, 'No published vehicles in catalog');
 
@@ -11,7 +15,9 @@ test.describe('Deal pipeline (buyer)', () => {
     await loginAsCustomer(page, baseURL);
 
     await page.goto('/used-cars', { waitUntil: 'domcontentloaded', timeout: 60_000 });
-    await expect(page.locator('[data-testid="vehicle-card"]').first()).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator('[data-testid="vehicle-card"]').first()).toBeVisible({
+      timeout: 60_000,
+    });
     await page.locator('[data-testid="vehicle-card"]').first().click();
     await page.waitForURL(/\/vehicle\//, { timeout: 30_000 });
 
@@ -19,7 +25,9 @@ test.describe('Deal pipeline (buyer)', () => {
     await expect(dealCta).toBeVisible({ timeout: 20_000 });
     await dealCta.click();
 
-    await expect(page.getByRole('button', { name: /open deal room/i })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('button', { name: /open deal room/i })).toBeVisible({
+      timeout: 30_000,
+    });
     await expect(page.getByText(/awaiting accept/i)).toBeVisible({ timeout: 10_000 });
   });
 });

@@ -55,78 +55,97 @@ const ACCENT_TEXT: Record<NonNullable<StatCardProps['accent']>, string> = {
   rose: 'text-rose-600',
 };
 
-export const StatCard = memo(({
-  label,
-  value,
-  sublabel,
-  icon,
-  onClick,
-  iconGradient = 'from-blue-500 to-indigo-600',
-  accent = 'blue',
-  dense = false,
-  ariaLabel,
-  badge,
-  className = '',
-}: StatCardProps) => {
-  const Wrapper: React.ElementType = onClick ? 'button' : 'div';
-  const padding = dense ? 'p-3 sm:p-4' : 'p-4 sm:p-5';
-  const valueSize = dense ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl';
-  const iconSize = dense ? 'w-9 h-9' : 'w-11 h-11';
+export const StatCard = memo(
+  ({
+    label,
+    value,
+    sublabel,
+    icon,
+    onClick,
+    iconGradient = 'from-blue-500 to-indigo-600',
+    accent = 'blue',
+    dense = false,
+    ariaLabel,
+    badge,
+    className = '',
+  }: StatCardProps) => {
+    const Wrapper: React.ElementType = onClick ? 'button' : 'div';
+    const padding = dense ? 'p-3 sm:p-4' : 'p-4 sm:p-5';
+    const valueSize = dense ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl';
+    const iconSize = dense ? 'w-9 h-9' : 'w-11 h-11';
 
-  return (
-    <Wrapper
-      onClick={onClick}
-      type={onClick ? 'button' : undefined}
-      aria-label={onClick ? (ariaLabel ?? `${label}: ${typeof value === 'string' || typeof value === 'number' ? value : ''}`) : undefined}
-      className={[
-        'group relative text-left bg-white dark:bg-white',
-        'rounded-2xl border border-gray-100 dark:border-gray-200',
-        'shadow-sm hover:shadow-md transition-all duration-200',
-        ACCENT_RING[accent],
-        onClick ? 'cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500 active:scale-[0.99]' : '',
-        padding,
-        className,
-      ].join(' ')}
-    >
-      <div className="flex items-start justify-between gap-3">
-        {icon !== undefined && (
-          <div
-            aria-hidden="true"
+    return (
+      <Wrapper
+        onClick={onClick}
+        type={onClick ? 'button' : undefined}
+        aria-label={
+          onClick
+            ? (ariaLabel ??
+              `${label}: ${typeof value === 'string' || typeof value === 'number' ? value : ''}`)
+            : undefined
+        }
+        className={[
+          'group relative bg-white text-left dark:bg-white',
+          'rounded-2xl border border-gray-100 dark:border-gray-200',
+          'shadow-sm transition-all duration-200 hover:shadow-md',
+          ACCENT_RING[accent],
+          onClick
+            ? 'cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 active:scale-[0.99]'
+            : '',
+          padding,
+          className,
+        ].join(' ')}
+      >
+        <div className="flex items-start justify-between gap-3">
+          {icon !== undefined && (
+            <div
+              aria-hidden="true"
+              className={[
+                iconSize,
+                'flex flex-shrink-0 items-center justify-center rounded-xl text-white shadow',
+                `bg-gradient-to-br ${iconGradient}`,
+              ].join(' ')}
+            >
+              {typeof icon === 'string' ? (
+                <span className="text-lg leading-none">{icon}</span>
+              ) : (
+                icon
+              )}
+            </div>
+          )}
+          {badge !== undefined && (
+            <span className="ml-auto inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-700">
+              {badge}
+            </span>
+          )}
+        </div>
+
+        <div className="mt-3 min-w-0">
+          <p
             className={[
-              iconSize,
-              'flex-shrink-0 rounded-xl flex items-center justify-center text-white shadow',
-              `bg-gradient-to-br ${iconGradient}`,
+              valueSize,
+              'truncate font-bold leading-tight tracking-tight text-gray-900',
             ].join(' ')}
           >
-            {typeof icon === 'string' ? <span className="text-lg leading-none">{icon}</span> : icon}
-          </div>
-        )}
-        {badge !== undefined && (
-          <span className="ml-auto inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-gray-100 text-gray-700">
-            {badge}
-          </span>
-        )}
-      </div>
-
-      <div className="mt-3 min-w-0">
-        <p
-          className={[
-            valueSize,
-            'font-bold text-gray-900 leading-tight tracking-tight truncate',
-          ].join(' ')}
-        >
-          {value}
-        </p>
-        <p className={['mt-1 text-sm font-medium text-gray-600 group-hover:', ACCENT_TEXT[accent], 'transition-colors'].join(' ')}>
-          {label}
-        </p>
-        {sublabel !== undefined && (
-          <p className="mt-1 text-xs text-gray-500 truncate">{sublabel}</p>
-        )}
-      </div>
-    </Wrapper>
-  );
-});
+            {value}
+          </p>
+          <p
+            className={[
+              'group-hover: mt-1 text-sm font-medium text-gray-600',
+              ACCENT_TEXT[accent],
+              'transition-colors',
+            ].join(' ')}
+          >
+            {label}
+          </p>
+          {sublabel !== undefined && (
+            <p className="mt-1 truncate text-xs text-gray-500">{sublabel}</p>
+          )}
+        </div>
+      </Wrapper>
+    );
+  }
+);
 StatCard.displayName = 'StatCard';
 
 /* -------------------------------------------------------------------------- */
@@ -145,8 +164,8 @@ export function StatCardGrid({ children, cols = 4, className = '' }: StatCardGri
     cols === 2
       ? 'grid-cols-2 md:grid-cols-2'
       : cols === 3
-      ? 'grid-cols-2 md:grid-cols-3'
-      : 'grid-cols-2 md:grid-cols-2 lg:grid-cols-4';
+        ? 'grid-cols-2 md:grid-cols-3'
+        : 'grid-cols-2 md:grid-cols-2 lg:grid-cols-4';
   return <div className={`grid ${colsClass} gap-3 sm:gap-4 ${className}`}>{children}</div>;
 }
 
@@ -181,7 +200,7 @@ export function EmptyState({
     <div
       role="status"
       className={[
-        'flex flex-col items-center justify-center text-center rounded-2xl',
+        'flex flex-col items-center justify-center rounded-2xl text-center',
         'border border-dashed border-gray-200 dark:border-gray-200',
         'bg-gray-50/50 dark:bg-gray-50',
         dense ? 'px-4 py-8' : 'px-6 py-12 sm:py-16',
@@ -192,7 +211,7 @@ export function EmptyState({
         <div
           aria-hidden="true"
           className={[
-            dense ? 'w-10 h-10' : 'w-14 h-14',
+            dense ? 'h-10 w-10' : 'h-14 w-14',
             'mb-3 flex items-center justify-center rounded-full',
             'bg-gradient-to-br from-gray-100 to-gray-50',
             'text-gray-500',
@@ -205,17 +224,24 @@ export function EmptyState({
         {title}
       </h3>
       {description && (
-        <p className={[dense ? 'mt-1 text-xs' : 'mt-2 text-sm', 'max-w-md text-gray-600'].join(' ')}>
+        <p
+          className={[dense ? 'mt-1 text-xs' : 'mt-2 text-sm', 'max-w-md text-gray-600'].join(' ')}
+        >
           {description}
         </p>
       )}
       {(action || secondaryAction) && (
-        <div className={[dense ? 'mt-3' : 'mt-5', 'flex flex-wrap items-center justify-center gap-2'].join(' ')}>
+        <div
+          className={[
+            dense ? 'mt-3' : 'mt-5',
+            'flex flex-wrap items-center justify-center gap-2',
+          ].join(' ')}
+        >
           {action && (
             <button
               type="button"
               onClick={action.onClick}
-              className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-gradient-to-r from-orange-500 to-orange-600 text-white text-sm font-semibold shadow-sm hover:shadow-md active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-orange-500 transition"
+              className="inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-orange-500 to-orange-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 active:scale-[0.99]"
             >
               {action.label}
             </button>
@@ -224,7 +250,7 @@ export function EmptyState({
             <button
               type="button"
               onClick={secondaryAction.onClick}
-              className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-white dark:bg-white text-gray-800 text-sm font-semibold border border-gray-200 dark:border-gray-200 hover:bg-gray-50 dark:hover:bg-gray-50 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-gray-400 transition"
+              className="inline-flex items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 transition hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2 active:scale-[0.99] dark:border-gray-200 dark:bg-white dark:hover:bg-gray-50"
             >
               {secondaryAction.label}
             </button>
@@ -249,16 +275,25 @@ export interface SectionHeaderProps {
   className?: string;
 }
 
-export function SectionHeader({ title, subtitle, action, as = 'h2', className = '' }: SectionHeaderProps) {
+export function SectionHeader({
+  title,
+  subtitle,
+  action,
+  as = 'h2',
+  className = '',
+}: SectionHeaderProps) {
   const Heading = as;
-  const size = as === 'h1' ? 'text-xl sm:text-2xl' : as === 'h2' ? 'text-base sm:text-lg' : 'text-sm sm:text-base';
+  const size =
+    as === 'h1'
+      ? 'text-xl sm:text-2xl'
+      : as === 'h2'
+        ? 'text-base sm:text-lg'
+        : 'text-sm sm:text-base';
   return (
-    <div className={`flex items-end justify-between gap-3 mb-3 ${className}`}>
+    <div className={`mb-3 flex items-end justify-between gap-3 ${className}`}>
       <div className="min-w-0">
-        <Heading className={`${size} font-semibold text-gray-900 truncate`}>{title}</Heading>
-        {subtitle && (
-          <p className="mt-0.5 text-xs sm:text-sm text-gray-500 truncate">{subtitle}</p>
-        )}
+        <Heading className={`${size} truncate font-semibold text-gray-900`}>{title}</Heading>
+        {subtitle && <p className="mt-0.5 truncate text-xs text-gray-500 sm:text-sm">{subtitle}</p>}
       </div>
       {action && <div className="flex-shrink-0">{action}</div>}
     </div>
@@ -274,15 +309,20 @@ export function StatCardSkeleton({ dense = false }: { dense?: boolean }) {
     <div
       aria-hidden="true"
       className={[
-        'bg-white dark:bg-white rounded-2xl border border-gray-100 dark:border-gray-200 shadow-sm',
+        'rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-gray-200 dark:bg-white',
         dense ? 'p-3 sm:p-4' : 'p-4 sm:p-5',
       ].join(' ')}
     >
       <div className="flex items-start gap-3">
-        <div className={[dense ? 'w-9 h-9' : 'w-11 h-11', 'rounded-xl bg-gray-200 dark:bg-gray-50 animate-pulse'].join(' ')} />
+        <div
+          className={[
+            dense ? 'h-9 w-9' : 'h-11 w-11',
+            'animate-pulse rounded-xl bg-gray-200 dark:bg-gray-50',
+          ].join(' ')}
+        />
       </div>
-      <div className="mt-3 h-6 w-24 rounded bg-gray-200 dark:bg-gray-50 animate-pulse" />
-      <div className="mt-2 h-3 w-16 rounded bg-gray-200 dark:bg-gray-50 animate-pulse" />
+      <div className="mt-3 h-6 w-24 animate-pulse rounded bg-gray-200 dark:bg-gray-50" />
+      <div className="mt-2 h-3 w-16 animate-pulse rounded bg-gray-200 dark:bg-gray-50" />
     </div>
   );
 }
@@ -291,15 +331,15 @@ export function SkeletonRow({ lines = 2 }: { lines?: number }) {
   return (
     <div
       aria-hidden="true"
-      className="bg-white dark:bg-white rounded-xl border border-gray-100 dark:border-gray-200 p-4 flex items-center gap-3"
+      className="flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-4 dark:border-gray-200 dark:bg-white"
     >
-      <div className="w-12 h-12 rounded-lg bg-gray-200 dark:bg-gray-50 animate-pulse flex-shrink-0" />
+      <div className="h-12 w-12 flex-shrink-0 animate-pulse rounded-lg bg-gray-200 dark:bg-gray-50" />
       <div className="flex-1 space-y-2">
         {Array.from({ length: lines }).map((_, i) => (
           <div
             key={i}
             className={[
-              'h-3 rounded bg-gray-200 dark:bg-gray-50 animate-pulse',
+              'h-3 animate-pulse rounded bg-gray-200 dark:bg-gray-50',
               i === 0 ? 'w-3/4' : 'w-1/2',
             ].join(' ')}
           />
@@ -353,26 +393,28 @@ export function TabNav<T extends string>({
 }: TabNavProps<T>) {
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End')
+        return;
       e.preventDefault();
-      const enabled = tabs.map((t, i) => ({ t, i })).filter((x) => !x.t.disabled);
+      const enabled = tabs.map((t, i) => ({ t, i })).filter(x => !x.t.disabled);
       if (enabled.length === 0) return;
-      const currentEnabledIdx = enabled.findIndex((x) => x.i === index);
+      const currentEnabledIdx = enabled.findIndex(x => x.i === index);
       let nextIdx = currentEnabledIdx;
       if (e.key === 'ArrowRight') nextIdx = (currentEnabledIdx + 1) % enabled.length;
-      else if (e.key === 'ArrowLeft') nextIdx = (currentEnabledIdx - 1 + enabled.length) % enabled.length;
+      else if (e.key === 'ArrowLeft')
+        nextIdx = (currentEnabledIdx - 1 + enabled.length) % enabled.length;
       else if (e.key === 'Home') nextIdx = 0;
       else if (e.key === 'End') nextIdx = enabled.length - 1;
       const target = enabled[nextIdx];
       if (target) {
         onChange(target.t.id);
         // Focus moves with roving tabindex on next render; fall back to querying DOM
-        const root = (e.currentTarget.parentElement as HTMLElement | null);
+        const root = e.currentTarget.parentElement as HTMLElement | null;
         const btn = root?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[target.i];
         btn?.focus();
       }
     },
-    [tabs, onChange],
+    [tabs, onChange]
   );
 
   const containerClass =
@@ -395,14 +437,14 @@ export function TabNav<T extends string>({
             tabIndex={selected ? 0 : -1}
             disabled={tab.disabled}
             onClick={() => !tab.disabled && onChange(tab.id)}
-            onKeyDown={(e) => onKeyDown(e, i)}
+            onKeyDown={e => onKeyDown(e, i)}
             className={[
-              'inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-all snap-start',
-              'focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500',
+              'inline-flex snap-start items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-all',
+              'focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2',
               selected
                 ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md'
-                : 'bg-white dark:bg-white text-gray-700 border border-gray-200 dark:border-gray-200 hover:bg-gray-50 dark:hover:bg-gray-50',
-              tab.disabled ? 'opacity-50 cursor-not-allowed' : '',
+                : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-200 dark:bg-white dark:hover:bg-gray-50',
+              tab.disabled ? 'cursor-not-allowed opacity-50' : '',
             ].join(' ')}
           >
             {tab.icon && (
@@ -414,7 +456,7 @@ export function TabNav<T extends string>({
             {tab.badge !== undefined && tab.badge !== 0 && tab.badge !== '' && (
               <span
                 className={[
-                  'inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-bold',
+                  'inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[10px] font-bold',
                   selected ? 'bg-white/20 text-white' : 'bg-blue-100 text-blue-700',
                 ].join(' ')}
               >
@@ -447,7 +489,7 @@ export function TabPanel({ id, active, children, className = '' }: TabPanelProps
       id={`tabpanel-${id}`}
       aria-labelledby={`tab-${id}`}
       tabIndex={0}
-      className={`focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg ${className}`}
+      className={`rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${className}`}
     >
       {children}
     </div>
@@ -458,7 +500,13 @@ export function TabPanel({ id, active, children, className = '' }: TabPanelProps
 /*  SummaryBadge — small pill used to summarize counts next to section titles */
 /* -------------------------------------------------------------------------- */
 
-export function SummaryBadge({ children, tone = 'neutral' }: { children: React.ReactNode; tone?: 'neutral' | 'success' | 'warning' | 'info' }) {
+export function SummaryBadge({
+  children,
+  tone = 'neutral',
+}: {
+  children: React.ReactNode;
+  tone?: 'neutral' | 'success' | 'warning' | 'info';
+}) {
   const tones: Record<string, string> = {
     neutral: 'bg-gray-100 text-gray-700',
     success: 'bg-emerald-100 text-emerald-700',
@@ -466,7 +514,9 @@ export function SummaryBadge({ children, tone = 'neutral' }: { children: React.R
     info: 'bg-blue-100 text-blue-700',
   };
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${tones[tone]}`}>
+    <span
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${tones[tone]}`}
+    >
       {children}
     </span>
   );

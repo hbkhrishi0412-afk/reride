@@ -12,7 +12,12 @@ interface PricingPageProps {
 }
 
 type IconProps = { className?: string; size?: number; stroke?: number };
-const Icon = ({ size = 20, stroke = 1.75, className, children }: IconProps & { children: React.ReactNode }) => (
+const Icon = ({
+  size = 20,
+  stroke = 1.75,
+  className,
+  children,
+}: IconProps & { children: React.ReactNode }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
@@ -151,7 +156,7 @@ const PricingPage: React.FC<PricingPageProps> = ({ currentUser, onSelectPlan, ad
     }
     setSelectedPlan(planId);
     // Use already-loaded catalog — don't await another /api/plans round-trip before opening the modal.
-    const fromList = plans.find((p) => p.id === planId);
+    const fromList = plans.find(p => p.id === planId);
     if (fromList) {
       setSelectedAmount(fromList.price);
       setShowPaymentModal(true);
@@ -167,22 +172,26 @@ const PricingPage: React.FC<PricingPageProps> = ({ currentUser, onSelectPlan, ad
     }
   };
 
-  const currentPlanName = plans.find((p) => p.id === currentPlanId)?.name;
+  const currentPlanName = plans.find(p => p.id === currentPlanId)?.name;
 
   if (isLoading) {
     return (
-      <div className="animate-fade-in min-h-[60vh]" style={{ background: '#F8FAFC' }} aria-busy="true">
+      <div
+        className="animate-fade-in min-h-[60vh]"
+        style={{ background: '#F8FAFC' }}
+        aria-busy="true"
+      >
         <WebsitePageGutters className="py-12 sm:py-16">
-          <div className="max-w-2xl mx-auto text-center mb-12">
-            <div className="h-5 w-32 rounded-full bg-slate-200/70 animate-pulse mx-auto mb-4" />
-            <div className="h-10 w-96 max-w-full rounded-lg bg-slate-200/70 animate-pulse mx-auto mb-3" />
-            <div className="h-5 w-80 max-w-full rounded-md bg-slate-100 animate-pulse mx-auto" />
+          <div className="mx-auto mb-12 max-w-2xl text-center">
+            <div className="mx-auto mb-4 h-5 w-32 animate-pulse rounded-full bg-slate-200/70" />
+            <div className="mx-auto mb-3 h-10 w-96 max-w-full animate-pulse rounded-lg bg-slate-200/70" />
+            <div className="mx-auto h-5 w-80 max-w-full animate-pulse rounded-md bg-slate-100" />
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-            {[1, 2, 3].map((i) => (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
+            {[1, 2, 3].map(i => (
               <div
                 key={i}
-                className="rounded-3xl p-8 animate-pulse"
+                className="animate-pulse rounded-3xl p-8"
                 style={{
                   background: '#FFFFFF',
                   border: '1px solid rgba(15,23,42,0.06)',
@@ -198,19 +207,24 @@ const PricingPage: React.FC<PricingPageProps> = ({ currentUser, onSelectPlan, ad
 
   if (loadError || plans.length === 0) {
     return (
-      <div className="animate-fade-in min-h-[60vh] flex flex-col items-center justify-center px-4 py-16" style={{ background: '#F8FAFC' }}>
+      <div
+        className="animate-fade-in flex min-h-[60vh] flex-col items-center justify-center px-4 py-16"
+        style={{ background: '#F8FAFC' }}
+      >
         <span
-          className="w-16 h-16 rounded-2xl grid place-items-center mb-5"
+          className="mb-5 grid h-16 w-16 place-items-center rounded-2xl"
           style={{ background: 'rgba(255,107,53,0.10)', color: '#FF6B35' }}
         >
           <IconSparkles size={28} stroke={1.8} />
         </span>
-        <p className="text-slate-900 font-semibold text-lg mb-1">Plans unavailable</p>
-        <p className="text-slate-500 mb-8 max-w-md text-center">{loadError || 'Please try again in a moment.'}</p>
+        <p className="mb-1 text-lg font-semibold text-slate-900">Plans unavailable</p>
+        <p className="mb-8 max-w-md text-center text-slate-500">
+          {loadError || 'Please try again in a moment.'}
+        </p>
         <button
           type="button"
           onClick={() => void loadPlans()}
-          className="px-8 py-3 rounded-full font-semibold text-white transition-transform hover:scale-[1.02] active:scale-[0.98]"
+          className="rounded-full px-8 py-3 font-semibold text-white transition-transform hover:scale-[1.02] active:scale-[0.98]"
           style={{
             background: 'linear-gradient(135deg, #FF8456 0%, #FF6B35 100%)',
             boxShadow: '0 10px 24px -10px rgba(255,107,53,0.55)',
@@ -233,23 +247,28 @@ const PricingPage: React.FC<PricingPageProps> = ({ currentUser, onSelectPlan, ad
           }}
         />
         <div
-          className="pointer-events-none absolute -top-16 right-[10%] w-72 h-72 rounded-full opacity-50"
-          style={{ background: 'radial-gradient(circle, rgba(255,107,53,0.18) 0%, transparent 70%)' }}
+          className="pointer-events-none absolute -top-16 right-[10%] h-72 w-72 rounded-full opacity-50"
+          style={{
+            background: 'radial-gradient(circle, rgba(255,107,53,0.18) 0%, transparent 70%)',
+          }}
         />
         <div
-          className="pointer-events-none absolute top-24 left-[5%] w-56 h-56 rounded-full opacity-40"
-          style={{ background: 'radial-gradient(circle, rgba(139,92,246,0.14) 0%, transparent 70%)' }}
+          className="pointer-events-none absolute left-[5%] top-24 h-56 w-56 rounded-full opacity-40"
+          style={{
+            background: 'radial-gradient(circle, rgba(139,92,246,0.14) 0%, transparent 70%)',
+          }}
         />
 
-        <WebsitePageGutters className="relative pt-12 sm:pt-16 pb-10 sm:pb-14 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-reride-orange ring-1 ring-orange-200/60 bg-orange-50">
+        <WebsitePageGutters className="relative pb-10 pt-12 text-center sm:pb-14 sm:pt-16">
+          <span className="inline-flex items-center gap-2 rounded-full bg-orange-50 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-reride-orange ring-1 ring-orange-200/60">
             Seller plans
           </span>
-          <h1 className="mt-5 text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight max-w-3xl mx-auto">
+          <h1 className="mx-auto mt-5 max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl md:text-5xl">
             Find the Perfect Plan for Your Dealership
           </h1>
-          <p className="mt-4 text-base sm:text-lg text-slate-500 max-w-2xl mx-auto leading-relaxed">
-            Unlock powerful tools to sell your vehicles faster. Pay online with Razorpay or submit payment proof.
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-500 sm:text-lg">
+            Unlock powerful tools to sell your vehicles faster. Pay online with Razorpay or submit
+            payment proof.
           </p>
           {currentPlanId && currentPlanName && (
             <div
@@ -260,7 +279,7 @@ const PricingPage: React.FC<PricingPageProps> = ({ currentUser, onSelectPlan, ad
                 color: '#C2410C',
               }}
             >
-              <span className="w-2 h-2 rounded-full bg-reride-orange" />
+              <span className="h-2 w-2 rounded-full bg-reride-orange" />
               Current plan: {currentPlanName}
             </div>
           )}
@@ -269,8 +288,8 @@ const PricingPage: React.FC<PricingPageProps> = ({ currentUser, onSelectPlan, ad
 
       {/* Plan cards */}
       <WebsitePageGutters className="-mt-2">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
-          {plans.map((plan) => {
+        <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3 lg:gap-8">
+          {plans.map(plan => {
             const accent = PLAN_ACCENTS[plan.id];
             const isCurrent = currentPlanId === plan.id;
             const isPending = pendingPlanId === plan.id;
@@ -279,8 +298,8 @@ const PricingPage: React.FC<PricingPageProps> = ({ currentUser, onSelectPlan, ad
             return (
               <article
                 key={plan.id}
-                className={`relative flex flex-col rounded-3xl p-7 sm:p-8 transition-all duration-300 ${
-                  isPopular ? 'md:-mt-2 md:mb-2 lg:scale-[1.03] z-10' : 'hover:-translate-y-1'
+                className={`relative flex flex-col rounded-3xl p-7 transition-all duration-300 sm:p-8 ${
+                  isPopular ? 'z-10 md:-mt-2 md:mb-2 lg:scale-[1.03]' : 'hover:-translate-y-1'
                 }`}
                 style={
                   isPopular
@@ -293,7 +312,8 @@ const PricingPage: React.FC<PricingPageProps> = ({ currentUser, onSelectPlan, ad
                     : {
                         background: '#FFFFFF',
                         border: '1px solid rgba(15,23,42,0.06)',
-                        boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 12px 32px -16px rgba(15,23,42,0.18)',
+                        boxShadow:
+                          '0 1px 2px rgba(15,23,42,0.04), 0 12px 32px -16px rgba(15,23,42,0.18)',
                       }
                 }
               >
@@ -312,17 +332,19 @@ const PricingPage: React.FC<PricingPageProps> = ({ currentUser, onSelectPlan, ad
                   </div>
                 )}
 
-                <div className="flex items-start justify-between gap-3 mb-5">
+                <div className="mb-5 flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3.5">
                     <span
-                      className="w-12 h-12 rounded-2xl grid place-items-center shrink-0"
+                      className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl"
                       style={{ background: accent.accentSoft, color: accent.accent }}
                     >
                       {accent.icon}
                     </span>
                     <div>
-                      <h3 className="text-xl font-bold text-slate-900 tracking-tight">{plan.name}</h3>
-                      <p className="text-sm text-slate-500 mt-0.5">{accent.tagline}</p>
+                      <h3 className="text-xl font-bold tracking-tight text-slate-900">
+                        {plan.name}
+                      </h3>
+                      <p className="mt-0.5 text-sm text-slate-500">{accent.tagline}</p>
                     </div>
                   </div>
                   {isCurrent && (
@@ -345,43 +367,59 @@ const PricingPage: React.FC<PricingPageProps> = ({ currentUser, onSelectPlan, ad
 
                 <div className="mb-5">
                   <div className="flex items-baseline gap-1">
-                    <span className="text-4xl font-extrabold text-slate-900 tracking-tight">
+                    <span className="text-4xl font-extrabold tracking-tight text-slate-900">
                       ₹{plan.price.toLocaleString('en-IN')}
                     </span>
-                    <span className="text-base text-slate-500 font-medium">/month</span>
+                    <span className="text-base font-medium text-slate-500">/month</span>
                   </div>
-                  <p className="text-sm text-slate-400 mt-1.5">
-                    {plan.id === 'free' ? 'No credit card required' : 'Billed monthly · Cancel anytime'}
+                  <p className="mt-1.5 text-sm text-slate-400">
+                    {plan.id === 'free'
+                      ? 'No credit card required'
+                      : 'Billed monthly · Cancel anytime'}
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 mb-6">
-                  <div className="rounded-2xl px-3.5 py-3" style={{ background: accent.accentSoft }}>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: accent.accent }}>
+                <div className="mb-6 grid grid-cols-2 gap-3">
+                  <div
+                    className="rounded-2xl px-3.5 py-3"
+                    style={{ background: accent.accentSoft }}
+                  >
+                    <p
+                      className="text-[11px] font-bold uppercase tracking-[0.14em]"
+                      style={{ color: accent.accent }}
+                    >
                       Listings
                     </p>
                     <p className="mt-1 text-lg font-bold text-slate-900">
                       {formatListingLimit(plan.listingLimit)}
                     </p>
                   </div>
-                  <div className="rounded-2xl px-3.5 py-3" style={{ background: accent.accentSoft }}>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: accent.accent }}>
+                  <div
+                    className="rounded-2xl px-3.5 py-3"
+                    style={{ background: accent.accentSoft }}
+                  >
+                    <p
+                      className="text-[11px] font-bold uppercase tracking-[0.14em]"
+                      style={{ color: accent.accent }}
+                    >
                       Boost credits
                     </p>
-                    <p className="mt-1 text-lg font-bold text-slate-900">{plan.featuredCredits}/mo</p>
+                    <p className="mt-1 text-lg font-bold text-slate-900">
+                      {plan.featuredCredits}/mo
+                    </p>
                   </div>
                 </div>
 
-                <ul className="space-y-3 flex-grow mb-8">
-                  {plan.features.map((feature) => (
+                <ul className="mb-8 flex-grow space-y-3">
+                  {plan.features.map(feature => (
                     <li key={feature} className="flex items-start gap-3">
                       <span
-                        className="w-5 h-5 rounded-full grid place-items-center shrink-0 mt-0.5"
+                        className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full"
                         style={{ background: accent.accentSoft, color: accent.accent }}
                       >
                         <IconCheck size={11} stroke={2.5} />
                       </span>
-                      <span className="text-sm text-slate-600 leading-snug">{feature}</span>
+                      <span className="text-sm leading-snug text-slate-600">{feature}</span>
                     </li>
                   ))}
                 </ul>
@@ -390,8 +428,10 @@ const PricingPage: React.FC<PricingPageProps> = ({ currentUser, onSelectPlan, ad
                   type="button"
                   onClick={() => void handlePlanSelect(plan.id)}
                   disabled={isCurrent || isPending}
-                  className={`w-full py-3.5 rounded-2xl font-semibold text-base transition-all ${
-                    isCurrent || isPending ? 'cursor-not-allowed' : 'hover:scale-[1.02] active:scale-[0.98]'
+                  className={`w-full rounded-2xl py-3.5 text-base font-semibold transition-all ${
+                    isCurrent || isPending
+                      ? 'cursor-not-allowed'
+                      : 'hover:scale-[1.02] active:scale-[0.98]'
                   }`}
                   style={
                     isCurrent || isPending
@@ -400,7 +440,8 @@ const PricingPage: React.FC<PricingPageProps> = ({ currentUser, onSelectPlan, ad
                         ? {
                             background: 'linear-gradient(135deg, #FF8456 0%, #FF6B35 100%)',
                             color: '#FFFFFF',
-                            boxShadow: '0 10px 28px -10px rgba(255,107,53,0.55), inset 0 1px 0 rgba(255,255,255,0.2)',
+                            boxShadow:
+                              '0 10px 28px -10px rgba(255,107,53,0.55), inset 0 1px 0 rgba(255,255,255,0.2)',
                           }
                         : plan.id === 'premium'
                           ? {
@@ -430,17 +471,17 @@ const PricingPage: React.FC<PricingPageProps> = ({ currentUser, onSelectPlan, ad
 
         {/* Trust strip */}
         <div
-          className="mt-12 lg:mt-16 rounded-3xl p-6 sm:p-8"
+          className="mt-12 rounded-3xl p-6 sm:p-8 lg:mt-16"
           style={{
             background: '#FFFFFF',
             border: '1px solid rgba(15,23,42,0.06)',
             boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 8px 24px -16px rgba(15,23,42,0.12)',
           }}
         >
-          <p className="text-center text-xs font-bold uppercase tracking-[0.16em] text-slate-400 mb-6">
+          <p className="mb-6 text-center text-xs font-bold uppercase tracking-[0.16em] text-slate-400">
             Flexible payment options
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
+          <div className="mx-auto grid max-w-3xl grid-cols-1 gap-6 sm:grid-cols-2">
             {[
               {
                 icon: <IconCreditCard size={18} stroke={2} />,
@@ -452,17 +493,17 @@ const PricingPage: React.FC<PricingPageProps> = ({ currentUser, onSelectPlan, ad
                 title: 'Submit payment proof',
                 desc: 'UPI or bank transfer with manual verification by our team.',
               },
-            ].map((item) => (
+            ].map(item => (
               <div key={item.title} className="flex items-start gap-4">
                 <span
-                  className="w-10 h-10 rounded-xl grid place-items-center shrink-0"
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
                   style={{ background: 'rgba(255,107,53,0.08)', color: '#FF6B35' }}
                 >
                   {item.icon}
                 </span>
                 <div>
                   <p className="text-sm font-semibold text-slate-800">{item.title}</p>
-                  <p className="text-sm text-slate-500 mt-1 leading-relaxed">{item.desc}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-500">{item.desc}</p>
                 </div>
               </div>
             ))}

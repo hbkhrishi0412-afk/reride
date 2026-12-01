@@ -7,8 +7,7 @@ import { toastHi } from '../toastStrings.js';
 const hi: Record<string, string> = {
   'app.tagline': 'गुणवत्ता पूर्ण प्रयुक्त वाहन खरीदें और बेचें',
   'home.hero.title': 'चैट से RC ट्रांसफर तक ट्रैक',
-  'home.hero.subtitle':
-    'RC विवरण के साथ लिस्टिंग देखें और सीधे विक्रेताओं से जुड़ें।',
+  'home.hero.subtitle': 'RC विवरण के साथ लिस्टिंग देखें और सीधे विक्रेताओं से जुड़ें।',
   'nav.usedCars': 'प्रयुक्त कारें',
   'nav.sellCar': 'कार बेचें',
   'nav.dealers': 'डीलर',
@@ -42,7 +41,8 @@ const hi: Record<string, string> = {
   'mobileInbox.buyerThreadSummary': 'विक्रेताओं के साथ चैट · {{count}} कुल',
   'mobileInbox.unreadLine': '{{count}} अपठित',
   'mobileInbox.emptySubtitle': 'जब कोई संदेश भेजेगा तो बातचीत यहाँ दिखेगी।',
-  'mobileInbox.sellerTapForFloatingChat': 'फ़्लोटिंग चैट खोलने और जवाब देने के लिए थ्रेड पर टैप करें।',
+  'mobileInbox.sellerTapForFloatingChat':
+    'फ़्लोटिंग चैट खोलने और जवाब देने के लिए थ्रेड पर टैप करें।',
   'nav.sellerDashboard': 'विक्रेता डैशबोर्ड',
   'nav.bottomBuy': 'खरीदें',
   'nav.bottomService': 'सेवा',
@@ -53,7 +53,8 @@ const hi: Record<string, string> = {
   'nav.menuExplore': 'खोजें',
   'nav.menuAccount': 'मेरा खाता',
   'nav.menuHelp': 'सहायता व सपोर्ट',
-  'nav.menuGuestPrompt': 'विशलिस्ट सहेजने, विक्रेताओं से चैट करने और अपना खाता प्रबंधित करने के लिए साइन इन करें।',
+  'nav.menuGuestPrompt':
+    'विशलिस्ट सहेजने, विक्रेताओं से चैट करने और अपना खाता प्रबंधित करने के लिए साइन इन करें।',
   'nav.roleSeller': 'विक्रेता',
   'nav.roleCustomer': 'खरीदार',
   'nav.viewProfile': 'प्रोफ़ाइल देखें',
@@ -110,7 +111,8 @@ const hi: Record<string, string> = {
   'compare.title': 'वाहन तुलना',
   'compare.emptyLine1': 'आपने अभी तुलना के लिए कोई वाहन नहीं चुना है।',
   'compare.emptyLine2': 'एक ही श्रेणी से अधिकतम 4 वाहन जोड़ें।',
-  'compare.sameCategoryRequired': 'तुलना केवल एक श्रेणी में काम करती है। आपकी सूची {{category}} है — वाहन हटाएं या उसी श्रेणी के वाहन चुनें।',
+  'compare.sameCategoryRequired':
+    'तुलना केवल एक श्रेणी में काम करती है। आपकी सूची {{category}} है — वाहन हटाएं या उसी श्रेणी के वाहन चुनें।',
   'compare.maxReached': 'आप एक समय में अधिकतम {{max}} वाहनों की तुलना कर सकते हैं।',
   'compare.categoryLabel': 'श्रेणी: {{category}}',
   'compare.backToListings': 'लिस्टिंग पर वापस',
@@ -144,8 +146,7 @@ const hi: Record<string, string> = {
   'compare.viewBannerHint': '{{category}} · साथ में तुलना करें',
   'compare.viewBannerAction': 'देखें',
   'auth.forgotTitle': 'पासवर्ड भूल गए?',
-  'auth.forgotIntro':
-    'कोई बात नहीं। नीचे अपना ईमेल दर्ज करें, हम रीसेट निर्देश भेजेंगे।',
+  'auth.forgotIntro': 'कोई बात नहीं। नीचे अपना ईमेल दर्ज करें, हम रीसेट निर्देश भेजेंगे।',
   'auth.forgotSent':
     'यदि इस ईमेल से खाता मौजूद है, तो रीसेट निर्देश भेज दिए गए हैं। इनबॉक्स देखें।',
   'auth.sendResetLink': 'रीसेट लिंक भेजें',
@@ -159,14 +160,12 @@ const hi: Record<string, string> = {
   'dashboard.quick.bulkUpload': 'बल्क अपलोड',
   'dashboard.quick.analytics': 'विश्लेषण',
   'dashboard.quick.export': 'निर्यात',
-  'dashboard.bulkUploadUnavailable':
-    'बल्क अपलोड उपलब्ध नहीं। कृपया लॉग इन सुनिश्चित करें।',
+  'dashboard.bulkUploadUnavailable': 'बल्क अपलोड उपलब्ध नहीं। कृपया लॉग इन सुनिश्चित करें।',
   'dashboard.exportFailed': 'डेटा निर्यात विफल। पुनः प्रयास करें।',
   'dashboard.bulkModal.title': 'वाहन बल्क अपलोड',
   'dashboard.bulkModal.subtitle': 'CSV फ़ाइल से एक साथ कई लिस्टिंग अपलोड करें।',
   'dashboard.bulkModal.step1Title': 'चरण 1: अपनी CSV तैयार करें',
-  'dashboard.bulkModal.step1Body':
-    'टेम्पलेट डाउनलोड करें, वाहन डेटा भरें और यहाँ अपलोड करें।',
+  'dashboard.bulkModal.step1Body': 'टेम्पलेट डाउनलोड करें, वाहन डेटा भरें और यहाँ अपलोड करें।',
   'dashboard.bulkModal.downloadTemplate': 'CSV टेम्पलेट डाउनलोड करें',
   'dashboard.bulkModal.step2Title': 'चरण 2: समीक्षा और पुष्टि',
   'dashboard.bulkModal.readyCount': '{{count}} वाहन अपलोड के लिए तैयार।',
@@ -177,8 +176,7 @@ const hi: Record<string, string> = {
   'dashboard.bulkModal.cancel': 'रद्द करें',
   'dashboard.bulkModal.nextReview': 'अगला: समीक्षा',
   'dashboard.bulkModal.confirmUpload': 'पुष्टि करें और अपलोड करें',
-  'dashboard.bulkModal.error.missingField':
-    "पंक्ति {{row}}: आवश्यक फ़ील्ड '{{field}}' गायब है।",
+  'dashboard.bulkModal.error.missingField': "पंक्ति {{row}}: आवश्यक फ़ील्ड '{{field}}' गायब है।",
   'dashboard.bulkModal.error.numericFields':
     'पंक्ति {{row}}: वर्ष, कीमत और माइलेज संख्याएँ होनी चाहिए।',
   'buyerDashboard.loginPrompt': 'अपना डैशबोर्ड देखने के लिए कृपया लॉग इन करें',
@@ -267,8 +265,7 @@ const hi: Record<string, string> = {
   'sellerDashboard.databaseIssue': 'डेटाबेस कनेक्शन समस्या',
   'sellerDashboard.databaseErrorSupabase':
     'Supabase डेटाबेस उपलब्ध नहीं है। कृपया कॉन्फ़िगरेशन जाँचें।',
-  'sellerDashboard.databaseErrorGeneric':
-    'डेटाबेस उपलब्ध नहीं है। कृपया कॉन्फ़िगरेशन जाँचें।',
+  'sellerDashboard.databaseErrorGeneric': 'डेटाबेस उपलब्ध नहीं है। कृपया कॉन्फ़िगरेशन जाँचें।',
   'sellerDashboard.infoMissing': 'विक्रेता जानकारी गायब',
   'sellerDashboard.loadFailed': 'डैशबोर्ड लोड नहीं हो सका। कृपया फिर लॉग इन करें।',
   'sellerDashboard.goToLogin': 'लॉग इन पर जाएँ',
@@ -286,7 +283,8 @@ const hi: Record<string, string> = {
     'वाहन वित्त के लिए जिन बैंकों के साथ आप साझेदार हैं उन्हें चुनें। यह जानकारी खरीदारों को आपकी लिस्टिंग पर दिखेगी।',
   'sellerDashboard.selectedPartners': 'चयनित साझेदार ({{count}}):',
   'sellerDashboard.removeBankAria': '{{bank}} हटाएँ',
-  'sellerDashboard.hintNoBanks': 'कोई बैंक नहीं चुना। खरीदारों को वित्त साझेदार जानकारी नहीं दिखेगी।',
+  'sellerDashboard.hintNoBanks':
+    'कोई बैंक नहीं चुना। खरीदारों को वित्त साझेदार जानकारी नहीं दिखेगी।',
   'sellerDashboard.hintListingsShow': 'यह जानकारी आपकी सभी वाहन लिस्टिंग पर दिखाई जाएगी।',
   'sellerDashboard.saving': 'सहेज रहे हैं...',
   'sellerDashboard.saved': '✓ सहेजा गया',
@@ -342,8 +340,7 @@ const hi: Record<string, string> = {
   'sellerDashboard.accountSettings': 'खाता सेटिंग',
   'sellerDashboard.editProfile': 'प्रोफ़ाइल संपादित करें',
   'pwa.installTitle': 'ReRide ऐप इंस्टॉल करें',
-  'pwa.installBody':
-    'पूरा अनुभव पाएं: तेज़ पहुंच, ऑफ़लाइन ब्राउज़िंग और पुश सूचनाएं।',
+  'pwa.installBody': 'पूरा अनुभव पाएं: तेज़ पहुंच, ऑफ़लाइन ब्राउज़िंग और पुश सूचनाएं।',
   'pwa.install': 'इंस्टॉल करें',
   'pwa.notNow': 'अभी नहीं',
   'footer.privacy': 'गोपनीयता नीति',
@@ -423,8 +420,7 @@ const hi: Record<string, string> = {
   'home.card.rcDesc': 'सुरक्षा सुझाव और रिपोर्ट',
   'home.featured.badge': 'फीचर्ड कलेक्शन',
   'home.featured.title': 'फीचर्ड वाहन',
-  'home.featured.subtitle':
-    'उच्चतम गुणवत्ता और प्रदर्शन मानकों पर खरे उतरने वाली चुनी हुई कारें',
+  'home.featured.subtitle': 'उच्चतम गुणवत्ता और प्रदर्शन मानकों पर खरे उतरने वाली चुनी हुई कारें',
   'home.featured.viewAllVehicles': 'सभी वाहन देखें',
   'home.featured.emptyTitle': 'फीचर्ड वाहन खोजें',
   'home.featured.emptyBody':
@@ -436,8 +432,7 @@ const hi: Record<string, string> = {
   'home.recent.viewAll': 'सभी देखें',
   'home.cities.badge': 'स्थान के अनुसार खोजें',
   'home.cities.title': 'अपने पास कारें खोजें',
-  'home.cities.subtitle':
-    'अपने शहर में स्थानीय विक्रेताओं और डीलरों के साथ उपलब्ध प्रीमियम वाहन',
+  'home.cities.subtitle': 'अपने शहर में स्थानीय विक्रेताओं और डीलरों के साथ उपलब्ध प्रीमियम वाहन',
   'home.cities.topFirst': 'पहले शीर्ष शहर',
   'home.cities.viewAllLocations': 'सभी स्थान देखें',
   'home.cities.carCount': '{{count}} कारें',
@@ -470,8 +465,7 @@ const hi: Record<string, string> = {
   'home.sell.step1Desc': 'तुरंत अनुमान के लिए अपनी कार के बारे में कुछ विवरण भरें',
   'home.sell.step1Cta': 'अनुमान लें',
   'home.sell.step2Title': 'मुफ्त मूल्यांकन',
-  'home.sell.step2Desc':
-    'अपनी सुविधा अनुसार मूल्यांकन शेड्यूल करें — घर या कार्यस्थल से',
+  'home.sell.step2Desc': 'अपनी सुविधा अनुसार मूल्यांकन शेड्यूल करें — घर या कार्यस्थल से',
   'home.sell.step2Cta': 'मूल्यांकन शेड्यूल करें',
   'home.sell.step3Title': 'उसी दिन भुगतान',
   'home.sell.step3Desc': 'मौके पर भुगतान और कागजी कार्रवाई पूरी करें',
@@ -516,8 +510,7 @@ const hi: Record<string, string> = {
   'mobile.home.quickActions.activity': 'मेरी गतिविधि',
   'home.trending.badge': 'ट्रेंडिंग अभी',
   'home.trending.title': 'लोकप्रिय डीलर',
-  'home.trending.subtitle':
-    'जिन पर अन्य खरीदार भरोसा करते हैं — बेहतर मूल्य वाले ट्रेंडिंग डीलर',
+  'home.trending.subtitle': 'जिन पर अन्य खरीदार भरोसा करते हैं — बेहतर मूल्य वाले ट्रेंडिंग डीलर',
   'home.trending.viewAll': 'सभी डीलर देखें',
   'home.service.badge': 'कार सेवा',
   'home.service.title': 'कार सेवा',
@@ -539,14 +532,14 @@ const hi: Record<string, string> = {
   'auth.accountType': 'खाता प्रकार',
   'auth.selectAccountTypePlaceholder': 'चुनें कि आप ReRide का उपयोग कैसे करते हैं',
   'auth.error.selectAccountType': 'कृपया पहले अपना खाता प्रकार चुनें।',
-  'auth.error.mustAcceptTerms': 'खाता बनाने के लिए कृपया गोपनीयता नीति और सेवा की शर्तें स्वीकार करें।',
+  'auth.error.mustAcceptTerms':
+    'खाता बनाने के लिए कृपया गोपनीयता नीति और सेवा की शर्तें स्वीकार करें।',
   'auth.termsPrefix': 'मैं सहमत हूँ',
   'auth.privacyPolicy': 'गोपनीयता नीति',
   'auth.termsAnd': 'और',
   'auth.termsOfService': 'सेवा की शर्तें',
   'auth.signInValue': 'अपनी वाहन डील ट्रैक करने के लिए साइन इन करें।',
-  'auth.googleRequiresCustomerOrSeller':
-    'Google से साइन इन से पहले ऊपर अपना खाता प्रकार चुनें।',
+  'auth.googleRequiresCustomerOrSeller': 'Google से साइन इन से पहले ऊपर अपना खाता प्रकार चुनें।',
   'auth.otpRequiresCustomerOrSeller':
     'फोन OTP केवल ग्राहकों और विक्रेताओं के लिए। सेवा प्रदाता Google या ईमेल/पासवर्ड का उपयोग कर सकते हैं।',
   'auth.otpNotAvailableServiceProviderTitle': 'फोन OTP उपलब्ध नहीं',
@@ -606,8 +599,7 @@ const hi: Record<string, string> = {
   'auth.error.emailPasswordRequired': 'कृपया ईमेल और पासवर्ड दोनों दर्ज करें।',
   'auth.error.registerFieldsRequired': 'कृपया पंजीकरण के सभी फ़ील्ड भरें।',
   'auth.error.unknown': 'अज्ञात त्रुटि हुई।',
-  'auth.error.serviceProviderLogin':
-    'सेवा प्रदाताओं को सेवा प्रदाता लॉगिन पेज से लॉगिन करना होगा।',
+  'auth.error.serviceProviderLogin': 'सेवा प्रदाताओं को सेवा प्रदाता लॉगिन पेज से लॉगिन करना होगा।',
   'auth.error.selectRoleTryAgain':
     'कृपया "{{roleLabel}}" को अपना खाता प्रकार चुनें और पुनः प्रयास करें।',
   'auth.error.failedAuthenticate': 'प्रमाणीकरण विफल।',
@@ -756,8 +748,7 @@ const hi: Record<string, string> = {
   'sellerListing.placeholder.color': 'जैसे सफेद, काला',
   'sellerListing.placeholder.city': 'जैसे मुंबई',
   'sellerListing.placeholder.state': 'जैसे महाराष्ट्र',
-  'sellerListing.placeholder.description':
-    'स्थिति, फ़ीचर और अन्य जानकारी लिखें...',
+  'sellerListing.placeholder.description': 'स्थिति, फ़ीचर और अन्य जानकारी लिखें...',
   'sellerListing.fuel.petrol': 'पेट्रोल',
   'sellerListing.fuel.diesel': 'डीज़ल',
   'sellerListing.fuel.electric': 'इलेक्ट्रिक',
@@ -796,8 +787,7 @@ const hi: Record<string, string> = {
   'vehicle.detail.safetyTip.body':
     'हमेशा सार्वजनिक स्थान पर मिलें और कोई भी भुगतान करने से पहले दस्तावेज़ों की जांच करें।',
   'vehicle.detail.price.fixedOnRoadPrice': 'विक्रेता कीमत',
-  'vehicle.detail.price.includesRcTransfer':
-    'इसमें आरसी ट्रांसफर, बीमा और अधिक शामिल है',
+  'vehicle.detail.price.includesRcTransfer': 'इसमें आरसी ट्रांसफर, बीमा और अधिक शामिल है',
   'vehicle.detail.price.monthlyEmi': 'मासिक EMI',
   'vehicle.detail.price.calculateEmi': 'अपना EMI कैलकुलेट करें',
   'vehicle.detail.hideEmiCalculator': 'EMI कैलकुलेटर छुपाएं',
@@ -820,9 +810,11 @@ const hi: Record<string, string> = {
   'vehicle.detail.vahan.engineNumber': 'इंजन नंबर',
   'vehicle.detail.vahan.chassisNumber': 'चेसिस नंबर',
   'vehicle.detail.vahan.noDetailsProvided': 'वाहन विवरण उपलब्ध नहीं',
-  'vehicle.detail.vahan.sellerNotProvided': 'विक्रेता ने वाहन सत्यापन के लिए पंजीकरण, इंजन और चेसिस विवरण प्रदान नहीं किए हैं।',
+  'vehicle.detail.vahan.sellerNotProvided':
+    'विक्रेता ने वाहन सत्यापन के लिए पंजीकरण, इंजन और चेसिस विवरण प्रदान नहीं किए हैं।',
   'vehicle.detail.vahan.loginRequired': 'वाहन विवरण देखने के लिए लॉगिन करें',
-  'vehicle.detail.vahan.loginDescription': 'वाहन से आधिकारिक वाहन पंजीकरण विवरण, इंजन नंबर, चेसिस नंबर और सत्यापन स्थिति देखने के लिए साइन इन करें।',
+  'vehicle.detail.vahan.loginDescription':
+    'वाहन से आधिकारिक वाहन पंजीकरण विवरण, इंजन नंबर, चेसिस नंबर और सत्यापन स्थिति देखने के लिए साइन इन करें।',
   'vehicle.detail.vahan.loginButton': 'जारी रखने के लिए लॉगिन करें',
   'vehicle.detail.vahan.vehicleSpecs': 'वाहन विशिष्टताएं',
   'vehicle.detail.vahan.ownershipStatus': 'स्वामित्व और बीमा स्थिति',
@@ -832,12 +824,14 @@ const hi: Record<string, string> = {
   'vehicle.detail.vahan.fitnessValid': 'वैध',
   'vehicle.detail.vahan.hypothecation': 'हाइपोथेकेशन',
   'vehicle.detail.vahan.noHypothecation': 'कोई हाइपोथेकेशन नहीं',
-  'vehicle.detail.vahan.disclaimer': 'यह जानकारी विक्रेता द्वारा प्रदान की गई है और उपलब्ध रिकॉर्ड के अनुसार सत्यापित है। खरीदारी का निर्णय लेने से पहले कृपया सभी दस्तावेजों को स्वतंत्र रूप से सत्यापित करें।',
+  'vehicle.detail.vahan.disclaimer':
+    'यह जानकारी विक्रेता द्वारा प्रदान की गई है और उपलब्ध रिकॉर्ड के अनुसार सत्यापित है। खरीदारी का निर्णय लेने से पहले कृपया सभी दस्तावेजों को स्वतंत्र रूप से सत्यापित करें।',
   'vehicle.detail.vahan.verified': 'सत्यापित',
   'vehicle.detail.vahan.notVerified': 'सत्यापित नहीं',
   'vehicle.detail.vahan.sellerProvided': 'विक्रेता द्वारा प्रदान डेटा (वाहन से सत्यापित नहीं)',
   'vehicle.detail.vahan.notVerifiedTitle': 'वाहन अभी तक सत्यापित नहीं',
-  'vehicle.detail.vahan.notVerifiedDescription': 'इस वाहन को आधिकारिक वाहन डेटाबेस से सत्यापित नहीं किया गया है। नीचे दी गई जानकारी विक्रेता द्वारा प्रदान की गई है और खरीदने से पहले स्वतंत्र रूप से सत्यापित की जानी चाहिए।',
+  'vehicle.detail.vahan.notVerifiedDescription':
+    'इस वाहन को आधिकारिक वाहन डेटाबेस से सत्यापित नहीं किया गया है। नीचे दी गई जानकारी विक्रेता द्वारा प्रदान की गई है और खरीदने से पहले स्वतंत्र रूप से सत्यापित की जानी चाहिए।',
   'vehicle.detail.ai.generateProsCons': 'Pros & Cons उत्पन्न करें',
   'vehicle.detail.descriptionLabel': 'विवरण',
   'vehicle.detail.ai.generateProsConsMobile': 'AI के Pros & Cons उत्पन्न करें',
@@ -888,8 +882,7 @@ const hi: Record<string, string> = {
   'carServices.howItWorks': 'यह कैसे काम करता है',
   'carServices.commonQuestions': 'सामान्य प्रश्न',
   'carServices.needHelp': 'मदद चाहिए?',
-  'carServices.needHelpSubtitle':
-    'हमारे सर्विस एडवाइजर से बात करें और मिनटों में स्लॉट पाएं',
+  'carServices.needHelpSubtitle': 'हमारे सर्विस एडवाइजर से बात करें और मिनटों में स्लॉट पाएं',
   'carServices.callCta': 'कॉल करें 727-727-7275',
   'carServices.moreCount': '+{{count}} और',
   'carServices.category.periodic': 'पीरियॉडिक सर्विस',
@@ -907,14 +900,12 @@ const hi: Record<string, string> = {
   'carServices.step.drop.title': 'ड्रॉप',
   'carServices.step.drop.detail': 'हम आपकी कार वापस डिलीवर करते हैं',
   'carServices.faq.0.q': 'मुझे अपनी कार कितनी बार सर्विस करानी चाहिए?',
-  'carServices.faq.0.a':
-    'आम तौर पर हर 10 महीने या हर 10,000 किमी पर सर्विस कराएं, जो पहले हो।',
+  'carServices.faq.0.a': 'आम तौर पर हर 10 महीने या हर 10,000 किमी पर सर्विस कराएं, जो पहले हो।',
   'carServices.faq.1.q': 'सर्विस में क्या शामिल होता है?',
   'carServices.faq.1.a':
     'हमारी सर्विस में ऑयल और फिल्टर बदलना, फ्लुइड टॉप-अप, ब्रेक मेंटेनेंस, वॉश और कम्प्लीट कार हेल्थ स्कैन शामिल है।',
   'carServices.faq.2.q': 'क्या आप पिकअप और ड्रॉप देते हैं?',
-  'carServices.faq.2.a':
-    'हाँ! आपकी सुविधा के लिए हम फ्री पिकअप और ड्रॉप सेवा देते हैं।',
+  'carServices.faq.2.a': 'हाँ! आपकी सुविधा के लिए हम फ्री पिकअप और ड्रॉप सेवा देते हैं।',
   'carServices.services.diagnostics.title': 'कार डायग्नोस्टिक्स',
   'carServices.services.diagnostics.description':
     'इंजन, इलेक्ट्रॉनिक्स, बैटरी, ABS और अन्य सिस्टम की समस्या पहचानने के लिए एडवांस स्कैनिंग।',

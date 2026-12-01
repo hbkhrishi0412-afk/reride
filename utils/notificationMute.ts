@@ -10,7 +10,7 @@ export function sanitizeMuteKeysForServer(input: unknown): string[] {
   if (!Array.isArray(input)) return [];
   return input
     .filter((x): x is string => typeof x === 'string')
-    .map((x) => x.slice(0, MAX_NOTIFICATION_MUTE_KEY_LENGTH))
+    .map(x => x.slice(0, MAX_NOTIFICATION_MUTE_KEY_LENGTH))
     .slice(0, MAX_NOTIFICATION_MUTE_KEYS);
 }
 
@@ -50,10 +50,7 @@ export function getNotificationStoryKey(n: Notification): string {
   if (n.targetType === 'conversation') {
     return `conv:${String(n.targetId)}`;
   }
-  if (
-    (n.targetType === 'vehicle' || n.targetType === 'price_drop') &&
-    n.vehicleId != null
-  ) {
+  if ((n.targetType === 'vehicle' || n.targetType === 'price_drop') && n.vehicleId != null) {
     return `vehicle:${n.vehicleId}`;
   }
   return `story:${n.targetType}:${String(n.targetId)}`;

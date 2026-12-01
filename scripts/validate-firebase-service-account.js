@@ -20,7 +20,9 @@ if (serviceAccountJson.trim().startsWith('"') && serviceAccountJson.trim().endsW
 }
 
 if (serviceAccountJson.includes('\\n') && serviceAccountJson.includes('\n')) {
-  console.warn('WARNING: mix of literal backslash-n and actual newlines — prefer escaped newlines only');
+  console.warn(
+    'WARNING: mix of literal backslash-n and actual newlines — prefer escaped newlines only'
+  );
 }
 
 if (!serviceAccountJson.trim().startsWith('{')) {
@@ -34,7 +36,7 @@ if (!serviceAccountJson.trim().endsWith('}')) {
 try {
   const parsed = JSON.parse(serviceAccountJson);
   const requiredFields = ['type', 'project_id', 'private_key', 'client_email'];
-  const missing = requiredFields.filter((field) => !parsed[field]);
+  const missing = requiredFields.filter(field => !parsed[field]);
 
   if (missing.length > 0) {
     console.error('Parsed JSON is missing required fields (field names only):', missing.join(', '));

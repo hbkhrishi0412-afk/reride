@@ -117,7 +117,11 @@ function serviceRequestToSupabaseRow(request: Partial<ServiceRequestPayload>): a
   if (request.status !== undefined) {
     directFields.status = request.status;
   }
-  if (request.customerId !== undefined && request.customerId !== null && String(request.customerId).trim() !== '') {
+  if (
+    request.customerId !== undefined &&
+    request.customerId !== null &&
+    String(request.customerId).trim() !== ''
+  ) {
     directFields.user_id = request.customerId;
   }
 
@@ -166,12 +170,14 @@ function serviceRequestToSupabaseRow(request: Partial<ServiceRequestPayload>): a
 // Service Request service for Supabase
 export const supabaseServiceRequestService = {
   // Create a new service request
-  async create(requestData: Omit<ServiceRequestPayload, 'id'> & { id?: string }): Promise<ServiceRequestPayload & { id: string }> {
+  async create(
+    requestData: Omit<ServiceRequestPayload, 'id'> & { id?: string }
+  ): Promise<ServiceRequestPayload & { id: string }> {
     const supabase = await resolveSupabaseClient();
-    
+
     // Generate ID if not provided
     const id = requestData.id || `sr_${Date.now()}_${randomAlphanumeric(9)}`;
-    
+
     const serviceType =
       typeof requestData.serviceType === 'string' && requestData.serviceType.trim() !== ''
         ? requestData.serviceType
@@ -196,15 +202,14 @@ export const supabaseServiceRequestService = {
       serviceType,
       status,
       providerId,
-      createdAt: (requestData.createdAt && typeof requestData.createdAt === 'string') ? requestData.createdAt : new Date().toISOString(),
+      createdAt:
+        requestData.createdAt && typeof requestData.createdAt === 'string'
+          ? requestData.createdAt
+          : new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     });
 
-    const { data, error } = await supabase
-      .from('service_requests')
-      .insert(row)
-      .select()
-      .single();
+    const { data, error } = await supabase.from('service_requests').insert(row).select().single();
 
     if (error) {
       throw new Error(`Failed to create service request: ${error.message}`);
@@ -214,7 +219,7 @@ export const supabaseServiceRequestService = {
   },
 
   // Find service request by ID
-  async findById(id: string): Promise<ServiceRequestPayload & { id: string } | null> {
+  async findById(id: string): Promise<(ServiceRequestPayload & { id: string }) | null> {
     const supabase = await resolveSupabaseClient();
 
     const { data, error } = await supabase
@@ -234,15 +239,15 @@ export const supabaseServiceRequestService = {
   async findAll(): Promise<(ServiceRequestPayload & { id: string })[]> {
     const supabase = await resolveSupabaseClient();
 
-    const { data, error } = await supabase
-      .from('service_requests')
-      .select('*');
+    const { data, error } = await supabase.from('service_requests').select('*');
 
     if (error) {
       throw new Error(`Failed to fetch service requests: ${error.message}`);
     }
 
-    return (data || []).map(supabaseRowToServiceRequest) as (ServiceRequestPayload & { id: string })[];
+    return (data || []).map(supabaseRowToServiceRequest) as (ServiceRequestPayload & {
+      id: string;
+    })[];
   },
 
   // Find service requests by status
@@ -258,7 +263,9 @@ export const supabaseServiceRequestService = {
       throw new Error(`Failed to fetch service requests by status: ${error.message}`);
     }
 
-    return (data || []).map(supabaseRowToServiceRequest) as (ServiceRequestPayload & { id: string })[];
+    return (data || []).map(supabaseRowToServiceRequest) as (ServiceRequestPayload & {
+      id: string;
+    })[];
   },
 
   // Find service requests by provider ID
@@ -266,8 +273,10 @@ export const supabaseServiceRequestService = {
     return this.findByProviderIds([providerId]);
   },
 
-  async findByProviderIds(providerIds: string[]): Promise<(ServiceRequestPayload & { id: string })[]> {
-    const ids = [...new Set(providerIds.map((id) => String(id || '').trim()).filter(Boolean))];
+  async findByProviderIds(
+    providerIds: string[]
+  ): Promise<(ServiceRequestPayload & { id: string })[]> {
+    const ids = [...new Set(providerIds.map(id => String(id || '').trim()).filter(Boolean))];
     if (ids.length === 0) return [];
     const supabase = await resolveSupabaseClient();
 
@@ -280,17 +289,20 @@ export const supabaseServiceRequestService = {
       throw new Error(`Failed to fetch service requests by provider: ${error.message}`);
     }
 
-    return (data || []).map(supabaseRowToServiceRequest) as (ServiceRequestPayload & { id: string })[];
+    return (data || []).map(supabaseRowToServiceRequest) as (ServiceRequestPayload & {
+      id: string;
+    })[];
   },
 
   // Find service requests raised by customer ID
   async findByCustomerId(customerId: string): Promise<(ServiceRequestPayload & { id: string })[]> {
     const supabase = await resolveSupabaseClient();
 
-    const [{ data: byUserId, error: errUser }, { data: byMeta, error: errMeta }] = await Promise.all([
-      supabase.from('service_requests').select('*').eq('user_id', customerId),
-      supabase.from('service_requests').select('*').contains('metadata', { customerId }),
-    ]);
+    const [{ data: byUserId, error: errUser }, { data: byMeta, error: errMeta }] =
+      await Promise.all([
+        supabase.from('service_requests').select('*').eq('user_id', customerId),
+        supabase.from('service_requests').select('*').contains('metadata', { customerId }),
+      ]);
 
     const merged = new Map<string, any>();
     if (!errUser && byUserId) {
@@ -300,27 +312,32 @@ export const supabaseServiceRequestService = {
       for (const row of byMeta) merged.set(row.id, row);
     }
     if (merged.size === 0 && errUser && errMeta) {
-      throw new Error(`Failed to fetch service requests by customer: ${errUser.message || errMeta.message}`);
+      throw new Error(
+        `Failed to fetch service requests by customer: ${errUser.message || errMeta.message}`
+      );
     }
 
-    return Array.from(merged.values()).map(supabaseRowToServiceRequest) as (ServiceRequestPayload & { id: string })[];
+    return Array.from(merged.values()).map(
+      supabaseRowToServiceRequest
+    ) as (ServiceRequestPayload & { id: string })[];
   },
 
   // Update service request
   async update(id: string, updates: Partial<ServiceRequestPayload>): Promise<void> {
     const supabase = await resolveSupabaseClient();
-    
+
     // First, get existing service request to merge metadata properly
     const { data: existingRequest, error: fetchError } = await supabase
       .from('service_requests')
       .select('metadata')
       .eq('id', id)
       .single();
-    
-    if (fetchError && fetchError.code !== 'PGRST116') { // PGRST116 = not found
+
+    if (fetchError && fetchError.code !== 'PGRST116') {
+      // PGRST116 = not found
       throw new Error(`Failed to fetch existing service request: ${fetchError.message}`);
     }
-    
+
     const row = serviceRequestToSupabaseRow({
       ...updates,
       updatedAt: new Date().toISOString(),
@@ -334,7 +351,7 @@ export const supabaseServiceRequestService = {
       // Merge new metadata with existing metadata
       row.metadata = {
         ...(existingRequest.metadata || {}),
-        ...(row.metadata || {})
+        ...(row.metadata || {}),
       };
     } else if (row.metadata && !existingRequest?.metadata) {
       // New metadata, no existing - use as is
@@ -342,22 +359,18 @@ export const supabaseServiceRequestService = {
       // No new metadata, preserve existing
       row.metadata = existingRequest.metadata;
     }
-    
+
     // Only include metadata if it has values
     if (row.metadata && Object.keys(row.metadata).length === 0) {
       delete row.metadata;
     }
 
-    const { error } = await supabase
-      .from('service_requests')
-      .update(row)
-      .eq('id', id);
+    const { error } = await supabase.from('service_requests').update(row).eq('id', id);
 
     if (error) {
       throw new Error(`Failed to update service request: ${error.message}`);
     }
   },
-
 
   /**
    * Conditional update used for Accept (open → accepted). Returns false if 0 rows matched
@@ -366,13 +379,16 @@ export const supabaseServiceRequestService = {
   async updateIfOpen(
     id: string,
     updates: Partial<ServiceRequestPayload>,
-    matchProviderId: string | null,
+    matchProviderId: string | null
   ): Promise<boolean> {
     const supabase = await resolveSupabaseClient();
     const row = await prepareServiceRequestUpdateRow(id, updates);
 
     let query = supabase.from('service_requests').update(row).eq('id', id).eq('status', 'open');
-    query = matchProviderId == null ? query.is('provider_id', null) : query.eq('provider_id', matchProviderId);
+    query =
+      matchProviderId == null
+        ? query.is('provider_id', null)
+        : query.eq('provider_id', matchProviderId);
     const { data, error } = await query.select('id').maybeSingle();
     if (error) {
       throw new Error(`Failed to update service request: ${error.message}`);
@@ -384,7 +400,7 @@ export const supabaseServiceRequestService = {
   async updateIfStatus(
     id: string,
     expectedStatuses: string | string[],
-    updates: Partial<ServiceRequestPayload>,
+    updates: Partial<ServiceRequestPayload>
   ): Promise<boolean> {
     const supabase = await resolveSupabaseClient();
     const row = await prepareServiceRequestUpdateRow(id, updates);
@@ -402,10 +418,7 @@ export const supabaseServiceRequestService = {
    * Write a customer review only when none exists yet.
    * ponytail: JSONB null-check via PostgREST; upgrade to a dedicated column if this filter flakes.
    */
-  async updateIfNoReview(
-    id: string,
-    updates: Partial<ServiceRequestPayload>,
-  ): Promise<boolean> {
+  async updateIfNoReview(id: string, updates: Partial<ServiceRequestPayload>): Promise<boolean> {
     const supabase = await resolveSupabaseClient();
     const row = await prepareServiceRequestUpdateRow(id, updates);
     const { data, error } = await supabase
@@ -426,10 +439,7 @@ export const supabaseServiceRequestService = {
   async delete(id: string): Promise<void> {
     const supabase = await resolveSupabaseClient();
 
-    const { error } = await supabase
-      .from('service_requests')
-      .delete()
-      .eq('id', id);
+    const { error } = await supabase.from('service_requests').delete().eq('id', id);
 
     if (error) {
       throw new Error(`Failed to delete service request: ${error.message}`);
@@ -439,7 +449,7 @@ export const supabaseServiceRequestService = {
 
 async function prepareServiceRequestUpdateRow(
   id: string,
-  updates: Partial<ServiceRequestPayload>,
+  updates: Partial<ServiceRequestPayload>
 ): Promise<Record<string, unknown>> {
   const supabase = await resolveSupabaseClient();
   const { data: existingRequest, error: fetchError } = await supabase

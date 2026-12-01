@@ -14,7 +14,7 @@ async function waitForDevApi() {
     } catch {
       // API still starting
     }
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await new Promise(resolve => setTimeout(resolve, 1000));
   }
   throw new Error('Dev API did not become ready for E2E setup');
 }
@@ -28,7 +28,7 @@ async function waitForFrontend(baseURL: string) {
     } catch {
       // Vite still starting
     }
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await new Promise(resolve => setTimeout(resolve, 1000));
   }
   throw new Error(`Frontend did not become ready at ${origin}`);
 }
@@ -67,8 +67,8 @@ async function globalSetup(config: FullConfig) {
           origins: [],
         },
         null,
-        2,
-      ),
+        2
+      )
     );
 
     const sold = await ensureSoldVehicleForE2E();

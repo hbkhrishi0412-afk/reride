@@ -25,7 +25,12 @@ export async function readVehicleCatalogFromSupabase(): Promise<Record<string, u
       return null;
     }
     const value = data?.value;
-    if (value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value as object).length > 0) {
+    if (
+      value &&
+      typeof value === 'object' &&
+      !Array.isArray(value) &&
+      Object.keys(value as object).length > 0
+    ) {
       return value as Record<string, unknown>;
     }
     return null;

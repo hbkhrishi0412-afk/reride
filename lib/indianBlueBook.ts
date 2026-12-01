@@ -30,7 +30,9 @@ function pickNumber(...values: unknown[]): number | null {
   return null;
 }
 
-export function parseIndianBlueBookResponse(body: Record<string, unknown>): ExternalMarketBenchmark | null {
+export function parseIndianBlueBookResponse(
+  body: Record<string, unknown>
+): ExternalMarketBenchmark | null {
   const data =
     body.data && typeof body.data === 'object'
       ? (body.data as Record<string, unknown>)
@@ -47,7 +49,7 @@ export function parseIndianBlueBookResponse(body: Record<string, unknown>): Exte
     data.price,
     data.valuation,
     data.ibbPrice,
-    data.ibb_price,
+    data.ibb_price
   );
 
   if (!usedFairAverage) return null;
@@ -58,7 +60,7 @@ export function parseIndianBlueBookResponse(body: Record<string, unknown>): Exte
     data.min_price,
     data.priceMin,
     data.lowerPrice,
-    data.lower_price,
+    data.lower_price
   );
   const usedFairHigh = pickNumber(
     data.usedFairHigh,
@@ -66,14 +68,14 @@ export function parseIndianBlueBookResponse(body: Record<string, unknown>): Exte
     data.max_price,
     data.priceMax,
     data.upperPrice,
-    data.upper_price,
+    data.upper_price
   );
   const newOnRoadPrice = pickNumber(
     data.newOnRoadPrice,
     data.onRoadPrice,
     data.on_road_price,
     data.newCarOnRoad,
-    data.exShowroomOnRoad,
+    data.exShowroomOnRoad
   );
 
   return {
@@ -81,7 +83,8 @@ export function parseIndianBlueBookResponse(body: Record<string, unknown>): Exte
     usedFairLow: usedFairLow ?? Math.round(usedFairAverage * 0.9),
     usedFairHigh: usedFairHigh ?? Math.round(usedFairAverage * 1.1),
     usedFairAverage,
-    summary: 'Valuation from Indian Blue Book (IBB) — India’s industry-standard used vehicle pricing guide.',
+    summary:
+      'Valuation from Indian Blue Book (IBB) — India’s industry-standard used vehicle pricing guide.',
     source: 'ibb',
     fetchedAt: new Date().toISOString(),
   };
@@ -91,7 +94,7 @@ export async function fetchIndianBlueBookValuation(
   vehicle: Pick<Vehicle, 'make' | 'model' | 'year' | 'mileage'> &
     Partial<
       Pick<Vehicle, 'variant' | 'city' | 'state' | 'fuelType' | 'transmission' | 'noOfOwners'>
-    >,
+    >
 ): Promise<ExternalMarketBenchmark | null> {
   if (!isIndianBlueBookConfigured()) return null;
 

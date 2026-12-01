@@ -40,9 +40,7 @@ export function normalizeRerideApiHostToWww(urlOrOrigin: string): string {
     '$1www.reride.co.in'
   );
   try {
-    const u = new URL(
-      apexStripped.includes('://') ? apexStripped : `https://${apexStripped}`
-    );
+    const u = new URL(apexStripped.includes('://') ? apexStripped : `https://${apexStripped}`);
     if (u.hostname !== 'reride.co.in') {
       return apexStripped.replace(/\/+$/, '');
     }
@@ -72,15 +70,12 @@ export function ensureRerideWebCanonicalHost(): void {
     }
     const { pathname, hash } = window.location;
     const oauthRole =
-      sessionStorage.getItem('reride_oauth_role') ||
-      localStorage.getItem('reride_oauth_role');
+      sessionStorage.getItem('reride_oauth_role') || localStorage.getItem('reride_oauth_role');
     if (oauthRole && !params.has('_oa_role')) {
       params.set('_oa_role', oauthRole);
     }
     const qs = params.toString();
-    window.location.replace(
-      `https://www.reride.co.in${pathname}${qs ? '?' + qs : ''}${hash}`,
-    );
+    window.location.replace(`https://www.reride.co.in${pathname}${qs ? '?' + qs : ''}${hash}`);
   } catch {
     /* ignore */
   }
@@ -134,9 +129,7 @@ function rewriteLocalhostForAndroidEmulator(baseUrl: string): string {
 /** Matches `dev-api-server.js` default unless overridden via `VITE_LOCAL_API_PORT`. */
 function getLocalApiPort(): string {
   const p =
-    typeof import.meta !== 'undefined'
-      ? (import.meta as any).env?.VITE_LOCAL_API_PORT
-      : undefined;
+    typeof import.meta !== 'undefined' ? (import.meta as any).env?.VITE_LOCAL_API_PORT : undefined;
   const s = (p != null && String(p).trim() !== '' ? String(p) : '3001').replace(/^:/, '');
   return s;
 }
@@ -168,8 +161,7 @@ export function getDevSocketHost(port?: number): string {
 function getProductionOrigin(): string {
   const fromEnv =
     typeof import.meta !== 'undefined'
-      ? (import.meta as any).env?.VITE_PRODUCTION_ORIGIN ||
-        (import.meta as any).env?.VITE_APP_URL
+      ? (import.meta as any).env?.VITE_PRODUCTION_ORIGIN || (import.meta as any).env?.VITE_APP_URL
       : undefined;
   const origin = (fromEnv || DEFAULT_PRODUCTION_ORIGIN).toString();
   return normalizeRerideApiHostToWww(origin.replace(/\/+$/, ''));
@@ -227,9 +219,7 @@ export function isLocalSocketIoEnvironment(): boolean {
 
   try {
     if (typeof import.meta !== 'undefined' && import.meta.env) {
-      if (
-        String(import.meta.env.VITE_DISABLE_DEV_SOCKET || '').toLowerCase() === 'true'
-      ) {
+      if (String(import.meta.env.VITE_DISABLE_DEV_SOCKET || '').toLowerCase() === 'true') {
         return false;
       }
     }
@@ -254,30 +244,19 @@ export function isLocalSocketIoEnvironment(): boolean {
     if (typeof import.meta !== 'undefined' && import.meta.env) {
       viteDev = import.meta.env.DEV === true;
       mode = String(import.meta.env.MODE || '');
-      mobileLocalDev =
-        import.meta.env.VITE_MOBILE_LOCAL_DEV === 'true' && mode === 'development';
+      mobileLocalDev = import.meta.env.VITE_MOBILE_LOCAL_DEV === 'true' && mode === 'development';
     }
   } catch {
     /* ignore */
   }
 
-  const loopbackish =
-    h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '10.0.2.2';
+  const loopbackish = h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '10.0.2.2';
   if (!loopbackish) {
     return false;
   }
 
   const port = window.location.port || '';
-  const vitePorts = new Set([
-    '5173',
-    '5174',
-    '5175',
-    '5176',
-    '4173',
-    '3000',
-    '8080',
-    '24678',
-  ]);
+  const vitePorts = new Set(['5173', '5174', '5175', '5176', '4173', '3000', '8080', '24678']);
   const onViteDevServer = viteDev && vitePorts.has(port);
 
   return Boolean(onViteDevServer || mobileLocalDev);
@@ -299,25 +278,11 @@ function isDocumentServedByViteDevServer(): boolean {
   }
 
   const port = window.location.port || '';
-  const vitePorts = new Set([
-    '5173',
-    '5174',
-    '5175',
-    '5176',
-    '4173',
-    '3000',
-    '8080',
-    '24678',
-  ]);
+  const vitePorts = new Set(['5173', '5174', '5175', '5176', '4173', '3000', '8080', '24678']);
   if (!vitePorts.has(port)) return false;
 
   const h = window.location.hostname.toLowerCase();
-  if (
-    h === 'localhost' ||
-    h === '127.0.0.1' ||
-    h === '[::1]' ||
-    h === '10.0.2.2'
-  ) {
+  if (h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '10.0.2.2') {
     return true;
   }
 
@@ -339,10 +304,7 @@ function isDocumentServedByViteDevServer(): boolean {
 function shouldUseBundledMobileLocalApi(): boolean {
   if (typeof import.meta === 'undefined') return false;
   const env = import.meta.env;
-  return (
-    env.VITE_MOBILE_LOCAL_DEV === 'true' &&
-    env.MODE === 'development'
-  );
+  return env.VITE_MOBILE_LOCAL_DEV === 'true' && env.MODE === 'development';
 }
 
 // Cache only "true" results.
@@ -357,8 +319,7 @@ export function isCapacitorNative(): boolean {
       return false;
     }
 
-    const isCapacitorNativePlatform =
-      (window as any).Capacitor?.isNativePlatform?.() === true;
+    const isCapacitorNativePlatform = (window as any).Capacitor?.isNativePlatform?.() === true;
 
     // Support custom Android WebView wrappers using WebViewAssetLoader host.
     const isAndroidAssetLoaderHost = isAndroidAppAssetsHost(window.location.hostname);
@@ -373,9 +334,7 @@ export function isCapacitorNative(): boolean {
     const loopback = host === 'localhost' || host === '127.0.0.1';
     // Packaged app: https/http loopback without a Vite dev port (not :5173 etc.)
     const isPackagedWebViewShell =
-      loopback &&
-      (proto === 'https:' || proto === 'http:') &&
-      !devServerPorts.includes(port);
+      loopback && (proto === 'https:' || proto === 'http:') && !devServerPorts.includes(port);
     const isCapacitorLikeOrigin =
       (host === 'localhost' && proto === 'capacitor:') ||
       (host === 'localhost' && proto === 'ionic:') ||
@@ -383,14 +342,10 @@ export function isCapacitorNative(): boolean {
       (loopback && proto === 'ionic:') ||
       isPackagedWebViewShell;
 
-    const result =
-      isCapacitorNativePlatform ||
-      isAndroidAssetLoaderHost ||
-      isCapacitorLikeOrigin;
+    const result = isCapacitorNativePlatform || isAndroidAssetLoaderHost || isCapacitorLikeOrigin;
     if (result) _isNativeWebViewCached = true;
     return result;
-  } catch {
-  }
+  } catch {}
   return false;
 }
 
@@ -423,7 +378,9 @@ export function getAlternateApiOriginForFallback(): string | null {
     import.meta.env?.VITE_API_FALLBACK_URL &&
     String(import.meta.env.VITE_API_FALLBACK_URL).trim() !== ''
       ? normalizeRerideApiHostToWww(
-          String(import.meta.env.VITE_API_FALLBACK_URL).trim().replace(/\/+$/, ''),
+          String(import.meta.env.VITE_API_FALLBACK_URL)
+            .trim()
+            .replace(/\/+$/, '')
         )
       : null;
   if (explicit) return explicit;
@@ -465,9 +422,7 @@ export function getAlternateApiOriginForFallback(): string | null {
  */
 export function getApiBaseUrl(): string {
   const envOverride =
-    typeof import.meta !== 'undefined'
-      ? import.meta.env?.VITE_API_URL
-      : undefined;
+    typeof import.meta !== 'undefined' ? import.meta.env?.VITE_API_URL : undefined;
   if (envOverride) {
     return normalizeRerideApiHostToWww(
       rewriteLocalhostForAndroidEmulator(envOverride.replace(/\/+$/, ''))
@@ -525,9 +480,7 @@ export function resolveApiUrl(path: string): string {
     const hl = h.toLowerCase();
     const looksPackagedShell =
       isAndroidAppAssetsHost(hl) ||
-      (loopback &&
-        (proto === 'https:' || proto === 'http:') &&
-        !devServerPorts.includes(port));
+      (loopback && (proto === 'https:' || proto === 'http:') && !devServerPorts.includes(port));
     if (looksPackagedShell) {
       base = shouldUseBundledMobileLocalApi()
         ? rewriteLocalhostForAndroidEmulator(getMobileLocalApiOrigin())

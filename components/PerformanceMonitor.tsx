@@ -10,13 +10,13 @@ const PerformanceMonitor: React.FC<PerformanceMonitorProps> = ({ children, compo
 
   useEffect(() => {
     const startTime = performance.now();
-    
+
     // Monitor component render time
     const measureRender = () => {
       const endTime = performance.now();
       const duration = endTime - startTime;
       setRenderTime(duration);
-      
+
       // Log slow renders in development
       if (process.env.NODE_ENV === 'development' && duration > 16) {
         console.warn(`Slow render detected in ${componentName}: ${duration.toFixed(2)}ms`);
@@ -31,7 +31,7 @@ const PerformanceMonitor: React.FC<PerformanceMonitorProps> = ({ children, compo
     <div data-component={componentName}>
       {children}
       {process.env.NODE_ENV === 'development' && (
-        <div className="fixed bottom-4 right-4 bg-black bg-opacity-75 text-white text-xs p-2 rounded">
+        <div className="fixed bottom-4 right-4 rounded bg-black bg-opacity-75 p-2 text-xs text-white">
           {componentName}: {renderTime.toFixed(2)}ms
         </div>
       )}

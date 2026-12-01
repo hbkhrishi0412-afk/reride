@@ -14,7 +14,7 @@ function originAllowed(origin: string): boolean {
   const normalized = normalizeOrigin(origin);
   if (!normalized) return false;
   const allowed = getSecurityConfig().CORS.ALLOWED_ORIGINS;
-  return allowed.some((entry) => {
+  return allowed.some(entry => {
     try {
       return new URL(entry).origin === normalized;
     } catch {
@@ -27,8 +27,12 @@ function originAllowed(origin: string): boolean {
  * Require a trusted same-site Origin (or Referer) for state-changing AI routes.
  * Capacitor native clients are exempt when X-App-Client + trusted origin match.
  */
-export function requireSameSiteOrigin(req: VercelRequest): { ok: true } | { ok: false; reason: string } {
-  const appClient = String(req.headers['x-app-client'] || req.headers['X-App-Client'] || '').toLowerCase();
+export function requireSameSiteOrigin(
+  req: VercelRequest
+): { ok: true } | { ok: false; reason: string } {
+  const appClient = String(
+    req.headers['x-app-client'] || req.headers['X-App-Client'] || ''
+  ).toLowerCase();
   const rawOrigin = req.headers.origin;
   const origin =
     typeof rawOrigin === 'string' ? rawOrigin : Array.isArray(rawOrigin) ? rawOrigin[0] : undefined;
@@ -42,7 +46,8 @@ export function requireSameSiteOrigin(req: VercelRequest): { ok: true } | { ok: 
   }
 
   const referer = req.headers.referer || req.headers.referrer;
-  const refererStr = typeof referer === 'string' ? referer : Array.isArray(referer) ? referer[0] : undefined;
+  const refererStr =
+    typeof referer === 'string' ? referer : Array.isArray(referer) ? referer[0] : undefined;
   if (refererStr) {
     try {
       const refererOrigin = new URL(refererStr).origin;

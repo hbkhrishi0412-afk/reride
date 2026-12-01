@@ -31,7 +31,10 @@ function generateId(prefix: string): string {
   return `${prefix}_${randomBytes(12).toString('hex')}`;
 }
 
-function listingAlreadySold(vehicle: { status?: string | null; listingStatus?: string | null }): boolean {
+function listingAlreadySold(vehicle: {
+  status?: string | null;
+  listingStatus?: string | null;
+}): boolean {
   const status = String(vehicle.status || '').toLowerCase();
   const listing = String(vehicle.listingStatus || '').toLowerCase();
   return status === 'sold' || listing === 'sold';
@@ -46,7 +49,9 @@ async function getAuthEmail(req: VercelRequest): Promise<string | null> {
     const { isTokenRevokedForUser } = await import('../../lib/token-revocation.js');
     const payload = verifyToken(authHeader.slice(7));
     if (payload?.email) {
-      return (await isTokenRevokedForUser(authHeader, payload.email)) ? null : normalizeEmail(payload.email);
+      return (await isTokenRevokedForUser(authHeader, payload.email))
+        ? null
+        : normalizeEmail(payload.email);
     }
   } catch {
     // Fall through — client may send a Supabase access_token instead of app JWT.
@@ -71,10 +76,9 @@ async function resolveVehicleId(vehicleIdRaw: string): Promise<{
   try {
     const trimmed = vehicleIdRaw.trim();
     const num = Number(trimmed);
-    const isPlainNumericId =
-      Number.isFinite(num) && num > 0 && String(num) === trimmed;
+    const isPlainNumericId = Number.isFinite(num) && num > 0 && String(num) === trimmed;
     const result = await supabaseVehicleService.resolveVehicleIdentity(
-      isPlainNumericId ? { id: num, databaseId: trimmed } : { databaseId: trimmed },
+      isPlainNumericId ? { id: num, databaseId: trimmed } : { databaseId: trimmed }
     );
     return { primaryKey: result.primaryKey, vehicle: result.vehicle };
   } catch {
@@ -105,7 +109,7 @@ async function recomputeUserRatings(email: string): Promise<void> {
 export async function handleVehicleTrust(
   req: VercelRequest,
   res: VercelResponse,
-  _options: HandlerOptions,
+  _options: HandlerOptions
 ) {
   if (!USE_SUPABASE) {
     return res.status(503).json({ success: false, reason: 'Database not available' });
@@ -123,7 +127,9 @@ export async function handleVehicleTrust(
       }
 
       const body = parseJsonBody(req);
-      const registrationNumber = String(body.registrationNumber || '').trim().toUpperCase();
+      const registrationNumber = String(body.registrationNumber || '')
+        .trim()
+        .toUpperCase();
       const vehicleIdRaw = body.vehicleId != null ? String(body.vehicleId) : undefined;
 
       if (!registrationNumber) {
@@ -144,9 +150,11 @@ export async function handleVehicleTrust(
             updates.vahanVerifiedAt = lookup.snapshot.verifiedAt;
             updates.vahanSnapshot = lookup.snapshot;
             if (lookup.snapshot.engineNumber) updates.engineNumber = lookup.snapshot.engineNumber;
-            if (lookup.snapshot.chassisNumber) updates.chassisNumber = lookup.snapshot.chassisNumber;
+            if (lookup.snapshot.chassisNumber)
+              updates.chassisNumber = lookup.snapshot.chassisNumber;
             if (lookup.snapshot.ownerCount != null) updates.noOfOwners = lookup.snapshot.ownerCount;
-            if (lookup.snapshot.insuranceUpto) updates.insuranceValidity = lookup.snapshot.insuranceUpto;
+            if (lookup.snapshot.insuranceUpto)
+              updates.insuranceValidity = lookup.snapshot.insuranceUpto;
             if (lookup.snapshot.manufacturer) updates.make = lookup.snapshot.manufacturer;
             if (lookup.snapshot.model) updates.model = lookup.snapshot.model;
             if (lookup.snapshot.fuelType) updates.fuelType = lookup.snapshot.fuelType;
@@ -180,7 +188,9 @@ export async function handleVehicleTrust(
       const buyerEmail = normalizeEmail(String(body.buyerEmail || ''));
 
       if (!vehicleIdRaw || !buyerEmail) {
-        return res.status(400).json({ success: false, reason: 'vehicleId and buyerEmail are required' });
+        return res
+          .status(400)
+          .json({ success: false, reason: 'vehicleId and buyerEmail are required' });
       }
 
       const resolved = await resolveVehicleId(vehicleIdRaw);
@@ -190,13 +200,19 @@ export async function handleVehicleTrust(
 
       const sellerEmail = normalizeEmail(resolved.vehicle.sellerEmail || '');
       if (sellerEmail !== authEmail) {
-        return res.status(403).json({ success: false, reason: 'Only the seller can initiate a deal' });
+        return res
+          .status(403)
+          .json({ success: false, reason: 'Only the seller can initiate a deal' });
       }
       if (buyerEmail === sellerEmail) {
-        return res.status(400).json({ success: false, reason: 'Buyer email must differ from the seller' });
+        return res
+          .status(400)
+          .json({ success: false, reason: 'Buyer email must differ from the seller' });
       }
       if (listingAlreadySold(resolved.vehicle)) {
-        return res.status(409).json({ success: false, reason: 'This vehicle is already marked sold' });
+        return res
+          .status(409)
+          .json({ success: false, reason: 'This vehicle is already marked sold' });
       }
 
       const supabase = getSupabaseAdminClient();
@@ -208,7 +224,9 @@ export async function handleVehicleTrust(
         .limit(1)
         .maybeSingle();
       if (openDeal) {
-        return res.status(409).json({ success: false, reason: 'A deal already exists for this vehicle' });
+        return res
+          .status(409)
+          .json({ success: false, reason: 'A deal already exists for this vehicle' });
       }
 
       const buyer = await supabaseUserService.findByEmail(buyerEmail);
@@ -268,10 +286,14 @@ export async function handleVehicleTrust(
       }
 
       if (normalizeEmail(deal.buyer_email) !== authEmail) {
-        return res.status(403).json({ success: false, reason: 'Only the buyer can confirm this deal' });
+        return res
+          .status(403)
+          .json({ success: false, reason: 'Only the buyer can confirm this deal' });
       }
       if (deal.status !== 'pending_buyer_confirm') {
-        return res.status(409).json({ success: false, reason: 'Deal is not awaiting confirmation' });
+        return res
+          .status(409)
+          .json({ success: false, reason: 'Deal is not awaiting confirmation' });
       }
 
       const now = new Date().toISOString();
@@ -290,7 +312,9 @@ export async function handleVehicleTrust(
         throw new Error(completeError.message);
       }
       if (!completed) {
-        return res.status(409).json({ success: false, reason: 'Deal is not awaiting confirmation' });
+        return res
+          .status(409)
+          .json({ success: false, reason: 'Deal is not awaiting confirmation' });
       }
 
       await supabaseVehicleService.update(String(completed.vehicle_id), {
@@ -329,7 +353,7 @@ export async function handleVehicleTrust(
         .eq('status', 'pending_buyer_confirm')
         .order('created_at', { ascending: false });
 
-      const deals: VehicleTrustDeal[] = (data || []).map((d) => ({
+      const deals: VehicleTrustDeal[] = (data || []).map(d => ({
         id: d.id,
         vehicleId: d.vehicle_id,
         sellerEmail: d.seller_email,
@@ -369,9 +393,9 @@ export async function handleVehicleTrust(
         .eq('status', 'completed');
 
       const deal = (deals || []).find(
-        (d) =>
+        d =>
           normalizeEmail(d.seller_email) === authEmail ||
-          normalizeEmail(d.buyer_email) === authEmail,
+          normalizeEmail(d.buyer_email) === authEmail
       );
 
       const eligibility: RatingEligibility = {
@@ -389,9 +413,7 @@ export async function handleVehicleTrust(
         .select('rater_email')
         .eq('deal_id', deal.id);
 
-      const alreadyRated = new Set(
-        (existing || []).map((r) => normalizeEmail(r.rater_email)),
-      );
+      const alreadyRated = new Set((existing || []).map(r => normalizeEmail(r.rater_email)));
 
       const sellerEmail = normalizeEmail(deal.seller_email);
       const buyerEmail = normalizeEmail(deal.buyer_email);
@@ -427,7 +449,9 @@ export async function handleVehicleTrust(
       const comment = body.comment as string | undefined;
 
       if (!dealId || !Number.isFinite(rating) || rating < 1 || rating > 5) {
-        return res.status(400).json({ success: false, reason: 'dealId and rating (1-5) are required' });
+        return res
+          .status(400)
+          .json({ success: false, reason: 'dealId and rating (1-5) are required' });
       }
 
       const supabase = getSupabaseAdminClient();
@@ -463,7 +487,9 @@ export async function handleVehicleTrust(
       });
 
       if (insertError?.code === '23505') {
-        return res.status(409).json({ success: false, reason: 'You already rated this transaction' });
+        return res
+          .status(409)
+          .json({ success: false, reason: 'You already rated this transaction' });
       }
       if (insertError) {
         throw new Error(insertError.message);
@@ -484,7 +510,7 @@ export async function handleVehicleTrust(
         .eq('role', 'service_provider')
         .eq('status', 'active');
 
-      const flagged = (providers || []).filter((p) => {
+      const flagged = (providers || []).filter(p => {
         const meta = (p.metadata as Record<string, unknown>) || {};
         return meta.offersPrePurchaseInspection === true || meta.isInspector === true;
       });
@@ -492,12 +518,12 @@ export async function handleVehicleTrust(
       const pool = flagged.length > 0 ? flagged : providers || [];
 
       const inspectors = pool
-        .filter((p) => {
+        .filter(p => {
           if (!city) return true;
           const loc = String(p.location || '').toLowerCase();
           return loc.includes(city);
         })
-        .map((p) => ({
+        .map(p => ({
           id: p.id,
           name: p.name,
           city: p.location,

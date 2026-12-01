@@ -21,19 +21,10 @@ import {
   validateCsrfToken,
   type HandlerOptions,
 } from './shared.js';
-import {
-  dispatchMarketplaceRewrite,
-  dispatchMarketplaceRoute,
-} from './routes-marketplace.js';
-import {
-  dispatchPlatformRewrite,
-  dispatchPlatformRoute,
-} from './routes-platform.js';
+import { dispatchMarketplaceRewrite, dispatchMarketplaceRoute } from './routes-marketplace.js';
+import { dispatchPlatformRewrite, dispatchPlatformRoute } from './routes-platform.js';
 import { verifyProductionSecurityReadiness } from '../production-security.js';
-import {
-  isApiRewriteDestination,
-  matchesApiRoute,
-} from '../../utils/api-path-routing.js';
+import { isApiRewriteDestination, matchesApiRoute } from '../../utils/api-path-routing.js';
 
 export type ApiBundle = 'marketplace' | 'platform';
 
@@ -92,7 +83,11 @@ function resolvePathname(req: VercelRequest): string {
     /* keep urlPath */
   }
 
-  if (isApiRewriteDestination(pathname) && urlPath.startsWith('/api/') && !isApiRewriteDestination(urlPath)) {
+  if (
+    isApiRewriteDestination(pathname) &&
+    urlPath.startsWith('/api/') &&
+    !isApiRewriteDestination(urlPath)
+  ) {
     pathname = urlPath;
   }
 
@@ -102,7 +97,7 @@ function resolvePathname(req: VercelRequest): string {
 async function runApiCore(
   req: VercelRequest,
   res: VercelResponse,
-  bundle: ApiBundle,
+  bundle: ApiBundle
 ): Promise<void | VercelResponse> {
   attachApiCors(req, res);
 
@@ -133,7 +128,7 @@ async function runApiCore(
     const secureSuffix = useCrossSiteCookie ? '; Secure' : '';
     res.setHeader(
       'Set-Cookie',
-      `${cookieName}=${token}; Path=/; SameSite=${sameSite}; Max-Age=86400${secureSuffix}`,
+      `${cookieName}=${token}; Path=/; SameSite=${sameSite}; Max-Age=86400${secureSuffix}`
     );
     return res.status(200).json({ token });
   }
@@ -189,8 +184,12 @@ async function runApiCore(
         rateLimitResult = { allowed: resolved.allowed, remaining: resolved.remaining };
       } catch {
         // Fail open for reads/authenticated writes; fail closed where abuse costs money or enables brute force
-        const failClosed = rateDecision.tier === 'auth-sensitive' || rateDecision.tier === 'anonymous-write';
-        rateLimitResult = { allowed: !failClosed, remaining: failClosed ? 0 : rateDecision.maxRequests };
+        const failClosed =
+          rateDecision.tier === 'auth-sensitive' || rateDecision.tier === 'anonymous-write';
+        rateLimitResult = {
+          allowed: !failClosed,
+          remaining: failClosed ? 0 : rateDecision.maxRequests,
+        };
       }
       if (!rateLimitResult.allowed) {
         const retryAfter = rateLimitRetryAfterSeconds(rateDecision.windowMs);
@@ -211,9 +210,17 @@ async function runApiCore(
   }
 
   const isStateChanging =
-    req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH' || req.method === 'DELETE';
-  const appClientHeader = String(req.headers['x-app-client'] || req.headers['X-App-Client'] || '').toLowerCase();
-  const skipCsrfForCapacitorNative = shouldSkipCsrfForCapacitorNative(appClientHeader, originHeader);
+    req.method === 'POST' ||
+    req.method === 'PUT' ||
+    req.method === 'PATCH' ||
+    req.method === 'DELETE';
+  const appClientHeader = String(
+    req.headers['x-app-client'] || req.headers['X-App-Client'] || ''
+  ).toLowerCase();
+  const skipCsrfForCapacitorNative = shouldSkipCsrfForCapacitorNative(
+    appClientHeader,
+    originHeader
+  );
   const bodyAction =
     req.body &&
     typeof req.body === 'object' &&
@@ -234,7 +241,9 @@ async function runApiCore(
     skipCsrfForCapacitorNative;
 
   if (isStateChanging && !isCsrfExempt) {
-    const headerToken = (req.headers['x-csrf-token'] || req.headers['X-CSRF-Token']) as string | undefined;
+    const headerToken = (req.headers['x-csrf-token'] || req.headers['X-CSRF-Token']) as
+      | string
+      | undefined;
     const cookieToken = (req.headers.cookie || '')
       .split(';')
       .map((c: string) => c.trim())
@@ -251,7 +260,12 @@ async function runApiCore(
 
   const handlerOptions: HandlerOptions = {};
 
-  if (pathname === '/api/main' || pathname === '/main' || pathname === '/api/platform' || pathname === '/platform') {
+  if (
+    pathname === '/api/main' ||
+    pathname === '/main' ||
+    pathname === '/api/platform' ||
+    pathname === '/platform'
+  ) {
     const originalPath = req.headers['x-vercel-original-path'] as string;
     const invokePath = req.headers['x-invoke-path'] as string;
     const pathOnly = typeof req.url === 'string' ? req.url.split('?')[0] : '';
@@ -272,7 +286,11 @@ async function runApiCore(
           : await dispatchPlatformRewrite(req, res, checkPath, handlerOptions);
       if (rewriteResult !== undefined) return rewriteResult;
     }
-    if ((req.method === 'PUT' || req.method === 'POST') && req.body && (req.body as { email?: string }).email) {
+    if (
+      (req.method === 'PUT' || req.method === 'POST') &&
+      req.body &&
+      (req.body as { email?: string }).email
+    ) {
       const b = req.body as Record<string, unknown>;
       // Explicit service-provider registration fallback only — never route arbitrary
       // email-bearing bodies to handleUsers (prevents accidental user mutation).
@@ -324,7 +342,9 @@ export function createApiHandler(bundle: ApiBundle) {
       res.setHeader('Content-Type', 'application/json');
       const effectivePath = getEffectivePathnameForErrorFallback(req);
       const message = errorToPublicMessage(error);
-      return res.status(500).json({ success: false, reason: message, error: message, path: effectivePath });
+      return res
+        .status(500)
+        .json({ success: false, reason: message, error: message, path: effectivePath });
     }
   };
 }

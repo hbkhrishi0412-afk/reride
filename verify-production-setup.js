@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Comprehensive Production Setup Verification
- * 
+ *
  * Checks:
  * 1. MongoDB connection string format
  * 2. Actual database connection
@@ -17,18 +17,21 @@ function validateMongoUri(uri) {
   if (!uri || typeof uri !== 'string' || uri.trim().length === 0) {
     return { valid: false, error: 'MongoDB URI is empty or invalid' };
   }
-  
+
   const uriPattern = /^mongodb(\+srv)?:\/\//i;
   if (!uriPattern.test(uri)) {
     return { valid: false, error: 'MongoDB URI must start with mongodb:// or mongodb+srv://' };
   }
-  
+
   try {
     new URL(uri);
   } catch (error) {
-    return { valid: false, error: 'MongoDB URI format is invalid. Check for special characters that need URL encoding.' };
+    return {
+      valid: false,
+      error: 'MongoDB URI format is invalid. Check for special characters that need URL encoding.',
+    };
   }
-  
+
   return { valid: true };
 }
 
@@ -37,24 +40,25 @@ function ensureDatabaseInUri(uri, dbName = 'reride') {
   if (!validation.valid) {
     throw new Error(`Invalid MongoDB URI: ${validation.error}`);
   }
-  
+
   try {
     const parsed = new URL(uri);
     const pathname = parsed.pathname || '';
     const currentDbName = pathname.length > 1 ? pathname.slice(1).split('/')[0] : null;
-    
-    const hasDatabase = currentDbName && currentDbName.length > 0 && !currentDbName.match(/^[\/\?]+$/);
-    
+
+    const hasDatabase =
+      currentDbName && currentDbName.length > 0 && !currentDbName.match(/^[\/\?]+$/);
+
     if (!hasDatabase) {
       parsed.pathname = `/${dbName}`;
       return parsed.toString();
     }
-    
+
     if (currentDbName.toLowerCase() !== dbName.toLowerCase()) {
       parsed.pathname = `/${dbName}`;
       return parsed.toString();
     }
-    
+
     return parsed.toString();
   } catch (error) {
     // Fallback: simple string replacement
@@ -99,9 +103,9 @@ function logCheck(name, passed, details = '') {
 
 async function verifyProductionSetup() {
   logSection('🔍 Production Database Setup Verification');
-  
+
   const mongoUri = process.argv[2] || process.env.MONGODB_URL || process.env.MONGODB_URI;
-  
+
   if (!mongoUri) {
     log('❌ No connection string provided!', 'red');
     console.log('\n📝 Usage:');
@@ -111,7 +115,7 @@ async function verifyProductionSetup() {
     console.log('   Clusters → Connect → Connect your application\n');
     return false;
   }
-  
+
   let allChecksPassed = true;
   const results = {
     format: false,
@@ -120,10 +124,10 @@ async function verifyProductionSetup() {
     collections: false,
     operations: false,
   };
-  
+
   // Check 1: Format validation
   logSection('Check 1: Connection String Format');
-  
+
   const validation = validateMongoUri(mongoUri);
   if (validation.valid) {
     logCheck('Format is valid', true);
@@ -137,14 +141,14 @@ async function verifyProductionSetup() {
     console.log('\n❌ Cannot proceed with invalid connection string.\n');
     return false;
   }
-  
+
   // Check 2: Database name
   logSection('Check 2: Database Configuration');
-  
+
   try {
     const normalizedUri = ensureDatabaseInUri(mongoUri);
     const dbName = normalizedUri.match(/\/([^?\/]+)(\?|$)/)?.[1] || 'reride';
-    
+
     if (dbName.toLowerCase() === 'reride') {
       logCheck('Database name is correct', true, `Using database: ${dbName}`);
       results.database = true;
@@ -158,13 +162,13 @@ async function verifyProductionSetup() {
     results.database = false;
     allChecksPassed = false;
   }
-  
+
   // Check 3: Connection test
   logSection('Check 3: Database Connection');
-  
+
   try {
     log('🔄 Attempting to connect...', 'blue');
-    
+
     const connectionOptions = {
       serverSelectionTimeoutMS: 15000,
       socketTimeoutMS: 45000,
@@ -172,24 +176,23 @@ async function verifyProductionSetup() {
       retryWrites: true,
       retryReads: true,
     };
-    
+
     await mongoose.connect(mongoUri, connectionOptions);
     logCheck('Connection successful', true);
     results.connection = true;
-    
+
     log('\n📊 Connection Details:', 'bright');
     log(`   Database: ${mongoose.connection.name}`, 'cyan');
     log(`   Host: ${mongoose.connection.host}`, 'cyan');
     log(`   Port: ${mongoose.connection.port || 'N/A (Atlas)'}`, 'cyan');
     log(`   Ready State: ${mongoose.connection.readyState} (1 = connected)`, 'cyan');
-    
   } catch (error) {
     logCheck('Connection failed', false, error.message);
     results.connection = false;
     allChecksPassed = false;
-    
+
     console.log('\n🔧 Connection Error Troubleshooting:\n');
-    
+
     if (error.message.includes('authentication')) {
       log('Authentication Issue:', 'yellow');
       console.log('   • Check username and password');
@@ -205,20 +208,20 @@ async function verifyProductionSetup() {
       console.log('   • Check if cluster is paused');
       console.log('   • MongoDB Atlas → Clusters → Resume if needed\n');
     }
-    
+
     return false;
   }
-  
+
   // Check 4: Collections
   logSection('Check 4: Database Collections');
-  
+
   try {
     const collections = await mongoose.connection.db.listCollections().toArray();
-    
+
     if (collections.length > 0) {
       logCheck('Collections found', true, `Found ${collections.length} collection(s)`);
       results.collections = true;
-      
+
       log('\n📁 Collections:', 'bright');
       const expectedCollections = ['users', 'vehicles', 'conversations', 'vehicleData'];
       collections.forEach(col => {
@@ -226,12 +229,12 @@ async function verifyProductionSetup() {
         const icon = isExpected ? '✅' : '⚠️';
         log(`   ${icon} ${col.name}`, isExpected ? 'green' : 'yellow');
       });
-      
+
       // Check for expected collections
       const missingCollections = expectedCollections.filter(
         name => !collections.find(c => c.name === name)
       );
-      
+
       if (missingCollections.length > 0) {
         log('\n⚠️  Missing expected collections:', 'yellow');
         missingCollections.forEach(name => {
@@ -248,10 +251,10 @@ async function verifyProductionSetup() {
     logCheck('Could not list collections', false, err.message);
     results.collections = false;
   }
-  
+
   // Check 5: Operations test
   logSection('Check 5: Database Operations');
-  
+
   try {
     // Test ping
     const pingResult = await mongoose.connection.db.admin().ping();
@@ -263,7 +266,7 @@ async function verifyProductionSetup() {
       results.operations = false;
       allChecksPassed = false;
     }
-    
+
     // Test read operation if collections exist
     if (results.collections) {
       try {
@@ -283,10 +286,10 @@ async function verifyProductionSetup() {
     results.operations = false;
     allChecksPassed = false;
   }
-  
+
   // Final summary
   logSection('📋 Verification Summary');
-  
+
   const checks = [
     ['Connection String Format', results.format],
     ['Database Name', results.database],
@@ -294,13 +297,13 @@ async function verifyProductionSetup() {
     ['Collections', results.collections],
     ['Operations', results.operations],
   ];
-  
+
   checks.forEach(([name, passed]) => {
     logCheck(name, passed);
   });
-  
+
   console.log('');
-  
+
   if (allChecksPassed) {
     log('✅ All checks passed! Your database is ready for production.', 'green');
     console.log('\n💡 Next steps:');
@@ -315,7 +318,7 @@ async function verifyProductionSetup() {
     console.log('   • Vercel → Settings → Environment Variables → Set MONGODB_URI');
     console.log('   • Verify connection string format and password encoding\n');
   }
-  
+
   // Cleanup
   try {
     await mongoose.disconnect();
@@ -323,7 +326,7 @@ async function verifyProductionSetup() {
   } catch (err) {
     // Ignore disconnect errors
   }
-  
+
   return allChecksPassed;
 }
 
@@ -337,4 +340,3 @@ verifyProductionSetup()
     console.error(error);
     process.exit(1);
   });
-

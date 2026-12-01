@@ -1,8 +1,5 @@
 import type { Vehicle } from '../types';
-import {
-  getListingStockStatus,
-  isListingAvailable,
-} from '../utils/listingStock';
+import { getListingStockStatus, isListingAvailable } from '../utils/listingStock';
 
 describe('getListingStockStatus', () => {
   it('returns unavailable for null/undefined', () => {

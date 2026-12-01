@@ -30,7 +30,10 @@ async function getAuthEmail(req: VercelRequest): Promise<{ email: string; role?:
   return { email, role: user?.role ?? auth.user.role };
 }
 
-function mapRow(row: Record<string, unknown>, opts?: { includeAdminFields?: boolean }): ComplaintCase {
+function mapRow(
+  row: Record<string, unknown>,
+  opts?: { includeAdminFields?: boolean }
+): ComplaintCase {
   const base: ComplaintCase = {
     id: String(row.id),
     reporterEmail: String(row.reporter_email || ''),
@@ -53,13 +56,13 @@ function mapRow(row: Record<string, unknown>, opts?: { includeAdminFields?: bool
   return base;
 }
 
-const VALID_CATEGORIES = COMPLAINT_CASE_CATEGORIES.map((c) => c.value) as ComplaintCaseCategory[];
+const VALID_CATEGORIES = COMPLAINT_CASE_CATEGORIES.map(c => c.value) as ComplaintCaseCategory[];
 const VALID_STATUSES: ComplaintCaseStatus[] = ['open', 'investigating', 'resolved', 'escalated'];
 
 export async function handleComplaints(
   req: VercelRequest,
   res: VercelResponse,
-  _options: HandlerOptions,
+  _options: HandlerOptions
 ) {
   if (!USE_SUPABASE) {
     return res.status(503).json({ success: false, reason: 'Database not configured.' });
@@ -122,7 +125,10 @@ export async function handleComplaints(
     const isAdmin = auth.role === 'admin';
     const statusFilter = typeof req.query.status === 'string' ? req.query.status : undefined;
 
-    let query = supabase.from('complaint_cases').select('*').order('created_at', { ascending: false });
+    let query = supabase
+      .from('complaint_cases')
+      .select('*')
+      .order('created_at', { ascending: false });
     if (!isAdmin) {
       query = query.eq('reporter_email', auth.email);
     }
@@ -137,8 +143,8 @@ export async function handleComplaints(
 
     return res.status(200).json({
       success: true,
-      complaints: (data || []).map((r) =>
-        mapRow(r as Record<string, unknown>, { includeAdminFields: isAdmin }),
+      complaints: (data || []).map(r =>
+        mapRow(r as Record<string, unknown>, { includeAdminFields: isAdmin })
       ),
     });
   }

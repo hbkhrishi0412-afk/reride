@@ -24,7 +24,7 @@ const BOOKING_STATUSES: DealInspectionBookingStatus[] = [
 ];
 
 /** Mechanic inspection booking lifecycle. */
-export const handleInspections: DealActionHandler = async (ctx) => {
+export const handleInspections: DealActionHandler = async ctx => {
   const { req, res, subPath, method } = ctx;
 
   if (method === 'POST' && subPath === 'book-inspection') {
@@ -61,7 +61,7 @@ export const handleInspections: DealActionHandler = async (ctx) => {
     const offerAccepted =
       INSPECTION_BOOKING_STAGES.has(currentStage as DealStage) ||
       Boolean(meta.acceptedOfferAmount) ||
-      meta.offers?.some((o) => o.status === 'accepted');
+      meta.offers?.some(o => o.status === 'accepted');
     if (!offerAccepted) {
       res.status(400).json({
         success: false,
@@ -103,9 +103,9 @@ export const handleInspections: DealActionHandler = async (ctx) => {
       mechanicName,
     };
     if (
-      metadata.assistanceFulfillment?.needsInspectionBooking
-      && metadata.assistanceFulfillment.status !== 'completed'
-      && metadata.assistanceFulfillment.status !== 'cancelled'
+      metadata.assistanceFulfillment?.needsInspectionBooking &&
+      metadata.assistanceFulfillment.status !== 'completed' &&
+      metadata.assistanceFulfillment.status !== 'cancelled'
     ) {
       metadata.assistanceFulfillment = {
         ...metadata.assistanceFulfillment,

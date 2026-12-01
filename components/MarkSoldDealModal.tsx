@@ -65,9 +65,9 @@ export const MarkSoldDealModal: React.FC<MarkSoldDealModalProps> = ({
 
   return (
     <ModalShell isOpen onClose={onClose} aria-label="Close mark as sold dialog">
-      <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
         <h3 className="text-lg font-bold text-gray-900">Mark as sold</h3>
-        <p className="text-sm text-gray-600 mt-1">
+        <p className="mt-1 text-sm text-gray-600">
           Link <strong>{vehicleTitle}</strong> to the buyer for verified ratings.
         </p>
 
@@ -77,16 +77,18 @@ export const MarkSoldDealModal: React.FC<MarkSoldDealModalProps> = ({
             <select
               value={useManual ? '' : buyerEmail}
               disabled={useManual}
-              onChange={(e) => setBuyerEmail(e.target.value)}
-              className="w-full mt-1 px-3 py-2 border rounded-lg text-sm"
+              onChange={e => setBuyerEmail(e.target.value)}
+              className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
             >
-              {buyerOptions.map((o) => (
-                <option key={o.email} value={o.email}>{o.label} ({o.email})</option>
+              {buyerOptions.map(o => (
+                <option key={o.email} value={o.email}>
+                  {o.label} ({o.email})
+                </option>
               ))}
             </select>
             <button
               type="button"
-              className="text-xs text-reride-orange mt-1 underline"
+              className="mt-1 text-xs text-reride-orange underline"
               onClick={() => setUseManual(!useManual)}
             >
               {useManual ? 'Pick from chats' : 'Enter email manually'}
@@ -100,20 +102,20 @@ export const MarkSoldDealModal: React.FC<MarkSoldDealModalProps> = ({
             <input
               type="email"
               value={manualEmail}
-              onChange={(e) => setManualEmail(e.target.value)}
-              className="w-full mt-1 px-3 py-2 border rounded-lg text-sm"
+              onChange={e => setManualEmail(e.target.value)}
+              className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
               placeholder="buyer@email.com"
             />
           </div>
         )}
 
-        {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
+        {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
 
-        <div className="flex gap-2 mt-6">
+        <div className="mt-6 flex gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2.5 rounded-xl border font-semibold text-sm"
+            className="flex-1 rounded-xl border py-2.5 text-sm font-semibold"
           >
             Cancel
           </button>
@@ -121,7 +123,7 @@ export const MarkSoldDealModal: React.FC<MarkSoldDealModalProps> = ({
             type="button"
             disabled={loading}
             onClick={handleSubmit}
-            className="flex-1 py-2.5 rounded-xl bg-reride-orange text-white font-semibold text-sm disabled:opacity-50"
+            className="flex-1 rounded-xl bg-reride-orange py-2.5 text-sm font-semibold text-white disabled:opacity-50"
           >
             {loading ? 'Saving…' : 'Confirm sale'}
           </button>

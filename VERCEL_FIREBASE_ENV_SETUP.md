@@ -6,11 +6,11 @@ Do **not** commit real API keys, `google-services.json`, or service account JSON
 
 Typical client-safe names (see `env.example` for the full list used by this repo):
 
-| Variable | Notes |
-|----------|--------|
-| `VITE_SUPABASE_URL` | Supabase project URL |
-| `VITE_SUPABASE_ANON_KEY` | Supabase **anon** key only (not service_role) |
-| `VITE_VAPID_PUBLIC_KEY` | Web Push / FCM VAPID **public** key if you use web push |
+| Variable                 | Notes                                                   |
+| ------------------------ | ------------------------------------------------------- |
+| `VITE_SUPABASE_URL`      | Supabase project URL                                    |
+| `VITE_SUPABASE_ANON_KEY` | Supabase **anon** key only (not service_role)           |
+| `VITE_VAPID_PUBLIC_KEY`  | Web Push / FCM VAPID **public** key if you use web push |
 
 **Never** set `SUPABASE_SERVICE_ROLE_KEY` or any **Google/Firebase server** secrets as `VITE_*` — they would ship to the browser.
 

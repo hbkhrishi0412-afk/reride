@@ -17,19 +17,23 @@ describe('app navigation regressions', () => {
   it('keeps paths authoritative over stale back-stack state', () => {
     const stale = { view: View.DETAIL, previousView: View.HOME, timestamp: Date.now() };
     expect(resolveViewFromPathAndState('/used-cars', stale)).toBe(View.USED_CARS);
-    expect(resolveViewFromPathAndState('/vehicle/42', { ...stale, view: View.HOME })).toBe(View.DETAIL);
+    expect(resolveViewFromPathAndState('/vehicle/42', { ...stale, view: View.HOME })).toBe(
+      View.DETAIL
+    );
   });
 
   it('supports browser and hash-router vehicle deep links', () => {
     expect(pathToView('/vehicle/42')).toBe(View.DETAIL);
-    expect(getAppPathFromRouter({ pathname: '/', hash: '#/vehicle/42?source=share' })).toBe('/vehicle/42');
+    expect(getAppPathFromRouter({ pathname: '/', hash: '#/vehicle/42?source=share' })).toBe(
+      '/vehicle/42'
+    );
   });
 
   it('parses canonical deal links and safe post-login restoration', () => {
     expect(dealIdFromSearch('?deal=lead-123')).toBe('lead-123');
     expect(pathToView('/customer/dashboard')).toBe(View.BUYER_DASHBOARD);
     expect(sanitizePostLoginPath('/customer/dashboard?deal=lead-123')).toBe(
-      '/customer/dashboard?deal=lead-123',
+      '/customer/dashboard?deal=lead-123'
     );
     expect(sanitizePostLoginPath('//attacker.example/path')).toBeNull();
   });

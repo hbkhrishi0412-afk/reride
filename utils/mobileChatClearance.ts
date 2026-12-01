@@ -7,7 +7,7 @@ import { View } from '../types.js';
 export function mobileChatBottomClearancePx(
   isMobile: boolean,
   isMobileApp: boolean,
-  currentView: View,
+  currentView: View
 ): number {
   if (!isMobile || !isMobileApp) return 0;
   if (currentView === View.DETAIL) return 88;

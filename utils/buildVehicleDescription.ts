@@ -64,7 +64,7 @@ function pushLine(lines: string[], label: string, value: string) {
  */
 export function buildVehicleDescription(
   input: VehicleDescriptionInput,
-  maxLength: number = VEHICLE_DESCRIPTION_MAX_LENGTH,
+  maxLength: number = VEHICLE_DESCRIPTION_MAX_LENGTH
 ): string {
   const make = trimStr(input.make);
   const model = trimStr(input.model);
@@ -85,7 +85,8 @@ export function buildVehicleDescription(
   if (mileage !== null) {
     pushLine(overview, 'Km driven', formatKm(mileage));
   } else if (mileageRaw !== undefined && mileageRaw !== null && mileageRaw !== '') {
-    const n = typeof mileageRaw === 'number' ? mileageRaw : Number(String(mileageRaw).replace(/,/g, ''));
+    const n =
+      typeof mileageRaw === 'number' ? mileageRaw : Number(String(mileageRaw).replace(/,/g, ''));
     if (Number.isFinite(n) && n === 0) pushLine(overview, 'Km driven', formatKm(0));
   }
 
@@ -123,16 +124,16 @@ export function buildVehicleDescription(
     pushLine(specs, 'Insurance', insurance);
   }
 
-  const features = (input.features || []).map((f) => trimStr(f)).filter(Boolean);
+  const features = (input.features || []).map(f => trimStr(f)).filter(Boolean);
   const closing =
     'Professionally listed with clear ownership and specification details. Contact the seller for inspection and paperwork.';
 
   const assemble = (includeFeatures: boolean, includeClosing: boolean) => {
     const parts: string[] = [titleParts.join(' ')];
-    if (overview.length) parts.push(['OVERVIEW', ...overview.map((l) => `• ${l}`)].join('\n'));
-    if (specs.length) parts.push(['SPECIFICATIONS', ...specs.map((l) => `• ${l}`)].join('\n'));
+    if (overview.length) parts.push(['OVERVIEW', ...overview.map(l => `• ${l}`)].join('\n'));
+    if (specs.length) parts.push(['SPECIFICATIONS', ...specs.map(l => `• ${l}`)].join('\n'));
     if (includeFeatures && features.length) {
-      parts.push(['KEY FEATURES', ...features.map((f) => `• ${f}`)].join('\n'));
+      parts.push(['KEY FEATURES', ...features.map(f => `• ${f}`)].join('\n'));
     }
     if (includeClosing) parts.push(closing);
     return parts.join('\n\n');
@@ -191,21 +192,30 @@ export function parseVehicleDescription(text: string): ParsedVehicleDescription 
   if (!normalized) return { title: '', sections: [], paragraphs: [] };
 
   const headingSet = new Set<string>(VEHICLE_DESCRIPTION_SECTION_HEADINGS);
-  const blocks = normalized.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+  const blocks = normalized
+    .split(/\n\s*\n/)
+    .map(b => b.trim())
+    .filter(Boolean);
 
   let title = '';
   const sections: VehicleDescriptionSection[] = [];
   const paragraphs: string[] = [];
 
   for (const block of blocks) {
-    const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
+    const lines = block
+      .split('\n')
+      .map(l => l.trim())
+      .filter(Boolean);
     if (lines.length === 0) continue;
 
     const first = lines[0];
     const firstUpper = first.toUpperCase();
     if (headingSet.has(firstUpper) || headingSet.has(first)) {
       const heading = headingSet.has(firstUpper) ? firstUpper : first;
-      const bullets = lines.slice(1).map((l) => l.replace(/^•\s*/, '').trim()).filter(Boolean);
+      const bullets = lines
+        .slice(1)
+        .map(l => l.replace(/^•\s*/, '').trim())
+        .filter(Boolean);
       sections.push({ heading, bullets });
       continue;
     }

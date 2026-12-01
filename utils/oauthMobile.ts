@@ -67,9 +67,7 @@ function parseOAuthErrorFromCallbackUrl(urlString: string): string | null {
 
 function dispatchOAuthFailed(message: string): void {
   try {
-    window.dispatchEvent(
-      new CustomEvent('reride:oauth-failed', { detail: { message } }),
-    );
+    window.dispatchEvent(new CustomEvent('reride:oauth-failed', { detail: { message } }));
   } catch {
     /* ignore */
   }
@@ -109,10 +107,10 @@ async function handleOAuthReturnUrl(url: string): Promise<void> {
     lastHandledOAuthUrl = url;
     await closeOAuthBrowser();
     dispatchOAuthFailed(
-      'Google sign-in did not return to the app. In Supabase Dashboard → Authentication → URL Configuration, add redirect URL: com.reride.app://oauth-callback',
+      'Google sign-in did not return to the app. In Supabase Dashboard → Authentication → URL Configuration, add redirect URL: com.reride.app://oauth-callback'
     );
     console.warn(
-      '[ReRide OAuth] Callback had no ?code=. If Chrome showed your website (e.g. eride.co.in) instead of closing, Supabase is not redirecting to the app deep link.',
+      '[ReRide OAuth] Callback had no ?code=. If Chrome showed your website (e.g. eride.co.in) instead of closing, Supabase is not redirecting to the app deep link.'
     );
     return;
   }
@@ -127,7 +125,7 @@ async function handleOAuthReturnUrl(url: string): Promise<void> {
     if (error) {
       console.warn('[ReRide OAuth] exchangeCodeForSession:', error.message);
       dispatchOAuthFailed(
-        error.message || 'Could not finish Google sign-in. Try again or use email sign-in.',
+        error.message || 'Could not finish Google sign-in. Try again or use email sign-in.'
       );
       lastHandledOAuthUrl = '';
       return;
@@ -136,7 +134,7 @@ async function handleOAuthReturnUrl(url: string): Promise<void> {
   } catch (e) {
     console.warn('[ReRide OAuth] exchangeCodeForSession failed:', e);
     dispatchOAuthFailed(
-      e instanceof Error ? e.message : 'Could not finish Google sign-in. Try again.',
+      e instanceof Error ? e.message : 'Could not finish Google sign-in. Try again.'
     );
     lastHandledOAuthUrl = '';
   }
@@ -156,10 +154,11 @@ export function initNativeGoogleOAuthReturnHandler(): void {
   if (typeof window === 'undefined' || oauthReturnHandlerInstalled) return;
   oauthReturnHandlerInstalled = true;
 
-  (window as unknown as { __rerideNativeOAuthUrl?: (u: string) => void }).__rerideNativeOAuthUrl =
-    (u: string) => {
-      void handleOAuthReturnUrl(u);
-    };
+  (window as unknown as { __rerideNativeOAuthUrl?: (u: string) => void }).__rerideNativeOAuthUrl = (
+    u: string
+  ) => {
+    void handleOAuthReturnUrl(u);
+  };
 
   if (!Capacitor.isNativePlatform()) {
     return;
@@ -172,7 +171,7 @@ export function initNativeGoogleOAuthReturnHandler(): void {
 
     const checkLaunchUrl = () => {
       App.getLaunchUrl()
-        .then((res) => {
+        .then(res => {
           if (res?.url) void handleOAuthReturnUrl(res.url);
         })
         .catch(() => {});
@@ -204,7 +203,10 @@ export async function openGoogleOAuthUrl(oauthUrl: string): Promise<void> {
         await OAuthExternalBrowser.openUrl({ url: oauthUrl });
         return;
       } catch (e) {
-        console.warn('[ReRide OAuth] System browser open failed; falling back to in-app browser.', e);
+        console.warn(
+          '[ReRide OAuth] System browser open failed; falling back to in-app browser.',
+          e
+        );
       }
     }
     const { Browser } = await import('@capacitor/browser');

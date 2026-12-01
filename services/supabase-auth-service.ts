@@ -19,10 +19,7 @@ import {
   signInWithGoogleNative,
   signOutGoogleNativeIfAvailable,
 } from '../utils/nativeGoogleSignIn.js';
-import {
-  shouldTryWebGoogleIdToken,
-  signInWithGoogleWebIdToken,
-} from '../utils/webGoogleSignIn.js';
+import { shouldTryWebGoogleIdToken, signInWithGoogleWebIdToken } from '../utils/webGoogleSignIn.js';
 import {
   getNativeOAuthRedirectUrl,
   openGoogleOAuthUrl,
@@ -109,8 +106,7 @@ function getEmailAuthRedirectUrl(path: string): string | undefined {
   const fallbackOrigin =
     (import.meta as ImportMeta).env?.VITE_APP_URL?.trim() || 'https://www.reride.co.in';
   const currentOrigin = window.location.origin;
-  const isLocalOrigin =
-    currentOrigin.includes('localhost') || currentOrigin.includes('127.0.0.1');
+  const isLocalOrigin = currentOrigin.includes('localhost') || currentOrigin.includes('127.0.0.1');
   const origin = isLocalOrigin ? fallbackOrigin : currentOrigin;
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   return `${origin}/#${normalizedPath}`;
@@ -160,7 +156,7 @@ const WEB_GOOGLE_ID_TOKEN_TIMEOUT_MS = 45_000;
 
 async function exchangeGoogleIdToken(
   idToken: string,
-  accessToken?: string | null,
+  accessToken?: string | null
 ): Promise<OAuthSignInResult> {
   const supabase = getSupabaseClient();
   const { data, error } = await supabase.auth.signInWithIdToken({
@@ -172,9 +168,7 @@ async function exchangeGoogleIdToken(
     const mapped = mapGoogleProviderError(error.message || '');
     return {
       success: false,
-      reason:
-        mapped ||
-        formatSupabaseError(error.message || 'Failed to sign in with Google'),
+      reason: mapped || formatSupabaseError(error.message || 'Failed to sign in with Google'),
     };
   }
   return { success: true, user: { redirectUrl: null }, session: data.session ?? null };
@@ -193,7 +187,7 @@ export const signInWithGoogle = async (): Promise<OAuthSignInResult> => {
           new Promise<never>((_, reject) => {
             setTimeout(
               () => reject(new Error('Google sign-in timed out. Please try again.')),
-              NATIVE_GOOGLE_SIGN_IN_TIMEOUT_MS,
+              NATIVE_GOOGLE_SIGN_IN_TIMEOUT_MS
             );
           }),
         ]);
@@ -212,7 +206,7 @@ export const signInWithGoogle = async (): Promise<OAuthSignInResult> => {
         }
         console.warn(
           '[ReRide] Native Google Sign-In failed; falling back to Supabase browser OAuth.',
-          nativeErr,
+          nativeErr
         );
       }
     }
@@ -226,7 +220,7 @@ export const signInWithGoogle = async (): Promise<OAuthSignInResult> => {
           new Promise<never>((_, reject) => {
             setTimeout(
               () => reject(new Error('Google sign-in timed out. Please try again.')),
-              WEB_GOOGLE_ID_TOKEN_TIMEOUT_MS,
+              WEB_GOOGLE_ID_TOKEN_TIMEOUT_MS
             );
           }),
         ]);
@@ -237,7 +231,10 @@ export const signInWithGoogle = async (): Promise<OAuthSignInResult> => {
           return { success: false, reason: 'Sign in was canceled' };
         }
         if (name !== 'GisUnavailableError') {
-          console.warn('[ReRide] Web Google ID-token sign-in failed; falling back to OAuth.', webErr);
+          console.warn(
+            '[ReRide] Web Google ID-token sign-in failed; falling back to OAuth.',
+            webErr
+          );
         }
       }
     }
@@ -259,9 +256,7 @@ export const signInWithGoogle = async (): Promise<OAuthSignInResult> => {
       const mapped = mapGoogleProviderError(error.message || '');
       return {
         success: false,
-        reason:
-          mapped ||
-          formatSupabaseError(error.message || 'Failed to sign in with Google'),
+        reason: mapped || formatSupabaseError(error.message || 'Failed to sign in with Google'),
       };
     }
 
@@ -287,7 +282,7 @@ export const signInWithGoogle = async (): Promise<OAuthSignInResult> => {
 
 export const signInWithEmail = async (
   email: string,
-  password: string,
+  password: string
 ): Promise<CredentialSignInResult> => {
   try {
     const supabase = getSupabaseClient();
@@ -300,9 +295,7 @@ export const signInWithEmail = async (
     if (error) {
       return {
         success: false,
-        reason: formatSupabaseError(
-          error.message || 'Invalid email or password',
-        ),
+        reason: formatSupabaseError(error.message || 'Invalid email or password'),
       };
     }
 
@@ -317,7 +310,7 @@ export const signInWithEmail = async (
 export const signUpWithEmail = async (
   email: string,
   password: string,
-  metadata?: { name?: string; mobile?: string; role?: string },
+  metadata?: { name?: string; mobile?: string; role?: string }
 ): Promise<CredentialSignInResult> => {
   try {
     const supabase = getSupabaseClient();
@@ -334,9 +327,7 @@ export const signUpWithEmail = async (
     if (error) {
       return {
         success: false,
-        reason: formatSupabaseError(
-          error.message || 'Failed to create account',
-        ),
+        reason: formatSupabaseError(error.message || 'Failed to create account'),
       };
     }
 
@@ -418,8 +409,7 @@ export const getValidAccessToken = async (): Promise<{
     const accessToken = session?.access_token;
     const expSec = session?.expires_at;
     const stillValid =
-      Boolean(accessToken) &&
-      (typeof expSec !== 'number' || expSec * 1000 > Date.now() + 60_000);
+      Boolean(accessToken) && (typeof expSec !== 'number' || expSec * 1000 > Date.now() + 60_000);
 
     if (stillValid) {
       return { success: true, accessToken: accessToken! };
@@ -489,24 +479,17 @@ export const refreshSession = async (): Promise<{
 
 // ── Password Reset ──────────────────────────────────────────────────────────
 
-export const resetPassword = async (
-  email: string,
-): Promise<AuthResult> => {
+export const resetPassword = async (email: string): Promise<AuthResult> => {
   try {
     const supabase = getSupabaseClient();
-    const { error } = await supabase.auth.resetPasswordForEmail(
-      email.toLowerCase().trim(),
-      {
-        redirectTo: getEmailAuthRedirectUrl('/forgot-password'),
-      },
-    );
+    const { error } = await supabase.auth.resetPasswordForEmail(email.toLowerCase().trim(), {
+      redirectTo: getEmailAuthRedirectUrl('/forgot-password'),
+    });
 
     if (error) {
       return {
         success: false,
-        reason:
-          formatSupabaseError(error.message) ||
-          'Failed to send password reset email',
+        reason: formatSupabaseError(error.message) || 'Failed to send password reset email',
       };
     }
     return { success: true };
@@ -518,9 +501,7 @@ export const resetPassword = async (
   }
 };
 
-export const updatePassword = async (
-  newPassword: string,
-): Promise<AuthResult> => {
+export const updatePassword = async (newPassword: string): Promise<AuthResult> => {
   try {
     const supabase = getSupabaseClient();
     const { error } = await supabase.auth.updateUser({
@@ -530,8 +511,7 @@ export const updatePassword = async (
     if (error) {
       return {
         success: false,
-        reason:
-          formatSupabaseError(error.message) || 'Failed to update password',
+        reason: formatSupabaseError(error.message) || 'Failed to update password',
       };
     }
     return { success: true };
@@ -545,10 +525,7 @@ export const updatePassword = async (
 
 // ── Phone OTP ───────────────────────────────────────────────────────────────
 
-export const verifyOTP = async (
-  phone: string,
-  token: string,
-): Promise<CredentialSignInResult> => {
+export const verifyOTP = async (phone: string, token: string): Promise<CredentialSignInResult> => {
   try {
     const supabase = getSupabaseClient();
     const { data, error } = await supabase.auth.verifyOtp({
@@ -616,7 +593,7 @@ function oauthFetchSignal(): AbortSignal {
 
 export const syncServiceProviderOAuth = async (
   supabaseUser: Record<string, unknown>,
-  accessTokenOverride?: string,
+  accessTokenOverride?: string
 ): Promise<{ success: boolean; provider?: ServiceProviderOAuthPayload; reason?: string }> => {
   try {
     const metadata = (supabaseUser.user_metadata ?? {}) as Record<string, unknown>;
@@ -646,7 +623,10 @@ export const syncServiceProviderOAuth = async (
         return { success: false, reason: 'Too many requests. Please wait a moment and try again.' };
       }
       if (response.status === 503) {
-        return { success: false, reason: 'Service temporarily unavailable. Please try again later.' };
+        return {
+          success: false,
+          reason: 'Service temporarily unavailable. Please try again later.',
+        };
       }
       return {
         success: false,
@@ -660,7 +640,10 @@ export const syncServiceProviderOAuth = async (
     return { success: true, provider: body.provider };
   } catch (error: unknown) {
     if (error instanceof Error && error.name === 'AbortError') {
-      return { success: false, reason: 'Signing in took too long. Check your connection and try again.' };
+      return {
+        success: false,
+        reason: 'Signing in took too long. Check your connection and try again.',
+      };
     }
     return { success: false, reason: 'Failed to sync service provider profile' };
   }
@@ -670,15 +653,12 @@ export const syncWithBackend = async (
   supabaseUser: Record<string, unknown>,
   role: 'customer' | 'seller',
   authProvider: 'google' | 'phone' | 'email',
-  accessTokenOverride?: string,
+  accessTokenOverride?: string
 ): Promise<BackendSyncResult> => {
   try {
     const metadata = (supabaseUser.user_metadata ?? {}) as Record<string, unknown>;
 
-    const mobile =
-      (supabaseUser.phone as string) ||
-      (metadata.mobile as string) ||
-      '';
+    const mobile = (supabaseUser.phone as string) || (metadata.mobile as string) || '';
 
     const response = await authenticatedFetch('/api/users', {
       method: 'POST',
@@ -707,9 +687,15 @@ export const syncWithBackend = async (
         return { success: false, reason: 'Too many requests. Please wait a moment and try again.' };
       }
       if (response.status === 503) {
-        return { success: false, reason: 'Service temporarily unavailable. Please try again later.' };
+        return {
+          success: false,
+          reason: 'Service temporarily unavailable. Please try again later.',
+        };
       }
-      return { success: false, reason: parsed.reason || parsed.error || 'Failed to sync with backend' };
+      return {
+        success: false,
+        reason: parsed.reason || parsed.error || 'Failed to sync with backend',
+      };
     }
     const data = parsed.data;
     if (data?.success && data.user && data.accessToken) {
@@ -723,7 +709,10 @@ export const syncWithBackend = async (
     return data as BackendSyncResult;
   } catch (error: unknown) {
     if (error instanceof Error && error.name === 'AbortError') {
-      return { success: false, reason: 'Signing in took too long. Check your connection and try again.' };
+      return {
+        success: false,
+        reason: 'Signing in took too long. Check your connection and try again.',
+      };
     }
     return { success: false, reason: 'Failed to sync with backend' };
   }

@@ -1,6 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { sendOTP, verifyOTP, syncWithBackend, initializeRecaptcha, cleanupRecaptcha } from '../services/authService';
+import {
+  sendOTP,
+  verifyOTP,
+  syncWithBackend,
+  initializeRecaptcha,
+  cleanupRecaptcha,
+} from '../services/authService';
 import { User } from '../types';
 import useIsMobileApp from '../hooks/useIsMobileApp';
 
@@ -26,7 +32,7 @@ const OTPLogin: React.FC<OTPLoginProps> = ({ onLogin, role, onCancel }) => {
   useEffect(() => {
     // Initialize reCAPTCHA when component mounts
     initializeRecaptcha();
-    
+
     return () => {
       // Cleanup on unmount
       cleanupRecaptcha();
@@ -50,7 +56,7 @@ const OTPLogin: React.FC<OTPLoginProps> = ({ onLogin, role, onCancel }) => {
       }
 
       const result = await sendOTP(phoneNumber);
-      
+
       if (result.success && result.confirmationResult) {
         setConfirmationResult(result.confirmationResult);
         setOtpSent(true);
@@ -99,7 +105,9 @@ const OTPLogin: React.FC<OTPLoginProps> = ({ onLogin, role, onCancel }) => {
       }
     } catch (err) {
       console.error('OTP verify failed:', err);
-      setError(err instanceof Error && err.message ? err.message : t('auth.otp.error.verifyFailed'));
+      setError(
+        err instanceof Error && err.message ? err.message : t('auth.otp.error.verifyFailed')
+      );
     } finally {
       setIsLoading(false);
     }
@@ -117,12 +125,13 @@ const OTPLogin: React.FC<OTPLoginProps> = ({ onLogin, role, onCancel }) => {
     return (
       <div className="space-y-6">
         <div className="text-center">
-          <h3 className="text-2xl font-bold text-white mb-2 tracking-tight" style={{ letterSpacing: '-0.02em' }}>
+          <h3
+            className="mb-2 text-2xl font-bold tracking-tight text-white"
+            style={{ letterSpacing: '-0.02em' }}
+          >
             {t('auth.otp.title')}
           </h3>
-          <p className="text-sm text-white/90 font-medium">
-            {t(subtitleKey)}
-          </p>
+          <p className="text-sm font-medium text-white/90">{t(subtitleKey)}</p>
         </div>
 
         {!otpSent ? (
@@ -132,7 +141,7 @@ const OTPLogin: React.FC<OTPLoginProps> = ({ onLogin, role, onCancel }) => {
                 {t('auth.otp.phoneLabel', { defaultValue: 'Phone number' })}
               </label>
               <div className="flex">
-                <span className="inline-flex items-center px-4 py-4 rounded-l-2xl bg-white/20 backdrop-blur-sm text-white text-base font-semibold border border-white/30">
+                <span className="inline-flex items-center rounded-l-2xl border border-white/30 bg-white/20 px-4 py-4 text-base font-semibold text-white backdrop-blur-sm">
                   +91
                 </span>
                 <input
@@ -141,16 +150,16 @@ const OTPLogin: React.FC<OTPLoginProps> = ({ onLogin, role, onCancel }) => {
                   maxLength={10}
                   placeholder={t('auth.otp.placeholder10')}
                   value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, ''))}
-                  className="flex-1 px-5 py-4 text-base bg-white/95 backdrop-blur-sm border-0.5 border-white/30 rounded-r-2xl text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-white/50 focus:bg-white transition-all"
+                  onChange={e => setPhoneNumber(e.target.value.replace(/\D/g, ''))}
+                  className="border-0.5 flex-1 rounded-r-2xl border-white/30 bg-white/95 px-5 py-4 text-base text-gray-900 placeholder-gray-500 backdrop-blur-sm transition-all focus:bg-white focus:outline-none focus:ring-2 focus:ring-white/50"
                   required
                 />
               </div>
             </div>
 
             {error && (
-              <div className="bg-red-50 border border-red-200 rounded-xl p-4">
-                <p className="text-red-600 text-sm text-center font-medium">{error}</p>
+              <div className="rounded-xl border border-red-200 bg-red-50 p-4">
+                <p className="text-center text-sm font-medium text-red-600">{error}</p>
               </div>
             )}
 
@@ -158,22 +167,22 @@ const OTPLogin: React.FC<OTPLoginProps> = ({ onLogin, role, onCancel }) => {
               <button
                 type="button"
                 onClick={onCancel}
-                className="flex-1 py-4 px-4 bg-white/20 backdrop-blur-sm border border-white/30 rounded-2xl text-white font-semibold transition-all active:scale-95"
+                className="flex-1 rounded-2xl border border-white/30 bg-white/20 px-4 py-4 font-semibold text-white backdrop-blur-sm transition-all active:scale-95"
               >
                 {t('auth.otp.cancel')}
               </button>
               <button
                 type="submit"
                 disabled={isLoading}
-                className="flex-1 py-4 px-4 rounded-2xl font-bold text-base text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 rounded-2xl px-4 py-4 text-base font-bold text-white transition-all disabled:cursor-not-allowed disabled:opacity-50"
                 style={{
                   background: 'linear-gradient(135deg, #FF6B35 0%, #FF8456 100%)',
                   boxShadow: '0 4px 12px rgba(255, 107, 53, 0.3)',
                 }}
-                onMouseDown={(e) => {
+                onMouseDown={e => {
                   if (!isLoading) e.currentTarget.style.transform = 'scale(0.97)';
                 }}
-                onMouseUp={(e) => {
+                onMouseUp={e => {
                   if (!isLoading) e.currentTarget.style.transform = 'scale(1)';
                 }}
               >
@@ -190,18 +199,18 @@ const OTPLogin: React.FC<OTPLoginProps> = ({ onLogin, role, onCancel }) => {
                 maxLength={6}
                 placeholder={t('auth.otp.placeholder6')}
                 value={otp}
-                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-                className="w-full px-5 py-4 text-3xl text-center tracking-[0.5em] bg-white/95 backdrop-blur-sm border-0.5 border-white/30 rounded-2xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-white/50 focus:bg-white transition-all font-bold"
+                onChange={e => setOtp(e.target.value.replace(/\D/g, ''))}
+                className="border-0.5 w-full rounded-2xl border-white/30 bg-white/95 px-5 py-4 text-center text-3xl font-bold tracking-[0.5em] text-gray-900 placeholder-gray-400 backdrop-blur-sm transition-all focus:bg-white focus:outline-none focus:ring-2 focus:ring-white/50"
                 required
               />
-              <p className="text-xs text-white/80 mt-3 text-center font-medium">
+              <p className="mt-3 text-center text-xs font-medium text-white/80">
                 {t(sentKey, { phone: phoneNumber })}
               </p>
             </div>
 
             {error && (
-              <div className="bg-red-50 border border-red-200 rounded-xl p-4">
-                <p className="text-red-600 text-sm text-center font-medium">{error}</p>
+              <div className="rounded-xl border border-red-200 bg-red-50 p-4">
+                <p className="text-center text-sm font-medium text-red-600">{error}</p>
               </div>
             )}
 
@@ -210,22 +219,22 @@ const OTPLogin: React.FC<OTPLoginProps> = ({ onLogin, role, onCancel }) => {
                 type="button"
                 onClick={handleResendOTP}
                 disabled={isLoading}
-                className="flex-1 py-4 px-4 bg-white/20 backdrop-blur-sm border border-white/30 rounded-2xl text-white font-semibold transition-all active:scale-95 disabled:opacity-50"
+                className="flex-1 rounded-2xl border border-white/30 bg-white/20 px-4 py-4 font-semibold text-white backdrop-blur-sm transition-all active:scale-95 disabled:opacity-50"
               >
                 {t('auth.otp.resend')}
               </button>
               <button
                 type="submit"
                 disabled={isLoading}
-                className="flex-1 py-4 px-4 rounded-2xl font-bold text-base text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 rounded-2xl px-4 py-4 text-base font-bold text-white transition-all disabled:cursor-not-allowed disabled:opacity-50"
                 style={{
                   background: 'linear-gradient(135deg, #FF6B35 0%, #FF8456 100%)',
                   boxShadow: '0 4px 12px rgba(255, 107, 53, 0.3)',
                 }}
-                onMouseDown={(e) => {
+                onMouseDown={e => {
                   if (!isLoading) e.currentTarget.style.transform = 'scale(0.97)';
                 }}
-                onMouseUp={(e) => {
+                onMouseUp={e => {
                   if (!isLoading) e.currentTarget.style.transform = 'scale(1)';
                 }}
               >
@@ -245,22 +254,18 @@ const OTPLogin: React.FC<OTPLoginProps> = ({ onLogin, role, onCancel }) => {
   return (
     <div className="space-y-6">
       <div className="text-center">
-        <h3 className="text-2xl font-bold text-reride-text-dark mb-2">
-          {t('auth.otp.title')}
-        </h3>
-        <p className="text-sm text-gray-600">
-          {t(subtitleKey)}
-        </p>
+        <h3 className="mb-2 text-2xl font-bold text-reride-text-dark">{t('auth.otp.title')}</h3>
+        <p className="text-sm text-gray-600">{t(subtitleKey)}</p>
       </div>
 
       {!otpSent ? (
         <form onSubmit={handleSendOTP} className="space-y-4">
           <div>
-            <label htmlFor="phone-number" className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="phone-number" className="mb-2 block text-sm font-medium text-gray-700">
               {t('auth.otp.mobileNumber')}
             </label>
             <div className="flex">
-              <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 text-sm">
+              <span className="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-50 px-3 text-sm text-gray-500">
                 +91
               </span>
               <input
@@ -269,27 +274,27 @@ const OTPLogin: React.FC<OTPLoginProps> = ({ onLogin, role, onCancel }) => {
                 maxLength={10}
                 placeholder={t('auth.otp.placeholder10Desktop')}
                 value={phoneNumber}
-                onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, ''))}
-                className="flex-1 px-4 py-3 border border-gray-300 rounded-r-md focus:outline-none focus:ring-2 focus:ring-reride-orange focus:border-reride-orange"
+                onChange={e => setPhoneNumber(e.target.value.replace(/\D/g, ''))}
+                className="flex-1 rounded-r-md border border-gray-300 px-4 py-3 focus:border-reride-orange focus:outline-none focus:ring-2 focus:ring-reride-orange"
                 required
               />
             </div>
           </div>
 
-          {error && <p className="text-red-600 text-sm">{error}</p>}
+          {error && <p className="text-sm text-red-600">{error}</p>}
 
           <div className="flex gap-3">
             <button
               type="button"
               onClick={onCancel}
-              className="flex-1 py-3 px-4 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors"
+              className="flex-1 rounded-md border border-gray-300 px-4 py-3 text-gray-700 transition-colors hover:bg-gray-50"
             >
               {t('auth.otp.cancel')}
             </button>
             <button
               type="submit"
               disabled={isLoading}
-              className="flex-1 py-3 px-4 bg-reride-orange text-white rounded-md hover:bg-reride-orange-dark focus:outline-none focus:ring-2 focus:ring-reride-orange focus:ring-offset-2 transition-colors disabled:opacity-50"
+              className="flex-1 rounded-md bg-reride-orange px-4 py-3 text-white transition-colors hover:bg-reride-orange-dark focus:outline-none focus:ring-2 focus:ring-reride-orange focus:ring-offset-2 disabled:opacity-50"
             >
               {isLoading ? t('auth.otp.sending') : t('auth.otp.send')}
             </button>
@@ -298,7 +303,7 @@ const OTPLogin: React.FC<OTPLoginProps> = ({ onLogin, role, onCancel }) => {
       ) : (
         <form onSubmit={handleVerifyOTP} className="space-y-4">
           <div>
-            <label htmlFor="otp" className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="otp" className="mb-2 block text-sm font-medium text-gray-700">
               {t('auth.otp.enterOtpLabel')}
             </label>
             <input
@@ -307,30 +312,28 @@ const OTPLogin: React.FC<OTPLoginProps> = ({ onLogin, role, onCancel }) => {
               maxLength={6}
               placeholder={t('auth.otp.placeholder6')}
               value={otp}
-              onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-              className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-reride-orange focus:border-reride-orange text-center text-2xl tracking-widest"
+              onChange={e => setOtp(e.target.value.replace(/\D/g, ''))}
+              className="w-full rounded-md border border-gray-300 px-4 py-3 text-center text-2xl tracking-widest focus:border-reride-orange focus:outline-none focus:ring-2 focus:ring-reride-orange"
               required
             />
-            <p className="text-xs text-gray-600 mt-2">
-              {t(sentKey, { phone: phoneNumber })}
-            </p>
+            <p className="mt-2 text-xs text-gray-600">{t(sentKey, { phone: phoneNumber })}</p>
           </div>
 
-          {error && <p className="text-red-600 text-sm">{error}</p>}
+          {error && <p className="text-sm text-red-600">{error}</p>}
 
           <div className="flex gap-3">
             <button
               type="button"
               onClick={handleResendOTP}
               disabled={isLoading}
-              className="flex-1 py-3 px-4 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
+              className="flex-1 rounded-md border border-gray-300 px-4 py-3 text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50"
             >
               {t('auth.otp.resend')}
             </button>
             <button
               type="submit"
               disabled={isLoading}
-              className="flex-1 py-3 px-4 bg-reride-orange text-white rounded-md hover:bg-reride-orange-dark focus:outline-none focus:ring-2 focus:ring-reride-orange focus:ring-offset-2 transition-colors disabled:opacity-50"
+              className="flex-1 rounded-md bg-reride-orange px-4 py-3 text-white transition-colors hover:bg-reride-orange-dark focus:outline-none focus:ring-2 focus:ring-reride-orange focus:ring-offset-2 disabled:opacity-50"
             >
               {isLoading ? t('auth.otp.verifying') : t('auth.otp.verify')}
             </button>
@@ -345,4 +348,3 @@ const OTPLogin: React.FC<OTPLoginProps> = ({ onLogin, role, onCancel }) => {
 };
 
 export default OTPLogin;
-

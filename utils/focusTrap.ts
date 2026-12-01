@@ -5,7 +5,7 @@ const FOCUSABLE =
 
 function getFocusableElements(container: HTMLElement): HTMLElement[] {
   return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-    (el) => !el.hasAttribute('disabled') && el.getAttribute('aria-hidden') !== 'true',
+    el => !el.hasAttribute('disabled') && el.getAttribute('aria-hidden') !== 'true'
   );
 }
 

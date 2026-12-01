@@ -7,7 +7,10 @@ import { normalizeUserRoleString } from '../utils/user-role.js';
 
 /** Stable `users.id` for email/password users (matches FK targets on conversations, etc.). */
 export function emailToKey(email: string): string {
-  return email.toLowerCase().trim().replace(/[.#$[\]]/g, '_');
+  return email
+    .toLowerCase()
+    .trim()
+    .replace(/[.#$[\]]/g, '_');
 }
 
 // Detect if we're in a server context (serverless function)
@@ -19,9 +22,12 @@ function supabaseRowToUser(row: any): User {
   let userId = row.id;
   if (!userId && row.email) {
     userId = emailToKey(row.email);
-    console.warn(`⚠️ User row missing id, generating from email:`, { email: row.email, generatedId: userId });
+    console.warn(`⚠️ User row missing id, generating from email:`, {
+      email: row.email,
+      generatedId: userId,
+    });
   }
-  
+
   const user = {
     id: userId || '', // Ensure id is never undefined
     name: row.name || '',
@@ -51,8 +57,8 @@ function supabaseRowToUser(row: any): User {
     createdAt: row.created_at || new Date().toISOString(),
     updatedAt: row.updated_at || new Date().toISOString(),
     // Plan dates from dedicated columns (preferred) or metadata fallback
-    planActivatedDate: row.plan_activated_at || (row.metadata?.planActivatedDate) || undefined,
-    planExpiryDate: row.plan_expires_at || (row.metadata?.planExpiryDate) || undefined,
+    planActivatedDate: row.plan_activated_at || row.metadata?.planActivatedDate || undefined,
+    planExpiryDate: row.plan_expires_at || row.metadata?.planExpiryDate || undefined,
     // Extract additional fields from metadata
     ...(row.metadata || {}),
     // Re-assert plan dates from columns so metadata doesn't override them
@@ -61,7 +67,7 @@ function supabaseRowToUser(row: any): User {
   } as User;
 
   (user as { rerideRecommended?: boolean }).rerideRecommended = isRerideStaffPick(
-    (user as { rerideRecommended?: unknown }).rerideRecommended,
+    (user as { rerideRecommended?: unknown }).rerideRecommended
   );
 
   if (!isServerSide) {
@@ -74,23 +80,41 @@ function supabaseRowToUser(row: any): User {
 // Helper to convert User type to Supabase row
 function userToSupabaseRow(user: Partial<User>): any {
   const metadata: any = {};
-  
+
   // Extract fields that should go in metadata
   const metadataFields = [
-    'averageRating', 'ratingCount', 'badges', 'responseTime', 'responseRate',
-    'joinedDate', 'lastActiveAt', 'activeListings', 'soldListings', 'totalViews',
-    'reportedCount', 'isBanned', 'alternatePhone', 'preferredContactHours',
-    'showEmailPublicly', 'partnerBanks', 'verificationStatus', 'aadharCard',
-    'panCard', 'planActivatedDate', 'planExpiryDate', 'pendingPlanUpgrade',
-    'rerideRecommended', 'notificationMuteKeys'
+    'averageRating',
+    'ratingCount',
+    'badges',
+    'responseTime',
+    'responseRate',
+    'joinedDate',
+    'lastActiveAt',
+    'activeListings',
+    'soldListings',
+    'totalViews',
+    'reportedCount',
+    'isBanned',
+    'alternatePhone',
+    'preferredContactHours',
+    'showEmailPublicly',
+    'partnerBanks',
+    'verificationStatus',
+    'aadharCard',
+    'panCard',
+    'planActivatedDate',
+    'planExpiryDate',
+    'pendingPlanUpgrade',
+    'rerideRecommended',
+    'notificationMuteKeys',
   ];
-  
+
   metadataFields.forEach(field => {
     if (user[field as keyof User] !== undefined) {
       metadata[field] = user[field as keyof User];
     }
   });
-  
+
   return {
     id: user.id,
     email: user.email?.toLowerCase().trim() || '',
@@ -130,12 +154,12 @@ export const supabaseUserService = {
   async create(userData: Omit<User, 'id'>): Promise<User> {
     const normalizedEmail = userData.email.toLowerCase().trim();
     const emailKey = emailToKey(normalizedEmail);
-    
+
     const userToSave = {
       ...userData,
       email: normalizedEmail,
     };
-    
+
     let supabase;
     try {
       supabase = await resolveSupabaseClient();
@@ -143,45 +167,48 @@ export const supabaseUserService = {
       // CRITICAL: Catch service role key errors and provide helpful message
       if (clientError.message && clientError.message.includes('SUPABASE_SERVICE_ROLE_KEY')) {
         console.error('❌ CRITICAL: SUPABASE_SERVICE_ROLE_KEY is missing in production!');
-        console.error('   This is required for user registration. Set it in Vercel environment variables.');
+        console.error(
+          '   This is required for user registration. Set it in Vercel environment variables.'
+        );
         throw new Error(
           'SUPABASE_SERVICE_ROLE_KEY is not configured. ' +
-          'Please set SUPABASE_SERVICE_ROLE_KEY in your production environment variables (Vercel). ' +
-          'This key is required for server-side database operations.'
+            'Please set SUPABASE_SERVICE_ROLE_KEY in your production environment variables (Vercel). ' +
+            'This key is required for server-side database operations.'
         );
       }
       throw clientError;
     }
-    
+
     const row = userToSupabaseRow({ ...userToSave, id: emailKey });
-    
-    const { data, error } = await supabase
-      .from('users')
-      .insert(row)
-      .select()
-      .single();
-    
+
+    const { data, error } = await supabase.from('users').insert(row).select().single();
+
     if (error) {
       // Enhanced error messages for common issues
       let errorMessage = error.message;
-      
+
       // Check for RLS policy errors
-      if (error.code === '42501' || error.message.includes('permission denied') || error.message.includes('new row violates row-level security')) {
-        errorMessage = `RLS Policy Error: ${error.message}. ` +
+      if (
+        error.code === '42501' ||
+        error.message.includes('permission denied') ||
+        error.message.includes('new row violates row-level security')
+      ) {
+        errorMessage =
+          `RLS Policy Error: ${error.message}. ` +
           'The users table may have Row Level Security enabled without an INSERT policy. ' +
           'Either add an INSERT policy or ensure SUPABASE_SERVICE_ROLE_KEY is set to bypass RLS.';
       }
-      
+
       // Check for duplicate key errors
       if (error.code === '23505' || error.message.includes('duplicate key')) {
         errorMessage = `User with email ${normalizedEmail} already exists.`;
       }
-      
+
       // Check for foreign key or constraint errors
       if (error.code === '23503' || error.message.includes('violates foreign key constraint')) {
         errorMessage = `Database constraint error: ${error.message}. Please check your database schema.`;
       }
-      
+
       console.error('❌ Supabase INSERT error:', {
         code: error.code,
         message: error.message,
@@ -189,12 +216,12 @@ export const supabaseUserService = {
         hint: error.hint,
         email: normalizedEmail,
         isServerSide,
-        hasServiceRole: isServerSide && !!process.env.SUPABASE_SERVICE_ROLE_KEY
+        hasServiceRole: isServerSide && !!process.env.SUPABASE_SERVICE_ROLE_KEY,
       });
-      
+
       throw new Error(`Failed to create user: ${errorMessage}`);
     }
-    
+
     return supabaseRowToUser(data);
   },
 
@@ -202,49 +229,37 @@ export const supabaseUserService = {
   async findByEmail(email: string): Promise<User | null> {
     const normalizedEmail = email.toLowerCase().trim();
     const emailKey = emailToKey(normalizedEmail);
-    
+
     const supabase = await resolveSupabaseClient();
-    
+
     // Try to find by ID first (email key)
-    let { data, error } = await supabase
-      .from('users')
-      .select('*')
-      .eq('id', emailKey)
-      .single();
-    
+    let { data, error } = await supabase.from('users').select('*').eq('id', emailKey).single();
+
     // If not found by ID, try by email field
     if (error || !data) {
-      const result = await supabase
-        .from('users')
-        .select('*')
-        .eq('email', normalizedEmail)
-        .single();
-      
+      const result = await supabase.from('users').select('*').eq('email', normalizedEmail).single();
+
       data = result.data;
       error = result.error;
     }
-    
+
     if (error || !data) {
       return null;
     }
-    
+
     return supabaseRowToUser(data);
   },
 
   // Find user by ID
   async findById(id: string): Promise<User | null> {
     const supabase = await resolveSupabaseClient();
-    
-    const { data, error } = await supabase
-      .from('users')
-      .select('*')
-      .eq('id', id)
-      .single();
-    
+
+    const { data, error } = await supabase.from('users').select('*').eq('id', id).single();
+
     if (error || !data) {
       return null;
     }
-    
+
     return supabaseRowToUser(data);
   },
 
@@ -253,42 +268,42 @@ export const supabaseUserService = {
     if (emails.length === 0) {
       return [];
     }
-    
+
     const supabase = await resolveSupabaseClient();
-    
+
     // Normalize emails and create email keys
     const normalizedEmails = emails.map(e => e.toLowerCase().trim());
     const emailKeys = normalizedEmails.map(e => emailToKey(e));
-    
+
     // Fetch by both ID (email key) and email field to handle both cases
     // Use .in() for array matching in Supabase
     const { data: dataById, error: errorById } = await supabase
       .from('users')
       .select('*')
       .in('id', emailKeys);
-    
+
     const { data: dataByEmail, error: errorByEmail } = await supabase
       .from('users')
       .select('*')
       .in('email', normalizedEmails);
-    
+
     // Combine results and deduplicate
     const allData = [...(dataById || []), ...(dataByEmail || [])];
     const uniqueData = Array.from(
       new Map(allData.map(item => [item.id || item.email, item])).values()
     );
-    
+
     if (errorById && errorByEmail) {
       // If both queries fail, fall back to individual fetches
       console.warn(`⚠️ Batch user fetch failed, falling back to individual queries`);
-      const results = await Promise.allSettled(
-        emails.map(email => this.findByEmail(email))
-      );
+      const results = await Promise.allSettled(emails.map(email => this.findByEmail(email)));
       return results
-        .filter((r): r is PromiseFulfilledResult<User> => r.status === 'fulfilled' && r.value !== null)
+        .filter(
+          (r): r is PromiseFulfilledResult<User> => r.status === 'fulfilled' && r.value !== null
+        )
         .map(r => r.value);
     }
-    
+
     return uniqueData.map(supabaseRowToUser);
   },
 
@@ -296,24 +311,26 @@ export const supabaseUserService = {
   async findAll(): Promise<User[]> {
     try {
       let supabase;
-      
+
       // CRITICAL: Catch service role key errors early and provide helpful diagnostics
       try {
         supabase = await resolveSupabaseClient();
-        
+
         if (isServerSide) {
           logInfo('📊 findAll: Using Supabase Admin Client (server-side)');
           // Verify service role key is configured
-          if (!process.env.SUPABASE_SERVICE_ROLE_KEY || 
-              process.env.SUPABASE_SERVICE_ROLE_KEY.trim() === '' ||
-              process.env.SUPABASE_SERVICE_ROLE_KEY.includes('your_supabase_service_role_key')) {
+          if (
+            !process.env.SUPABASE_SERVICE_ROLE_KEY ||
+            process.env.SUPABASE_SERVICE_ROLE_KEY.trim() === '' ||
+            process.env.SUPABASE_SERVICE_ROLE_KEY.includes('your_supabase_service_role_key')
+          ) {
             console.error('❌ CRITICAL: SUPABASE_SERVICE_ROLE_KEY is missing or invalid!');
             console.error('   This will cause RLS policies to block access, resulting in 0 users.');
             console.error('   Set SUPABASE_SERVICE_ROLE_KEY in Vercel environment variables.');
             throw new Error(
               'SUPABASE_SERVICE_ROLE_KEY is required for admin operations. ' +
-              'Set it in your production environment variables (Vercel). ' +
-              'Without it, RLS policies may block access to users, resulting in 0 users being returned.'
+                'Set it in your production environment variables (Vercel). ' +
+                'Without it, RLS policies may block access to users, resulting in 0 users being returned.'
             );
           } else {
             logInfo('✅ findAll: SUPABASE_SERVICE_ROLE_KEY is configured');
@@ -325,39 +342,44 @@ export const supabaseUserService = {
         // CRITICAL: Catch service role key errors and provide helpful message
         if (clientError.message && clientError.message.includes('SUPABASE_SERVICE_ROLE_KEY')) {
           console.error('❌ CRITICAL: SUPABASE_SERVICE_ROLE_KEY is missing in production!');
-          console.error('   This is required for fetching users. Set it in Vercel environment variables.');
+          console.error(
+            '   This is required for fetching users. Set it in Vercel environment variables.'
+          );
           throw new Error(
             'SUPABASE_SERVICE_ROLE_KEY is not configured. ' +
-            'Please set SUPABASE_SERVICE_ROLE_KEY in your production environment variables (Vercel). ' +
-            'This key is required for server-side database operations. ' +
-            'Without it, the admin panel will show 0 users even if users exist in the database.'
+              'Please set SUPABASE_SERVICE_ROLE_KEY in your production environment variables (Vercel). ' +
+              'This key is required for server-side database operations. ' +
+              'Without it, the admin panel will show 0 users even if users exist in the database.'
           );
         }
         throw clientError;
       }
-      
+
       // CRITICAL FIX: Handle pagination to fetch ALL users (Supabase has 1000 row limit per query)
       // This ensures we get all users even if there are more than 1000
       const allUsers: User[] = [];
       const pageSize = 1000; // Supabase default limit
       let offset = 0;
       let hasMore = true;
-      
+
       logInfo('📊 findAll: Starting to fetch all users with pagination...');
-      logInfo('📊 findAll: Using Supabase client type:', isServerSide ? 'Admin (service_role)' : 'Client (anon)');
-      
+      logInfo(
+        '📊 findAll: Using Supabase client type:',
+        isServerSide ? 'Admin (service_role)' : 'Client (anon)'
+      );
+
       // CRITICAL: First, test with a count query to verify connection
       try {
         const { count, error: countError } = await supabase
           .from('users')
           .select('*', { count: 'exact', head: true });
-        
+
         if (countError) {
           console.error('❌ Count query failed:', {
             message: countError.message,
             details: countError.details,
             hint: countError.hint,
-            code: countError.code
+            code: countError.code,
           });
         } else {
           logInfo(`📊 findAll: Count query result: ${count || 0} users in database`);
@@ -368,16 +390,18 @@ export const supabaseUserService = {
       } catch (countErr) {
         console.error('❌ Count query exception:', countErr);
       }
-      
+
       while (hasMore) {
-        logInfo(`📊 findAll: Fetching page ${Math.floor(offset / pageSize) + 1} (offset: ${offset}, limit: ${pageSize})...`);
-        
+        logInfo(
+          `📊 findAll: Fetching page ${Math.floor(offset / pageSize) + 1} (offset: ${offset}, limit: ${pageSize})...`
+        );
+
         const { data, error } = await supabase
           .from('users')
           .select('*')
           .range(offset, offset + pageSize - 1)
           .order('created_at', { ascending: false });
-        
+
         if (error) {
           console.error('❌ Supabase findAll error:', {
             message: error.message,
@@ -385,33 +409,47 @@ export const supabaseUserService = {
             hint: error.hint,
             code: error.code,
             offset,
-            pageSize
+            pageSize,
           });
-          
+
           // Provide specific guidance for RLS errors
-          if (error.code === '42501' || error.message.includes('permission denied') || error.message.includes('row-level security')) {
-            console.error('⚠️ RLS Policy Error: This indicates Row Level Security is blocking access.');
-            console.error('   Even with service role key, if RLS is misconfigured, access can be blocked.');
-            console.error('   Check if RLS is enabled and if there are SELECT policies on the users table.');
+          if (
+            error.code === '42501' ||
+            error.message.includes('permission denied') ||
+            error.message.includes('row-level security')
+          ) {
+            console.error(
+              '⚠️ RLS Policy Error: This indicates Row Level Security is blocking access.'
+            );
+            console.error(
+              '   Even with service role key, if RLS is misconfigured, access can be blocked.'
+            );
+            console.error(
+              '   Check if RLS is enabled and if there are SELECT policies on the users table.'
+            );
             console.error('   Service role key should bypass RLS, but verify it is set correctly.');
-            console.error('   Verify SUPABASE_SERVICE_ROLE_KEY is set in Vercel environment variables.');
+            console.error(
+              '   Verify SUPABASE_SERVICE_ROLE_KEY is set in Vercel environment variables.'
+            );
           }
-          
-          throw new Error(`Failed to fetch users from Supabase: ${error.message} (Code: ${error.code || 'unknown'})`);
+
+          throw new Error(
+            `Failed to fetch users from Supabase: ${error.message} (Code: ${error.code || 'unknown'})`
+          );
         }
-        
+
         if (!data) {
           console.warn('⚠️ Query returned null data');
           hasMore = false;
           break;
         }
-        
+
         if (data.length === 0) {
           logInfo('📊 findAll: No more data, reached end of results');
           hasMore = false;
           break;
         }
-        
+
         logInfo(`📊 findAll: Raw data received: ${data.length} rows`);
         if (data.length > 0) {
           logInfo('📊 findAll: Sample raw row:', {
@@ -421,10 +459,10 @@ export const supabaseUserService = {
             email: data[0].email,
             hasRole: !!data[0].role,
             role: data[0].role,
-            rowKeys: Object.keys(data[0])
+            rowKeys: Object.keys(data[0]),
           });
         }
-        
+
         const users = data.map(supabaseRowToUser);
         logInfo(`📊 findAll: Converted ${users.length} rows to User objects`);
         if (users.length > 0) {
@@ -434,14 +472,14 @@ export const supabaseUserService = {
             hasEmail: !!users[0].email,
             email: users[0].email,
             hasRole: !!users[0].role,
-            role: users[0].role
+            role: users[0].role,
           });
         }
-        
+
         allUsers.push(...users);
-        
+
         logInfo(`📊 findAll: Fetched ${users.length} users (total so far: ${allUsers.length})`);
-        
+
         // If we got fewer than pageSize, we've reached the end
         if (data.length < pageSize) {
           hasMore = false;
@@ -449,9 +487,9 @@ export const supabaseUserService = {
           offset += pageSize;
         }
       }
-      
+
       logInfo(`✅ Supabase findAll: Retrieved ${allUsers.length} total users from database`);
-      
+
       if (allUsers.length === 0 && isServerSide) {
         console.warn('⚠️ WARNING: Admin client returned 0 users. This might indicate:');
         console.warn('   1. No users exist in the database (check Supabase dashboard)');
@@ -460,7 +498,7 @@ export const supabaseUserService = {
         console.warn('   4. Service role key is not being used correctly');
         console.warn('   5. Users are being filtered out during conversion');
       }
-      
+
       return allUsers;
     } catch (error) {
       console.error('❌ findAll: Exception caught:', error);
@@ -472,24 +510,24 @@ export const supabaseUserService = {
   async update(email: string, updates: Partial<User>): Promise<void> {
     const normalizedEmail = email.toLowerCase().trim();
     const emailKey = emailToKey(normalizedEmail);
-    
+
     if (updates.email) {
       updates.email = updates.email.toLowerCase().trim();
     }
-    
+
     const supabase = await resolveSupabaseClient();
-    
+
     // First, get existing user to merge metadata properly
     // Try to find by ID first, then by email if not found
     let existingUser: any = null;
     let userIdentifier: { field: 'id' | 'email'; value: string } = { field: 'id', value: emailKey };
-    
+
     const { data, error: fetchError } = await supabase
       .from('users')
       .select('id, metadata')
       .eq('id', emailKey)
       .single();
-    
+
     if (fetchError && fetchError.code === 'PGRST116') {
       // User not found by ID, try by email
       const result = await supabase
@@ -497,7 +535,7 @@ export const supabaseUserService = {
         .select('id, metadata')
         .eq('email', normalizedEmail)
         .single();
-      
+
       if (result.data) {
         existingUser = result.data;
         userIdentifier = { field: 'id', value: result.data.id };
@@ -509,16 +547,16 @@ export const supabaseUserService = {
     } else if (data) {
       existingUser = data;
     }
-    
+
     // If user doesn't exist, throw an error
     if (!existingUser) {
       throw new Error(`User not found: ${normalizedEmail}`);
     }
-    
+
     // CRITICAL FIX: Only convert fields that are actually in the updates object
     // This prevents undefined fields from being converted to empty strings and clearing existing data
     const row: any = {};
-    
+
     // Map of User fields to Supabase column names
     const fieldMapping: Record<string, string> = {
       email: 'email',
@@ -549,14 +587,14 @@ export const supabaseUserService = {
       createdAt: 'created_at',
       updatedAt: 'updated_at',
     };
-    
+
     // Only include fields that are actually in the updates
     Object.keys(updates).forEach(key => {
       if (key === 'id') return; // Skip id field
-      
+
       const value = updates[key as keyof User];
       if (value === undefined) return; // Skip undefined values
-      
+
       const columnName = fieldMapping[key];
       if (columnName) {
         // Handle special cases
@@ -569,66 +607,85 @@ export const supabaseUserService = {
         }
       }
     });
-    
+
     // Handle metadata fields separately
     const metadataFields = [
-      'averageRating', 'ratingCount', 'badges', 'responseTime', 'responseRate',
-      'joinedDate', 'lastActiveAt', 'activeListings', 'soldListings', 'totalViews',
-      'reportedCount', 'isBanned', 'alternatePhone', 'preferredContactHours',
-      'showEmailPublicly', 'partnerBanks', 'verificationStatus', 'aadharCard',
-      'panCard', 'planActivatedDate', 'planExpiryDate', 'pendingPlanUpgrade',
-      'notificationMuteKeys'
+      'averageRating',
+      'ratingCount',
+      'badges',
+      'responseTime',
+      'responseRate',
+      'joinedDate',
+      'lastActiveAt',
+      'activeListings',
+      'soldListings',
+      'totalViews',
+      'reportedCount',
+      'isBanned',
+      'alternatePhone',
+      'preferredContactHours',
+      'showEmailPublicly',
+      'partnerBanks',
+      'verificationStatus',
+      'aadharCard',
+      'panCard',
+      'planActivatedDate',
+      'planExpiryDate',
+      'pendingPlanUpgrade',
+      'notificationMuteKeys',
     ];
-    
+
     const metadata: any = {};
     let hasMetadataUpdates = false;
-    
+
     metadataFields.forEach(field => {
       if (field in updates && updates[field as keyof User] !== undefined) {
         metadata[field] = updates[field as keyof User];
         hasMetadataUpdates = true;
       }
     });
-    
+
     // CRITICAL: Merge metadata instead of replacing it
     if (hasMetadataUpdates) {
       if (existingUser?.metadata) {
         row.metadata = {
           ...(existingUser.metadata || {}),
-          ...metadata
+          ...metadata,
         };
       } else {
         row.metadata = metadata;
       }
     }
-    
+
     // Only include metadata if it has values
     if (row.metadata && Object.keys(row.metadata).length === 0) {
       delete row.metadata;
     }
-    
+
     // Always update updated_at timestamp
     row.updated_at = new Date().toISOString();
-    
+
     // If no fields to update (after filtering), throw an error
     if (Object.keys(row).length === 0) {
       throw new Error('No valid fields to update');
     }
-    
+
     // Update by the correct identifier (ID or email)
     const { error, data: updateData } = await supabase
       .from('users')
       .update(row)
       .eq(userIdentifier.field, userIdentifier.value)
       .select();
-    
+
     if (error) {
       throw new Error(`Failed to update user: ${error.message}`);
     }
-    
+
     // Verify that the update actually affected a row
     if (!updateData || updateData.length === 0) {
-      throw new Error(`User update failed: No rows were updated. User may not exist or identifier mismatch.`);
+      throw new Error(
+        `User update failed: No rows were updated. User may not exist or identifier mismatch.`
+      );
     }
   },
 
@@ -637,22 +694,23 @@ export const supabaseUserService = {
     if (updates.email) {
       updates.email = updates.email.toLowerCase().trim();
     }
-    
+
     const supabase = await resolveSupabaseClient();
-    
+
     // First, get existing user to merge metadata properly
     const { data: existingUser, error: fetchError } = await supabase
       .from('users')
       .select('metadata')
       .eq('id', id)
       .single();
-    
-    if (fetchError && fetchError.code !== 'PGRST116') { // PGRST116 = not found
+
+    if (fetchError && fetchError.code !== 'PGRST116') {
+      // PGRST116 = not found
       throw new Error(`Failed to fetch existing user: ${fetchError.message}`);
     }
-    
+
     const row: any = {};
-    
+
     const fieldMapping: Record<string, string> = {
       email: 'email',
       name: 'name',
@@ -682,13 +740,13 @@ export const supabaseUserService = {
       createdAt: 'created_at',
       updatedAt: 'updated_at',
     };
-    
+
     Object.keys(updates).forEach(key => {
       if (key === 'id') return;
-      
+
       const value = updates[key as keyof User];
       if (value === undefined) return;
-      
+
       const columnName = fieldMapping[key];
       if (columnName) {
         if (key === 'email' && typeof value === 'string') {
@@ -700,52 +758,66 @@ export const supabaseUserService = {
         }
       }
     });
-    
+
     const metadataFields = [
-      'averageRating', 'ratingCount', 'badges', 'responseTime', 'responseRate',
-      'joinedDate', 'lastActiveAt', 'activeListings', 'soldListings', 'totalViews',
-      'reportedCount', 'isBanned', 'alternatePhone', 'preferredContactHours',
-      'showEmailPublicly', 'partnerBanks', 'verificationStatus', 'aadharCard',
-      'panCard', 'planActivatedDate', 'planExpiryDate', 'pendingPlanUpgrade',
-      'notificationMuteKeys'
+      'averageRating',
+      'ratingCount',
+      'badges',
+      'responseTime',
+      'responseRate',
+      'joinedDate',
+      'lastActiveAt',
+      'activeListings',
+      'soldListings',
+      'totalViews',
+      'reportedCount',
+      'isBanned',
+      'alternatePhone',
+      'preferredContactHours',
+      'showEmailPublicly',
+      'partnerBanks',
+      'verificationStatus',
+      'aadharCard',
+      'panCard',
+      'planActivatedDate',
+      'planExpiryDate',
+      'pendingPlanUpgrade',
+      'notificationMuteKeys',
     ];
-    
+
     const metadata: any = {};
     let hasMetadataUpdates = false;
-    
+
     metadataFields.forEach(field => {
       if (field in updates && updates[field as keyof User] !== undefined) {
         metadata[field] = updates[field as keyof User];
         hasMetadataUpdates = true;
       }
     });
-    
+
     if (hasMetadataUpdates) {
       if (existingUser?.metadata) {
         row.metadata = {
           ...(existingUser.metadata || {}),
-          ...metadata
+          ...metadata,
         };
       } else {
         row.metadata = metadata;
       }
     }
-    
+
     if (row.metadata && Object.keys(row.metadata).length === 0) {
       delete row.metadata;
     }
-    
+
     row.updated_at = new Date().toISOString();
-    
+
     if (Object.keys(row).length === 0) {
       throw new Error('No valid fields to update');
     }
-    
-    const { error } = await supabase
-      .from('users')
-      .update(row)
-      .eq('id', id);
-    
+
+    const { error } = await supabase.from('users').update(row).eq('id', id);
+
     if (error) {
       throw new Error(`Failed to update user: ${error.message}`);
     }
@@ -755,14 +827,11 @@ export const supabaseUserService = {
   async delete(email: string): Promise<void> {
     const normalizedEmail = email.toLowerCase().trim();
     const emailKey = emailToKey(normalizedEmail);
-    
+
     const supabase = await resolveSupabaseClient();
-    
-    const { error } = await supabase
-      .from('users')
-      .delete()
-      .eq('id', emailKey);
-    
+
+    const { error } = await supabase.from('users').delete().eq('id', emailKey);
+
     if (error) {
       throw new Error(`Failed to delete user: ${error.message}`);
     }
@@ -807,17 +876,13 @@ export const supabaseUserService = {
   // Find users by status
   async findByStatus(status: 'active' | 'inactive'): Promise<User[]> {
     const supabase = await resolveSupabaseClient();
-    
-    const { data, error } = await supabase
-      .from('users')
-      .select('*')
-      .eq('status', status);
-    
+
+    const { data, error } = await supabase.from('users').select('*').eq('status', status);
+
     if (error) {
       throw new Error(`Failed to fetch users by status: ${error.message}`);
     }
-    
+
     return (data || []).map(supabaseRowToUser);
   },
 };
-

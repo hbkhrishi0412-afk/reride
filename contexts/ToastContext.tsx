@@ -51,9 +51,9 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const removeToast = useCallback(
     (id: number) => {
       clearDismissTimer(id);
-      setToasts((prev) => prev.filter((toast) => toast.id !== id));
+      setToasts(prev => prev.filter(toast => toast.id !== id));
     },
-    [clearDismissTimer],
+    [clearDismissTimer]
   );
 
   const scheduleDismiss = useCallback(
@@ -65,7 +65,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }, TOAST_DURATION_MS[type]);
       dismissTimersRef.current.set(id, timer);
     },
-    [clearDismissTimer, removeToast],
+    [clearDismissTimer, removeToast]
   );
 
   const addToast = useCallback(
@@ -103,12 +103,12 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const id = counterRef.current;
         counterRef.current += 1;
 
-        setToasts((prev) => {
+        setToasts(prev => {
           const next = [...prev, { id, message: trimmedMessage, type: toastType }];
           if (next.length > MAX_VISIBLE_TOASTS) {
             const overflow = next.length - MAX_VISIBLE_TOASTS;
             const dropped = next.slice(0, overflow);
-            dropped.forEach((t) => clearDismissTimer(t.id));
+            dropped.forEach(t => clearDismissTimer(t.id));
             return next.slice(overflow);
           }
           return next;
@@ -119,7 +119,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         logError('Error adding toast:', error);
       }
     },
-    [clearDismissTimer, scheduleDismiss],
+    [clearDismissTimer, scheduleDismiss]
   );
 
   const value: ToastContextType = { toasts, setToasts, addToast, removeToast };

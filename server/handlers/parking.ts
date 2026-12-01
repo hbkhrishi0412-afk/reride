@@ -21,11 +21,12 @@ import {
   type HandlerOptions,
 } from '../handler-shared.js';
 import { insertAppNotifications } from '../insert-app-notification.js';
-import { PARKING_SERVICE_CITY_VALUES, serviceCityDbValues, serviceCityFor } from '../../utils/parkingAreas.js';
 import {
-  refundRazorpayPayment,
-  verifyRazorpayPayment,
-} from '../../lib/razorpay.js';
+  PARKING_SERVICE_CITY_VALUES,
+  serviceCityDbValues,
+  serviceCityFor,
+} from '../../utils/parkingAreas.js';
+import { refundRazorpayPayment, verifyRazorpayPayment } from '../../lib/razorpay.js';
 import {
   coarsenCoordinate,
   describeCancellationPolicy,
@@ -61,7 +62,11 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const send = (res: VercelResponse, status: number, body: Row) => res.status(status).json(body);
 const fail = (res: VercelResponse, status: number, reason: string) => {
   if (status >= 500) console.error('parking 5xx:', reason); // never leak raw DB errors to the client
-  return send(res, status, { success: false, reason: status >= 500 ? 'Parking is temporarily unavailable. Please try again shortly.' : reason });
+  return send(res, status, {
+    success: false,
+    reason:
+      status >= 500 ? 'Parking is temporarily unavailable. Please try again shortly.' : reason,
+  });
 };
 
 // ── Small helpers ───────────────────────────────────────────────────────────
@@ -74,19 +79,22 @@ function normalizePhone(v: unknown): string | null {
 }
 
 function normalizeVehicleNumber(v: unknown): string | null {
-  const n = String(v ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const n = String(v ?? '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
   return /^[A-Z0-9]{6,12}$/.test(n) ? n : null;
 }
 
 function httpsUrls(v: unknown, max: number): string[] {
   return (Array.isArray(v) ? v : [])
-    .map((u) => String(u))
-    .filter((u) => /^https:\/\/\S+$/.test(u) && u.length <= 600)
+    .map(u => String(u))
+    .filter(u => /^https:\/\/\S+$/.test(u) && u.length <= 600)
     .slice(0, max);
 }
 
 /** null when blank, NaN when junk — callers must reject NaN. */
-const numOrNull = (v: unknown): number | null => (v === null || v === undefined || v === '' ? null : Number(v));
+const numOrNull = (v: unknown): number | null =>
+  v === null || v === undefined || v === '' ? null : Number(v);
 const intOrNull = numOrNull;
 
 /** Escape LIKE wildcards so user input cannot widen an ilike match. */
@@ -106,7 +114,15 @@ async function getActor(req: VercelRequest): Promise<Actor | null> {
 
 async function notify(email: string, title: string, message: string, meta: Row = {}) {
   try {
-    await insertAppNotifications([{ recipientEmail: email, type: 'general', title, message, metadata: { parking: true, ...meta } }]);
+    await insertAppNotifications([
+      {
+        recipientEmail: email,
+        type: 'general',
+        title,
+        message,
+        metadata: { parking: true, ...meta },
+      },
+    ]);
   } catch (e) {
     console.error('parking notify failed:', e instanceof Error ? e.message : e);
   }
@@ -123,7 +139,13 @@ async function ownerFirstNames(supabase: Supabase, emails: string[]): Promise<Ma
   const unique = [...new Set(emails)];
   if (!unique.length) return map;
   const { data } = await supabase.from('users').select('email, name').in('email', unique);
-  for (const u of data || []) map.set(String(u.email).toLowerCase(), String(u.name || '').trim().split(/\s+/)[0] || 'Owner');
+  for (const u of data || [])
+    map.set(
+      String(u.email).toLowerCase(),
+      String(u.name || '')
+        .trim()
+        .split(/\s+/)[0] || 'Owner'
+    );
   return map;
 }
 
@@ -185,7 +207,7 @@ function mapBooking(
   r: Row,
   viewer: 'renter' | 'owner' | 'admin',
   spot?: Row | null,
-  reviewed?: boolean,
+  reviewed?: boolean
 ): ParkingBooking {
   // Reveal address, phone and access code immediately on booking (including pay-at-spot pending_payment).
   const live = ['pending_payment', 'confirmed', 'checked_in', 'completed'].includes(r.status);
@@ -235,28 +257,36 @@ type Parsed<T> = { ok: true; value: T } | { ok: false; reason: string };
 
 async function parseSpotInput(body: Row, isCreate: boolean): Promise<Parsed<Row>> {
   const title = await clean(body.title, 120);
-  if (title.length < 3) return { ok: false, reason: 'Give your spot a title (at least 3 characters).' };
+  if (title.length < 3)
+    return { ok: false, reason: 'Give your spot a title (at least 3 characters).' };
 
   const spotType = String(body.spotType || '');
-  if (!(PARKING_SPOT_TYPES as readonly string[]).includes(spotType)) return { ok: false, reason: 'Choose a spot type.' };
+  if (!(PARKING_SPOT_TYPES as readonly string[]).includes(spotType))
+    return { ok: false, reason: 'Choose a spot type.' };
 
-  const vehicleTypes = [...new Set((Array.isArray(body.vehicleTypes) ? body.vehicleTypes : []).map(String))].filter(
-    (v) => (PARKING_VEHICLE_TYPES as readonly string[]).includes(v),
-  );
-  if (!vehicleTypes.length) return { ok: false, reason: 'Choose at least one vehicle type (car or bike).' };
+  const vehicleTypes = [
+    ...new Set((Array.isArray(body.vehicleTypes) ? body.vehicleTypes : []).map(String)),
+  ].filter(v => (PARKING_VEHICLE_TYPES as readonly string[]).includes(v));
+  if (!vehicleTypes.length)
+    return { ok: false, reason: 'Choose at least one vehicle type (car or bike).' };
 
   const addressLine = await clean(body.addressLine, 200);
   const city = serviceCityFor(await clean(body.city, 60));
   if (addressLine.length < 5) return { ok: false, reason: 'Enter the full address.' };
   if (!city) return { ok: false, reason: 'We only list spots in Hyderabad city for now.' };
   const pincode = await clean(body.pincode, 6);
-  if (pincode && !/^\d{6}$/.test(pincode)) return { ok: false, reason: 'Pincode must be 6 digits.' };
+  if (pincode && !/^\d{6}$/.test(pincode))
+    return { ok: false, reason: 'Pincode must be 6 digits.' };
 
   const lat = numOrNull(body.lat);
   const lng = numOrNull(body.lng);
   const badPin =
     (lat === null) !== (lng === null) ||
-    (lat !== null && (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng as number) > 180));
+    (lat !== null &&
+      (!Number.isFinite(lat) ||
+        !Number.isFinite(lng) ||
+        Math.abs(lat) > 90 ||
+        Math.abs(lng as number) > 180));
   if (badPin) return { ok: false, reason: 'Location pin is invalid.' };
 
   const photos = httpsUrls(body.photos, 6);
@@ -264,7 +294,8 @@ async function parseSpotInput(body: Row, isCreate: boolean): Promise<Parsed<Row>
 
   const hourly = intOrNull(body.hourlyPrice);
   const monthly = intOrNull(body.monthlyPrice);
-  if (hourly === null && monthly === null) return { ok: false, reason: 'Set an hourly price, a monthly price, or both.' };
+  if (hourly === null && monthly === null)
+    return { ok: false, reason: 'Set an hourly price, a monthly price, or both.' };
   if (hourly !== null && (!Number.isInteger(hourly) || hourly < 5 || hourly > 5000)) {
     return { ok: false, reason: 'Hourly price must be between ₹5 and ₹5,000.' };
   }
@@ -272,8 +303,12 @@ async function parseSpotInput(body: Row, isCreate: boolean): Promise<Parsed<Row>
     return { ok: false, reason: 'Monthly price must be between ₹100 and ₹1,00,000.' };
   }
 
-  const availDays = [...new Set((Array.isArray(body.availDays) ? body.availDays : [0, 1, 2, 3, 4, 5, 6]).map(Number))]
-    .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6)
+  const availDays = [
+    ...new Set(
+      (Array.isArray(body.availDays) ? body.availDays : [0, 1, 2, 3, 4, 5, 6]).map(Number)
+    ),
+  ]
+    .filter(d => Number.isInteger(d) && d >= 0 && d <= 6)
     .sort();
   const availStart = body.availStartMin === undefined ? 0 : Number(body.availStartMin);
   const availEnd = body.availEndMin === undefined ? 1440 : Number(body.availEndMin);
@@ -293,7 +328,11 @@ async function parseSpotInput(body: Row, isCreate: boolean): Promise<Parsed<Row>
 
   const proofUrl = httpsUrls([body.proofUrl], 1)[0] || '';
   if ((spotType === 'society' || spotType === 'office') && !proofUrl) {
-    return { ok: false, reason: 'Upload proof of permission (society NOC, office letter or similar) for society and office spots.' };
+    return {
+      ok: false,
+      reason:
+        'Upload proof of permission (society NOC, office letter or similar) for society and office spots.',
+    };
   }
   if (isCreate && body.ownerConfirmedPermission !== true) {
     return { ok: false, reason: 'Confirm that you have the right to rent out this spot.' };
@@ -332,8 +371,10 @@ async function parseSpotInput(body: Row, isCreate: boolean): Promise<Parsed<Row>
 
 function parseQuoteInput(src: Row): QuoteInput | { error: string } {
   const mode = String(src.mode || '');
-  if (mode === 'hourly') return { mode, start: new Date(String(src.start || '')), end: new Date(String(src.end || '')) };
-  if (mode === 'monthly') return { mode, startDate: String(src.startDate || ''), months: Number(src.months) };
+  if (mode === 'hourly')
+    return { mode, start: new Date(String(src.start || '')), end: new Date(String(src.end || '')) };
+  if (mode === 'monthly')
+    return { mode, startDate: String(src.startDate || ''), months: Number(src.months) };
   return { error: 'Choose hourly or monthly.' };
 }
 
@@ -365,7 +406,12 @@ async function sweepBookings(supabase: Supabase) {
 }
 
 /** Spot ids that have a live booking overlapping [startsAt, endsAt). Unpaid holds count only while fresh. */
-async function conflictingSpotIds(supabase: Supabase, spotIds: string[], startsAt: Date, endsAt: Date): Promise<Set<string>> {
+async function conflictingSpotIds(
+  supabase: Supabase,
+  spotIds: string[],
+  startsAt: Date,
+  endsAt: Date
+): Promise<Set<string>> {
   if (!spotIds.length) return new Set();
   const { data } = await supabase
     .from('parking_bookings')
@@ -377,14 +423,25 @@ async function conflictingSpotIds(supabase: Supabase, spotIds: string[], startsA
   const now = Date.now();
   return new Set(
     (data || [])
-      .filter((b: Row) => b.status !== 'pending_payment' || (b.hold_expires_at && new Date(b.hold_expires_at).getTime() > now))
-      .map((b: Row) => String(b.spot_id)),
+      .filter(
+        (b: Row) =>
+          b.status !== 'pending_payment' ||
+          (b.hold_expires_at && new Date(b.hold_expires_at).getTime() > now)
+      )
+      .map((b: Row) => String(b.spot_id))
   );
 }
 
-async function refundBooking(booking: Row, refundPaise: number, reason: string): Promise<'none' | 'processed' | 'failed'> {
+async function refundBooking(
+  booking: Row,
+  refundPaise: number,
+  reason: string
+): Promise<'none' | 'processed' | 'failed'> {
   if (refundPaise <= 0 || !booking.razorpay_payment_id) return 'none';
-  const r = await refundRazorpayPayment(booking.razorpay_payment_id, refundPaise, { bookingId: booking.id, reason });
+  const r = await refundRazorpayPayment(booking.razorpay_payment_id, refundPaise, {
+    bookingId: booking.id,
+    reason,
+  });
   if (!r.ok) console.error('parking refund failed', { bookingId: booking.id, reason: r.reason });
   return r.ok ? 'processed' : 'failed';
 }
@@ -396,7 +453,9 @@ async function search(req: VercelRequest, res: VercelResponse, supabase: Supabas
   let query = supabase.from('parking_spots').select('*').eq('status', 'active');
 
   // Only cities we serve. Spots outside them are never returned.
-  const city = String(q.city || '').trim().slice(0, 60);
+  const city = String(q.city || '')
+    .trim()
+    .slice(0, 60);
   if (city) {
     const cityValues = serviceCityDbValues(city);
     if (!cityValues.length) return send(res, 200, { success: true, spots: [] });
@@ -404,38 +463,54 @@ async function search(req: VercelRequest, res: VercelResponse, supabase: Supabas
   } else {
     query = query.in('city', PARKING_SERVICE_CITY_VALUES);
   }
-  const text = String(q.q || '').trim().slice(0, 60);
+  const text = String(q.q || '')
+    .trim()
+    .slice(0, 60);
   if (text) {
     const like = `%${escapeLike(text).replace(/[,()]/g, ' ')}%`;
     query = query.or(`title.ilike.${like},locality.ilike.${like},address_line.ilike.${like}`);
   }
   const vehicle = String(q.vehicle || '');
-  if ((PARKING_VEHICLE_TYPES as readonly string[]).includes(vehicle)) query = query.contains('vehicle_types', [vehicle]);
+  if ((PARKING_VEHICLE_TYPES as readonly string[]).includes(vehicle))
+    query = query.contains('vehicle_types', [vehicle]);
   const spotType = String(q.spotType || '');
-  if ((PARKING_SPOT_TYPES as readonly string[]).includes(spotType)) query = query.eq('spot_type', spotType);
+  if ((PARKING_SPOT_TYPES as readonly string[]).includes(spotType))
+    query = query.eq('spot_type', spotType);
   const mode = String(q.mode || '');
   if (mode === 'hourly') query = query.not('hourly_price', 'is', null);
   if (mode === 'monthly') query = query.not('monthly_price', 'is', null);
   const amenities = String(q.amenities || '')
     .split(',')
-    .filter((a) => (PARKING_AMENITIES as readonly string[]).includes(a));
+    .filter(a => (PARKING_AMENITIES as readonly string[]).includes(a));
   if (amenities.length) query = query.contains('amenities', amenities);
 
   // Radius search around a point: SQL bounding box first, then exact distance below.
   const lat = Number(q.lat);
   const lng = Number(q.lng);
-  const near = !!(q.lat && q.lng) && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+  const near =
+    !!(q.lat && q.lng) &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    Math.abs(lat) <= 90 &&
+    Math.abs(lng) <= 180;
   const radiusKm = Math.min(Math.max(Number(q.radiusKm) || 5, 0.5), 50);
   const distances = new Map<string, number>();
   if (near) {
     const straightKm = radiusKm / ROAD_DETOUR_FACTOR;
     const dLat = straightKm / 111;
     const dLng = straightKm / (111 * Math.cos((lat * Math.PI) / 180));
-    query = query.gte('lat', lat - dLat).lte('lat', lat + dLat).gte('lng', lng - dLng).lte('lng', lng + dLng);
+    query = query
+      .gte('lat', lat - dLat)
+      .lte('lat', lat + dLat)
+      .gte('lng', lng - dLng)
+      .lte('lng', lng + dLng);
   }
 
   // ponytail: the 100-row cap applies before the radius check, so a very dense 10 km area can miss spots; upgrade path is PostGIS ST_DWithin.
-  const { data, error } = await query.order('rating_avg', { ascending: false }).order('created_at', { ascending: false }).limit(100);
+  const { data, error } = await query
+    .order('rating_avg', { ascending: false })
+    .order('created_at', { ascending: false })
+    .limit(100);
   if (error) return fail(res, 500, error.message);
   let spots: Row[] = data || [];
 
@@ -444,7 +519,9 @@ async function search(req: VercelRequest, res: VercelResponse, supabase: Supabas
       const d = calculateDistance(lat, lng, Number(s.lat), Number(s.lng)) * ROAD_DETOUR_FACTOR;
       if (Number.isFinite(d) && d <= radiusKm) distances.set(s.id, d);
     }
-    spots = spots.filter((s) => distances.has(s.id)).sort((a, b) => (distances.get(a.id) ?? 0) - (distances.get(b.id) ?? 0));
+    spots = spots
+      .filter(s => distances.has(s.id))
+      .sort((a, b) => (distances.get(a.id) ?? 0) - (distances.get(b.id) ?? 0));
   }
 
   const quotes = new Map<string, { amountPaise: number; units: number }>();
@@ -454,8 +531,13 @@ async function search(req: VercelRequest, res: VercelResponse, supabase: Supabas
     if ('error' in input) return fail(res, 400, input.error);
     const generic = quoteBooking(OPEN_SPOT, input);
     if (!generic.ok) return fail(res, 400, generic.reason);
-    const conflicts = await conflictingSpotIds(supabase, spots.map((s) => s.id), generic.startsAt, generic.endsAt);
-    spots = spots.filter((s) => {
+    const conflicts = await conflictingSpotIds(
+      supabase,
+      spots.map(s => s.id),
+      generic.startsAt,
+      generic.endsAt
+    );
+    spots = spots.filter(s => {
       if (conflicts.has(s.id)) return false;
       const quote = quoteBooking(pricingSpot(s), input);
       if (!quote.ok) return false;
@@ -466,16 +548,24 @@ async function search(req: VercelRequest, res: VercelResponse, supabase: Supabas
 
   const maxPrice = Number(q.maxPrice);
   if (Number.isFinite(maxPrice) && maxPrice > 0) {
-    spots = spots.filter((s) => {
-      const p = mode === 'monthly' ? s.monthly_price : mode === 'hourly' ? s.hourly_price : s.hourly_price ?? s.monthly_price;
+    spots = spots.filter(s => {
+      const p =
+        mode === 'monthly'
+          ? s.monthly_price
+          : mode === 'hourly'
+            ? s.hourly_price
+            : (s.hourly_price ?? s.monthly_price);
       return p !== null && p !== undefined && p <= maxPrice;
     });
   }
 
-  const names = await ownerFirstNames(supabase, spots.map((s) => String(s.owner_email).toLowerCase()));
+  const names = await ownerFirstNames(
+    supabase,
+    spots.map(s => String(s.owner_email).toLowerCase())
+  );
   return send(res, 200, {
     success: true,
-    spots: spots.map((s) => ({
+    spots: spots.map(s => ({
       ...mapPublicSpot(s, names.get(String(s.owner_email).toLowerCase())),
       quote: quotes.get(s.id) ?? null,
       distanceKm: near ? Math.round((distances.get(s.id) ?? 0) * 10) / 10 : null,
@@ -486,11 +576,16 @@ async function search(req: VercelRequest, res: VercelResponse, supabase: Supabas
 async function spotDetail(req: VercelRequest, res: VercelResponse, supabase: Supabase) {
   const id = String(req.query.id || '');
   if (!UUID_RE.test(id)) return fail(res, 400, 'Invalid spot id.');
-  const { data: spot } = await supabase.from('parking_spots').select('*').eq('id', id).maybeSingle();
+  const { data: spot } = await supabase
+    .from('parking_spots')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
   if (!spot) return fail(res, 404, 'Spot not found.');
 
   const actor = await getActor(req).catch(() => null);
-  const isOwner = !!actor && (actor.email === String(spot.owner_email).toLowerCase() || actor.role === 'admin');
+  const isOwner =
+    !!actor && (actor.email === String(spot.owner_email).toLowerCase() || actor.role === 'admin');
   if (spot.status !== 'active' && !isOwner) return fail(res, 404, 'Spot not found.');
 
   const nowIso = new Date().toISOString();
@@ -516,10 +611,16 @@ async function spotDetail(req: VercelRequest, res: VercelResponse, supabase: Sup
   const nowMs = Date.now();
   return send(res, 200, {
     success: true,
-    spot: isOwner ? { ...mapOwnerSpot(spot), ownerName: names.get(String(spot.owner_email).toLowerCase()) } : mapPublicSpot(spot, names.get(String(spot.owner_email).toLowerCase())),
+    spot: isOwner
+      ? { ...mapOwnerSpot(spot), ownerName: names.get(String(spot.owner_email).toLowerCase()) }
+      : mapPublicSpot(spot, names.get(String(spot.owner_email).toLowerCase())),
     // Busy windows only: no renter details.
     busy: (busy || [])
-      .filter((b: Row) => b.status !== 'pending_payment' || (b.hold_expires_at && new Date(b.hold_expires_at).getTime() > nowMs))
+      .filter(
+        (b: Row) =>
+          b.status !== 'pending_payment' ||
+          (b.hold_expires_at && new Date(b.hold_expires_at).getTime() > nowMs)
+      )
       .map((b: Row) => ({ startsAt: b.starts_at, endsAt: b.ends_at })),
     reviews: (reviews || []).map((r: Row) => ({
       bookingId: r.booking_id,
@@ -534,7 +635,12 @@ async function spotDetail(req: VercelRequest, res: VercelResponse, supabase: Sup
 async function quote(req: VercelRequest, res: VercelResponse, supabase: Supabase) {
   const id = String(req.query.id || '');
   if (!UUID_RE.test(id)) return fail(res, 400, 'Invalid spot id.');
-  const { data: spot } = await supabase.from('parking_spots').select('*').eq('id', id).eq('status', 'active').maybeSingle();
+  const { data: spot } = await supabase
+    .from('parking_spots')
+    .select('*')
+    .eq('id', id)
+    .eq('status', 'active')
+    .maybeSingle();
   if (!spot) return fail(res, 404, 'Spot not found.');
   const input = parseQuoteInput(req.query as Row);
   if ('error' in input) return fail(res, 400, input.error);
@@ -573,7 +679,11 @@ async function createSpot(body: Row, res: VercelResponse, supabase: Supabase, ac
     .select('id', { count: 'exact', head: true })
     .eq('owner_email', actor.email);
   if ((count ?? 0) >= MAX_SPOTS_PER_OWNER) {
-    return fail(res, 400, `You can list up to ${MAX_SPOTS_PER_OWNER} spots. Contact support if you need more.`);
+    return fail(
+      res,
+      400,
+      `You can list up to ${MAX_SPOTS_PER_OWNER} spots. Contact support if you need more.`
+    );
   }
   const parsed = await parseSpotInput(body, true);
   if (!parsed.ok) return fail(res, 400, parsed.reason);
@@ -583,23 +693,33 @@ async function createSpot(body: Row, res: VercelResponse, supabase: Supabase, ac
     .select('*')
     .single();
   if (error) return fail(res, 500, error.message);
-  await notifyAdmins(supabase, 'New parking spot to review', `${actor.name} listed "${data.title}" in ${data.city}.`, { spotId: data.id });
+  await notifyAdmins(
+    supabase,
+    'New parking spot to review',
+    `${actor.name} listed "${data.title}" in ${data.city}.`,
+    { spotId: data.id }
+  );
   return send(res, 201, { success: true, spot: mapOwnerSpot(data) });
 }
 
 async function updateSpot(body: Row, res: VercelResponse, supabase: Supabase, actor: Actor) {
   const id = String(body.id || '');
   if (!UUID_RE.test(id)) return fail(res, 400, 'Invalid spot id.');
-  const { data: existing } = await supabase.from('parking_spots').select('*').eq('id', id).maybeSingle();
+  const { data: existing } = await supabase
+    .from('parking_spots')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
   if (!existing) return fail(res, 404, 'Spot not found.');
-  if (existing.owner_email !== actor.email && actor.role !== 'admin') return fail(res, 403, 'Not your spot.');
+  if (existing.owner_email !== actor.email && actor.role !== 'admin')
+    return fail(res, 403, 'Not your spot.');
 
   const parsed = await parseSpotInput(body, false);
   if (!parsed.ok) return fail(res, 400, parsed.reason);
 
   // Changing where the spot is, or the proof behind it, needs a fresh review.
   const sensitive = ['address_line', 'city', 'lat', 'lng', 'proof_url', 'spot_type'].some(
-    (k) => String(existing[k] ?? '') !== String(parsed.value[k] ?? ''),
+    k => String(existing[k] ?? '') !== String(parsed.value[k] ?? '')
   );
   const status = sensitive || existing.status === 'rejected' ? 'pending_review' : existing.status;
   const { data, error } = await supabase
@@ -616,7 +736,12 @@ async function updateSpot(body: Row, res: VercelResponse, supabase: Supabase, ac
     .single();
   if (error) return fail(res, 500, error.message);
   if (status === 'pending_review' && existing.status !== 'pending_review') {
-    await notifyAdmins(supabase, 'Parking spot needs re-review', `"${data.title}" in ${data.city} was edited.`, { spotId: id });
+    await notifyAdmins(
+      supabase,
+      'Parking spot needs re-review',
+      `"${data.title}" in ${data.city} was edited.`,
+      { spotId: id }
+    );
   }
   return send(res, 200, { success: true, spot: mapOwnerSpot(data) });
 }
@@ -624,11 +749,20 @@ async function updateSpot(body: Row, res: VercelResponse, supabase: Supabase, ac
 async function setStatus(body: Row, res: VercelResponse, supabase: Supabase, actor: Actor) {
   const id = String(body.id || '');
   const next = String(body.status || '');
-  if (!UUID_RE.test(id) || !['active', 'paused'].includes(next)) return fail(res, 400, 'Invalid request.');
-  const { data: spot } = await supabase.from('parking_spots').select('owner_email, status').eq('id', id).maybeSingle();
+  if (!UUID_RE.test(id) || !['active', 'paused'].includes(next))
+    return fail(res, 400, 'Invalid request.');
+  const { data: spot } = await supabase
+    .from('parking_spots')
+    .select('owner_email, status')
+    .eq('id', id)
+    .maybeSingle();
   if (!spot || spot.owner_email !== actor.email) return fail(res, 404, 'Spot not found.');
-  if (!['active', 'paused'].includes(spot.status)) return fail(res, 400, 'Only approved spots can be paused or resumed.');
-  await supabase.from('parking_spots').update({ status: next, updated_at: new Date().toISOString() }).eq('id', id);
+  if (!['active', 'paused'].includes(spot.status))
+    return fail(res, 400, 'Only approved spots can be paused or resumed.');
+  await supabase
+    .from('parking_spots')
+    .update({ status: next, updated_at: new Date().toISOString() })
+    .eq('id', id);
   return send(res, 200, { success: true, status: next });
 }
 
@@ -643,14 +777,20 @@ async function ownerBookings(res: VercelResponse, supabase: Supabase, actor: Act
     .limit(200);
   if (error) return fail(res, 500, error.message);
   const rows: Row[] = data || [];
-  const spotIds = [...new Set(rows.map((b) => b.spot_id))];
-  const { data: spots } = spotIds.length ? await supabase.from('parking_spots').select('*').in('id', spotIds) : { data: [] };
+  const spotIds = [...new Set(rows.map(b => b.spot_id))];
+  const { data: spots } = spotIds.length
+    ? await supabase.from('parking_spots').select('*').in('id', spotIds)
+    : { data: [] };
   const byId = new Map<string, Row>((spots || []).map((s: Row) => [s.id, s]));
   const sum = (status: string) =>
-    rows.filter((b) => b.payout_status === status).reduce((n, b) => n + (b.owner_payout_paise || 0), 0);
+    rows
+      .filter(b => b.payout_status === status)
+      .reduce((n, b) => n + (b.owner_payout_paise || 0), 0);
   return send(res, 200, {
     success: true,
-    bookings: rows.filter((b) => !b.owner_hidden).map((b) => mapBooking(b, 'owner', byId.get(b.spot_id))),
+    bookings: rows
+      .filter(b => !b.owner_hidden)
+      .map(b => mapBooking(b, 'owner', byId.get(b.spot_id))),
     summary: { pendingPayoutPaise: sum('pending'), paidPaise: sum('paid') },
   });
 }
@@ -659,9 +799,14 @@ async function markPaid(body: Row, res: VercelResponse, supabase: Supabase, acto
   const id = String(body.bookingId || '');
   if (!UUID_RE.test(id)) return fail(res, 400, 'Invalid booking id.');
   await sweepBookings(supabase);
-  const { data: b } = await supabase.from('parking_bookings').select('*').eq('id', id).maybeSingle();
+  const { data: b } = await supabase
+    .from('parking_bookings')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
   if (!b || b.owner_email !== actor.email) return fail(res, 404, 'Booking not found.');
-  if (b.status !== 'pending_payment') return fail(res, 400, 'This booking is no longer awaiting payment.');
+  if (b.status !== 'pending_payment')
+    return fail(res, 400, 'This booking is no longer awaiting payment.');
   const nowIso = new Date().toISOString();
   const { data: updated, error } = await supabase
     .from('parking_bookings')
@@ -671,22 +816,42 @@ async function markPaid(body: Row, res: VercelResponse, supabase: Supabase, acto
     .select('id')
     .maybeSingle();
   if (error || !updated) return fail(res, 409, 'This booking was already updated.');
-  await notify(b.renter_email, 'Parking payment confirmed', `The owner confirmed your payment for ${b.vehicle_number}. Your booking is locked in.`, { bookingId: id });
+  await notify(
+    b.renter_email,
+    'Parking payment confirmed',
+    `The owner confirmed your payment for ${b.vehicle_number}. Your booking is locked in.`,
+    { bookingId: id }
+  );
   return send(res, 200, { success: true });
 }
 
 async function checkIn(body: Row, res: VercelResponse, supabase: Supabase, actor: Actor) {
   const id = String(body.bookingId || '');
   if (!UUID_RE.test(id)) return fail(res, 400, 'Invalid booking id.');
-  const { data: b } = await supabase.from('parking_bookings').select('*').eq('id', id).maybeSingle();
+  const { data: b } = await supabase
+    .from('parking_bookings')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
   if (!b || b.owner_email !== actor.email) return fail(res, 404, 'Booking not found.');
   if (b.status !== 'confirmed') return fail(res, 400, 'This booking cannot be checked in.');
-  if (Date.now() >= new Date(b.ends_at).getTime()) return fail(res, 400, 'This booking has already ended.');
+  if (Date.now() >= new Date(b.ends_at).getTime())
+    return fail(res, 400, 'This booking has already ended.');
   // ponytail: no attempt counter on the 6-digit code; the gateway's per-user write rate limit is the ceiling.
-  if (String(body.code || '').trim() !== b.access_code) return fail(res, 400, 'That code does not match this booking.');
+  if (String(body.code || '').trim() !== b.access_code)
+    return fail(res, 400, 'That code does not match this booking.');
   const nowIso = new Date().toISOString();
-  await supabase.from('parking_bookings').update({ status: 'checked_in', checked_in_at: nowIso, updated_at: nowIso }).eq('id', id).eq('status', 'confirmed');
-  await notify(b.renter_email, 'Checked in', `You are checked in at your parking spot (${b.vehicle_number}).`, { bookingId: id });
+  await supabase
+    .from('parking_bookings')
+    .update({ status: 'checked_in', checked_in_at: nowIso, updated_at: nowIso })
+    .eq('id', id)
+    .eq('status', 'confirmed');
+  await notify(
+    b.renter_email,
+    'Checked in',
+    `You are checked in at your parking spot (${b.vehicle_number}).`,
+    { bookingId: id }
+  );
   return send(res, 200, { success: true });
 }
 
@@ -703,21 +868,28 @@ async function myBookings(res: VercelResponse, supabase: Supabase, actor: Actor)
     .limit(200);
   if (error) return fail(res, 500, error.message);
   const rows: Row[] = data || [];
-  const spotIds = [...new Set(rows.map((b) => b.spot_id))];
-  const ids = rows.map((b) => b.id);
+  const spotIds = [...new Set(rows.map(b => b.spot_id))];
+  const ids = rows.map(b => b.id);
   const [{ data: spots }, { data: reviews }] = await Promise.all([
-    spotIds.length ? supabase.from('parking_spots').select('*').in('id', spotIds) : Promise.resolve({ data: [] as Row[] }),
-    ids.length ? supabase.from('parking_reviews').select('booking_id').in('booking_id', ids) : Promise.resolve({ data: [] as Row[] }),
+    spotIds.length
+      ? supabase.from('parking_spots').select('*').in('id', spotIds)
+      : Promise.resolve({ data: [] as Row[] }),
+    ids.length
+      ? supabase.from('parking_reviews').select('booking_id').in('booking_id', ids)
+      : Promise.resolve({ data: [] as Row[] }),
   ]);
   const byId = new Map<string, Row>((spots || []).map((s: Row) => [s.id, s]));
   const reviewed = new Set((reviews || []).map((r: Row) => r.booking_id));
   const now = Date.now();
   const visible = rows.filter(
-    (b) => !b.renter_hidden && (b.status !== 'pending_payment' || (b.hold_expires_at && new Date(b.hold_expires_at).getTime() > now)),
+    b =>
+      !b.renter_hidden &&
+      (b.status !== 'pending_payment' ||
+        (b.hold_expires_at && new Date(b.hold_expires_at).getTime() > now))
   );
   return send(res, 200, {
     success: true,
-    bookings: visible.map((b) => mapBooking(b, 'renter', byId.get(b.spot_id), reviewed.has(b.id))),
+    bookings: visible.map(b => mapBooking(b, 'renter', byId.get(b.spot_id), reviewed.has(b.id))),
   });
 }
 
@@ -725,16 +897,23 @@ async function book(body: Row, res: VercelResponse, supabase: Supabase, actor: A
   const spotId = String(body.spotId || '');
   if (!UUID_RE.test(spotId)) return fail(res, 400, 'Invalid spot id.');
   const vehicleType = String(body.vehicleType || '');
-  if (!(PARKING_VEHICLE_TYPES as readonly string[]).includes(vehicleType)) return fail(res, 400, 'Choose car or bike.');
+  if (!(PARKING_VEHICLE_TYPES as readonly string[]).includes(vehicleType))
+    return fail(res, 400, 'Choose car or bike.');
   const vehicleNumber = normalizeVehicleNumber(body.vehicleNumber);
   if (!vehicleNumber) return fail(res, 400, 'Enter a valid vehicle registration number.');
   const renterPhone = normalizePhone(body.renterPhone);
   if (!renterPhone) return fail(res, 400, 'Enter a valid 10-digit mobile number.');
 
-  const { data: spot } = await supabase.from('parking_spots').select('*').eq('id', spotId).eq('status', 'active').maybeSingle();
+  const { data: spot } = await supabase
+    .from('parking_spots')
+    .select('*')
+    .eq('id', spotId)
+    .eq('status', 'active')
+    .maybeSingle();
   if (!spot) return fail(res, 404, 'This spot is no longer available.');
   if (spot.owner_email === actor.email) return fail(res, 400, 'You cannot book your own spot.');
-  if (!(spot.vehicle_types || []).includes(vehicleType)) return fail(res, 400, `This spot does not accept a ${vehicleType}.`);
+  if (!(spot.vehicle_types || []).includes(vehicleType))
+    return fail(res, 400, `This spot does not accept a ${vehicleType}.`);
 
   const input = parseQuoteInput(body);
   if ('error' in input) return fail(res, 400, input.error);
@@ -750,11 +929,18 @@ async function book(body: Row, res: VercelResponse, supabase: Supabase, actor: A
     .eq('status', 'pending_payment')
     .gt('hold_expires_at', nowIso);
   if ((count ?? 0) >= MAX_OPEN_HOLDS_PER_RENTER) {
-    return fail(res, 429, 'You have several unpaid bookings open. Complete or wait for them to expire first.');
+    return fail(
+      res,
+      429,
+      'You have several unpaid bookings open. Complete or wait for them to expire first.'
+    );
   }
 
   // Unpaid pay-at-spot bookings auto-expire 1 hour before start (or 15 min from now if booked last-minute, never past start).
-  const payByMs = Math.min(q.startsAt.getTime(), Math.max(q.startsAt.getTime() - 60 * 60_000, Date.now() + 15 * 60_000));
+  const payByMs = Math.min(
+    q.startsAt.getTime(),
+    Math.max(q.startsAt.getTime() - 60 * 60_000, Date.now() + 15 * 60_000)
+  );
   const { data: booking, error } = await supabase
     .from('parking_bookings')
     .insert({
@@ -779,14 +965,29 @@ async function book(body: Row, res: VercelResponse, supabase: Supabase, actor: A
     .select('*')
     .single();
   if (error) {
-    if (error.code === '23P01') return fail(res, 409, 'Someone just booked that time. Please pick another slot.');
+    if (error.code === '23P01')
+      return fail(res, 409, 'Someone just booked that time. Please pick another slot.');
     return fail(res, 500, error.message);
   }
 
-  const when = new Date(booking.starts_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+  const when = new Date(booking.starts_at).toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
   await Promise.all([
-    notify(booking.owner_email, 'New parking booking (pay at spot)', `${booking.vehicle_number} reserved "${spot.title}" from ${when}. Mark paid once you receive payment.`, { bookingId: booking.id }),
-    notify(actor.email, 'Parking spot reserved', `"${spot.title}" is reserved from ${when}. Pay the owner directly and show code ${booking.access_code} on arrival.`, { bookingId: booking.id }),
+    notify(
+      booking.owner_email,
+      'New parking booking (pay at spot)',
+      `${booking.vehicle_number} reserved "${spot.title}" from ${when}. Mark paid once you receive payment.`,
+      { bookingId: booking.id }
+    ),
+    notify(
+      actor.email,
+      'Parking spot reserved',
+      `"${spot.title}" is reserved from ${when}. Pay the owner directly and show code ${booking.access_code} on arrival.`,
+      { bookingId: booking.id }
+    ),
   ]);
   return send(res, 201, {
     success: true,
@@ -799,16 +1000,29 @@ async function confirmPayment(body: Row, res: VercelResponse, supabase: Supabase
   const orderId = String(body.razorpay_order_id || '');
   const paymentId = String(body.razorpay_payment_id || '');
   const signature = String(body.razorpay_signature || '');
-  if (!UUID_RE.test(id) || !orderId || !paymentId || !signature) return fail(res, 400, 'Missing payment fields.');
+  if (!UUID_RE.test(id) || !orderId || !paymentId || !signature)
+    return fail(res, 400, 'Missing payment fields.');
 
-  const { data: b } = await supabase.from('parking_bookings').select('*').eq('id', id).maybeSingle();
+  const { data: b } = await supabase
+    .from('parking_bookings')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
   if (!b || b.renter_email !== actor.email) return fail(res, 404, 'Booking not found.');
-  const { data: spot } = await supabase.from('parking_spots').select('*').eq('id', b.spot_id).maybeSingle();
+  const { data: spot } = await supabase
+    .from('parking_spots')
+    .select('*')
+    .eq('id', b.spot_id)
+    .maybeSingle();
 
-  if (['confirmed', 'checked_in', 'completed'].includes(b.status) && b.razorpay_payment_id === paymentId) {
+  if (
+    ['confirmed', 'checked_in', 'completed'].includes(b.status) &&
+    b.razorpay_payment_id === paymentId
+  ) {
     return send(res, 200, { success: true, booking: mapBooking(b, 'renter', spot) }); // idempotent retry
   }
-  if (b.razorpay_order_id !== orderId) return fail(res, 400, 'Payment does not match this booking.');
+  if (b.razorpay_order_id !== orderId)
+    return fail(res, 400, 'Payment does not match this booking.');
 
   const verified = await verifyRazorpayPayment({
     orderId,
@@ -818,40 +1032,85 @@ async function confirmPayment(body: Row, res: VercelResponse, supabase: Supabase
     payerEmail: actor.email,
   });
   if (!verified.ok) return send(res, verified.status, { success: false, reason: verified.reason });
-  if (verified.amountPaise !== b.amount_paise) return fail(res, 400, 'Payment amount does not match this booking.');
+  if (verified.amountPaise !== b.amount_paise)
+    return fail(res, 400, 'Payment amount does not match this booking.');
 
   // 'expired' is allowed: the renter paid just after the hold lapsed. If the slot is still free we honour it.
   const { data: updated, error } = await supabase
     .from('parking_bookings')
-    .update({ status: 'confirmed', razorpay_payment_id: paymentId, hold_expires_at: null, payout_status: 'pending', updated_at: new Date().toISOString() })
+    .update({
+      status: 'confirmed',
+      razorpay_payment_id: paymentId,
+      hold_expires_at: null,
+      payout_status: 'pending',
+      updated_at: new Date().toISOString(),
+    })
     .eq('id', id)
     .in('status', ['pending_payment', 'expired'])
     .select('*')
     .maybeSingle();
 
   if (error?.code === '23505') {
-    const { data: again } = await supabase.from('parking_bookings').select('*').eq('id', id).maybeSingle();
+    const { data: again } = await supabase
+      .from('parking_bookings')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle();
     return send(res, 200, { success: true, booking: mapBooking(again ?? b, 'renter', spot) });
   }
   if (error && error.code !== '23P01') {
     // Transient DB failure: the payment is valid, so do not refund. This endpoint is idempotent; the client retries.
-    console.error('parking confirm-payment update failed', { bookingId: id, message: error.message });
-    return fail(res, 503, 'Payment received but we could not confirm it yet. Please retry in a moment.');
+    console.error('parking confirm-payment update failed', {
+      bookingId: id,
+      message: error.message,
+    });
+    return fail(
+      res,
+      503,
+      'Payment received but we could not confirm it yet. Please retry in a moment.'
+    );
   }
   if (!updated) {
     // Slot was taken (or the booking cancelled) while the payment was in flight: return the money.
     // The booking row is left untouched so it never loses a legitimate payment id.
-    const refundStatus = await refundBooking({ ...b, razorpay_payment_id: paymentId }, b.amount_paise, 'slot_unavailable_after_payment');
+    const refundStatus = await refundBooking(
+      { ...b, razorpay_payment_id: paymentId },
+      b.amount_paise,
+      'slot_unavailable_after_payment'
+    );
     if (refundStatus !== 'processed') {
-      await notifyAdmins(supabase, 'Parking refund needs attention', `Payment ${paymentId} for booking ${id} could not be auto-refunded.`, { bookingId: id });
+      await notifyAdmins(
+        supabase,
+        'Parking refund needs attention',
+        `Payment ${paymentId} for booking ${id} could not be auto-refunded.`,
+        { bookingId: id }
+      );
     }
-    return fail(res, 409, 'That slot was taken before your payment completed. Your payment is being refunded in full.');
+    return fail(
+      res,
+      409,
+      'That slot was taken before your payment completed. Your payment is being refunded in full.'
+    );
   }
 
-  const when = new Date(updated.starts_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+  const when = new Date(updated.starts_at).toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
   await Promise.all([
-    notify(updated.owner_email, 'New parking booking', `${updated.vehicle_number} booked "${spot?.title}" from ${when}.`, { bookingId: id }),
-    notify(actor.email, 'Parking confirmed', `Your spot "${spot?.title}" is booked from ${when}. Show code ${updated.access_code} on arrival.`, { bookingId: id }),
+    notify(
+      updated.owner_email,
+      'New parking booking',
+      `${updated.vehicle_number} booked "${spot?.title}" from ${when}.`,
+      { bookingId: id }
+    ),
+    notify(
+      actor.email,
+      'Parking confirmed',
+      `Your spot "${spot?.title}" is booked from ${when}. Show code ${updated.access_code} on arrival.`,
+      { bookingId: id }
+    ),
   ]);
   return send(res, 200, { success: true, booking: mapBooking(updated, 'renter', spot) });
 }
@@ -859,21 +1118,35 @@ async function confirmPayment(body: Row, res: VercelResponse, supabase: Supabase
 async function cancel(body: Row, res: VercelResponse, supabase: Supabase, actor: Actor) {
   const id = String(body.bookingId || '');
   if (!UUID_RE.test(id)) return fail(res, 400, 'Invalid booking id.');
-  const { data: b } = await supabase.from('parking_bookings').select('*').eq('id', id).maybeSingle();
+  const { data: b } = await supabase
+    .from('parking_bookings')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
   if (!b) return fail(res, 404, 'Booking not found.');
   const isRenter = b.renter_email === actor.email;
   const isOwner = b.owner_email === actor.email;
   const isAdmin = actor.role === 'admin';
   if (!isRenter && !isOwner && !isAdmin) return fail(res, 404, 'Booking not found.');
 
-  const cancellable = isAdmin ? ['pending_payment', 'confirmed', 'checked_in'] : ['pending_payment', 'confirmed'];
-  if (!cancellable.includes(b.status)) return fail(res, 400, 'This booking can no longer be cancelled.');
+  const cancellable = isAdmin
+    ? ['pending_payment', 'confirmed', 'checked_in']
+    : ['pending_payment', 'confirmed'];
+  if (!cancellable.includes(b.status))
+    return fail(res, 400, 'This booking can no longer be cancelled.');
 
   const by: 'renter' | 'owner' | 'admin' = isRenter ? 'renter' : isOwner ? 'owner' : 'admin';
   const { refundPaise } =
     b.status === 'pending_payment'
       ? { refundPaise: 0 }
-      : refundForCancellation({ bookingType: b.booking_type, startsAt: new Date(b.starts_at), amountPaise: b.amount_paise }, by);
+      : refundForCancellation(
+          {
+            bookingType: b.booking_type,
+            startsAt: new Date(b.starts_at),
+            amountPaise: b.amount_paise,
+          },
+          by
+        );
 
   const nowIso = new Date().toISOString();
   // Status guard makes concurrent double-cancels a no-op for the second caller.
@@ -896,24 +1169,47 @@ async function cancel(body: Row, res: VercelResponse, supabase: Supabase, actor:
   if (refundStatus !== 'none') {
     await supabase
       .from('parking_bookings')
-      .update({ refund_paise: refundStatus === 'processed' ? refundPaise : 0, refund_status: refundStatus })
+      .update({
+        refund_paise: refundStatus === 'processed' ? refundPaise : 0,
+        refund_status: refundStatus,
+      })
       .eq('id', id);
   }
   if (refundStatus === 'failed') {
-    await notifyAdmins(supabase, 'Parking refund needs attention', `Refund of ₹${refundPaise / 100} failed for booking ${id}.`, { bookingId: id });
+    await notifyAdmins(
+      supabase,
+      'Parking refund needs attention',
+      `Refund of ₹${refundPaise / 100} failed for booking ${id}.`,
+      { bookingId: id }
+    );
   }
 
   const other = by === 'renter' ? b.owner_email : b.renter_email;
-  await notify(other, 'Parking booking cancelled', `A booking for ${b.vehicle_number} was cancelled by the ${by}.`, { bookingId: id });
-  return send(res, 200, { success: true, refundPaise: refundStatus === 'processed' ? refundPaise : 0, refundStatus, refundDue: refundPaise });
+  await notify(
+    other,
+    'Parking booking cancelled',
+    `A booking for ${b.vehicle_number} was cancelled by the ${by}.`,
+    { bookingId: id }
+  );
+  return send(res, 200, {
+    success: true,
+    refundPaise: refundStatus === 'processed' ? refundPaise : 0,
+    refundStatus,
+    refundDue: refundPaise,
+  });
 }
 
 async function review(body: Row, res: VercelResponse, supabase: Supabase, actor: Actor) {
   const id = String(body.bookingId || '');
   const rating = Number(body.rating);
-  if (!UUID_RE.test(id) || !Number.isInteger(rating) || rating < 1 || rating > 5) return fail(res, 400, 'Choose a rating from 1 to 5.');
+  if (!UUID_RE.test(id) || !Number.isInteger(rating) || rating < 1 || rating > 5)
+    return fail(res, 400, 'Choose a rating from 1 to 5.');
   await sweepBookings(supabase);
-  const { data: b } = await supabase.from('parking_bookings').select('*').eq('id', id).maybeSingle();
+  const { data: b } = await supabase
+    .from('parking_bookings')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
   if (!b || b.renter_email !== actor.email) return fail(res, 404, 'Booking not found.');
   if (b.status !== 'completed') return fail(res, 400, 'You can review a booking after it ends.');
 
@@ -925,9 +1221,15 @@ async function review(body: Row, res: VercelResponse, supabase: Supabase, actor:
     rating,
     comment: await clean(body.comment, 1000),
   });
-  if (error) return error.code === '23505' ? fail(res, 409, 'You already reviewed this booking.') : fail(res, 500, error.message);
+  if (error)
+    return error.code === '23505'
+      ? fail(res, 409, 'You already reviewed this booking.')
+      : fail(res, 500, error.message);
 
-  const { data: all } = await supabase.from('parking_reviews').select('rating').eq('spot_id', b.spot_id);
+  const { data: all } = await supabase
+    .from('parking_reviews')
+    .select('rating')
+    .eq('spot_id', b.spot_id);
   const ratings = (all || []).map((r: Row) => Number(r.rating));
   const avg = ratings.reduce((n: number, r: number) => n + r, 0) / Math.max(1, ratings.length);
   await supabase
@@ -941,10 +1243,16 @@ async function review(body: Row, res: VercelResponse, supabase: Supabase, actor:
 async function hideBooking(body: Row, res: VercelResponse, supabase: Supabase, actor: Actor) {
   const id = String(body.bookingId || '');
   if (!UUID_RE.test(id)) return fail(res, 400, 'Invalid booking id.');
-  const { data: b } = await supabase.from('parking_bookings').select('*').eq('id', id).maybeSingle();
+  const { data: b } = await supabase
+    .from('parking_bookings')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
   const isOwner = !!b && String(b.owner_email || '').toLowerCase() === actor.email;
-  if (!b || (!isOwner && String(b.renter_email || '').toLowerCase() !== actor.email)) return fail(res, 404, 'Booking not found.');
-  if (!['cancelled', 'completed', 'expired'].includes(b.status)) return fail(res, 400, 'Cancel or finish this booking before removing it.');
+  if (!b || (!isOwner && String(b.renter_email || '').toLowerCase() !== actor.email))
+    return fail(res, 404, 'Booking not found.');
+  if (!['cancelled', 'completed', 'expired'].includes(b.status))
+    return fail(res, 400, 'Cancel or finish this booking before removing it.');
   const { error } = await supabase
     .from('parking_bookings')
     .update(isOwner ? { owner_hidden: true } : { renter_hidden: true })
@@ -970,15 +1278,27 @@ async function adminSpots(req: VercelRequest, res: VercelResponse, supabase: Sup
 async function adminReviewSpot(body: Row, res: VercelResponse, supabase: Supabase) {
   const id = String(body.id || '');
   const decision = String(body.decision || '');
-  if (!UUID_RE.test(id) || !['approve', 'reject'].includes(decision)) return fail(res, 400, 'Invalid request.');
+  if (!UUID_RE.test(id) || !['approve', 'reject'].includes(decision))
+    return fail(res, 400, 'Invalid request.');
   const reason = await clean(body.reason, 300);
-  if (decision === 'reject' && !reason) return fail(res, 400, 'Give the owner a reason for rejecting.');
+  if (decision === 'reject' && !reason)
+    return fail(res, 400, 'Give the owner a reason for rejecting.');
   const { data, error } = await supabase
     .from('parking_spots')
     .update(
       decision === 'approve'
-        ? { status: 'active', verified: true, rejection_reason: '', updated_at: new Date().toISOString() }
-        : { status: 'rejected', verified: false, rejection_reason: reason, updated_at: new Date().toISOString() },
+        ? {
+            status: 'active',
+            verified: true,
+            rejection_reason: '',
+            updated_at: new Date().toISOString(),
+          }
+        : {
+            status: 'rejected',
+            verified: false,
+            rejection_reason: reason,
+            updated_at: new Date().toISOString(),
+          }
     )
     .eq('id', id)
     .select('title, owner_email')
@@ -987,8 +1307,10 @@ async function adminReviewSpot(body: Row, res: VercelResponse, supabase: Supabas
   await notify(
     data.owner_email,
     decision === 'approve' ? 'Your parking spot is live' : 'Your parking spot needs changes',
-    decision === 'approve' ? `"${data.title}" was approved and is now bookable.` : `"${data.title}" was not approved: ${reason}`,
-    { spotId: id },
+    decision === 'approve'
+      ? `"${data.title}" was approved and is now bookable.`
+      : `"${data.title}" was not approved: ${reason}`,
+    { spotId: id }
   );
   return send(res, 200, { success: true });
 }
@@ -1003,11 +1325,17 @@ async function adminPayouts(res: VercelResponse, supabase: Supabase) {
     .order('ends_at')
     .limit(500);
   if (error) return fail(res, 500, error.message);
-  return send(res, 200, { success: true, bookings: (data || []).map((b: Row) => mapBooking(b, 'admin')) });
+  return send(res, 200, {
+    success: true,
+    bookings: (data || []).map((b: Row) => mapBooking(b, 'admin')),
+  });
 }
 
 async function adminMarkPaid(body: Row, res: VercelResponse, supabase: Supabase) {
-  const ids = (Array.isArray(body.bookingIds) ? body.bookingIds : []).map(String).filter((i: string) => UUID_RE.test(i)).slice(0, 200);
+  const ids = (Array.isArray(body.bookingIds) ? body.bookingIds : [])
+    .map(String)
+    .filter((i: string) => UUID_RE.test(i))
+    .slice(0, 200);
   if (!ids.length) return fail(res, 400, 'Select at least one booking.');
   const nowIso = new Date().toISOString();
   const { data, error } = await supabase
@@ -1019,14 +1347,27 @@ async function adminMarkPaid(body: Row, res: VercelResponse, supabase: Supabase)
     .select('owner_email, owner_payout_paise');
   if (error) return fail(res, 500, error.message);
   const perOwner = new Map<string, number>();
-  for (const r of data || []) perOwner.set(r.owner_email, (perOwner.get(r.owner_email) || 0) + r.owner_payout_paise);
-  await Promise.all([...perOwner].map(([email, paise]) => notify(email, 'Parking payout sent', `₹${(paise / 100).toLocaleString('en-IN')} has been paid out for completed bookings.`)));
+  for (const r of data || [])
+    perOwner.set(r.owner_email, (perOwner.get(r.owner_email) || 0) + r.owner_payout_paise);
+  await Promise.all(
+    [...perOwner].map(([email, paise]) =>
+      notify(
+        email,
+        'Parking payout sent',
+        `₹${(paise / 100).toLocaleString('en-IN')} has been paid out for completed bookings.`
+      )
+    )
+  );
   return send(res, 200, { success: true, updated: (data || []).length });
 }
 
 // ── Router ──────────────────────────────────────────────────────────────────
 
-export async function handleParking(req: VercelRequest, res: VercelResponse, _options: HandlerOptions) {
+export async function handleParking(
+  req: VercelRequest,
+  res: VercelResponse,
+  _options: HandlerOptions
+) {
   if (!USE_SUPABASE) return fail(res, 503, 'Database not configured.');
   const supabase = getSupabaseAdminClient();
   const action = typeof req.query.action === 'string' ? req.query.action : '';
@@ -1052,20 +1393,34 @@ export async function handleParking(req: VercelRequest, res: VercelResponse, _op
     }
 
     switch (route) {
-      case 'GET my-spots': return await mySpots(res, supabase, actor);
-      case 'GET my-bookings': return await myBookings(res, supabase, actor);
-      case 'GET owner-bookings': return await ownerBookings(res, supabase, actor);
-      case 'POST create-spot': return await createSpot(body, res, supabase, actor);
-      case 'POST update-spot': return await updateSpot(body, res, supabase, actor);
-      case 'POST set-status': return await setStatus(body, res, supabase, actor);
-      case 'POST book': return await book(body, res, supabase, actor);
-      case 'POST confirm-payment': return await confirmPayment(body, res, supabase, actor);
-      case 'POST cancel': return await cancel(body, res, supabase, actor);
-      case 'POST mark-paid': return await markPaid(body, res, supabase, actor);
-      case 'POST check-in': return await checkIn(body, res, supabase, actor);
-      case 'POST review': return await review(body, res, supabase, actor);
-      case 'POST hide-booking': return await hideBooking(body, res, supabase, actor);
-      default: return fail(res, 404, 'Unknown parking action.');
+      case 'GET my-spots':
+        return await mySpots(res, supabase, actor);
+      case 'GET my-bookings':
+        return await myBookings(res, supabase, actor);
+      case 'GET owner-bookings':
+        return await ownerBookings(res, supabase, actor);
+      case 'POST create-spot':
+        return await createSpot(body, res, supabase, actor);
+      case 'POST update-spot':
+        return await updateSpot(body, res, supabase, actor);
+      case 'POST set-status':
+        return await setStatus(body, res, supabase, actor);
+      case 'POST book':
+        return await book(body, res, supabase, actor);
+      case 'POST confirm-payment':
+        return await confirmPayment(body, res, supabase, actor);
+      case 'POST cancel':
+        return await cancel(body, res, supabase, actor);
+      case 'POST mark-paid':
+        return await markPaid(body, res, supabase, actor);
+      case 'POST check-in':
+        return await checkIn(body, res, supabase, actor);
+      case 'POST review':
+        return await review(body, res, supabase, actor);
+      case 'POST hide-booking':
+        return await hideBooking(body, res, supabase, actor);
+      default:
+        return fail(res, 404, 'Unknown parking action.');
     }
   } catch (error) {
     console.error('parking handler error:', error instanceof Error ? error.message : error);

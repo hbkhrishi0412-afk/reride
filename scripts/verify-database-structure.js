@@ -23,7 +23,9 @@ const EXPECTED_COLLECTIONS = [
 async function verifyDatabaseStructure() {
   try {
     console.log('🔍 Verifying database structure...\n');
-    console.log(`📡 Connecting to: ${MONGODB_URI.replace(/mongodb\+srv:\/\/([^:]+):([^@]+)@/, 'mongodb+srv://***:***@')}\n`);
+    console.log(
+      `📡 Connecting to: ${MONGODB_URI.replace(/mongodb\+srv:\/\/([^:]+):([^@]+)@/, 'mongodb+srv://***:***@')}\n`
+    );
 
     await mongoose.connect(MONGODB_URI, {
       dbName: 'reride',
@@ -33,7 +35,7 @@ async function verifyDatabaseStructure() {
 
     const db = mongoose.connection.db;
     const dbName = db.databaseName;
-    
+
     console.log(`✅ Connected to database: ${dbName}\n`);
 
     // Get all collections
@@ -55,7 +57,7 @@ async function verifyDatabaseStructure() {
       if (collectionNames.includes(expected.name)) {
         existingCollections.push(expected.name);
         console.log(`✅ ${expected.name} - EXISTS`);
-        
+
         // Check indexes
         const indexes = await db.collection(expected.name).indexes();
         console.log(`   📑 Indexes (${indexes.length}):`);
@@ -75,9 +77,11 @@ async function verifyDatabaseStructure() {
     // Summary
     console.log('📋 Summary:');
     console.log(`   Total collections in database: ${collections.length}`);
-    console.log(`   Expected collections found: ${existingCollections.length}/${EXPECTED_COLLECTIONS.length}`);
+    console.log(
+      `   Expected collections found: ${existingCollections.length}/${EXPECTED_COLLECTIONS.length}`
+    );
     console.log(`   Missing collections: ${missingCollections.length}`);
-    
+
     if (missingCollections.length > 0) {
       console.log(`\n⚠️  Missing collections:`);
       missingCollections.forEach(name => {
@@ -88,11 +92,10 @@ async function verifyDatabaseStructure() {
 
     // Check for unexpected collections
     const expectedNames = EXPECTED_COLLECTIONS.map(c => c.name);
-    const unexpectedCollections = collectionNames.filter(name => 
-      !expectedNames.includes(name) && 
-      !name.startsWith('system.')
+    const unexpectedCollections = collectionNames.filter(
+      name => !expectedNames.includes(name) && !name.startsWith('system.')
     );
-    
+
     if (unexpectedCollections.length > 0) {
       console.log(`\n📌 Additional collections found:`);
       unexpectedCollections.forEach(name => {
@@ -119,7 +122,6 @@ async function verifyDatabaseStructure() {
       missing: missingCollections,
       unexpected: unexpectedCollections,
     };
-
   } catch (error) {
     console.error('❌ Error verifying database structure:', error);
     if (mongoose.connection.readyState === 1) {
@@ -133,9 +135,10 @@ async function verifyDatabaseStructure() {
 }
 
 // Run if called directly
-const isMainModule = import.meta.url === `file://${process.argv[1]}` || 
-                     process.argv[1]?.includes('verify-database-structure.js') ||
-                     (typeof require !== 'undefined' && require.main === module);
+const isMainModule =
+  import.meta.url === `file://${process.argv[1]}` ||
+  process.argv[1]?.includes('verify-database-structure.js') ||
+  (typeof require !== 'undefined' && require.main === module);
 if (isMainModule) {
   verifyDatabaseStructure()
     .then(result => {
@@ -151,4 +154,3 @@ if (isMainModule) {
 }
 
 export default verifyDatabaseStructure;
-

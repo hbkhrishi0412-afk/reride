@@ -2,7 +2,7 @@
 
 /**
  * Deployment Verification Script
- * 
+ *
  * This script verifies that the Vehicle Management sync functionality
  * is working properly in the deployed environment.
  */
@@ -16,7 +16,7 @@ const CONFIG = {
   BASE_URL: process.env.DEPLOYMENT_URL || 'https://your-app.vercel.app',
   TIMEOUT: 10000, // 10 seconds
   RETRY_ATTEMPTS: 3,
-  RETRY_DELAY: 2000 // 2 seconds
+  RETRY_DELAY: 2000, // 2 seconds
 };
 
 // Colors for console output
@@ -28,7 +28,7 @@ const colors = {
   yellow: '\x1b[33m',
   blue: '\x1b[34m',
   magenta: '\x1b[35m',
-  cyan: '\x1b[36m'
+  cyan: '\x1b[36m',
 };
 
 function log(message, color = 'reset') {
@@ -39,38 +39,38 @@ function makeRequest(url, options = {}) {
   return new Promise((resolve, reject) => {
     const isHttps = url.startsWith('https://');
     const client = isHttps ? https : http;
-    
+
     const requestOptions = {
       timeout: CONFIG.TIMEOUT,
-      ...options
+      ...options,
     };
 
-    const req = client.request(url, requestOptions, (res) => {
+    const req = client.request(url, requestOptions, res => {
       let data = '';
-      
-      res.on('data', (chunk) => {
+
+      res.on('data', chunk => {
         data += chunk;
       });
-      
+
       res.on('end', () => {
         try {
           const jsonData = JSON.parse(data);
           resolve({
             status: res.statusCode,
             headers: res.headers,
-            data: jsonData
+            data: jsonData,
           });
         } catch (error) {
           resolve({
             status: res.statusCode,
             headers: res.headers,
-            data
+            data,
           });
         }
       });
     });
 
-    req.on('error', (error) => {
+    req.on('error', error => {
       reject(error);
     });
 
@@ -82,7 +82,7 @@ function makeRequest(url, options = {}) {
     if (options.body) {
       req.write(options.body);
     }
-    
+
     req.end();
   });
 }
@@ -103,10 +103,10 @@ async function retryRequest(url, options = {}, attempts = CONFIG.RETRY_ATTEMPTS)
 
 async function checkHealth() {
   log('\n🔍 Checking Database Health...', 'cyan');
-  
+
   try {
     const response = await retryRequest(`${CONFIG.BASE_URL}/api/db-health`);
-    
+
     if (response.status === 200 && response.data.status === 'ok') {
       log('✅ Database health check passed', 'green');
       log(`   Database: ${response.data.database || 'Supabase'}`, 'blue');
@@ -126,15 +126,15 @@ async function checkHealth() {
 
 async function checkVehicleDataAPI() {
   log('\n🔍 Checking Vehicle Data API...', 'cyan');
-  
+
   try {
     // Test GET request
     const getResponse = await retryRequest(`${CONFIG.BASE_URL}/api/vehicle-data`);
-    
+
     if (getResponse.status === 200) {
       log('✅ Vehicle Data GET endpoint working', 'green');
       log(`   Data structure: ${typeof getResponse.data}`, 'blue');
-      
+
       if (typeof getResponse.data === 'object') {
         const categories = Object.keys(getResponse.data);
         log(`   Categories: ${categories.join(', ')}`, 'blue');
@@ -149,20 +149,18 @@ async function checkVehicleDataAPI() {
     const testData = {
       FOUR_WHEELER: [
         {
-          name: "Test Make",
-          models: [
-            { name: "Test Model", variants: ["Test Variant"] }
-          ]
-        }
-      ]
+          name: 'Test Make',
+          models: [{ name: 'Test Model', variants: ['Test Variant'] }],
+        },
+      ],
     };
 
     const postResponse = await retryRequest(`${CONFIG.BASE_URL}/api/vehicle-data`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
       },
-      body: JSON.stringify(testData)
+      body: JSON.stringify(testData),
     });
 
     if (postResponse.status === 200 && postResponse.data.success) {
@@ -183,11 +181,11 @@ async function checkVehicleDataAPI() {
 
 async function checkMainAPI() {
   log('\n🔍 Checking Main API Endpoints...', 'cyan');
-  
+
   try {
     // Test consolidated endpoint
     const response = await retryRequest(`${CONFIG.BASE_URL}/api/vehicles?type=data`);
-    
+
     if (response.status === 200) {
       log('✅ Consolidated vehicles endpoint working', 'green');
       return true;
@@ -205,10 +203,10 @@ async function checkMainAPI() {
 
 async function checkFrontend() {
   log('\n🔍 Checking Frontend...', 'cyan');
-  
+
   try {
     const response = await retryRequest(`${CONFIG.BASE_URL}/`);
-    
+
     if (response.status === 200) {
       log('✅ Frontend is accessible', 'green');
       return true;
@@ -227,12 +225,12 @@ async function checkFrontend() {
 async function main() {
   log('🚀 Starting Deployment Verification...', 'bright');
   log(`📍 Target URL: ${CONFIG.BASE_URL}`, 'blue');
-  
+
   const results = {
     health: false,
     vehicleDataAPI: false,
     mainAPI: false,
-    frontend: false
+    frontend: false,
   };
 
   // Run all checks
@@ -244,16 +242,16 @@ async function main() {
   // Summary
   log('\n📊 Verification Summary:', 'bright');
   log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'cyan');
-  
+
   const checks = [
     { name: 'Database Health', result: results.health },
     { name: 'Vehicle Data API', result: results.vehicleDataAPI },
     { name: 'Main API', result: results.mainAPI },
-    { name: 'Frontend', result: results.frontend }
+    { name: 'Frontend', result: results.frontend },
   ];
 
   let allPassed = true;
-  
+
   checks.forEach(check => {
     const status = check.result ? '✅ PASS' : '❌ FAIL';
     const color = check.result ? 'green' : 'red';

@@ -8,18 +8,28 @@
     var port0 = location.port || '';
     var devPorts0 = ['5173', '4173', '3000', '8080'];
     var isCap =
-      (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ||
+      (window.Capacitor &&
+        window.Capacitor.isNativePlatform &&
+        window.Capacitor.isNativePlatform()) ||
       h0 === 'appassets.androidplatform.net' ||
       (typeof h0 === 'string' && h0.endsWith('.appassets.androidplatform.net')) ||
-      (h0 === 'localhost' && (p0 === 'capacitor:' || p0 === 'ionic:' || (p0 === 'https:' && devPorts0.indexOf(port0) === -1)));
+      (h0 === 'localhost' &&
+        (p0 === 'capacitor:' ||
+          p0 === 'ionic:' ||
+          (p0 === 'https:' && devPorts0.indexOf(port0) === -1)));
 
     if (isCap && 'serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(function (regs) {
         var hadSW = false;
-        regs.forEach(function (r) { hadSW = true; r.unregister(); });
+        regs.forEach(function (r) {
+          hadSW = true;
+          r.unregister();
+        });
         if (typeof caches !== 'undefined' && caches.keys) {
           caches.keys().then(function (names) {
-            names.forEach(function (n) { caches.delete(n); });
+            names.forEach(function (n) {
+              caches.delete(n);
+            });
             if (hadSW) location.reload();
           });
         } else if (hadSW) {
@@ -37,12 +47,19 @@
       if (!sp.has('code') && !sp.has('error')) {
         var role = null;
         try {
-          role = sessionStorage.getItem('reride_oauth_role') || localStorage.getItem('reride_oauth_role');
+          role =
+            sessionStorage.getItem('reride_oauth_role') ||
+            localStorage.getItem('reride_oauth_role');
         } catch (e) {}
         var roleOk = { customer: 1, seller: 1, service_provider: 1, admin: 1 };
         if (role && roleOk[role] && !sp.has('_oa_role')) sp.set('_oa_role', role);
         var q = sp.toString();
-        location.replace('https://www.reride.co.in' + location.pathname + (q ? '?' + q : '') + (location.hash || ''));
+        location.replace(
+          'https://www.reride.co.in' +
+            location.pathname +
+            (q ? '?' + q : '') +
+            (location.hash || '')
+        );
       }
     }
   } catch (e0) {}
@@ -74,7 +91,7 @@
     }
   } catch (e2) {}
 
-// Packaged Capacitor / WebView: use bundled fonts (same Poppins + Nunito Sans as website).
+  // Packaged Capacitor / WebView: use bundled fonts (same Poppins + Nunito Sans as website).
   try {
     var host = location.hostname;
     var protocol = location.protocol;
@@ -90,7 +107,8 @@
   // Packaged WebView: force API + apex -> www before bundle loads.
   try {
     var h2 = (location.hostname || '').toLowerCase();
-    var isAppAssets = h2 === 'appassets.androidplatform.net' || h2.endsWith('.appassets.androidplatform.net');
+    var isAppAssets =
+      h2 === 'appassets.androidplatform.net' || h2.endsWith('.appassets.androidplatform.net');
     if (isAppAssets && typeof window.fetch === 'function') {
       var base = 'https://www.reride.co.in';
       function normalizeApexStr(u) {
@@ -179,7 +197,8 @@
       if (typeof process === 'undefined') window.process = { env: {} };
       if (!window.process.emitWarning) {
         window.process.emitWarning = function (msg) {
-          if (typeof console !== 'undefined' && console.warn) console.warn('[process.emitWarning]', msg);
+          if (typeof console !== 'undefined' && console.warn)
+            console.warn('[process.emitWarning]', msg);
         };
       }
       if (typeof globalThis !== 'undefined') globalThis.process = window.process;

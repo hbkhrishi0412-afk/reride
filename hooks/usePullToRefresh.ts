@@ -12,7 +12,7 @@ interface UsePullToRefreshOptions {
 export const usePullToRefresh = ({
   onRefresh,
   threshold = 80,
-  enabled = true
+  enabled = true,
 }: UsePullToRefreshOptions) => {
   const [isPulling, setIsPulling] = useState(false);
   const [pullDistance, setPullDistance] = useState(0);
@@ -57,7 +57,7 @@ export const usePullToRefresh = ({
       if (pullDistance >= threshold) {
         setIsRefreshing(true);
         setPullDistance(threshold);
-        
+
         try {
           await onRefresh();
         } finally {
@@ -92,19 +92,8 @@ export const usePullToRefresh = ({
     isRefreshing,
     pullDistance,
     progress,
-    shouldShowIndicator
+    shouldShowIndicator,
   };
 };
 
 export default usePullToRefresh;
-
-
-
-
-
-
-
-
-
-
-

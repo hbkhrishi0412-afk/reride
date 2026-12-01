@@ -1,12 +1,14 @@
 import { CITY_COORDINATES, CITIES_BY_STATE, INDIAN_STATES } from '../constants/location.js';
 import { HOME_DISCOVERY_CITY_ORDER } from '../constants/homeDiscovery.js';
 import { calculateDistance } from '../services/locationService.js';
-import { CITY_MAPPING, getCityNamesForDisplay, getDisplayNameForCity, primaryLocationLabel } from './cityMapping.js';
-import { getCurrentPositionUnified } from './getCurrentPositionUnified.js';
 import {
-  fetchReverseGeocodeAddress,
-  resolveDisplayLocationFromAddress,
-} from './reverseGeocode.js';
+  CITY_MAPPING,
+  getCityNamesForDisplay,
+  getDisplayNameForCity,
+  primaryLocationLabel,
+} from './cityMapping.js';
+import { getCurrentPositionUnified } from './getCurrentPositionUnified.js';
+import { fetchReverseGeocodeAddress, resolveDisplayLocationFromAddress } from './reverseGeocode.js';
 
 export type DetectedMarketCity = {
   /** Display name from HOME_DISCOVERY / CITY_MAPPING (e.g. "Delhi NCR", "Mumbai"). */
@@ -19,7 +21,7 @@ export type DetectedMarketCity = {
 
 function formatCityAndState(cityCanonical: string, stateCode: string): string {
   const displayCity = getDisplayNameForCity(cityCanonical);
-  const stateName = INDIAN_STATES.find((s) => s.code === stateCode)?.name;
+  const stateName = INDIAN_STATES.find(s => s.code === stateCode)?.name;
   return stateName ? `${displayCity}, ${stateName}` : displayCity;
 }
 
@@ -42,8 +44,8 @@ export function toHomeDiscoveryCityName(catalogName: string): string {
   for (const displayName of HOME_DISCOVERY_CITY_ORDER) {
     if (displayName.toLowerCase() === lower) return displayName;
     const aliases = CITY_MAPPING[displayName] ?? [];
-    if (aliases.some((a) => a.toLowerCase() === lower)) return displayName;
-    if (getCityNamesForDisplay(displayName).some((a) => a.toLowerCase() === lower)) {
+    if (aliases.some(a => a.toLowerCase() === lower)) return displayName;
+    if (getCityNamesForDisplay(displayName).some(a => a.toLowerCase() === lower)) {
       return displayName;
     }
   }
@@ -52,19 +54,19 @@ export function toHomeDiscoveryCityName(catalogName: string): string {
 
 function locationLabelForCity(displayCity: string): string {
   const allRows = Object.entries(CITIES_BY_STATE).flatMap(([stateCode, cities]) =>
-    cities.map((city) => ({ city, stateCode })),
+    cities.map(city => ({ city, stateCode }))
   );
   const canon = allRows.find(
-    (r) =>
+    r =>
       getDisplayNameForCity(r.city).toLowerCase() === displayCity.toLowerCase() ||
-      r.city.toLowerCase() === displayCity.toLowerCase(),
+      r.city.toLowerCase() === displayCity.toLowerCase()
   );
   if (canon) return formatCityAndState(canon.city, canon.stateCode);
   return displayCity;
 }
 
 const ALL_CITY_ROWS = Object.entries(CITIES_BY_STATE).flatMap(([stateCode, cities]) =>
-  cities.map((city) => ({ city, stateCode })),
+  cities.map(city => ({ city, stateCode }))
 );
 
 /** Browser / Capacitor geolocation → market city (same reverse-geocode path as LocationModal). */
@@ -74,7 +76,9 @@ export async function detectNearestMarketCity(): Promise<DetectedMarketCity | nu
     const lat = position.coords.latitude;
     const lng = position.coords.longitude;
 
-    let locationLabel = locationLabelForCity(toHomeDiscoveryCityName(nearestCatalogCityName(lat, lng)));
+    let locationLabel = locationLabelForCity(
+      toHomeDiscoveryCityName(nearestCatalogCityName(lat, lng))
+    );
     try {
       const address = await fetchReverseGeocodeAddress(lat, lng);
       locationLabel = resolveDisplayLocationFromAddress(
@@ -82,7 +86,7 @@ export async function detectNearestMarketCity(): Promise<DetectedMarketCity | nu
         ALL_CITY_ROWS,
         INDIAN_STATES,
         lat,
-        lng,
+        lng
       );
     } catch {
       /* nearest-catalog fallback already set */

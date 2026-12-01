@@ -53,10 +53,11 @@ import { VehicleCategory as VC } from '../vehicle-category.js';
 /** @deprecated Use string item ids — kept for migration */
 export type DisclosureItemKey = string;
 
-export type DisclosureChecklistItem = import('./universalChecklist/types.js').ChecklistItemResponse & {
-  key?: string;
-  value?: string;
-};
+export type DisclosureChecklistItem =
+  import('./universalChecklist/types.js').ChecklistItemResponse & {
+    key?: string;
+    value?: string;
+  };
 
 export type SellerDisclosureChecklist = UniversalSellerChecklist;
 
@@ -83,7 +84,7 @@ export interface VahanSnapshot {
 
 export function validateSellerDisclosure(
   checklist: UniversalSellerChecklist | undefined | null,
-  category: VehicleCategory = VC.FOUR_WHEELER,
+  category: VehicleCategory = VC.FOUR_WHEELER
 ): { valid: boolean; errors: string[] } {
   const result = validateSellerChecklist(checklist, category);
   return { valid: result.valid, errors: result.errors };
@@ -92,7 +93,7 @@ export function validateSellerDisclosure(
 export function compareBuyerToSeller(
   seller: UniversalSellerChecklist | undefined,
   buyerItems: BuyerInspectionItem[],
-  category: VehicleCategory = VC.FOUR_WHEELER,
+  category: VehicleCategory = VC.FOUR_WHEELER
 ): string[] {
   return compareBuyerToSellerUniversal(seller, buyerItems, category);
 }

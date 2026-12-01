@@ -20,11 +20,38 @@ export const SECURITY_CONFIG = {
     REQUIRE_NUMBERS: true, // Required for security
     REQUIRE_SPECIAL_CHARS: false, // Optional for better UX, but recommended
     COMMON_PASSWORDS: [
-      'password', 'password1', 'password123', '123456', '12345678', '123456789', '1234567890',
-      'qwerty', 'qwerty123', 'abc123', 'admin', 'letmein', 'welcome', 'monkey', 'dragon',
-      'master', 'hello', 'login', 'pass', '1234', 'test', 'test123', 'iloveyou', 'reride',
-      'customer', 'seller', 'service', 'welcome1', 'changeme', 'secret', 'football',
-    ]
+      'password',
+      'password1',
+      'password123',
+      '123456',
+      '12345678',
+      '123456789',
+      '1234567890',
+      'qwerty',
+      'qwerty123',
+      'abc123',
+      'admin',
+      'letmein',
+      'welcome',
+      'monkey',
+      'dragon',
+      'master',
+      'hello',
+      'login',
+      'pass',
+      '1234',
+      'test',
+      'test123',
+      'iloveyou',
+      'reride',
+      'customer',
+      'seller',
+      'service',
+      'welcome1',
+      'changeme',
+      'secret',
+      'football',
+    ],
   },
 
   // JWT Configuration
@@ -42,7 +69,7 @@ export const SECURITY_CONFIG = {
     REFRESH_TOKEN_EXPIRES_IN: '14d', // Balance between security and UX
     CLOCK_TOLERANCE_SECONDS: 60, // Grace period for minor clock skew
     ISSUER: 'reride-app',
-    AUDIENCE: 'reride-users'
+    AUDIENCE: 'reride-users',
   },
 
   // Rate Limiting — per-user / per-IP buckets (NOT platform-wide). Vehicle count on the
@@ -88,7 +115,7 @@ export const SECURITY_CONFIG = {
     AUTHENTICATED_READ_MAX_REQUESTS: envInt('RATE_LIMIT_AUTHENTICATED_READ_MAX', 2500, 1200),
     UPLOAD_MAX_REQUESTS: envInt('RATE_LIMIT_UPLOAD_MAX', 400, 250),
     LOGIN_MAX_ATTEMPTS: 5,
-    LOGIN_LOCKOUT_TIME: 30 * 60 * 1000 // 30 minutes
+    LOGIN_LOCKOUT_TIME: 30 * 60 * 1000, // 30 minutes
   },
 
   /** Per-endpoint rate limits (tighter than global gateway bucket). */
@@ -169,7 +196,7 @@ export const SECURITY_CONFIG = {
       'tracestate',
     ],
     CREDENTIALS: true,
-    MAX_AGE: 86400 // 24 hours
+    MAX_AGE: 86400, // 24 hours
   },
 
   // Security Headers (Helmet-like configuration)
@@ -181,39 +208,41 @@ export const SECURITY_CONFIG = {
     'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
     // SPA CSP for HTML is in vercel.json. This header is for API responses.
     // Production: no 'unsafe-eval'. 'unsafe-inline' kept for style-src only on API; script-src is self + analytics.
-    'Content-Security-Policy': process.env.NODE_ENV === 'production'
-      ? [
-          "default-src 'self'",
-          "script-src 'self' https://www.googletagmanager.com https://www.google-analytics.com",
-          "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-          "img-src 'self' data: https: blob:",
-          "connect-src 'self' https: wss: ws:",
-          "font-src 'self' data: https://fonts.gstatic.com",
-          "object-src 'none'",
-          "base-uri 'self'",
-          "form-action 'self'",
-          "frame-ancestors 'none'",
-          "upgrade-insecure-requests",
-        ].join('; ')
-      : [
-          "default-src 'self'",
-          "script-src 'self' 'unsafe-inline' 'unsafe-eval'", // Vite HMR
-          "style-src 'self' 'unsafe-inline'",
-          "img-src 'self' data: https: blob:",
-          "connect-src 'self' https: wss: ws: http://localhost:*",
-          "font-src 'self' data: https:",
-          "object-src 'none'",
-          "base-uri 'self'",
-          "form-action 'self'",
-        ].join('; '),
+    'Content-Security-Policy':
+      process.env.NODE_ENV === 'production'
+        ? [
+            "default-src 'self'",
+            "script-src 'self' https://www.googletagmanager.com https://www.google-analytics.com",
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+            "img-src 'self' data: https: blob:",
+            "connect-src 'self' https: wss: ws:",
+            "font-src 'self' data: https://fonts.gstatic.com",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+            "frame-ancestors 'none'",
+            'upgrade-insecure-requests',
+          ].join('; ')
+        : [
+            "default-src 'self'",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval'", // Vite HMR
+            "style-src 'self' 'unsafe-inline'",
+            "img-src 'self' data: https: blob:",
+            "connect-src 'self' https: wss: ws: http://localhost:*",
+            "font-src 'self' data: https:",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+          ].join('; '),
     'Referrer-Policy': 'strict-origin-when-cross-origin',
-    'Permissions-Policy': 'geolocation=(self), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()',
+    'Permissions-Policy':
+      'geolocation=(self), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()',
     // require-corp on JSON API responses can break cross-origin fetch in some WebViews; keep API embeddable.
     'Cross-Origin-Embedder-Policy': 'unsafe-none',
     'Cross-Origin-Opener-Policy': 'same-origin',
     // Must allow cross-origin reads: Capacitor WebView (https://localhost) fetches this API on www.reride.co.in.
     // same-origin caused fetch() to fail in the native app with "Failed to fetch" / network errors.
-    'Cross-Origin-Resource-Policy': 'cross-origin'
+    'Cross-Origin-Resource-Policy': 'cross-origin',
   },
 
   // Input Validation
@@ -222,13 +251,13 @@ export const SECURITY_CONFIG = {
     NAME_MIN_LENGTH: 2,
     NAME_MAX_LENGTH: 100,
     MOBILE_LENGTH: 10,
-    ALLOWED_ROLES: ['customer', 'seller']
+    ALLOWED_ROLES: ['customer', 'seller'],
   },
 
   // Session Management
   SESSION: {
     MAX_INACTIVITY: 30 * 60 * 1000, // 30 minutes
-    MAX_SESSION_DURATION: 24 * 60 * 60 * 1000 // 24 hours
+    MAX_SESSION_DURATION: 24 * 60 * 60 * 1000, // 24 hours
   },
 
   // Logging
@@ -236,8 +265,8 @@ export const SECURITY_CONFIG = {
     LOG_AUTHENTICATION_ATTEMPTS: false, // SECURITY: Don't log auth attempts
     LOG_SENSITIVE_DATA: false, // SECURITY: Never log passwords or tokens
     LOG_ERRORS: true,
-    LOG_SECURITY_EVENTS: true
-  }
+    LOG_SECURITY_EVENTS: true,
+  },
 };
 
 /** True when running on Vercel (production, preview, or dev deployments). */
@@ -288,7 +317,7 @@ export const getSecurityConfig = () => {
     LOGGING: {
       ...SECURITY_CONFIG.LOGGING,
       LOG_AUTHENTICATION_ATTEMPTS: !isProduction,
-      LOG_SENSITIVE_DATA: false
-    }
+      LOG_SENSITIVE_DATA: false,
+    },
   };
 };

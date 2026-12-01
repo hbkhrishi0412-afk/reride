@@ -1,7 +1,16 @@
 import { buildNotificationRecords } from '../server/insert-app-notification';
-import { phoneDigits, phoneMatchTail, syntheticPhoneEmail, toE164IndianPhone } from '../server/phone-login-identity';
+import {
+  phoneDigits,
+  phoneMatchTail,
+  syntheticPhoneEmail,
+  toE164IndianPhone,
+} from '../server/phone-login-identity';
 import { completeLineTotal } from '../utils/pricedServiceTotal';
-import { mergeBuyerActivityRecord, savedSearchesForClient, storedSavedSearches } from '../server/handlers/buyer-activity-merge';
+import {
+  mergeBuyerActivityRecord,
+  savedSearchesForClient,
+  storedSavedSearches,
+} from '../server/handlers/buyer-activity-merge';
 
 describe('notification rows match the bigint id column', () => {
   it('omits id and only sets user_id when the email maps to a users.id', () => {
@@ -12,7 +21,7 @@ describe('notification rows match the bigint id column', () => {
         { recipientEmail: 'not-an-email', type: 'deal', title: 'T', message: 'M' },
       ],
       new Map([['a@example.com', 'uuid-1']]),
-      '2026-11-02T00:00:00.000Z',
+      '2026-11-02T00:00:00.000Z'
     );
     expect(records).toHaveLength(2);
     expect(records[0]).not.toHaveProperty('id');
@@ -44,7 +53,12 @@ describe('completeLineTotal', () => {
   });
 
   it('sums every line when each price is known, including zero', () => {
-    expect(completeLineTotal([{ price: 100, quantity: 2 }, { price: 0, quantity: 1 }])).toBe(200);
+    expect(
+      completeLineTotal([
+        { price: 100, quantity: 2 },
+        { price: 0, quantity: 1 },
+      ])
+    ).toBe(200);
   });
 });
 
@@ -52,13 +66,15 @@ describe('saved-search tombstone', () => {
   it('does not restore a removed search from a stale snapshot', () => {
     const first = mergeBuyerActivityRecord(
       { saved_searches: [{ id: 's1' }, { id: 's2' }] },
-      { savedSearches: [{ id: 's1' }], removeSavedSearchIds: ['s2'] },
+      { savedSearches: [{ id: 's1' }], removeSavedSearchIds: ['s2'] }
     );
     const stored = storedSavedSearches(first.saved_searches, first.removedSavedSearchIds);
     const second = mergeBuyerActivityRecord(
       { saved_searches: stored },
-      { savedSearches: [{ id: 's1' }, { id: 's2' }] },
+      { savedSearches: [{ id: 's1' }, { id: 's2' }] }
     );
-    expect(savedSearchesForClient(second.saved_searches).map((item) => (item as { id: string }).id)).toEqual(['s1']);
+    expect(
+      savedSearchesForClient(second.saved_searches).map(item => (item as { id: string }).id)
+    ).toEqual(['s1']);
   });
 });

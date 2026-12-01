@@ -37,8 +37,17 @@ const ParkingHub: React.FC<Props> = ({ currentUser, onNavigate }) => {
   };
 
   const spotId = /^\/parking\/spot\/([^/]+)$/.exec(path)?.[1];
-  if (spotId) return <ParkingSpotDetail key={spotId} id={decodeURIComponent(spotId)} currentUser={currentUser} onLogin={onLogin} />;
-  if (path === '/parking/list') return <ParkingListSpot currentUser={currentUser} onLogin={onLogin} />;
+  if (spotId)
+    return (
+      <ParkingSpotDetail
+        key={spotId}
+        id={decodeURIComponent(spotId)}
+        currentUser={currentUser}
+        onLogin={onLogin}
+      />
+    );
+  if (path === '/parking/list')
+    return <ParkingListSpot currentUser={currentUser} onLogin={onLogin} />;
   if (path === '/parking/my') return <MyParking currentUser={currentUser} onLogin={onLogin} />;
   return <ParkingSearch />;
 };

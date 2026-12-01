@@ -2,7 +2,14 @@ import { mergeVehicleCatalog } from '../utils/mergeVehicleCatalog';
 import type { Vehicle } from '../types';
 
 const row = (id: number, updatedAt: string, extra: Partial<Vehicle> = {}): Vehicle =>
-  ({ id, databaseId: String(id), updatedAt, status: 'published', make: 'Old', ...extra }) as Vehicle;
+  ({
+    id,
+    databaseId: String(id),
+    updatedAt,
+    status: 'published',
+    make: 'Old',
+    ...extra,
+  }) as Vehicle;
 
 describe('mergeVehicleCatalog', () => {
   it('keeps a newer local edit when a stale page arrives', () => {
@@ -24,7 +31,7 @@ describe('mergeVehicleCatalog', () => {
     const local = [row(1, '2026-11-01T00:00:00.000Z'), row(2, '2026-11-01T00:00:00.000Z')];
     const live = [row(2, '2026-11-05T01:00:00.000Z', { price: 1 })];
     const merged = mergeVehicleCatalog(local, live, false, { authoritative: true });
-    expect(merged.map((v) => v.id)).toEqual([2]);
+    expect(merged.map(v => v.id)).toEqual([2]);
     expect(merged[0].price).toBe(1);
   });
 });

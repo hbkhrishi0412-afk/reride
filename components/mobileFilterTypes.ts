@@ -21,7 +21,12 @@ export const MOBILE_PRICE_BUCKETS: ReadonlyArray<{
   { id: '9to12', labelKey: 'listings.mobileFilter.price9to12', min: 900_001, max: 1_200_000 },
   { id: '12to18', labelKey: 'listings.mobileFilter.price12to18', min: 1_200_001, max: 1_800_000 },
   { id: '18to25', labelKey: 'listings.mobileFilter.price18to25', min: 1_800_001, max: 2_500_000 },
-  { id: 'above25', labelKey: 'listings.mobileFilter.priceAbove25', min: 2_500_001, max: 50_000_000 },
+  {
+    id: 'above25',
+    labelKey: 'listings.mobileFilter.priceAbove25',
+    min: 2_500_001,
+    max: 50_000_000,
+  },
 ];
 
 export function vehicleMatchesPriceBuckets(
@@ -30,8 +35,8 @@ export function vehicleMatchesPriceBuckets(
 ): boolean {
   if (bucketIds.length === 0) return true;
   if (price == null || typeof price !== 'number') return false;
-  return bucketIds.some((id) => {
-    const b = MOBILE_PRICE_BUCKETS.find((x) => x.id === id);
+  return bucketIds.some(id => {
+    const b = MOBILE_PRICE_BUCKETS.find(x => x.id === id);
     return b ? price >= b.min && price <= b.max : false;
   });
 }
@@ -63,7 +68,7 @@ export interface MobileFilterCategoryState {
 /** Whether a filter sidebar category has a non-default selection applied. */
 export function isMobileFilterCategoryActive(
   category: MobileFilterCategoryId,
-  filters: MobileFilterCategoryState,
+  filters: MobileFilterCategoryState
 ): boolean {
   const { minPrice, maxPrice, minMileage, maxMileage } = MOBILE_FILTER_DEFAULTS;
   switch (category) {
@@ -99,7 +104,7 @@ export function isMobileFilterCategoryActive(
 }
 
 export function getMobileFilterCategoryActiveMap(
-  filters: MobileFilterCategoryState,
+  filters: MobileFilterCategoryState
 ): Record<MobileFilterCategoryId, boolean> {
   const categories: MobileFilterCategoryId[] = [
     'price',
@@ -117,6 +122,6 @@ export function getMobileFilterCategoryActiveMap(
       acc[id] = isMobileFilterCategoryActive(id, filters);
       return acc;
     },
-    {} as Record<MobileFilterCategoryId, boolean>,
+    {} as Record<MobileFilterCategoryId, boolean>
   );
 }

@@ -77,7 +77,9 @@ export const SellerListingsView: React.FC<{
       {pendingDealsBanner}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-stone-400">Inventory</p>
+          <p className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-stone-400">
+            Inventory
+          </p>
           <h2
             className="mt-1 text-[1.65rem] font-semibold tracking-tight text-stone-900"
             style={{ fontFamily: "'Nunito Sans', Poppins, sans-serif", letterSpacing: '-0.03em' }}
@@ -85,8 +87,8 @@ export const SellerListingsView: React.FC<{
             My listings
           </h2>
           <p className="mt-1.5 text-sm text-stone-500">
-            {activeListings.filter((v) => v.status === 'published').length} active
-            {activeListings.some((v) => v.status !== 'published')
+            {activeListings.filter(v => v.status === 'published').length} active
+            {activeListings.some(v => v.status !== 'published')
               ? ` of ${activeListings.length} listings`
               : ''}{' '}
             · boost to climb search and homepage placement
@@ -117,11 +119,14 @@ export const SellerListingsView: React.FC<{
 
       {activeListings.length > 0 ? (
         <>
-          <div className="overflow-x-auto rounded-xl" style={{ border: '1px solid rgba(28,25,23,0.08)' }}>
+          <div
+            className="overflow-x-auto rounded-xl"
+            style={{ border: '1px solid rgba(28,25,23,0.08)' }}
+          >
             <table className="min-w-full">
               <thead>
                 <tr style={{ background: 'rgba(28,25,23,0.03)' }}>
-                  {['Vehicle', 'Price', 'Views', 'Status', 'Actions'].map((label) => (
+                  {['Vehicle', 'Price', 'Views', 'Status', 'Actions'].map(label => (
                     <th
                       key={label}
                       className={`px-4 py-3 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-stone-400 ${
@@ -134,7 +139,7 @@ export const SellerListingsView: React.FC<{
                 </tr>
               </thead>
               <tbody>
-                {paginatedListings.map((v) => {
+                {paginatedListings.map(v => {
                   const renewalValidation = getListingRenewalValidation(v);
                   const vehicleDeals =
                     dealsByVehicleId.get(String(v.id)) ||
@@ -142,7 +147,7 @@ export const SellerListingsView: React.FC<{
                     [];
                   const thumb = getFirstValidImage(v.images || [], v.id);
                   const activeBoosts = (v.activeBoosts || []).filter(
-                    (boost) => boost.isActive && new Date(boost.expiresAt) > new Date(),
+                    boost => boost.isActive && new Date(boost.expiresAt) > new Date()
                   );
                   return (
                     <tr
@@ -152,10 +157,10 @@ export const SellerListingsView: React.FC<{
                       }}
                       className="group cursor-pointer border-t transition-colors"
                       style={{ borderColor: 'rgba(28,25,23,0.06)' }}
-                      onMouseEnter={(e) => {
+                      onMouseEnter={e => {
                         e.currentTarget.style.background = 'rgba(255,107,53,0.035)';
                       }}
-                      onMouseLeave={(e) => {
+                      onMouseLeave={e => {
                         e.currentTarget.style.background = 'transparent';
                       }}
                     >
@@ -174,7 +179,15 @@ export const SellerListingsView: React.FC<{
                               />
                             ) : (
                               <div className="flex h-full w-full items-center justify-center text-stone-300">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+                                <svg
+                                  width="18"
+                                  height="18"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="1.6"
+                                  aria-hidden
+                                >
                                   <path d="M3 13l2-5a2 2 0 012-1h8a2 2 0 012 1l2 5" />
                                   <path d="M5 13h14v5a1 1 0 01-1 1H6a1 1 0 01-1-1v-5z" />
                                   <circle cx="7.5" cy="16.5" r="1.2" />
@@ -190,11 +203,13 @@ export const SellerListingsView: React.FC<{
                             >
                               {v.year} {v.make} {v.model}
                             </p>
-                            {v.variant ? <p className="truncate text-[12px] text-stone-500">{v.variant}</p> : null}
+                            {v.variant ? (
+                              <p className="truncate text-[12px] text-stone-500">{v.variant}</p>
+                            ) : null}
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap text-[14px] font-semibold tabular-nums text-stone-800">
+                      <td className="whitespace-nowrap px-4 py-3.5 text-[14px] font-semibold tabular-nums text-stone-800">
                         ₹{v.price.toLocaleString('en-IN')}
                       </td>
                       <td className="px-4 py-3.5 text-[13px] tabular-nums text-stone-500">
@@ -212,7 +227,7 @@ export const SellerListingsView: React.FC<{
                           {vehicleDeals.length > 0 ? (
                             <button
                               type="button"
-                              onClick={(e) => {
+                              onClick={e => {
                                 e.stopPropagation();
                                 const lead = vehicleDeals[0];
                                 if (lead) onOpenDeal(lead.id);
@@ -222,13 +237,18 @@ export const SellerListingsView: React.FC<{
                               style={{ background: 'rgba(251, 191, 36, 0.22)' }}
                             >
                               {vehicleDeals.length} buyer lead{vehicleDeals.length === 1 ? '' : 's'}
-                              {vehicleDeals.some((d) => d.chatStatus === 'pending') ? ' · Accept chat' : ''}
+                              {vehicleDeals.some(d => d.chatStatus === 'pending')
+                                ? ' · Accept chat'
+                                : ''}
                             </button>
                           ) : null}
-                          {activeBoosts.map((boost) => {
+                          {activeBoosts.map(boost => {
                             const daysLeft = Math.max(
                               1,
-                              Math.ceil((new Date(boost.expiresAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24)),
+                              Math.ceil(
+                                (new Date(boost.expiresAt).getTime() - Date.now()) /
+                                  (1000 * 60 * 60 * 24)
+                              )
                             );
                             return (
                               <span
@@ -258,7 +278,7 @@ export const SellerListingsView: React.FC<{
                           renewReason={renewalValidation.reason}
                           onBoost={() => onBoost(v)}
                           onRenew={() => onRenewVehicle(v.id)}
-                          onRenewBlocked={(reason) => onRenewBlocked(reason)}
+                          onRenewBlocked={reason => onRenewBlocked(reason)}
                           onEdit={() => onEdit(v)}
                           onSold={() => onSold(v.id)}
                           onDelete={() => onDelete(v.id)}
@@ -273,18 +293,22 @@ export const SellerListingsView: React.FC<{
           </div>
 
           {activeListings.length > itemsPerPage && (
-            <div className="mt-5 flex items-center justify-between gap-3 border-t pt-4" style={{ borderColor: 'rgba(28,25,23,0.08)' }}>
+            <div
+              className="mt-5 flex items-center justify-between gap-3 border-t pt-4"
+              style={{ borderColor: 'rgba(28,25,23,0.08)' }}
+            >
               <p className="text-[12.5px] text-stone-500">
                 Showing{' '}
                 <span className="font-semibold text-stone-800">
-                  {(currentPage - 1) * itemsPerPage + 1}–{Math.min(currentPage * itemsPerPage, activeListings.length)}
+                  {(currentPage - 1) * itemsPerPage + 1}–
+                  {Math.min(currentPage * itemsPerPage, activeListings.length)}
                 </span>{' '}
                 of <span className="font-semibold text-stone-800">{activeListings.length}</span>
               </p>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => onCurrentPageChange((prev) => Math.max(1, prev - 1))}
+                  onClick={() => onCurrentPageChange(prev => Math.max(1, prev - 1))}
                   disabled={currentPage === 1}
                   className="rounded-lg px-3 py-1.5 text-[12px] font-semibold text-stone-700 disabled:opacity-40"
                   style={{ border: '1px solid rgba(28,25,23,0.12)' }}
@@ -296,7 +320,7 @@ export const SellerListingsView: React.FC<{
                 </span>
                 <button
                   type="button"
-                  onClick={() => onCurrentPageChange((prev) => Math.min(totalPages, prev + 1))}
+                  onClick={() => onCurrentPageChange(prev => Math.min(totalPages, prev + 1))}
                   disabled={currentPage === totalPages}
                   className="rounded-lg px-3 py-1.5 text-[12px] font-semibold text-stone-700 disabled:opacity-40"
                   style={{ border: '1px solid rgba(28,25,23,0.12)' }}
@@ -319,7 +343,15 @@ export const SellerListingsView: React.FC<{
             className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl text-orange-600"
             style={{ background: 'rgba(255,107,53,0.12)' }}
           >
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
+            <svg
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              aria-hidden
+            >
               <path d="M3 13l2-5a2 2 0 012-1h8a2 2 0 012 1l2 5" />
               <path d="M5 13h14v5a1 1 0 01-1 1H6a1 1 0 01-1-1v-5z" />
             </svg>

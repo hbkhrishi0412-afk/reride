@@ -26,8 +26,4 @@ export const CAR_SERVICE_VIEWS = [
   'CAR_SERVICE_LOGIN',
 ] as const;
 
-export const DEAL_PIPELINE_VIEWS = [
-  'MY_DEALS',
-  'DEAL_DETAIL',
-  'INBOX',
-] as const;
+export const DEAL_PIPELINE_VIEWS = ['MY_DEALS', 'DEAL_DETAIL', 'INBOX'] as const;

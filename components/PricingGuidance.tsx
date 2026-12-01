@@ -19,7 +19,12 @@ const PricingGuidance: React.FC<PricingGuidanceProps> = ({
   onApplySuggestedPrice,
 }) => {
   const marketHint = useMemo(() => {
-    if (!vehicleDetails.make || !vehicleDetails.model || !vehicleDetails.year || !vehicleDetails.price) {
+    if (
+      !vehicleDetails.make ||
+      !vehicleDetails.model ||
+      !vehicleDetails.year ||
+      !vehicleDetails.price
+    ) {
       return null;
     }
     const draft = vehicleDetails as Vehicle;

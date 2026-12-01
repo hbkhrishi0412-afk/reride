@@ -72,7 +72,7 @@ function writeLocalCredentials(
   role: string,
   email: string,
   _password: string,
-  remember: boolean,
+  remember: boolean
 ): void {
   const ek = rememberedEmailKey(role);
   const pk = rememberedPasswordKey(role);
@@ -142,7 +142,7 @@ export async function resolveLastRememberedLoginRole(): Promise<string | null> {
 
 /** On Capacitor, hydrate from native KV when localStorage is empty or stale. */
 export async function hydrateRememberedCredentialsFromNative(
-  role: string,
+  role: string
 ): Promise<RememberedCredentials | null> {
   if (!isCapacitorNative()) {
     return loadRememberedCredentialsSync(role);
@@ -168,7 +168,7 @@ async function persistRememberedCredentialsNative(
   role: string,
   email: string,
   _password: string,
-  remember: boolean,
+  remember: boolean
 ): Promise<void> {
   const nek = nativeEmailKey(role);
   const npk = nativePasswordKey(role);
@@ -191,7 +191,7 @@ export function saveRememberedCredentials(
   role: string,
   email: string,
   password: string,
-  remember: boolean,
+  remember: boolean
 ): void {
   try {
     writeLocalCredentials(role, email, password, remember);
@@ -212,7 +212,7 @@ export async function saveRememberedCredentialsAsync(
   role: string,
   email: string,
   password: string,
-  remember: boolean,
+  remember: boolean
 ): Promise<void> {
   try {
     writeLocalCredentials(role, email, password, remember);
@@ -240,7 +240,7 @@ export function hasRememberedCredentials(role: string): boolean {
 
 /** Apply remembered credentials to login form state. */
 export async function resolveRememberedCredentials(
-  role: string,
+  role: string
 ): Promise<RememberedCredentials | null> {
   if (isCapacitorNative()) {
     return hydrateRememberedCredentialsFromNative(role);

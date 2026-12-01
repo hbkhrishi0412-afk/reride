@@ -5,9 +5,7 @@ import { HelpTooltip } from './HelpTooltip';
 
 const inputClass = (error?: string) =>
   `block w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-stone-900 placeholder:text-stone-500 transition focus:outline-none disabled:cursor-not-allowed disabled:bg-stone-50 disabled:text-stone-500 ${
-    error
-      ? 'border-reride-orange'
-      : 'border-stone-300 hover:border-stone-400'
+    error ? 'border-reride-orange' : 'border-stone-300 hover:border-stone-400'
   }`;
 
 export const FormInput: React.FC<{
@@ -15,7 +13,9 @@ export const FormInput: React.FC<{
   name: keyof Vehicle | 'summary';
   type?: string;
   value: string | number;
-  onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void;
+  onChange: (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => void;
   onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
   error?: string;
   tooltip?: string;
@@ -63,7 +63,10 @@ export const FormInput: React.FC<{
 
   return (
     <div>
-      <label htmlFor={String(name)} className="mb-1 flex items-center text-[13px] font-semibold text-stone-800">
+      <label
+        htmlFor={String(name)}
+        className="mb-1 flex items-center text-[13px] font-semibold text-stone-800"
+      >
         {label}
         {required ? <span className="ml-0.5 text-reride-orange">*</span> : null}
         {tooltip ? <HelpTooltip text={tooltip} /> : null}
@@ -115,7 +118,7 @@ export const FormInput: React.FC<{
             inputMode={indianNumberFormat ? 'numeric' : undefined}
             className={`${inputClass(error)} ${prefix ? 'pl-8' : ''} ${suffix ? 'pr-10' : ''}`}
             onFocus={focusOn}
-            onBlur={(e) => {
+            onBlur={e => {
               focusOff(e);
               if (!onBlur) return;
               if (indianNumberFormat) {
@@ -138,7 +141,12 @@ export const FormInput: React.FC<{
       )}
       {error ? (
         <p className="mt-1.5 flex items-center gap-1 text-xs text-reride-orange">
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-3.5 w-3.5"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
             <path
               fillRule="evenodd"
               d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"

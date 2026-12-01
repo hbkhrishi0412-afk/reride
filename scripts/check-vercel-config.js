@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
  * Check Local Environment Configuration
- * 
+ *
  * ⚠️ NOTE: This script checks LOCAL environment variables (process.env)
  * For Vercel production, use the Vercel Dashboard to verify variables.
- * 
+ *
  * This script helps identify missing environment variables locally.
  * For production verification, see VERCEL_ENV_VERIFICATION.md
- * 
+ *
  * To verify Vercel environment variables:
  * 1. Go to Vercel Dashboard → Settings → Environment Variables
  * 2. Check browser console on production site
@@ -25,7 +25,7 @@ const recommendations = [];
 // Check if JWT_SECRET is set
 if (process.env.JWT_SECRET) {
   console.log('✅ JWT_SECRET is set');
-  
+
   // Check if it looks valid (should be at least 32 characters for security)
   if (process.env.JWT_SECRET.length < 32) {
     issues.push('JWT_SECRET is too short (should be at least 32 characters)');
@@ -111,9 +111,13 @@ otherVars.forEach(varName => {
     console.log(`  ❌ ${varName} - MISSING`);
     issues.push(`${varName} is missing`);
     if (varName === 'MONGODB_URI') {
-      recommendations.push('Add MONGODB_URI to Vercel environment variables (your MongoDB connection string)');
+      recommendations.push(
+        'Add MONGODB_URI to Vercel environment variables (your MongoDB connection string)'
+      );
     } else if (varName === 'GEMINI_API_KEY') {
-      recommendations.push('Add GEMINI_API_KEY to Vercel environment variables (your Google Gemini API key)');
+      recommendations.push(
+        'Add GEMINI_API_KEY to Vercel environment variables (your Google Gemini API key)'
+      );
     }
   }
 });
@@ -122,7 +126,7 @@ console.log('\n' + '='.repeat(60));
 
 if (issues.length === 0) {
   console.log('\n✅ All required environment variables are set!');
-  console.log('\n💡 If you\'re still getting 401 errors:');
+  console.log("\n💡 If you're still getting 401 errors:");
   console.log('   1. Clear browser tokens and log in again');
   console.log('   2. Redeploy your application');
   console.log('   3. Check Vercel function logs for specific errors');
@@ -131,12 +135,12 @@ if (issues.length === 0) {
   issues.forEach((issue, index) => {
     console.log(`   ${index + 1}. ${issue}`);
   });
-  
+
   console.log('\n📝 Recommendations:');
   recommendations.forEach((rec, index) => {
     console.log(`   ${index + 1}. ${rec}`);
   });
-  
+
   console.log('\n💡 Next Steps:');
   console.log('   1. Add missing variables to Vercel Dashboard');
   console.log('   2. Enable all variables for: Production, Preview, Development');
@@ -148,4 +152,3 @@ if (issues.length === 0) {
 console.log('\n' + '='.repeat(60));
 console.log('\n📚 For complete Vercel verification guide, see: VERCEL_ENV_VERIFICATION.md\n');
 process.exit(issues.length === 0 ? 0 : 1);
-

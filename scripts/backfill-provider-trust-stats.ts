@@ -19,7 +19,7 @@ async function main(): Promise<void> {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
   if (!url || !key || String(key).includes('your_')) {
     console.error(
-      'Missing Supabase admin config. Set SUPABASE_URL (or VITE_SUPABASE_URL) and SUPABASE_SERVICE_ROLE_KEY.',
+      'Missing Supabase admin config. Set SUPABASE_URL (or VITE_SUPABASE_URL) and SUPABASE_SERVICE_ROLE_KEY.'
     );
     process.exit(1);
   }
@@ -36,13 +36,13 @@ async function main(): Promise<void> {
   for (const row of providers) {
     const { stats } = row;
     console.log(
-      `  ${row.id} — ${stats.completedJobs} jobs, ${stats.reviewCount} reviews, rating ${stats.rating ?? '—'}`,
+      `  ${row.id} — ${stats.completedJobs} jobs, ${stats.reviewCount} reviews, rating ${stats.rating ?? '—'}`
     );
   }
   console.log('\nDone.');
 }
 
-main().catch((err) => {
+main().catch(err => {
   console.error(err);
   process.exit(1);
 });

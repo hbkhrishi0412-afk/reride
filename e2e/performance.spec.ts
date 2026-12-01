@@ -1,6 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { fetchPublishedVehicles } from './helpers/catalog';
-import { VEHICLE_SEARCH_INPUT, VEHICLE_SEARCH_INPUT_ANY, waitForVehicleListing } from './helpers/listings';
+import {
+  VEHICLE_SEARCH_INPUT,
+  VEHICLE_SEARCH_INPUT_ANY,
+  waitForVehicleListing,
+} from './helpers/listings';
 
 test.describe('Performance smoke', () => {
   test.describe.configure({ mode: 'serial', timeout: 90_000 });
@@ -23,7 +27,9 @@ test.describe('Performance smoke', () => {
 
     const start = Date.now();
     await page.goto('/used-cars', { waitUntil: 'domcontentloaded', timeout: 60_000 });
-    await expect(page.locator('[data-testid="vehicle-card"]').first()).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator('[data-testid="vehicle-card"]').first()).toBeVisible({
+      timeout: 60_000,
+    });
     expect(Date.now() - start).toBeLessThan(20_000);
   });
 

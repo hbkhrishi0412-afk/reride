@@ -36,7 +36,11 @@ function truncate(text: string, max: number): string {
   return `${t.slice(0, max - 1)}…`;
 }
 
-function buildAlertCopy(params: SellerInquiryAlertParams): { title: string; body: string; smsText: string } {
+function buildAlertCopy(params: SellerInquiryAlertParams): {
+  title: string;
+  body: string;
+  smsText: string;
+} {
   const buyer = params.buyerName || 'A buyer';
   const vehicle = params.vehicleTitle || 'your listing';
   const preview = truncate(params.messagePreview || 'New message', 120);
@@ -57,7 +61,7 @@ function buildAlertCopy(params: SellerInquiryAlertParams): { title: string; body
   const body = `${buyer} messaged you about ${vehicle}: ${preview}`;
   const smsText = truncate(
     `ReRide: New message from ${buyer} for ${vehicle}. ${preview} Reply at reride.co.in/inbox`,
-    160,
+    160
   );
   return { title, body, smsText };
 }
@@ -86,15 +90,21 @@ export function getFirebaseAdminApp(): App | null {
   try {
     const serviceAccount = JSON.parse(raw) as Record<string, string>;
     // A double-escaped key arrives with literal "\n" sequences instead of newlines.
-    if (serviceAccount.private_key) serviceAccount.private_key = serviceAccount.private_key.replace(/\\n/g, '\n');
+    if (serviceAccount.private_key)
+      serviceAccount.private_key = serviceAccount.private_key.replace(/\\n/g, '\n');
     if (getApps().length === 0) {
-      firebaseAdminApp = initializeApp({ credential: cert(serviceAccount as Parameters<typeof cert>[0]) });
+      firebaseAdminApp = initializeApp({
+        credential: cert(serviceAccount as Parameters<typeof cert>[0]),
+      });
     } else {
       firebaseAdminApp = getApps()[0]!;
     }
     return firebaseAdminApp;
   } catch (e) {
-    logError('FIREBASE_SERVICE_ACCOUNT_KEY is set but invalid:', e instanceof Error ? e.message : e);
+    logError(
+      'FIREBASE_SERVICE_ACCOUNT_KEY is set but invalid:',
+      e instanceof Error ? e.message : e
+    );
     firebaseAdminApp = null;
     return null;
   }
@@ -104,7 +114,7 @@ async function sendNativePushAlert(
   sellerEmail: string,
   title: string,
   body: string,
-  conversationId: string,
+  conversationId: string
 ): Promise<void> {
   const app = getFirebaseAdminApp();
   if (!app) return;
@@ -147,7 +157,10 @@ async function sendNativePushAlert(
       logInfo(`📲 FCM push sent to seller (${platform || 'unknown'}):`, sellerEmail);
     }
   } catch (err) {
-    console.warn('⚠️ FCM push to seller failed (non-fatal):', err instanceof Error ? err.message : err);
+    console.warn(
+      '⚠️ FCM push to seller failed (non-fatal):',
+      err instanceof Error ? err.message : err
+    );
   }
 }
 
@@ -155,7 +168,7 @@ async function sendPwaWebPushAlert(
   sellerEmail: string,
   title: string,
   body: string,
-  conversationId: string,
+  conversationId: string
 ): Promise<void> {
   try {
     await sendWebPushToUser(normalizeEmail(sellerEmail), {
@@ -169,7 +182,10 @@ async function sendPwaWebPushAlert(
       logInfo('🌐 Web push sent to seller:', sellerEmail);
     }
   } catch (err) {
-    console.warn('⚠️ Web push to seller failed (non-fatal):', err instanceof Error ? err.message : err);
+    console.warn(
+      '⚠️ Web push to seller failed (non-fatal):',
+      err instanceof Error ? err.message : err
+    );
   }
 }
 
@@ -221,10 +237,14 @@ async function sellerSmsAllowed(params: SellerInquiryAlertParams): Promise<boole
       windowMs: 15 * 60 * 1000,
     });
     if (!perThread.allowed) return false;
-    const perSeller = await resolveRateLimit('seller-alert-sms-daily', normalizeEmail(params.sellerEmail), {
-      maxRequests: 20,
-      windowMs: 24 * 60 * 60 * 1000,
-    });
+    const perSeller = await resolveRateLimit(
+      'seller-alert-sms-daily',
+      normalizeEmail(params.sellerEmail),
+      {
+        maxRequests: 20,
+        windowMs: 24 * 60 * 60 * 1000,
+      }
+    );
     return perSeller.allowed;
   } catch {
     return false;
@@ -235,11 +255,11 @@ async function sellerSmsAllowed(params: SellerInquiryAlertParams): Promise<boole
 export function notifySellerInquiryChannels(params: SellerInquiryAlertParams): void {
   const { title, body, smsText } = buildAlertCopy(params);
   void sellerSmsAllowed(params)
-    .then((allowed) => (allowed ? sendSmsAlert(params.sellerEmail, smsText) : undefined))
-    .catch((err) => {
+    .then(allowed => (allowed ? sendSmsAlert(params.sellerEmail, smsText) : undefined))
+    .catch(err => {
       console.warn('⚠️ Seller SMS alert error (non-fatal):', err);
     });
-  void sendNativePushAlert(params.sellerEmail, title, body, params.conversationId).catch((err) => {
+  void sendNativePushAlert(params.sellerEmail, title, body, params.conversationId).catch(err => {
     console.warn('⚠️ Seller native push alert error (non-fatal):', err);
   });
   void sendPwaWebPushAlert(params.sellerEmail, title, body, params.conversationId);

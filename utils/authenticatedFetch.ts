@@ -76,8 +76,7 @@ export async function ensureCsrfToken(): Promise<string | null> {
   csrfTokenPromise = (async () => {
     try {
       const csrfUrl = resolvedApiUrl('/api/csrf-token');
-      const omitCreds =
-        isCapacitorNative() || isApiRequestCrossOrigin(csrfUrl);
+      const omitCreds = isCapacitorNative() || isApiRequestCrossOrigin(csrfUrl);
       const csrfTimeoutSignal =
         typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
           ? AbortSignal.timeout(10_000)
@@ -174,8 +173,7 @@ const refreshToken = async (): Promise<string | null> => {
       }
 
       const refreshUrl = resolvedApiUrl('/api/users');
-      const omitCreds =
-        isCapacitorNative() || isApiRequestCrossOrigin(refreshUrl);
+      const omitCreds = isCapacitorNative() || isApiRequestCrossOrigin(refreshUrl);
       if (omitCreds) {
         refreshHeaders['X-App-Client'] = 'capacitor';
       }
@@ -216,7 +214,7 @@ const refreshToken = async (): Promise<string | null> => {
       }
 
       const result = await response.json();
-      
+
       if (result.success && result.accessToken) {
         if (isCapacitorNative()) {
           await setNativeAccessToken(result.accessToken);
@@ -269,7 +267,7 @@ const refreshToken = async (): Promise<string | null> => {
               message: 'Token refresh exception',
               data: { error: error instanceof Error ? error.message : String(error) },
               timestamp: Date.now(),
-            })
+            }),
           }).catch(() => {});
         } catch {
           // Silently fail if debug endpoint is unavailable
@@ -377,23 +375,23 @@ export const isTokenLikelyValid = (): boolean => {
   try {
     const token = getBrowserAccessTokenForApi();
     if (!token) return false;
-    
+
     // Try to decode token to check expiration (without verification)
     // JWT tokens have 3 parts separated by dots
     const parts = token.split('.');
     if (parts.length !== 3) return false;
-    
+
     try {
       const payload = JSON.parse(atob(parts[1]));
       const exp = payload.exp;
       if (!exp) return true; // No expiration claim, assume valid
-      
+
       // Check if token expires in next 120 seconds (increased buffer time for production reliability)
       // This gives us more time to refresh before expiration, especially important in production
       // where network latency might be higher
       const now = Math.floor(Date.now() / 1000);
       const bufferSeconds = 120; // 2 minutes buffer for production safety
-      return exp > (now + bufferSeconds);
+      return exp > now + bufferSeconds;
     } catch {
       // If we can't parse, be conservative and assume it might be expired
       // This will trigger a proactive refresh
@@ -406,7 +404,7 @@ export const isTokenLikelyValid = (): boolean => {
 
 /**
  * Authenticated fetch with automatic token refresh on 401
- * 
+ *
  * @param url - The URL to fetch
  * @param options - Fetch options (extends RequestInit)
  * @returns Promise<Response>
@@ -421,11 +419,9 @@ export const authenticatedFetch = async (
 
     // For state-changing methods, ensure CSRF token is present
     const method = (fetchOptions.method || 'GET').toUpperCase();
-    const hasBody =
-      fetchOptions.body !== undefined && fetchOptions.body !== null;
+    const hasBody = fetchOptions.body !== undefined && fetchOptions.body !== null;
     /** Public GET/HEAD without a body: avoid non-simple headers so browsers skip CORS preflight (fixes Android WebView / appassets failures on /api/users?role=seller). */
-    const isSimpleRead =
-      skipAuth && (method === 'GET' || method === 'HEAD') && !hasBody;
+    const isSimpleRead = skipAuth && (method === 'GET' || method === 'HEAD') && !hasBody;
 
     if (
       shouldFetchCsrfToken() &&
@@ -481,8 +477,7 @@ export const authenticatedFetch = async (
     } as Record<string, string>;
 
     const crossOriginApi = isApiRequestCrossOrigin(resolvedUrl);
-    const omitCredentials =
-      isCapacitorNative() || crossOriginApi;
+    const omitCredentials = isCapacitorNative() || crossOriginApi;
     if (!isSimpleRead && omitCredentials) {
       mergedHeaders['X-App-Client'] = 'capacitor';
     }
@@ -509,7 +504,7 @@ export const authenticatedFetch = async (
           headers: mergedHeaders,
           credentials: credentialsMode,
         },
-        timeoutMs,
+        timeoutMs
       );
     } catch (fetchError) {
       // Network error, CORS error, or other fetch failures
@@ -539,13 +534,14 @@ export const authenticatedFetch = async (
       return createJsonErrorResponse(503, 'Network Unavailable', {
         success: false,
         error: 'Network error',
-        reason: 'Unable to reach API server. On Android emulator use http://10.0.2.2:<port> and enable cleartext traffic.',
+        reason:
+          'Unable to reach API server. On Android emulator use http://10.0.2.2:<port> and enable cleartext traffic.',
       });
     }
 
     // Handle 401 Unauthorized - try to refresh token and retry
     // Skip refresh attempt if refresh token is known to be invalid
-      if (response.status === 401 && retryOn401 && !skipAuth && !refreshTokenKnownInvalid) {
+    if (response.status === 401 && retryOn401 && !skipAuth && !refreshTokenKnownInvalid) {
       try {
         // Debug logging (only in development with DEBUG_ENDPOINT configured)
         if (process.env.NODE_ENV !== 'production' && process.env.DEBUG_ENDPOINT) {
@@ -558,14 +554,14 @@ export const authenticatedFetch = async (
                 message: '401 received - attempting token refresh',
                 data: { url, retryOn401, skipAuth, refreshTokenKnownInvalid },
                 timestamp: Date.now(),
-              })
+              }),
             }).catch(() => {});
           } catch {
             // Silently fail if debug endpoint is unavailable
           }
         }
         logInfo('🔄 401 received, attempting token refresh...');
-        
+
         const newToken = await refreshToken();
         // Debug logging (only in development with DEBUG_ENDPOINT configured)
         if (process.env.NODE_ENV !== 'production' && process.env.DEBUG_ENDPOINT) {
@@ -578,13 +574,13 @@ export const authenticatedFetch = async (
                 message: 'Token refresh result',
                 data: { hasNewToken: !!newToken, refreshTokenKnownInvalid },
                 timestamp: Date.now(),
-              })
+              }),
             }).catch(() => {});
           } catch {
             // Silently fail if debug endpoint is unavailable
           }
         }
-        
+
         if (newToken) {
           logInfo('✅ Token refreshed, retrying request...');
           // Retry with new token - wrap in try-catch
@@ -599,14 +595,14 @@ export const authenticatedFetch = async (
                 },
                 credentials: credentialsMode,
               },
-              timeoutMs,
+              timeoutMs
             );
           } catch (retryError) {
             // Network error on retry - return original 401 response
             logWarn('⚠️ Network error on retry after token refresh:', retryError);
             return response; // Return original 401 response
           }
-          
+
           // CRITICAL FIX: If retry still returns 401, check if it's clearly an auth issue
           if (response.status === 401) {
             logWarn('⚠️ Request still returns 401 after token refresh');
@@ -616,7 +612,11 @@ export const authenticatedFetch = async (
               // If bodyUsed is true, we can't clone, so check headers or status only
               if (!response.bodyUsed) {
                 const errorText = await response.clone().text();
-                if (errorText.includes('expired') || errorText.includes('invalid token') || errorText.includes('Authentication failed')) {
+                if (
+                  errorText.includes('expired') ||
+                  errorText.includes('invalid token') ||
+                  errorText.includes('Authentication failed')
+                ) {
                   clearAuthTokens();
                 }
               } else {
@@ -644,7 +644,7 @@ export const authenticatedFetch = async (
                   message: 'Token refresh failed',
                   data: { refreshTokenKnownInvalid, url },
                   timestamp: Date.now(),
-                })
+                }),
               }).catch(() => {});
             } catch {
               // Silently fail if debug endpoint is unavailable
@@ -680,9 +680,7 @@ export const authenticatedFetch = async (
           bodyHint = await response.clone().text();
         }
         const looksLikeCsrf =
-          /csrf/i.test(bodyHint) ||
-          /invalid.*(token|origin)/i.test(bodyHint) ||
-          bodyHint === '';
+          /csrf/i.test(bodyHint) || /invalid.*(token|origin)/i.test(bodyHint) || bodyHint === '';
         if (looksLikeCsrf) {
           csrfToken = null;
           csrfTokenPromise = null;
@@ -699,7 +697,7 @@ export const authenticatedFetch = async (
                 headers: retryHeaders,
                 credentials: credentialsMode,
               },
-              timeoutMs,
+              timeoutMs
             );
           }
         }
@@ -713,7 +711,8 @@ export const authenticatedFetch = async (
       return createJsonErrorResponse(503, 'Network Unavailable', {
         success: false,
         error: 'Network error',
-        reason: 'Unable to reach API server. On Android emulator use http://10.0.2.2:<port> and enable cleartext traffic.',
+        reason:
+          'Unable to reach API server. On Android emulator use http://10.0.2.2:<port> and enable cleartext traffic.',
       });
     }
 
@@ -754,7 +753,9 @@ export const handleApiResponse = async <T = any>(
         return {
           success: false,
           error: errorData.error || `HTTP ${response.status}`,
-          reason: formatSupabaseError(errorData.reason || errorData.message || errorData.error || response.statusText),
+          reason: formatSupabaseError(
+            errorData.reason || errorData.message || errorData.error || response.statusText
+          ),
         };
       } catch {
         // If JSON parsing fails, return status text
@@ -793,4 +794,3 @@ export const handleApiResponse = async <T = any>(
   // Non-JSON success response
   return { success: true };
 };
-

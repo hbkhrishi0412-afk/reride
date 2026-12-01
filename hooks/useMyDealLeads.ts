@@ -29,7 +29,7 @@ export function useMyDealLeads() {
 
     if (!inflight) {
       inflight = fetchMyDealLeads()
-        .then((rows) => {
+        .then(rows => {
           cachedLeads = rows;
           cacheTimestamp = Date.now();
           return rows;
@@ -59,7 +59,7 @@ export function useMyDealLeads() {
     void load();
   }, [load]);
 
-  const activeLeads = leads.filter((l) => l.status === 'active');
+  const activeLeads = leads.filter(l => l.status === 'active');
 
   return {
     leads,

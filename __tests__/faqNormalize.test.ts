@@ -12,12 +12,7 @@ describe('faqNormalize', () => {
   });
 
   it('sorts numeric text ids numerically before string ids', () => {
-    const sorted = sortFaqs([
-      { id: '10' },
-      { id: '2' },
-      { id: 'faq_9' },
-      { id: '1' },
-    ]);
-    expect(sorted.map((f) => f.id)).toEqual(['1', '2', '10', 'faq_9']);
+    const sorted = sortFaqs([{ id: '10' }, { id: '2' }, { id: 'faq_9' }, { id: '1' }]);
+    expect(sorted.map(f => f.id)).toEqual(['1', '2', '10', 'faq_9']);
   });
 });

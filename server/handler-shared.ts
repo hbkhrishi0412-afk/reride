@@ -103,12 +103,21 @@ export function normalizeUser(user: UserType | null | undefined): NormalizedUser
 
   let id = user.id;
   if (!id && user.email) {
-    const emailKey = user.email.toLowerCase().trim().replace(/[.#$[\]]/g, '_');
+    const emailKey = user.email
+      .toLowerCase()
+      .trim()
+      .replace(/[.#$[\]]/g, '_');
     id = emailKey;
   }
   if (!id) return null;
 
-  const validRoles = ['customer', 'seller', 'admin', 'service_provider', 'finance_partner'] as const;
+  const validRoles = [
+    'customer',
+    'seller',
+    'admin',
+    'service_provider',
+    'finance_partner',
+  ] as const;
   let role: (typeof validRoles)[number] = user.role as (typeof validRoles)[number];
   if (!role || !validRoles.includes(role)) {
     role = 'customer';
@@ -193,7 +202,7 @@ export const authenticateRequestDual = async (req: VercelRequest): Promise<AuthR
 export const requireAuth = async (
   req: VercelRequest,
   res: VercelResponse,
-  context: string,
+  context: string
 ): Promise<AuthResult | null> => {
   const auth = await authenticateRequestDual(req);
   if (!auth.isValid) {
@@ -209,7 +218,7 @@ export const requireAuth = async (
 export const requireAdmin = async (
   req: VercelRequest,
   res: VercelResponse,
-  context: string,
+  context: string
 ): Promise<AuthResult | null> => {
   const auth = await requireAuth(req, res, context);
   if (!auth) return null;
@@ -239,7 +248,7 @@ function cleanupRateLimitCache() {
 }
 
 export async function checkRateLimit(
-  identifier: string,
+  identifier: string
 ): Promise<{ allowed: boolean; remaining: number }> {
   const now = Date.now();
   cleanupRateLimitCache();
@@ -283,20 +292,13 @@ export function cleanupVehicleCache() {
 
 // ── Distance calculation ────────────────────────────────────────────────────
 
-export function calculateDistance(
-  lat1: number,
-  lng1: number,
-  lat2: number,
-  lng2: number,
-): number {
+export function calculateDistance(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const R = 6371;
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
   const dLng = ((lng2 - lng1) * Math.PI) / 180;
   const a =
     Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLng / 2) ** 2;
+    Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 

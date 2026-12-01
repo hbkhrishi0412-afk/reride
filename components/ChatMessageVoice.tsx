@@ -13,7 +13,7 @@ export const ChatMessageVoice: React.FC<ChatMessageVoiceProps> = ({
   className = '',
 }) => {
   return (
-    <div className={`flex flex-col gap-1 min-w-[200px] max-w-full ${className}`}>
+    <div className={`flex min-w-[200px] max-w-full flex-col gap-1 ${className}`}>
       <audio src={src} controls className="h-9 w-full max-w-[280px]" preload="metadata" />
       {typeof durationSeconds === 'number' && durationSeconds > 0 && (
         <span className="text-[11px] tabular-nums opacity-80">{durationSeconds}s</span>

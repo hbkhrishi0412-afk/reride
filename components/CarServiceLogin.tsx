@@ -34,7 +34,7 @@ const CarServiceLogin: React.FC<CarServiceLoginProps> = ({ onNavigate, onLoginSu
 
   useEffect(() => {
     let cancelled = false;
-    void resolveRememberedCredentials(SERVICE_PROVIDER_ROLE).then((remembered) => {
+    void resolveRememberedCredentials(SERVICE_PROVIDER_ROLE).then(remembered => {
       if (cancelled || !remembered) return;
       setEmail(remembered.email);
       setPassword(remembered.password);
@@ -68,8 +68,18 @@ const CarServiceLogin: React.FC<CarServiceLoginProps> = ({ onNavigate, onLoginSu
       email: email || 'mock-provider@example.com',
       phone: phone || '0000000000',
       city: city || 'Mock City',
-      workshops: workshops ? workshops.split(',').map(s => s.trim()).filter(Boolean) : [],
-      skills: skills ? skills.split(',').map(s => s.trim()).filter(Boolean) : [],
+      workshops: workshops
+        ? workshops
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean)
+        : [],
+      skills: skills
+        ? skills
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean)
+        : [],
       availability,
     };
     onLoginSuccess(mockProvider);
@@ -109,15 +119,25 @@ const CarServiceLogin: React.FC<CarServiceLoginProps> = ({ onNavigate, onLoginSu
         setLoading(false);
         return;
       }
-      
+
       if (!email || !password) {
         setError('Email and password are required');
         setLoading(false);
         return;
       }
 
-      const workshopList = workshops ? workshops.split(',').map(s => s.trim()).filter(Boolean) : [];
-      const skillList = skills ? skills.split(',').map(s => s.trim()).filter(Boolean) : [];
+      const workshopList = workshops
+        ? workshops
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean)
+        : [];
+      const skillList = skills
+        ? skills
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean)
+        : [];
 
       // Prefer server-side registration: Supabase client signUp often fails with
       // "Database error saving new user" when auth DB triggers conflict with public.users.
@@ -138,7 +158,7 @@ const CarServiceLogin: React.FC<CarServiceLoginProps> = ({ onNavigate, onLoginSu
 
       if (registerResp.status === 404) {
         throw new Error(
-          'Registration endpoint is not available yet. Please refresh after deployment or contact support.',
+          'Registration endpoint is not available yet. Please refresh after deployment or contact support.'
         );
       }
 
@@ -151,7 +171,7 @@ const CarServiceLogin: React.FC<CarServiceLoginProps> = ({ onNavigate, onLoginSu
       if (!sp.ok) {
         throw new Error(
           sp.message ||
-            'Account was created but sign-in failed. Try logging in with the same email and password.',
+            'Account was created but sign-in failed. Try logging in with the same email and password.'
         );
       }
       persistRememberedCredentials();
@@ -167,9 +187,9 @@ const CarServiceLogin: React.FC<CarServiceLoginProps> = ({ onNavigate, onLoginSu
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-lg border border-gray-100 p-6">
-        <div className="flex items-center justify-between mb-2">
+    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
+      <div className="w-full max-w-md rounded-2xl border border-gray-100 bg-white p-6 shadow-lg">
+        <div className="mb-2 flex items-center justify-between">
           <h1 className="text-2xl font-bold text-gray-900">
             {mode === 'login' ? 'Car Service Login' : 'Create Provider Account'}
           </h1>
@@ -185,112 +205,120 @@ const CarServiceLogin: React.FC<CarServiceLoginProps> = ({ onNavigate, onLoginSu
             {mode === 'login' ? 'Create account' : 'Have an account? Login'}
           </button>
         </div>
-        <p className="text-sm text-gray-600 mb-4">For service providers only.</p>
+        <p className="mb-4 text-sm text-gray-600">For service providers only.</p>
         {isDev && (
-          <p className="text-xs text-gray-600 mb-3 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
-            Test login (run <code className="rounded bg-white px-1">npm run seed:test-provider</code> once with
+          <p className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-600">
+            Test login (run{' '}
+            <code className="rounded bg-white px-1">npm run seed:test-provider</code> once with
             service role in <code className="rounded bg-white px-1">.env</code>):{' '}
-            <span className="font-medium">provider@test.com</span> / <span className="font-medium">password123</span>
+            <span className="font-medium">provider@test.com</span> /{' '}
+            <span className="font-medium">password123</span>
           </p>
         )}
         <form className="space-y-3" onSubmit={mode === 'login' ? handleLogin : handleSignup}>
           {mode === 'signup' && (
             <>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Name</label>
+                <label className="mb-1 block text-sm font-semibold text-gray-700">Name</label>
                 <input
                   type="text"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={e => setName(e.target.value)}
                   required
-                  className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Phone</label>
+                <label className="mb-1 block text-sm font-semibold text-gray-700">Phone</label>
                 <input
                   type="tel"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={e => setPhone(e.target.value)}
                   required
-                  className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">City</label>
+                <label className="mb-1 block text-sm font-semibold text-gray-700">City</label>
                 <input
                   type="text"
                   value={city}
-                  onChange={(e) => setCity(e.target.value)}
+                  onChange={e => setCity(e.target.value)}
                   required
-                  className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1">Workshops (comma separated)</label>
+                  <label className="mb-1 block text-sm font-semibold text-gray-700">
+                    Workshops (comma separated)
+                  </label>
                   <input
                     type="text"
                     value={workshops}
-                    onChange={(e) => setWorkshops(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    onChange={e => setWorkshops(e.target.value)}
+                    className="w-full rounded-lg border border-gray-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1">Skills (comma separated)</label>
+                  <label className="mb-1 block text-sm font-semibold text-gray-700">
+                    Skills (comma separated)
+                  </label>
                   <input
                     type="text"
                     value={skills}
-                    onChange={(e) => setSkills(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    onChange={e => setSkills(e.target.value)}
+                    className="w-full rounded-lg border border-gray-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Availability</label>
+                <label className="mb-1 block text-sm font-semibold text-gray-700">
+                  Availability
+                </label>
                 <input
                   type="text"
                   value={availability}
-                  onChange={(e) => setAvailability(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  onChange={e => setAvailability(e.target.value)}
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="weekdays / weekends / custom"
                 />
               </div>
             </>
           )}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1">Email</label>
+            <label className="mb-1 block text-sm font-semibold text-gray-700">Email</label>
             <input
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={e => setEmail(e.target.value)}
               required
-              className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-lg border border-gray-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1">Password</label>
+            <label className="mb-1 block text-sm font-semibold text-gray-700">Password</label>
             <PasswordInput
               id="car-service-password"
               name="password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={e => setPassword(e.target.value)}
               required
               showLabel={false}
-              className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-lg border border-gray-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
           {mode === 'login' && (
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 cursor-pointer select-none">
+              <label className="flex cursor-pointer select-none items-center gap-2">
                 <input
                   id="car-service-remember-me"
                   type="checkbox"
                   checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
+                  onChange={e => setRememberMe(e.target.checked)}
                   className="shrink-0"
                 />
-                <span className="text-sm text-gray-700 leading-none">Remember me</span>
+                <span className="text-sm leading-none text-gray-700">Remember me</span>
               </label>
               <button
                 type="button"
@@ -307,10 +335,11 @@ const CarServiceLogin: React.FC<CarServiceLoginProps> = ({ onNavigate, onLoginSu
                       throw new Error(result.reason || 'Failed to send reset email');
                     }
                     setResetMessage(
-                      'If an account exists, we sent a link to your email. Check your inbox to set a new password.',
+                      'If an account exists, we sent a link to your email. Check your inbox to set a new password.'
                     );
                   } catch (err) {
-                    const message = err instanceof Error ? err.message : 'Failed to send reset email';
+                    const message =
+                      err instanceof Error ? err.message : 'Failed to send reset email';
                     setError(message);
                   }
                 }}
@@ -328,15 +357,21 @@ const CarServiceLogin: React.FC<CarServiceLoginProps> = ({ onNavigate, onLoginSu
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 disabled:opacity-60"
+            className="w-full rounded-lg bg-blue-600 py-2.5 font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
           >
-            {loading ? (mode === 'login' ? 'Signing in...' : 'Creating account...') : mode === 'login' ? 'Login' : 'Create account'}
+            {loading
+              ? mode === 'login'
+                ? 'Signing in...'
+                : 'Creating account...'
+              : mode === 'login'
+                ? 'Login'
+                : 'Create account'}
           </button>
           {isDev && (
             <button
               type="button"
               onClick={handleMockLogin}
-              className="w-full py-2.5 rounded-lg border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50"
+              className="w-full rounded-lg border border-gray-300 py-2.5 font-semibold text-gray-700 hover:bg-gray-50"
             >
               Use mock login (dev)
             </button>
@@ -354,4 +389,3 @@ const CarServiceLogin: React.FC<CarServiceLoginProps> = ({ onNavigate, onLoginSu
 };
 
 export default CarServiceLogin;
-

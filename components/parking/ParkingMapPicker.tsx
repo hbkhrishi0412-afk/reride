@@ -119,7 +119,12 @@ const ParkingMapPicker: React.FC<Props> = ({ lat, lng, city, onPick }) => {
     if (markerRef.current) {
       markerRef.current.setLatLng([lat, lng]);
     } else {
-      const icon = L.divIcon({ html: PIN_HTML, className: '', iconSize: [28, 36], iconAnchor: [14, 36] });
+      const icon = L.divIcon({
+        html: PIN_HTML,
+        className: '',
+        iconSize: [28, 36],
+        iconAnchor: [14, 36],
+      });
       const m = L.marker([lat, lng], { draggable: true, icon }).addTo(map);
       m.on('dragend', () => {
         const p = m.getLatLng();

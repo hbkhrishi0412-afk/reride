@@ -24,7 +24,7 @@ export interface DealAssistanceAdminAlertParams {
 
 /** Fire-and-forget email to ops admins (never throws). */
 export function notifyAdminsDealAssistanceEmail(params: DealAssistanceAdminAlertParams): void {
-  const emails = params.adminEmails.map(normalizeEmail).filter((e) => e.includes('@'));
+  const emails = params.adminEmails.map(normalizeEmail).filter(e => e.includes('@'));
   if (!emails.length) return;
 
   const queueUrl = `${APP_BASE}/admin?tab=assistanceQueue&leadId=${encodeURIComponent(params.leadId)}`;
@@ -45,7 +45,7 @@ export function notifyAdminsDealAssistanceEmail(params: DealAssistanceAdminAlert
       <p>— ReRide Ops</p>
     `,
     text: `Deal assistance: ${params.packageLabel} for ${params.leadId}. Open: ${queueUrl}`,
-  }).catch((err) => {
+  }).catch(err => {
     console.warn('deal assistance admin email failed (non-fatal):', err);
   });
 }
@@ -67,7 +67,7 @@ export function notifyAdminDealAssistancePush(params: {
     leadId: params.leadId,
     action: 'view_assistance',
     type: 'deal',
-  }).catch((err) => {
+  }).catch(err => {
     console.warn('deal assistance admin push failed (non-fatal):', err);
   });
 }

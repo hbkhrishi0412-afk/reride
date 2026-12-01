@@ -1,6 +1,6 @@
 /**
  * React Hook for Real-time Chat Service
- * 
+ *
  * Provides easy access to real-time chat functionality for components
  */
 
@@ -30,13 +30,7 @@ interface UseRealtimeChatReturn {
  * Hook for real-time chat functionality
  */
 export function useRealtimeChat(options: UseRealtimeChatOptions): UseRealtimeChatReturn {
-  const {
-    conversationId,
-    userEmail,
-    userRole,
-    onMessageReceived,
-    onTypingStatusChanged
-  } = options;
+  const { conversationId, userEmail, userRole, onMessageReceived, onTypingStatusChanged } = options;
 
   const [isConnected, setIsConnected] = useState(false);
 
@@ -46,7 +40,7 @@ export function useRealtimeChat(options: UseRealtimeChatOptions): UseRealtimeCha
       return;
     }
 
-    realtimeChatService.connect(userEmail, userRole).then((connected) => {
+    realtimeChatService.connect(userEmail, userRole).then(connected => {
       setIsConnected(connected);
     });
 
@@ -88,7 +82,11 @@ export function useRealtimeChat(options: UseRealtimeChatOptions): UseRealtimeCha
       return;
     }
 
-    const handleTyping = (status: { conversationId: string; userRole: 'customer' | 'seller'; isTyping: boolean }) => {
+    const handleTyping = (status: {
+      conversationId: string;
+      userRole: 'customer' | 'seller';
+      isTyping: boolean;
+    }) => {
       if (status.conversationId === conversationId && status.userRole !== userRole) {
         onTypingStatusChanged(status.isTyping, status.userRole);
       }
@@ -115,39 +113,53 @@ export function useRealtimeChat(options: UseRealtimeChatOptions): UseRealtimeCha
   }, [conversationId]);
 
   // Send message function
-  const sendMessage = useCallback(async (message: string): Promise<{ success: boolean; error?: string }> => {
-    if (!conversationId || !userEmail || !userRole) {
-      return { success: false, error: 'Missing required parameters' };
-    }
+  const sendMessage = useCallback(
+    async (message: string): Promise<{ success: boolean; error?: string }> => {
+      if (!conversationId || !userEmail || !userRole) {
+        return { success: false, error: 'Missing required parameters' };
+      }
 
-    const messageId = Date.now() * 1000 + randomIntBelow(1000);
-    const chatMessage: ChatMessage = {
-      id: messageId,
-      sender: userRole === 'seller' ? 'seller' : 'user',
-      text: message,
-      timestamp: new Date().toISOString(),
-      isRead: false,
-      type: 'text'
-    };
+      const messageId = Date.now() * 1000 + randomIntBelow(1000);
+      const chatMessage: ChatMessage = {
+        id: messageId,
+        sender: userRole === 'seller' ? 'seller' : 'user',
+        text: message,
+        timestamp: new Date().toISOString(),
+        isRead: false,
+        type: 'text',
+      };
 
-    return await realtimeChatService.sendMessage(conversationId, chatMessage, userEmail, userRole);
-  }, [conversationId, userEmail, userRole]);
+      return await realtimeChatService.sendMessage(
+        conversationId,
+        chatMessage,
+        userEmail,
+        userRole
+      );
+    },
+    [conversationId, userEmail, userRole]
+  );
 
   // Send typing indicator
-  const sendTypingIndicator = useCallback((isTyping: boolean) => {
-    if (!conversationId || !userRole) {
-      return;
-    }
-    realtimeChatService.sendTypingIndicator(conversationId, userRole, isTyping);
-  }, [conversationId, userRole]);
+  const sendTypingIndicator = useCallback(
+    (isTyping: boolean) => {
+      if (!conversationId || !userRole) {
+        return;
+      }
+      realtimeChatService.sendTypingIndicator(conversationId, userRole, isTyping);
+    },
+    [conversationId, userRole]
+  );
 
   // Mark messages as read
-  const markAsRead = useCallback(async (messageIds: (number | string)[]) => {
-    if (!conversationId || !userRole) {
-      return;
-    }
-    await realtimeChatService.markAsRead(conversationId, messageIds, userRole);
-  }, [conversationId, userRole]);
+  const markAsRead = useCallback(
+    async (messageIds: (number | string)[]) => {
+      if (!conversationId || !userRole) {
+        return;
+      }
+      await realtimeChatService.markAsRead(conversationId, messageIds, userRole);
+    },
+    [conversationId, userRole]
+  );
 
   // Join conversation
   const joinConversation = useCallback(() => {
@@ -169,12 +181,6 @@ export function useRealtimeChat(options: UseRealtimeChatOptions): UseRealtimeCha
     sendTypingIndicator,
     markAsRead,
     joinConversation,
-    leaveConversation
+    leaveConversation,
   };
 }
-
-
-
-
-
-

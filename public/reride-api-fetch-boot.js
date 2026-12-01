@@ -29,12 +29,16 @@
       const h = (location.hostname || '').toLowerCase();
       const p = location.protocol;
       const port = location.port || '';
-      const devPorts = { '5173': 1, '4173': 1, '3000': 1, '8080': 1 };
+      const devPorts = { 5173: 1, 4173: 1, 3000: 1, 8080: 1 };
       if (isAndroidAppAssetsHost(h)) {
         return true;
       }
       try {
-        if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+        if (
+          window.Capacitor &&
+          window.Capacitor.isNativePlatform &&
+          window.Capacitor.isNativePlatform()
+        ) {
           return true;
         }
       } catch (e) {}

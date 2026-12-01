@@ -11,12 +11,12 @@ import { logInfo } from '../../utils/logger.js';
 
 function parseStringList(value: unknown): string[] {
   if (Array.isArray(value)) {
-    return value.map((s) => String(s).trim()).filter(Boolean);
+    return value.map(s => String(s).trim()).filter(Boolean);
   }
   if (typeof value === 'string') {
     return value
       .split(',')
-      .map((s) => s.trim())
+      .map(s => s.trim())
       .filter(Boolean);
   }
   return [];
@@ -37,7 +37,9 @@ export async function handleServiceProviderRegister(req: VercelRequest, res: Ver
   try {
     const body = req.body as Record<string, unknown>;
     const name = String(body.name || '').trim();
-    const email = String(body.email || '').toLowerCase().trim();
+    const email = String(body.email || '')
+      .toLowerCase()
+      .trim();
     const password = String(body.password || '');
     const phone = String(body.phone || '').trim();
     const city = String(body.city || '').trim();
@@ -64,7 +66,8 @@ export async function handleServiceProviderRegister(req: VercelRequest, res: Ver
     const hashedPassword = await hashPassword(password);
 
     // Unauthenticated endpoint: never delete or overwrite an existing account for this email.
-    const accountExists = 'An account with this email already exists. Please sign in or use Forgot password.';
+    const accountExists =
+      'An account with this email already exists. Please sign in or use Forgot password.';
     if (await supabaseServiceProviderService.findByEmail(email)) {
       return res.status(409).json({ error: accountExists });
     }
@@ -93,7 +96,8 @@ export async function handleServiceProviderRegister(req: VercelRequest, res: Ver
         authError?.status === 422
       ) {
         return res.status(409).json({
-          error: 'An account with this email already exists. Please sign in or use Forgot password.',
+          error:
+            'An account with this email already exists. Please sign in or use Forgot password.',
         });
       }
       return res.status(400).json({ error: msg });
@@ -213,7 +217,9 @@ export async function handleServiceProviders(req: VercelRequest, res: VercelResp
     const uid = auth.user.userId || null;
     const email = auth.user.email.toLowerCase().trim();
 
-    const resolveProviderForActor = async (): Promise<{ id: string } & ServiceProviderPayload | null> => {
+    const resolveProviderForActor = async (): Promise<
+      ({ id: string } & ServiceProviderPayload) | null
+    > => {
       if (uid) {
         const byId = await supabaseServiceProviderService.findById(uid);
         if (byId) return byId;
@@ -248,11 +254,14 @@ export async function handleServiceProviders(req: VercelRequest, res: VercelResp
 
     if (req.method === 'POST') {
       if (!email) {
-        return res.status(401).json({ error: 'Authentication required to create service provider profile' });
+        return res
+          .status(401)
+          .json({ error: 'Authentication required to create service provider profile' });
       }
       if (!uid) {
         return res.status(400).json({
-          error: 'Cannot create profile without a stable user id. Sign in with email/password first.',
+          error:
+            'Cannot create profile without a stable user id. Sign in with email/password first.',
         });
       }
 
@@ -275,7 +284,7 @@ export async function handleServiceProviders(req: VercelRequest, res: VercelResp
       // Only allow creating profile for the authenticated user
       const normalizedPayloadEmail = payload.email.toLowerCase().trim();
       const normalizedAuthEmail = email.toLowerCase().trim();
-      
+
       if (normalizedPayloadEmail !== normalizedAuthEmail) {
         return res.status(403).json({ error: 'Email mismatch with authenticated user' });
       }
@@ -284,7 +293,9 @@ export async function handleServiceProviders(req: VercelRequest, res: VercelResp
       try {
         const existingProvider = await supabaseServiceProviderService.findByEmail(payload.email);
         if (existingProvider) {
-          return res.status(400).json({ error: 'Service provider profile already exists for this email' });
+          return res
+            .status(400)
+            .json({ error: 'Service provider profile already exists for this email' });
         }
       } catch (error) {
         // If findByEmail throws (not found), that's fine - we can create new
@@ -296,8 +307,13 @@ export async function handleServiceProviders(req: VercelRequest, res: VercelResp
       } catch (createError: any) {
         console.error('Failed to create service provider:', createError);
         // Check if it's a duplicate key error
-        if (createError.message?.includes('duplicate') || createError.message?.includes('already exists')) {
-          return res.status(400).json({ error: 'Service provider profile already exists for this account' });
+        if (
+          createError.message?.includes('duplicate') ||
+          createError.message?.includes('already exists')
+        ) {
+          return res
+            .status(400)
+            .json({ error: 'Service provider profile already exists for this account' });
         }
         throw createError;
       }
@@ -345,9 +361,11 @@ export async function handleServiceProviders(req: VercelRequest, res: VercelResp
 
     if (req.method === 'PATCH') {
       if (!email && !uid) {
-        return res.status(401).json({ error: 'Authentication required to update service provider profile' });
+        return res
+          .status(401)
+          .json({ error: 'Authentication required to update service provider profile' });
       }
-      
+
       const existing = await resolveProviderForActor();
       if (!existing) {
         return res.status(404).json({ error: 'Service provider profile not found' });
@@ -355,7 +373,7 @@ export async function handleServiceProviders(req: VercelRequest, res: VercelResp
 
       const body = req.body as Partial<ServiceProviderPayload>;
       const updates: Partial<ServiceProviderPayload> = {};
-      
+
       if (body.skills !== undefined) updates.skills = body.skills;
       if (body.workshops !== undefined) updates.workshops = body.workshops;
       if (body.availability !== undefined) updates.availability = body.availability;
@@ -366,7 +384,11 @@ export async function handleServiceProviders(req: VercelRequest, res: VercelResp
       if (body.district !== undefined) updates.district = body.district;
       if (body.serviceCategories !== undefined) {
         const sanitized = sanitizeServiceCategories(body.serviceCategories);
-        if (Array.isArray(body.serviceCategories) && body.serviceCategories.length > 0 && sanitized.length === 0) {
+        if (
+          Array.isArray(body.serviceCategories) &&
+          body.serviceCategories.length > 0 &&
+          sanitized.length === 0
+        ) {
           return res.status(400).json({ error: 'Invalid serviceCategories' });
         }
         updates.serviceCategories = sanitized;
@@ -389,7 +411,9 @@ export async function handleServiceProviders(req: VercelRequest, res: VercelResp
       message.startsWith('Token has expired') ||
       message.startsWith('Invalid token')
     ) {
-      return res.status(401).json({ error: 'Authentication required. Please sign up or log in first.' });
+      return res
+        .status(401)
+        .json({ error: 'Authentication required. Please sign up or log in first.' });
     }
 
     if (message.includes('SUPABASE_SERVICE_ROLE_KEY')) {

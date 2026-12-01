@@ -144,25 +144,25 @@ const PriceMeter: React.FC<{
   const highPosition = ((marketHigh - extendedLow) / totalRange) * 100;
 
   return (
-    <div className="relative mt-4 mb-6">
-      <div className="h-3 rounded-full bg-gradient-to-r from-green-500 via-yellow-500 to-red-500 relative">
+    <div className="relative mb-6 mt-4">
+      <div className="relative h-3 rounded-full bg-gradient-to-r from-green-500 via-yellow-500 to-red-500">
         <div
-          className="absolute h-full bg-blue-200/50 rounded-full"
+          className="absolute h-full rounded-full bg-blue-200/50"
           style={{ left: `${lowPosition}%`, width: `${highPosition - lowPosition}%` }}
         />
         <div
-          className="absolute w-0.5 h-5 bg-blue-600 -top-1"
+          className="absolute -top-1 h-5 w-0.5 bg-blue-600"
           style={{ left: `${avgPosition}%` }}
           title={`Market Average: ${formatIndianPrice(marketAverage)}`}
         />
         <div
-          className="absolute w-4 h-4 bg-white border-4 border-reride-orange rounded-full -top-0.5 transform -translate-x-1/2 shadow-lg"
+          className="absolute -top-0.5 h-4 w-4 -translate-x-1/2 transform rounded-full border-4 border-reride-orange bg-white shadow-lg"
           style={{ left: `${pricePosition}%` }}
         />
       </div>
-      <div className="flex justify-between mt-2 text-xs text-gray-500">
+      <div className="mt-2 flex justify-between text-xs text-gray-500">
         <span>Great Deal</span>
-        <span className="text-blue-600 font-medium">Market Avg</span>
+        <span className="font-medium text-blue-600">Market Avg</span>
         <span>{buyerFacing ? 'Higher' : 'Overpriced'}</span>
       </div>
     </div>
@@ -188,7 +188,9 @@ export const PriceFairnessBadge: React.FC<{
   };
 
   return (
-    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${colors[fairnessLabel] || ''}`}>
+    <span
+      className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${colors[fairnessLabel] || ''}`}
+    >
       {fairnessLabel}
       {priceDifferencePercent !== 0 && fairnessLabel !== 'Fair Price' && (
         <span className="ml-1 opacity-75">
@@ -221,10 +223,10 @@ export const PriceInsights: React.FC<PriceInsightsProps> = ({
     setMarketLoading(true);
 
     fetchLiveMarketPricing(vehicle)
-      .then((response) => {
+      .then(response => {
         if (cancelled || !response) return;
         setLiveComparables(
-          response.comparables.length > 0 ? response.comparables : similarVehicles,
+          response.comparables.length > 0 ? response.comparables : similarVehicles
         );
         setLiveMarket({
           newOnRoadPrice: response.external.newOnRoadPrice,
@@ -256,12 +258,10 @@ export const PriceInsights: React.FC<PriceInsightsProps> = ({
 
   const analysis = useMemo(
     () => analyzeVehiclePricing(vehicle, liveComparables, liveMarket ?? undefined),
-    [vehicle, liveComparables, liveMarket],
+    [vehicle, liveComparables, liveMarket]
   );
   const valueFactors = useMemo(() => buildValueFactors(vehicle), [vehicle]);
-  const displayLabel = buyerFacing
-    ? analysis.buyerVisibleLabel
-    : analysis.fairnessLabel;
+  const displayLabel = buyerFacing ? analysis.buyerVisibleLabel : analysis.fairnessLabel;
 
   const dataSourceLabel =
     analysis.dataSource === 'surepass'
@@ -280,7 +280,7 @@ export const PriceInsights: React.FC<PriceInsightsProps> = ({
 
   if (compact) {
     return (
-      <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+      <div className="rounded-lg bg-gray-50 p-4 dark:bg-gray-800">
         <div className="flex items-center justify-between">
           <div>
             {!compactHidePrice && (
@@ -298,7 +298,7 @@ export const PriceInsights: React.FC<PriceInsightsProps> = ({
           </div>
           {displayLabel && (
             <div
-              className="w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-lg"
+              className="flex h-16 w-16 items-center justify-center rounded-full text-lg font-bold text-white"
               style={{ backgroundColor: getFairnessColor(analysis.fairnessScore) }}
             >
               {analysis.fairnessScore}
@@ -317,11 +317,11 @@ export const PriceInsights: React.FC<PriceInsightsProps> = ({
   }
 
   return (
-    <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden">
-      <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 p-4">
+    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
+      <div className="bg-gradient-to-r from-blue-50 to-blue-100 p-4 dark:from-blue-900/20 dark:to-blue-800/20">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+            <h3 className="flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-white">
               <span>💰</span> Price Analysis
             </h3>
             <p className="text-sm text-gray-600 dark:text-gray-400">
@@ -345,15 +345,15 @@ export const PriceInsights: React.FC<PriceInsightsProps> = ({
         </div>
       </div>
 
-      <div className="p-4 space-y-6">
+      <div className="space-y-6 p-4">
         {marketSummary && !marketLoading && (
-          <p className="text-sm text-gray-600 dark:text-gray-400 bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3">
+          <p className="rounded-lg bg-blue-50 p-3 text-sm text-gray-600 dark:bg-blue-900/20 dark:text-gray-400">
             {marketSummary}
           </p>
         )}
 
         <div>
-          <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <p className="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
             Price Position in Market
           </p>
           <PriceMeter
@@ -366,11 +366,15 @@ export const PriceInsights: React.FC<PriceInsightsProps> = ({
           <div className="flex justify-between text-sm">
             <div>
               <p className="text-gray-500">Market Low</p>
-              <p className="font-semibold text-green-600">{formatIndianPrice(analysis.marketLow)}</p>
+              <p className="font-semibold text-green-600">
+                {formatIndianPrice(analysis.marketLow)}
+              </p>
             </div>
             <div className="text-center">
               <p className="text-gray-500">Average</p>
-              <p className="font-semibold text-blue-600">{formatIndianPrice(analysis.marketAverage)}</p>
+              <p className="font-semibold text-blue-600">
+                {formatIndianPrice(analysis.marketAverage)}
+              </p>
             </div>
             <div className="text-right">
               <p className="text-gray-500">Market High</p>
@@ -380,15 +384,17 @@ export const PriceInsights: React.FC<PriceInsightsProps> = ({
         </div>
 
         {displayLabel && (
-          <div className="flex items-center gap-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+          <div className="flex items-center gap-4 rounded-lg bg-gray-50 p-4 dark:bg-gray-800">
             <div
-              className="w-20 h-20 rounded-full flex items-center justify-center text-white font-bold text-2xl shadow-lg"
+              className="flex h-20 w-20 items-center justify-center rounded-full text-2xl font-bold text-white shadow-lg"
               style={{ backgroundColor: getFairnessColor(analysis.fairnessScore) }}
             >
               {analysis.fairnessScore}
             </div>
             <div className="flex-1">
-              <h4 className="font-semibold text-gray-900 dark:text-white text-lg">{displayLabel}</h4>
+              <h4 className="text-lg font-semibold text-gray-900 dark:text-white">
+                {displayLabel}
+              </h4>
               <p className="text-sm text-gray-600 dark:text-gray-400">
                 {analysis.priceDifferencePercent < 0
                   ? `${Math.abs(analysis.priceDifferencePercent)}% below market average`
@@ -401,7 +407,7 @@ export const PriceInsights: React.FC<PriceInsightsProps> = ({
         )}
 
         {!displayLabel && buyerFacing && (
-          <p className="text-sm text-gray-600 dark:text-gray-400 text-center">
+          <p className="text-center text-sm text-gray-600 dark:text-gray-400">
             {analysis.fairUsedPrice && vehicle.price > analysis.fairUsedPrice * 1.25
               ? `This price is well above what a ${vehicle.year} ${vehicle.make} ${vehicle.model} typically sells for (${formatIndianPrice(analysis.fairUsedPrice)} estimated). Compare carefully before buying.`
               : 'Compare with similar listings below and negotiate based on condition and documents.'}
@@ -409,12 +415,12 @@ export const PriceInsights: React.FC<PriceInsightsProps> = ({
         )}
 
         <div>
-          <h4 className="font-semibold text-gray-900 dark:text-white mb-3">Value Factors</h4>
+          <h4 className="mb-3 font-semibold text-gray-900 dark:text-white">Value Factors</h4>
           <div className="space-y-2">
             {valueFactors.map((factor, idx) => (
               <div
                 key={idx}
-                className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg"
+                className="flex items-center gap-3 rounded-lg bg-gray-50 p-3 dark:bg-gray-800"
               >
                 <span className="text-lg">
                   {factor.impact === 'positive' ? '✅' : factor.impact === 'negative' ? '⚠️' : '➖'}
@@ -429,23 +435,24 @@ export const PriceInsights: React.FC<PriceInsightsProps> = ({
         </div>
 
         {buyerFacing && (
-          <p className="text-sm font-semibold text-center text-orange-700 dark:text-orange-300 px-2">
+          <p className="px-2 text-center text-sm font-semibold text-orange-700 dark:text-orange-300">
             {displayLabel === 'Great Deal' || displayLabel === 'Good Price'
               ? 'Priced below market — enquire today before it\u2019s gone.'
               : 'If this fits, enquire today — good listings move fast.'}
           </p>
         )}
 
-        <p className="text-xs text-gray-500 text-center">
-          Price analysis uses Indian Blue Book–aligned benchmarks and comparable listings. Always inspect the vehicle and verify documents before paying.
+        <p className="text-center text-xs text-gray-500">
+          Price analysis uses Indian Blue Book–aligned benchmarks and comparable listings. Always
+          inspect the vehicle and verify documents before paying.
         </p>
         {analysis.dataSource !== 'surepass' && analysis.dataSource !== 'ibb' && !marketLoading && (
-          <p className="text-xs text-center">
+          <p className="text-center text-xs">
             <a
               href={IBB_PUBLIC_VALUATION_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-reride-orange hover:underline font-medium"
+              className="font-medium text-reride-orange hover:underline"
             >
               Verify fair price on Indian Blue Book →
             </a>

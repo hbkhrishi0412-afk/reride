@@ -1,7 +1,10 @@
 /**
  * @jest-environment jsdom
  */
-import { getPasswordResetTokenFromBrowser, parseRecoverySignalsFromBrowser } from '../utils/passwordResetUrl';
+import {
+  getPasswordResetTokenFromBrowser,
+  parseRecoverySignalsFromBrowser,
+} from '../utils/passwordResetUrl';
 
 describe('passwordResetUrl', () => {
   it('reads token from location.search', () => {

@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { Notification } from '../types';
-import { persistReRideNotifications, readPersistedReRideNotifications } from '../utils/notificationLocalStorage';
+import {
+  persistReRideNotifications,
+  readPersistedReRideNotifications,
+} from '../utils/notificationLocalStorage';
 
 function readInitialNotifications(): Notification[] {
   if (typeof window === 'undefined' || typeof localStorage === 'undefined') return [];

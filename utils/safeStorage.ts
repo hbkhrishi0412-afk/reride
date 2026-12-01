@@ -62,11 +62,3 @@ export const safeRemoveItem = (key: string): boolean => {
 export const isStorageAvailable = (): boolean => {
   return typeof window !== 'undefined' && typeof localStorage !== 'undefined';
 };
-
-
-
-
-
-
-
-

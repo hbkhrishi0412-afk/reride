@@ -3,19 +3,10 @@
  * Composed inside AppProvider; use useCatalog() for domain-specific reads/writes.
  */
 
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  useMemo,
-} from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import type { User, Vehicle } from '../types';
 import { logWarn } from '../utils/logger';
-import {
-  getComparisonCategory,
-  sanitizeComparisonList,
-} from '../utils/compareList.js';
+import { getComparisonCategory, sanitizeComparisonList } from '../utils/compareList.js';
 
 export interface CatalogContextType {
   vehicles: Vehicle[];
@@ -147,13 +138,13 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const comparisonCategory = useMemo(
     () => getComparisonCategory(vehicles, comparisonList),
-    [vehicles, comparisonList],
+    [vehicles, comparisonList]
   );
 
   const recommendations = useMemo(() => {
     if (!vehicles || vehicles.length === 0) return [];
     return vehicles
-      .filter((v) => v.status === 'published')
+      .filter(v => v.status === 'published')
       .sort((a, b) => {
         const aDate = a.createdAt ? new Date(a.createdAt).getTime() : 0;
         const bDate = b.createdAt ? new Date(b.createdAt).getTime() : 0;
@@ -194,7 +185,7 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
       sellerRatings,
       comparisonCategory,
       recommendations,
-    ],
+    ]
   );
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;

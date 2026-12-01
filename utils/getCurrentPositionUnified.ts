@@ -8,7 +8,13 @@ import { isCapacitorNativeApp } from './isCapacitorNative.js';
  */
 
 function geoTimeoutError(): GeolocationPositionError {
-  return { code: 3, message: 'Timeout', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 } as GeolocationPositionError;
+  return {
+    code: 3,
+    message: 'Timeout',
+    PERMISSION_DENIED: 1,
+    POSITION_UNAVAILABLE: 2,
+    TIMEOUT: 3,
+  } as GeolocationPositionError;
 }
 
 function deniedError(): GeolocationPositionError {
@@ -41,7 +47,12 @@ function asGeolocationPosition(pos: unknown): GeolocationPosition {
   const p = pos as { coords?: { latitude?: number; longitude?: number } } | null;
   const lat = p?.coords?.latitude;
   const lng = p?.coords?.longitude;
-  if (typeof lat === 'number' && typeof lng === 'number' && Number.isFinite(lat) && Number.isFinite(lng)) {
+  if (
+    typeof lat === 'number' &&
+    typeof lng === 'number' &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lng)
+  ) {
     return pos as GeolocationPosition;
   }
   throw new Error('invalid-position');
@@ -59,12 +70,12 @@ const webGetCurrentPositionWithFallback = (): Promise<GeolocationPosition> => {
       return;
     }
     navigator.geolocation.getCurrentPosition(
-      (pos) => resolve(pos),
-      (err) => {
+      pos => resolve(pos),
+      err => {
         const normalized = normalizeGeoError(err) ?? err;
         reject(normalized);
       },
-      opts[0]!,
+      opts[0]!
     );
   }).catch((err: unknown) => {
     const ge = normalizeGeoError(err);
@@ -72,9 +83,9 @@ const webGetCurrentPositionWithFallback = (): Promise<GeolocationPosition> => {
     if (code === 2 || code === 3) {
       return new Promise<GeolocationPosition>((resolve, reject) => {
         navigator.geolocation.getCurrentPosition(
-          (pos) => resolve(pos),
-          (retryErr) => reject(normalizeGeoError(retryErr) ?? retryErr),
-          opts[1]!,
+          pos => resolve(pos),
+          retryErr => reject(normalizeGeoError(retryErr) ?? retryErr),
+          opts[1]!
         );
       });
     }
@@ -83,7 +94,7 @@ const webGetCurrentPositionWithFallback = (): Promise<GeolocationPosition> => {
 };
 
 async function ensureCapacitorLocationPermission(
-  Geolocation: typeof import('@capacitor/geolocation').Geolocation,
+  Geolocation: typeof import('@capacitor/geolocation').Geolocation
 ): Promise<void> {
   let perm = await Geolocation.checkPermissions();
   if (perm.location === 'granted') return;
@@ -152,11 +163,11 @@ export async function getCurrentPositionUnified(): Promise<GeolocationPosition> 
   return new Promise((resolve, reject) => {
     const tid = window.setTimeout(() => reject(geoTimeoutError()), HARD_GEO_CAP_MS);
     getCurrentPositionUnifiedInner()
-      .then((pos) => {
+      .then(pos => {
         window.clearTimeout(tid);
         resolve(pos);
       })
-      .catch((err) => {
+      .catch(err => {
         window.clearTimeout(tid);
         reject(normalizeGeoError(err) ?? err);
       });

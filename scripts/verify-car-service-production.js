@@ -17,9 +17,7 @@ const baseUrl = (process.env.CAR_SERVICE_BASE_URL || '').replace(/\/+$/, '');
 const providerBearer = process.env.CAR_SERVICE_PROVIDER_BEARER || '';
 const adminBearer = process.env.CAR_SERVICE_ADMIN_BEARER || '';
 const devUid = process.env.CAR_SERVICE_DEV_UID || 'dev-uid';
-const isLocal =
-  baseUrl.includes('localhost') ||
-  baseUrl.includes('127.0.0.1');
+const isLocal = baseUrl.includes('localhost') || baseUrl.includes('127.0.0.1');
 
 if (!baseUrl) {
   console.error('Missing required env: CAR_SERVICE_BASE_URL');
@@ -28,7 +26,9 @@ if (!baseUrl) {
 
 if (!isLocal && !providerBearer) {
   console.error('Missing required env.');
-  console.error('Set CAR_SERVICE_BASE_URL and CAR_SERVICE_PROVIDER_BEARER for production verification.');
+  console.error(
+    'Set CAR_SERVICE_BASE_URL and CAR_SERVICE_PROVIDER_BEARER for production verification.'
+  );
   process.exit(1);
 }
 
@@ -63,11 +63,11 @@ async function assertOk(step, resp, details = '') {
 
 async function main() {
   const results = [];
-  const logPass = (s) => {
+  const logPass = s => {
     results.push({ step: s, ok: true });
     console.log(`PASS: ${s}`);
   };
-  const logSkip = (s) => {
+  const logSkip = s => {
     results.push({ step: s, ok: true, skip: true });
     console.log(`SKIP: ${s}`);
   };
@@ -134,7 +134,7 @@ async function main() {
     {
       method: 'DELETE',
       headers: headers(providerBearer),
-    },
+    }
   );
   await assertOk('provider service delete', deleteResp);
   logPass('provider service delete');
@@ -164,16 +164,19 @@ async function main() {
     }
     logPass('admin metrics fetch');
   } else {
-    logSkip(isLocal ? 'admin metrics fetch (skipped in local mode)' : 'admin metrics fetch (missing CAR_SERVICE_ADMIN_BEARER)');
+    logSkip(
+      isLocal
+        ? 'admin metrics fetch (skipped in local mode)'
+        : 'admin metrics fetch (missing CAR_SERVICE_ADMIN_BEARER)'
+    );
   }
 
   console.log('\nVerification complete.');
-  const passed = results.filter((r) => r.ok).length;
+  const passed = results.filter(r => r.ok).length;
   console.log(`Checks: ${passed}/${results.length} successful`);
 }
 
-main().catch((error) => {
+main().catch(error => {
   console.error(`FAIL: ${error.message}`);
   process.exit(1);
 });
-

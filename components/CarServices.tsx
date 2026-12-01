@@ -37,7 +37,7 @@ const CANONICAL_TITLE: Record<ServiceSlug, string> = {
 
 const SERVICE_ICONS: Record<string, React.ReactNode> = {
   'Car Diagnostics': (
-    <svg className="w-6 h-6 lg:w-7 lg:h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <svg className="h-6 w-6 lg:h-7 lg:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -47,18 +47,23 @@ const SERVICE_ICONS: Record<string, React.ReactNode> = {
     </svg>
   ),
   'Engine Maintenance & Repairs': (
-    <svg className="w-6 h-6 lg:w-7 lg:h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <svg className="h-6 w-6 lg:h-7 lg:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={2}
         d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
       />
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+      />
     </svg>
   ),
   'Car AC Servicing': (
-    <svg className="w-6 h-6 lg:w-7 lg:h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <svg className="h-6 w-6 lg:h-7 lg:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -68,7 +73,7 @@ const SERVICE_ICONS: Record<string, React.ReactNode> = {
     </svg>
   ),
   'Interior Deep Cleaning': (
-    <svg className="w-6 h-6 lg:w-7 lg:h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <svg className="h-6 w-6 lg:h-7 lg:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -78,7 +83,7 @@ const SERVICE_ICONS: Record<string, React.ReactNode> = {
     </svg>
   ),
   'Wheel Alignment & Balancing': (
-    <svg className="w-6 h-6 lg:w-7 lg:h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <svg className="h-6 w-6 lg:h-7 lg:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -88,7 +93,7 @@ const SERVICE_ICONS: Record<string, React.ReactNode> = {
     </svg>
   ),
   'Periodic Services': (
-    <svg className="w-6 h-6 lg:w-7 lg:h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <svg className="h-6 w-6 lg:h-7 lg:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -98,7 +103,7 @@ const SERVICE_ICONS: Record<string, React.ReactNode> = {
     </svg>
   ),
   'Clutch & Suspension': (
-    <svg className="w-6 h-6 lg:w-7 lg:h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <svg className="h-6 w-6 lg:h-7 lg:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -108,7 +113,7 @@ const SERVICE_ICONS: Record<string, React.ReactNode> = {
     </svg>
   ),
   'Denting & Painting': (
-    <svg className="w-6 h-6 lg:w-7 lg:h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <svg className="h-6 w-6 lg:h-7 lg:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -146,16 +151,16 @@ const STEP_ORDER = ['pickup', 'service', 'drop'] as const;
 const FAQ_INDICES = [0, 1, 2] as const;
 
 function splitBullets(raw: string): string[] {
-  return raw.split('|||').map((s) => s.trim()).filter(Boolean);
+  return raw
+    .split('|||')
+    .map(s => s.trim())
+    .filter(Boolean);
 }
 
 /** Lightweight 3D tilt card — tracks pointer and rotates on X/Y */
-const TiltCard: React.FC<React.HTMLAttributes<HTMLDivElement> & { as?: 'div' | 'button'; type?: 'button' }> = ({
-  children,
-  className = '',
-  as = 'div',
-  ...rest
-}) => {
+const TiltCard: React.FC<
+  React.HTMLAttributes<HTMLDivElement> & { as?: 'div' | 'button'; type?: 'button' }
+> = ({ children, className = '', as = 'div', ...rest }) => {
   const ref = useRef<HTMLDivElement | null>(null);
 
   const handleMove = (e: React.PointerEvent) => {
@@ -207,7 +212,7 @@ const CarServices: React.FC<CarServicesProps> = ({ onNavigate }) => {
   useEffect(() => {
     let cancelled = false;
     void fetchPublicServiceProviderDirectory()
-      .then((list) => {
+      .then(list => {
         if (!cancelled) setWorkshops(list.slice(0, 8));
       })
       .catch(() => {
@@ -253,7 +258,7 @@ const CarServices: React.FC<CarServicesProps> = ({ onNavigate }) => {
 
   const detailedServices = useMemo(
     () =>
-      DETAIL_ORDER.map((slug) => {
+      DETAIL_ORDER.map(slug => {
         const canonicalTitle = CANONICAL_TITLE[slug];
         return {
           slug,
@@ -269,7 +274,7 @@ const CarServices: React.FC<CarServicesProps> = ({ onNavigate }) => {
 
   const serviceSteps = useMemo(
     () =>
-      STEP_ORDER.map((key) => ({
+      STEP_ORDER.map(key => ({
         title: t(`carServices.step.${key}.title`),
         detail: t(`carServices.step.${key}.detail`),
         icon: key === 'pickup' ? '🚗' : key === 'service' ? '🔧' : '✅',
@@ -279,7 +284,7 @@ const CarServices: React.FC<CarServicesProps> = ({ onNavigate }) => {
 
   const faqs = useMemo(
     () =>
-      FAQ_INDICES.map((i) => ({
+      FAQ_INDICES.map(i => ({
         question: t(`carServices.faq.${i}.q`),
         answer: t(`carServices.faq.${i}.a`),
       })),
@@ -323,7 +328,7 @@ const CarServices: React.FC<CarServicesProps> = ({ onNavigate }) => {
 
   return (
     <div
-      className="cs-root bg-slate-50 min-h-screen lg:pb-0 overflow-x-hidden"
+      className="cs-root min-h-screen overflow-x-hidden bg-slate-50 lg:pb-0"
       style={{ paddingBottom: mobileScrollPadding }}
     >
       {/* Scoped premium styles */}
@@ -647,54 +652,69 @@ const CarServices: React.FC<CarServicesProps> = ({ onNavigate }) => {
         <span className="cs-spark" style={{ top: '70%', left: '72%', animationDelay: '2.2s' }} />
         <span className="cs-spark" style={{ top: '45%', left: '55%', animationDelay: '3s' }} />
 
-        <div className="relative z-10 px-4 sm:px-6 lg:px-8 pt-14 lg:pt-24 pb-12 lg:pb-24">
-          <div className="max-w-md lg:max-w-7xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7 text-center lg:text-left space-y-5 lg:space-y-7">
-              <div className="cs-rise-1 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs lg:text-sm font-semibold">
+        <div className="relative z-10 px-4 pb-12 pt-14 sm:px-6 lg:px-8 lg:pb-24 lg:pt-24">
+          <div className="mx-auto grid max-w-md items-center gap-10 lg:max-w-7xl lg:grid-cols-12">
+            <div className="space-y-5 text-center lg:col-span-7 lg:space-y-7 lg:text-left">
+              <div className="cs-rise-1 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold backdrop-blur-md lg:text-sm">
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
                 </span>
                 {t('carServices.badge')}
               </div>
 
-              <h1 className="cs-rise-2 cs-hero-title text-3xl sm:text-4xl lg:text-6xl xl:text-7xl font-black leading-[1.05] tracking-tight">
+              <h1 className="cs-rise-2 cs-hero-title text-3xl font-black leading-[1.05] tracking-tight sm:text-4xl lg:text-6xl xl:text-7xl">
                 <span className="cs-grad">{t('carServices.heroTitle')}</span>
               </h1>
 
-              <p className="cs-rise-3 text-white/85 text-sm lg:text-lg leading-relaxed max-w-2xl lg:max-w-xl mx-auto lg:mx-0">
+              <p className="cs-rise-3 mx-auto max-w-2xl text-sm leading-relaxed text-white/85 lg:mx-0 lg:max-w-xl lg:text-lg">
                 {t('carServices.heroSubtitle')}
               </p>
 
-              <div className="cs-rise-4 flex flex-col sm:flex-row gap-3 lg:gap-4 pt-1 lg:pt-2 max-w-md lg:max-w-none mx-auto lg:mx-0">
+              <div className="cs-rise-4 mx-auto flex max-w-md flex-col gap-3 pt-1 sm:flex-row lg:mx-0 lg:max-w-none lg:gap-4 lg:pt-2">
                 <button
                   onClick={handleBookService}
-                  className="cs-btn-primary relative overflow-hidden w-full sm:w-auto px-7 py-3.5 lg:px-9 lg:py-4 rounded-2xl font-bold text-base lg:text-lg"
+                  className="cs-btn-primary relative w-full overflow-hidden rounded-2xl px-7 py-3.5 text-base font-bold sm:w-auto lg:px-9 lg:py-4 lg:text-lg"
                 >
                   <span className="relative z-10 inline-flex items-center gap-2">
                     {t('carServices.bookNow')}
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2.5}
+                        d="M13 7l5 5m0 0l-5 5m5-5H6"
+                      />
                     </svg>
                   </span>
                 </button>
                 <button
                   onClick={scrollToServices}
-                  className="cs-btn-ghost w-full sm:w-auto px-7 py-3.5 lg:px-9 lg:py-4 rounded-2xl text-white font-semibold text-base lg:text-lg"
+                  className="cs-btn-ghost w-full rounded-2xl px-7 py-3.5 text-base font-semibold text-white sm:w-auto lg:px-9 lg:py-4 lg:text-lg"
                 >
                   {t('carServices.viewServices')}
                 </button>
               </div>
 
-              <div className="cs-rise-4 flex flex-wrap justify-center lg:justify-start gap-x-5 gap-y-2 text-xs lg:text-sm text-white/80 pt-2 lg:pt-4">
+              <div className="cs-rise-4 flex flex-wrap justify-center gap-x-5 gap-y-2 pt-2 text-xs text-white/80 lg:justify-start lg:pt-4 lg:text-sm">
                 {[
                   t('carServices.workshops'),
                   t('carServices.pickupDrop'),
                   t('carServices.warranty'),
-                ].map((label) => (
+                ].map(label => (
                   <span key={label} className="flex items-center gap-1.5">
-                    <svg className="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                    <svg
+                      className="h-4 w-4 text-emerald-300"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2.5}
+                        d="M5 13l4 4L19 7"
+                      />
                     </svg>
                     {label}
                   </span>
@@ -703,35 +723,43 @@ const CarServices: React.FC<CarServicesProps> = ({ onNavigate }) => {
             </div>
 
             {/* Hero 3D illustration */}
-            <div className="hidden lg:flex lg:col-span-5 cs-hero-stage justify-center">
-              <div className="relative w-[420px] h-[420px]">
+            <div className="cs-hero-stage hidden justify-center lg:col-span-5 lg:flex">
+              <div className="relative h-[420px] w-[420px]">
                 <span className="cs-ring absolute inset-0" />
-                <span className="cs-ring absolute inset-8" style={{ animationDuration: '24s', animationDirection: 'reverse' }} />
+                <span
+                  className="cs-ring absolute inset-8"
+                  style={{ animationDuration: '24s', animationDirection: 'reverse' }}
+                />
                 <span className="cs-ring absolute inset-16" style={{ animationDuration: '30s' }} />
 
                 <div className="cs-hero-3d absolute inset-0 flex items-center justify-center">
                   {/* Glassy premium service card */}
                   <div
-                    className="relative rounded-[28px] p-6 w-[320px]"
+                    className="relative w-[320px] rounded-[28px] p-6"
                     style={{
-                      background: 'linear-gradient(160deg, rgba(255,255,255,0.18), rgba(255,255,255,0.04))',
+                      background:
+                        'linear-gradient(160deg, rgba(255,255,255,0.18), rgba(255,255,255,0.04))',
                       border: '1px solid rgba(255,255,255,0.28)',
                       backdropFilter: 'blur(18px)',
-                      boxShadow: '0 30px 80px -20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.4)',
+                      boxShadow:
+                        '0 30px 80px -20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.4)',
                     }}
                   >
-                    <div className="flex items-center gap-3 mb-5">
+                    <div className="mb-5 flex items-center gap-3">
                       <div
-                        className="w-12 h-12 rounded-2xl flex items-center justify-center"
+                        className="flex h-12 w-12 items-center justify-center rounded-2xl"
                         style={{
                           background: 'linear-gradient(135deg,#22d3ee,#a855f7)',
-                          boxShadow: 'inset 0 1px 0 rgba(255,255,255,.5), 0 10px 20px -6px rgba(34,211,238,.5)',
+                          boxShadow:
+                            'inset 0 1px 0 rgba(255,255,255,.5), 0 10px 20px -6px rgba(34,211,238,.5)',
                         }}
                       >
                         <span className="text-2xl">🔧</span>
                       </div>
                       <div>
-                        <div className="text-xs uppercase tracking-wider text-white/60 font-semibold">Reride Service</div>
+                        <div className="text-xs font-semibold uppercase tracking-wider text-white/60">
+                          Reride Service
+                        </div>
                         <div className="font-bold">Premium Care</div>
                       </div>
                     </div>
@@ -741,11 +769,23 @@ const CarServices: React.FC<CarServicesProps> = ({ onNavigate }) => {
                         <div
                           key={x}
                           className="flex items-center gap-2 text-sm text-white/90"
-                          style={{ animation: `cs-rise .7s ${0.5 + i * 0.1}s both cubic-bezier(.2,.8,.2,1)` }}
+                          style={{
+                            animation: `cs-rise .7s ${0.5 + i * 0.1}s both cubic-bezier(.2,.8,.2,1)`,
+                          }}
                         >
-                          <span className="w-5 h-5 rounded-full bg-emerald-400/20 border border-emerald-300/50 flex items-center justify-center">
-                            <svg className="w-3 h-3 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                          <span className="flex h-5 w-5 items-center justify-center rounded-full border border-emerald-300/50 bg-emerald-400/20">
+                            <svg
+                              className="h-3 w-3 text-emerald-300"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={3}
+                                d="M5 13l4 4L19 7"
+                              />
                             </svg>
                           </span>
                           {x}
@@ -753,13 +793,15 @@ const CarServices: React.FC<CarServicesProps> = ({ onNavigate }) => {
                       ))}
                     </div>
 
-                    <div className="mt-5 pt-4 border-t border-white/15 flex items-center justify-between">
+                    <div className="mt-5 flex items-center justify-between border-t border-white/15 pt-4">
                       <div>
-                        <div className="text-[10px] uppercase tracking-wider text-white/60">Starts at</div>
+                        <div className="text-[10px] uppercase tracking-wider text-white/60">
+                          Starts at
+                        </div>
                         <div className="text-2xl font-black">₹499</div>
                       </div>
                       <div
-                        className="px-3 py-1.5 rounded-full text-xs font-bold"
+                        className="rounded-full px-3 py-1.5 text-xs font-bold"
                         style={{ background: 'linear-gradient(90deg,#34d399,#10b981)' }}
                       >
                         ★ 4.9
@@ -769,10 +811,11 @@ const CarServices: React.FC<CarServicesProps> = ({ onNavigate }) => {
 
                   {/* Floating wrench badge */}
                   <div
-                    className="absolute -left-2 -top-4 w-16 h-16 rounded-2xl flex items-center justify-center text-2xl"
+                    className="absolute -left-2 -top-4 flex h-16 w-16 items-center justify-center rounded-2xl text-2xl"
                     style={{
                       background: 'linear-gradient(135deg,#f59e0b,#ef4444)',
-                      boxShadow: '0 20px 40px -10px rgba(239,68,68,.55), inset 0 1px 0 rgba(255,255,255,.5)',
+                      boxShadow:
+                        '0 20px 40px -10px rgba(239,68,68,.55), inset 0 1px 0 rgba(255,255,255,.5)',
                       animation: 'cs-float-y 5s ease-in-out infinite',
                     }}
                   >
@@ -780,10 +823,11 @@ const CarServices: React.FC<CarServicesProps> = ({ onNavigate }) => {
                   </div>
                   {/* Floating car badge */}
                   <div
-                    className="absolute -right-4 bottom-6 w-20 h-20 rounded-3xl flex items-center justify-center text-3xl"
+                    className="absolute -right-4 bottom-6 flex h-20 w-20 items-center justify-center rounded-3xl text-3xl"
                     style={{
                       background: 'linear-gradient(135deg,#38bdf8,#6366f1)',
-                      boxShadow: '0 20px 40px -10px rgba(99,102,241,.55), inset 0 1px 0 rgba(255,255,255,.5)',
+                      boxShadow:
+                        '0 20px 40px -10px rgba(99,102,241,.55), inset 0 1px 0 rgba(255,255,255,.5)',
                       animation: 'cs-float-y 6s ease-in-out infinite reverse',
                     }}
                   >
@@ -810,19 +854,19 @@ const CarServices: React.FC<CarServicesProps> = ({ onNavigate }) => {
       </section>
 
       {/* ===== CATEGORIES ===== */}
-      <section className="px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
-        <div className="max-w-md lg:max-w-7xl mx-auto">
-          <div className="mb-6 lg:mb-10 text-center lg:text-left">
+      <section className="px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
+        <div className="mx-auto max-w-md lg:max-w-7xl">
+          <div className="mb-6 text-center lg:mb-10 lg:text-left">
             <span className="cs-eyebrow mb-3">Services</span>
-            <h2 className="text-2xl lg:text-4xl font-black text-slate-900 mt-3">
+            <h2 className="mt-3 text-2xl font-black text-slate-900 lg:text-4xl">
               {t('carServices.chooseService')}
             </h2>
-            <p className="text-sm text-slate-500 mt-2 max-w-lg mx-auto lg:mx-0">
+            <p className="mx-auto mt-2 max-w-lg text-sm text-slate-500 lg:mx-0">
               {t('carServices.chooseServiceHint')}
             </p>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 lg:gap-6 cs-stagger">
-            {categoryTiles.map((category) => (
+          <div className="cs-stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+            {categoryTiles.map(category => (
               <TiltCard
                 key={category.slug}
                 as="button"
@@ -833,12 +877,12 @@ const CarServices: React.FC<CarServicesProps> = ({ onNavigate }) => {
                   e.stopPropagation();
                   handleServiceClick(category.canonicalTitle);
                 }}
-                className="cs-cat p-4 lg:p-6 flex flex-col items-center gap-3 lg:gap-4 min-h-[140px] lg:min-h-[180px] text-center"
+                className="cs-cat flex min-h-[140px] flex-col items-center gap-3 p-4 text-center lg:min-h-[180px] lg:gap-4 lg:p-6"
               >
                 <div className={`cs-cat-ic bg-gradient-to-br ${category.accent}`}>
                   <span>{category.icon}</span>
                 </div>
-                <span className="cs-cat-title font-bold text-slate-900 text-sm lg:text-base">
+                <span className="cs-cat-title text-sm font-bold text-slate-900 lg:text-base">
                   {category.title}
                 </span>
               </TiltCard>
@@ -850,70 +894,74 @@ const CarServices: React.FC<CarServicesProps> = ({ onNavigate }) => {
       {/* ===== DETAILED SERVICES ===== */}
       <section
         ref={servicesSectionRef}
-        className="px-4 sm:px-6 lg:px-8 py-10 lg:py-16 bg-white relative"
+        className="relative bg-white px-4 py-10 sm:px-6 lg:px-8 lg:py-16"
       >
         <div
           aria-hidden
-          className="absolute inset-0 -z-0 opacity-[0.04] pointer-events-none"
+          className="pointer-events-none absolute inset-0 -z-0 opacity-[0.04]"
           style={{
-            backgroundImage:
-              'radial-gradient(circle at 1px 1px, #0f172a 1px, transparent 0)',
+            backgroundImage: 'radial-gradient(circle at 1px 1px, #0f172a 1px, transparent 0)',
             backgroundSize: '22px 22px',
           }}
         />
-        <div className="relative max-w-md lg:max-w-7xl mx-auto">
-          <div className="mb-6 lg:mb-10 text-center lg:text-left">
+        <div className="relative mx-auto max-w-md lg:max-w-7xl">
+          <div className="mb-6 text-center lg:mb-10 lg:text-left">
             <span className="cs-eyebrow mb-3">All Services</span>
-            <h2 className="text-2xl lg:text-4xl font-black text-slate-900 mt-3">
+            <h2 className="mt-3 text-2xl font-black text-slate-900 lg:text-4xl">
               {t('carServices.allServices')}
             </h2>
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 lg:gap-6 cs-stagger">
-            {detailedServices.map((service) => (
+          <div className="cs-stagger grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6 xl:grid-cols-3">
+            {detailedServices.map(service => (
               <button
                 key={service.slug}
                 type="button"
-                onClick={(e) => {
+                onClick={e => {
                   e.preventDefault();
                   e.stopPropagation();
                   handleServiceClick(service.canonicalTitle);
                 }}
-                className="cs-detail w-full p-5 lg:p-6 text-left"
+                className="cs-detail w-full p-5 text-left lg:p-6"
               >
                 <div className="flex items-start gap-4">
-                  <div className="cs-detail-ic w-14 h-14 lg:w-16 lg:h-16 flex items-center justify-center text-white flex-shrink-0">
+                  <div className="cs-detail-ic flex h-14 w-14 flex-shrink-0 items-center justify-center text-white lg:h-16 lg:w-16">
                     {service.icon}
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-black text-slate-900 text-base lg:text-lg mb-1 lg:mb-1.5">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="mb-1 text-base font-black text-slate-900 lg:mb-1.5 lg:text-lg">
                       {service.title}
                     </h3>
-                    <p className="text-slate-500 text-xs lg:text-sm mb-3 line-clamp-2">
+                    <p className="mb-3 line-clamp-2 text-xs text-slate-500 lg:text-sm">
                       {service.description}
                     </p>
                     <div className="flex flex-wrap gap-1.5 lg:gap-2">
                       {service.services.slice(0, 3).map((item, idx) => (
                         <span
                           key={idx}
-                          className="cs-chip text-[11px] lg:text-xs px-2.5 py-1 rounded-full"
+                          className="cs-chip rounded-full px-2.5 py-1 text-[11px] lg:text-xs"
                         >
                           {item}
                         </span>
                       ))}
                       {service.services.length > 3 && (
-                        <span className="text-[11px] lg:text-xs px-2.5 py-1 bg-slate-100 text-slate-600 rounded-full font-semibold">
+                        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600 lg:text-xs">
                           {t('carServices.moreCount', { count: service.services.length - 3 })}
                         </span>
                       )}
                     </div>
                   </div>
                   <svg
-                    className="cs-arrow w-5 h-5 lg:w-6 lg:h-6 text-slate-400 flex-shrink-0 mt-1"
+                    className="cs-arrow mt-1 h-5 w-5 flex-shrink-0 text-slate-400 lg:h-6 lg:w-6"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
                   >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 5l7 7-7 7" />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2.2}
+                      d="M9 5l7 7-7 7"
+                    />
                   </svg>
                 </div>
               </button>
@@ -923,73 +971,79 @@ const CarServices: React.FC<CarServicesProps> = ({ onNavigate }) => {
       </section>
 
       {workshops.length > 0 && (
-      <section className="px-4 sm:px-6 lg:px-8 py-10 lg:py-16 bg-white">
-        <div className="max-w-md lg:max-w-7xl mx-auto">
-          <div className="mb-6 lg:mb-10 text-center lg:text-left">
-            <span className="cs-eyebrow mb-3">Workshops</span>
-            <h2 className="text-2xl lg:text-4xl font-black text-slate-900 mt-3">Workshops near you</h2>
-            <p className="text-slate-500 text-sm mt-2">Open a menu, add services, and the order goes to that workshop.</p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            {workshops.map((w) => (
-              <button
-                key={w.id}
-                type="button"
-                onClick={() => handleBookWorkshop(w.id)}
-                className="text-left rounded-2xl border border-slate-200 bg-white p-4 hover:border-indigo-300 hover:shadow-md transition-colors"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="font-black text-slate-900 truncate">{w.name}</div>
-                    <div className="text-xs text-slate-500 mt-1">{w.city}</div>
+        <section className="bg-white px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
+          <div className="mx-auto max-w-md lg:max-w-7xl">
+            <div className="mb-6 text-center lg:mb-10 lg:text-left">
+              <span className="cs-eyebrow mb-3">Workshops</span>
+              <h2 className="mt-3 text-2xl font-black text-slate-900 lg:text-4xl">
+                Workshops near you
+              </h2>
+              <p className="mt-2 text-sm text-slate-500">
+                Open a menu, add services, and the order goes to that workshop.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {workshops.map(w => (
+                <button
+                  key={w.id}
+                  type="button"
+                  onClick={() => handleBookWorkshop(w.id)}
+                  className="rounded-2xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-indigo-300 hover:shadow-md"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="truncate font-black text-slate-900">{w.name}</div>
+                      <div className="mt-1 text-xs text-slate-500">{w.city}</div>
+                    </div>
+                    {w.rating != null && (
+                      <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-black text-amber-700">
+                        ★ {Number(w.rating).toFixed(1)}
+                      </span>
+                    )}
                   </div>
-                  {w.rating != null && (
-                    <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-black text-amber-700">
-                      ★ {Number(w.rating).toFixed(1)}
-                    </span>
-                  )}
-                </div>
-                <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-slate-500">
-                  {w.startingFrom != null && (
-                    <span className="font-bold text-indigo-700">From ₹{w.startingFrom.toLocaleString('en-IN')}</span>
-                  )}
-                  {w.completedJobs != null && w.completedJobs > 0 && (
-                    <span>{w.completedJobs.toLocaleString('en-IN')} jobs</span>
-                  )}
-                </div>
-              </button>
-            ))}
+                  <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-slate-500">
+                    {w.startingFrom != null && (
+                      <span className="font-bold text-indigo-700">
+                        From ₹{w.startingFrom.toLocaleString('en-IN')}
+                      </span>
+                    )}
+                    {w.completedJobs != null && w.completedJobs > 0 && (
+                      <span>{w.completedJobs.toLocaleString('en-IN')} jobs</span>
+                    )}
+                  </div>
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
       )}
 
       {/* ===== HOW IT WORKS ===== */}
-      <section className="px-4 sm:px-6 lg:px-8 py-10 lg:py-16 bg-slate-50">
-        <div className="max-w-md lg:max-w-7xl mx-auto">
-          <div className="mb-8 lg:mb-12 text-center">
+      <section className="bg-slate-50 px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
+        <div className="mx-auto max-w-md lg:max-w-7xl">
+          <div className="mb-8 text-center lg:mb-12">
             <span className="cs-eyebrow mb-3">Process</span>
-            <h2 className="text-2xl lg:text-4xl font-black text-slate-900 mt-3">
+            <h2 className="mt-3 text-2xl font-black text-slate-900 lg:text-4xl">
               {t('carServices.howItWorks')}
             </h2>
           </div>
           <div className="relative">
-            <div className="hidden lg:block cs-connector" />
-            <div className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-3 lg:gap-8 cs-stagger relative z-10">
+            <div className="cs-connector hidden lg:block" />
+            <div className="cs-stagger relative z-10 space-y-4 lg:grid lg:grid-cols-3 lg:gap-8 lg:space-y-0">
               {serviceSteps.map((step, index) => (
                 <div key={step.title} className="cs-step p-5 lg:p-8">
                   <div className="flex items-start gap-4 lg:flex-col lg:items-center lg:text-center">
-                    <div className="cs-step-num w-12 h-12 lg:w-20 lg:h-20 flex items-center justify-center text-xl lg:text-3xl font-black flex-shrink-0">
+                    <div className="cs-step-num flex h-12 w-12 flex-shrink-0 items-center justify-center text-xl font-black lg:h-20 lg:w-20 lg:text-3xl">
                       {index + 1}
                     </div>
                     <div className="flex-1 lg:flex-none">
-                      <div className="flex items-center lg:flex-col gap-2 lg:gap-3 mb-1.5 lg:mb-4 lg:mt-5">
+                      <div className="mb-1.5 flex items-center gap-2 lg:mb-4 lg:mt-5 lg:flex-col lg:gap-3">
                         <span className="cs-step-ico text-3xl lg:text-5xl">{step.icon}</span>
-                        <h3 className="font-black text-slate-900 text-base lg:text-xl">
+                        <h3 className="text-base font-black text-slate-900 lg:text-xl">
                           {step.title}
                         </h3>
                       </div>
-                      <p className="text-slate-600 text-sm lg:text-base leading-relaxed">
+                      <p className="text-sm leading-relaxed text-slate-600 lg:text-base">
                         {step.detail}
                       </p>
                     </div>
@@ -1002,15 +1056,15 @@ const CarServices: React.FC<CarServicesProps> = ({ onNavigate }) => {
       </section>
 
       {/* ===== FAQ ===== */}
-      <section className="px-4 sm:px-6 lg:px-8 py-10 lg:py-16 bg-white">
-        <div className="max-w-md lg:max-w-4xl mx-auto">
-          <div className="mb-6 lg:mb-10 text-center lg:text-left">
+      <section className="bg-white px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
+        <div className="mx-auto max-w-md lg:max-w-4xl">
+          <div className="mb-6 text-center lg:mb-10 lg:text-left">
             <span className="cs-eyebrow mb-3">FAQ</span>
-            <h2 className="text-2xl lg:text-4xl font-black text-slate-900 mt-3">
+            <h2 className="mt-3 text-2xl font-black text-slate-900 lg:text-4xl">
               {t('carServices.commonQuestions')}
             </h2>
           </div>
-          <div className="space-y-3 cs-stagger">
+          <div className="cs-stagger space-y-3">
             {faqs.map((faq, index) => {
               const open = expandedFaq === index;
               return (
@@ -1018,40 +1072,43 @@ const CarServices: React.FC<CarServicesProps> = ({ onNavigate }) => {
                   <button
                     type="button"
                     onClick={() => setExpandedFaq(open ? null : index)}
-                    className="w-full px-4 lg:px-6 py-4 lg:py-5 text-left flex items-center justify-between gap-3"
+                    className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left lg:px-6 lg:py-5"
                   >
-                    <span className="flex items-center gap-3 flex-1">
+                    <span className="flex flex-1 items-center gap-3">
                       <span
-                        className="w-8 h-8 lg:w-10 lg:h-10 rounded-xl flex-shrink-0 flex items-center justify-center font-black text-sm lg:text-base"
+                        className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl text-sm font-black lg:h-10 lg:w-10 lg:text-base"
                         style={{
                           background: open
                             ? 'linear-gradient(135deg,#4f46e5,#9333ea)'
                             : 'linear-gradient(135deg,#eef2ff,#e0e7ff)',
                           color: open ? 'white' : '#4338ca',
                           transition: 'all .3s ease',
-                          boxShadow: open
-                            ? '0 10px 20px -8px rgba(79,70,229,.5)'
-                            : 'none',
+                          boxShadow: open ? '0 10px 20px -8px rgba(79,70,229,.5)' : 'none',
                         }}
                       >
                         Q
                       </span>
-                      <span className="font-bold text-slate-900 text-sm lg:text-base">
+                      <span className="text-sm font-bold text-slate-900 lg:text-base">
                         {faq.question}
                       </span>
                     </span>
                     <svg
-                      className={`cs-faq-chev w-5 h-5 lg:w-6 lg:h-6 text-slate-500 flex-shrink-0 ${open ? 'cs-open' : ''}`}
+                      className={`cs-faq-chev h-5 w-5 flex-shrink-0 text-slate-500 lg:h-6 lg:w-6 ${open ? 'cs-open' : ''}`}
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
                     >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2.5}
+                        d="M19 9l-7 7-7-7"
+                      />
                     </svg>
                   </button>
                   <div className={`cs-faq-body ${open ? 'cs-open' : ''}`}>
                     <div>
-                      <div className="px-4 lg:px-6 pb-4 lg:pb-5 pl-[4.25rem] lg:pl-[4.75rem] -mt-1 text-slate-600 text-sm lg:text-base leading-relaxed">
+                      <div className="-mt-1 px-4 pb-4 pl-[4.25rem] text-sm leading-relaxed text-slate-600 lg:px-6 lg:pb-5 lg:pl-[4.75rem] lg:text-base">
                         {faq.answer}
                       </div>
                     </div>
@@ -1064,39 +1121,49 @@ const CarServices: React.FC<CarServicesProps> = ({ onNavigate }) => {
       </section>
 
       {/* ===== NEED HELP CTA ===== */}
-      <section className="cs-cta px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
+      <section className="cs-cta px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
         <span className="cs-spark" style={{ top: '15%', left: '12%', animationDelay: '0s' }} />
         <span className="cs-spark" style={{ top: '35%', left: '85%', animationDelay: '1.1s' }} />
         <span className="cs-spark" style={{ top: '70%', left: '20%', animationDelay: '2.3s' }} />
         <span className="cs-spark" style={{ top: '55%', left: '65%', animationDelay: '.5s' }} />
 
-        <div className="relative z-10 max-w-md lg:max-w-4xl mx-auto text-center text-white">
-          <h3 className="text-3xl lg:text-5xl font-black mb-3 lg:mb-4 tracking-tight">
+        <div className="relative z-10 mx-auto max-w-md text-center text-white lg:max-w-4xl">
+          <h3 className="mb-3 text-3xl font-black tracking-tight lg:mb-4 lg:text-5xl">
             {t('carServices.needHelp')}
           </h3>
-          <p className="text-white/90 text-sm lg:text-lg mb-7 lg:mb-9 max-w-xl mx-auto">
+          <p className="mx-auto mb-7 max-w-xl text-sm text-white/90 lg:mb-9 lg:text-lg">
             {t('carServices.needHelpSubtitle')}
           </p>
-          <div className="flex flex-col sm:flex-row gap-3 lg:gap-4 max-w-md lg:max-w-lg mx-auto justify-center">
+          <div className="mx-auto flex max-w-md flex-col justify-center gap-3 sm:flex-row lg:max-w-lg lg:gap-4">
             <button
               onClick={handleBookService}
-              className="cs-cta-btn w-full sm:w-auto px-7 py-3.5 lg:px-9 lg:py-4 rounded-2xl text-base lg:text-lg"
+              className="cs-cta-btn w-full rounded-2xl px-7 py-3.5 text-base sm:w-auto lg:px-9 lg:py-4 lg:text-lg"
             >
               <span className="inline-flex items-center gap-2">
                 {t('carServices.bookNow')}
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2.5}
+                    d="M13 7l5 5m0 0l-5 5m5-5H6"
+                  />
                 </svg>
               </span>
             </button>
             {supportTel ? (
               <a
                 href={supportTel}
-                className="cs-btn-ghost w-full sm:w-auto px-7 py-3.5 lg:px-9 lg:py-4 rounded-2xl text-white font-semibold text-base lg:text-lg"
+                className="cs-btn-ghost w-full rounded-2xl px-7 py-3.5 text-base font-semibold text-white sm:w-auto lg:px-9 lg:py-4 lg:text-lg"
               >
-                <span className="inline-flex items-center gap-2 justify-center">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.95.68l1.5 4.49a1 1 0 01-.5 1.21l-2.26 1.13a11.04 11.04 0 005.52 5.52l1.13-2.26a1 1 0 011.21-.5l4.49 1.5a1 1 0 01.68.95V19a2 2 0 01-2 2h-1C9.72 21 3 14.28 3 6V5z" />
+                <span className="inline-flex items-center justify-center gap-2">
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M3 5a2 2 0 012-2h3.28a1 1 0 01.95.68l1.5 4.49a1 1 0 01-.5 1.21l-2.26 1.13a11.04 11.04 0 005.52 5.52l1.13-2.26a1 1 0 011.21-.5l4.49 1.5a1 1 0 01.68.95V19a2 2 0 01-2 2h-1C9.72 21 3 14.28 3 6V5z"
+                    />
                   </svg>
                   {t('carServices.callCta')}
                 </span>
@@ -1105,7 +1172,7 @@ const CarServices: React.FC<CarServicesProps> = ({ onNavigate }) => {
               <button
                 type="button"
                 onClick={() => onNavigate?.(ViewEnum.SUPPORT)}
-                className="cs-btn-ghost w-full sm:w-auto px-7 py-3.5 lg:px-9 lg:py-4 rounded-2xl text-white font-semibold text-base lg:text-lg"
+                className="cs-btn-ghost w-full rounded-2xl px-7 py-3.5 text-base font-semibold text-white sm:w-auto lg:px-9 lg:py-4 lg:text-lg"
               >
                 {t('carServices.callCta')}
               </button>

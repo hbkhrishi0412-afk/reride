@@ -27,7 +27,13 @@ export function AccessDenied({
       data-testid="access-denied"
     >
       <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-50 text-reride-orange">
-        <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <svg
+          className="h-8 w-8"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
           <path
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -40,7 +46,10 @@ export function AccessDenied({
         {title ?? t('access.deniedTitle', { defaultValue: 'Access restricted' })}
       </h1>
       <p className="mt-3 max-w-md text-sm leading-relaxed text-gray-600 sm:text-base">
-        {message ?? t('access.deniedMessage', { defaultValue: 'You do not have permission to view this page.' })}
+        {message ??
+          t('access.deniedMessage', {
+            defaultValue: 'You do not have permission to view this page.',
+          })}
       </p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         {onAction && (

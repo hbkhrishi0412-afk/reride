@@ -35,9 +35,9 @@ Get Supabase keys from [Supabase Dashboard](https://app.supabase.com) → your p
 
 Native Google Sign-In needs an **Android** OAuth client for package `com.reride.app` with these SHA-1 fingerprints (from `cd android && gradlew.bat :app:signingReport` on this machine):
 
-| Build | SHA-1 |
-|-------|-------|
-| **Debug** | `6B:A5:75:41:B7:60:23:24:66:A4:F5:D0:C2:B5:F5:6A:FB:E4:CD:54` |
+| Build                             | SHA-1                                                         |
+| --------------------------------- | ------------------------------------------------------------- |
+| **Debug**                         | `6B:A5:75:41:B7:60:23:24:66:A4:F5:D0:C2:B5:F5:6A:FB:E4:CD:54` |
 | **Release** (`reride-newrelease`) | `81:27:33:0C:0E:A7:6B:6B:DB:5E:EE:68:E1:B4:12:49:61:27:81:F7` |
 
 ### Google web login `redirect_uri_mismatch` (Error 400)
@@ -110,14 +110,14 @@ npx cap open android
 
 ## Quick checklist
 
-| Step | Action |
-|------|--------|
-| 1 | Have `.env.local` with `VITE_SUPABASE_*`, `VITE_GOOGLE_WEB_CLIENT_ID`, `VITE_ANDROID_PUSH_ENABLED=true`. |
-| 2 | `android/app/google-services.json` present for `com.reride.app`. |
-| 3 | Android OAuth SHA-1 registered in Google Cloud + Supabase Google provider. |
-| 4 | Run `npm install` then `npm run android:bundle` from the project root. |
-| 5 | Open **`android/`** only (or use `npm run android` / `cap:open:android`). |
-| 6 | Optional verify: `npm run android:check`. |
+| Step | Action                                                                                                   |
+| ---- | -------------------------------------------------------------------------------------------------------- |
+| 1    | Have `.env.local` with `VITE_SUPABASE_*`, `VITE_GOOGLE_WEB_CLIENT_ID`, `VITE_ANDROID_PUSH_ENABLED=true`. |
+| 2    | `android/app/google-services.json` present for `com.reride.app`.                                         |
+| 3    | Android OAuth SHA-1 registered in Google Cloud + Supabase Google provider.                               |
+| 4    | Run `npm install` then `npm run android:bundle` from the project root.                                   |
+| 5    | Open **`android/`** only (or use `npm run android` / `cap:open:android`).                                |
+| 6    | Optional verify: `npm run android:check`.                                                                |
 
 ---
 

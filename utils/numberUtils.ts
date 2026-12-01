@@ -10,10 +10,10 @@
  */
 export const formatSalesValue = (value: number, maxLength: number = 8): string => {
   if (!value || value === 0) return '₹0';
-  
+
   // Format with Indian locale to get comma-separated number
   const formatted = `₹${value.toLocaleString('en-IN')}`;
-  
+
   // If the formatted string length exceeds maxLength, convert to lakhs/crores
   if (formatted.length > maxLength) {
     if (value >= 10000000) {
@@ -26,7 +26,7 @@ export const formatSalesValue = (value: number, maxLength: number = 8): string =
       return `₹${lakhs.toFixed(2)} L`;
     }
   }
-  
+
   // Return formatted number with commas if it fits within maxLength
   return formatted;
 };
@@ -56,13 +56,18 @@ export function phoneDisplayCompact(raw: string | undefined | null): string {
  * Shared monthly EMI calculation used across Homepage, VehicleCard, and VehicleDetail.
  * Standard assumption: 20% down payment (80% LTV), 10.5% APR, 60-month tenure.
  */
-export function calculateMonthlyEmi(price: number, interestRatePct = 10.5, tenureMonths = 60, ltv = 0.8): number {
+export function calculateMonthlyEmi(
+  price: number,
+  interestRatePct = 10.5,
+  tenureMonths = 60,
+  ltv = 0.8
+): number {
   if (!Number.isFinite(price) || price <= 0) return 0;
   const loanAmount = Math.round(price * ltv);
   const monthlyRate = interestRatePct / 12 / 100;
   if (monthlyRate === 0) return Math.round(loanAmount / tenureMonths);
   return Math.round(
     (loanAmount * monthlyRate * Math.pow(1 + monthlyRate, tenureMonths)) /
-      (Math.pow(1 + monthlyRate, tenureMonths) - 1),
+      (Math.pow(1 + monthlyRate, tenureMonths) - 1)
   );
 }

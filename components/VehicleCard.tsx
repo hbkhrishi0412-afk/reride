@@ -42,7 +42,10 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
     transmission: vehicle.transmission,
     city: vehicle.city,
   });
-  const images = useMemo(() => getValidImages(vehicle.images, vehicle.id), [vehicle.images, vehicle.id]);
+  const images = useMemo(
+    () => getValidImages(vehicle.images, vehicle.id),
+    [vehicle.images, vehicle.id]
+  );
   const [imageIndex, setImageIndex] = useState(0);
   const safeIndex = images.length ? imageIndex % images.length : 0;
 
@@ -92,7 +95,7 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
   const shiftImage = (e: React.MouseEvent, delta: number) => {
     e.stopPropagation();
     if (images.length < 2) return;
-    setImageIndex((i) => (i + delta + images.length) % images.length);
+    setImageIndex(i => (i + delta + images.length) % images.length);
   };
 
   const isFeatured = isEffectivelyFeatured(vehicle);
@@ -117,8 +120,19 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
       key: 'owner',
       label: ownerLabel,
       icon: (
-        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6} aria-hidden>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.25a8.25 8.25 0 0115 0" />
+        <svg
+          className="h-5 w-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={1.6}
+          aria-hidden
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.25a8.25 8.25 0 0115 0"
+          />
         </svg>
       ),
     },
@@ -126,9 +140,24 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
       key: 'fuel',
       label: tf.fuelType || t('common.notAvailable'),
       icon: (
-        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6} aria-hidden>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 3.75v16.5m0-16.5h4.5a2.25 2.25 0 012.25 2.25v5.25H9.75m0 9h6.75A2.25 2.25 0 0018.75 18V9.75L15 6" />
-          <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 20.25H6.75A2.25 2.25 0 014.5 18V6A2.25 2.25 0 016.75 3.75h3" />
+        <svg
+          className="h-5 w-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={1.6}
+          aria-hidden
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M9.75 3.75v16.5m0-16.5h4.5a2.25 2.25 0 012.25 2.25v5.25H9.75m0 9h6.75A2.25 2.25 0 0018.75 18V9.75L15 6"
+          />
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M9.75 20.25H6.75A2.25 2.25 0 014.5 18V6A2.25 2.25 0 016.75 3.75h3"
+          />
         </svg>
       ),
     },
@@ -136,8 +165,19 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
       key: 'km',
       label: mileageLabel,
       icon: (
-        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6} aria-hidden>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M3 18h18M5 18l3.5-8h7L19 18M9 10l1.5-4h3L15 10" />
+        <svg
+          className="h-5 w-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={1.6}
+          aria-hidden
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M3 18h18M5 18l3.5-8h7L19 18M9 10l1.5-4h3L15 10"
+          />
         </svg>
       ),
     },
@@ -145,8 +185,19 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
       key: 'trans',
       label: tf.transmission || t('common.manual'),
       icon: (
-        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6} aria-hidden>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M8 7v10M12 7v10M16 7v6m0 0a2 2 0 104 0 2 2 0 00-4 0zM6 7h4M10 12h4M14 7h2" />
+        <svg
+          className="h-5 w-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={1.6}
+          aria-hidden
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M8 7v10M12 7v10M16 7v6m0 0a2 2 0 104 0 2 2 0 00-4 0zM6 7h4M10 12h4M14 7h2"
+          />
         </svg>
       ),
     },
@@ -155,9 +206,9 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
   return (
     <div
       onClick={handleCardClick}
-      className="cursor-pointer bg-white overflow-hidden flex flex-col rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow"
+      className="flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md"
       tabIndex={0}
-      onKeyDown={(e) => {
+      onKeyDown={e => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           handleCardClick(e as unknown as React.MouseEvent);
@@ -169,17 +220,17 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
       data-testid="vehicle-card"
     >
       {/* Image */}
-      <div className="relative aspect-[4/3] overflow-hidden flex-shrink-0 bg-gray-100">
+      <div className="relative aspect-[4/3] flex-shrink-0 overflow-hidden bg-gray-100">
         <LazyImage
           src={images[safeIndex]}
           alt={`${vehicle.make} ${vehicle.model}`}
-          className="w-full h-full object-cover"
+          className="h-full w-full object-cover"
           width={400}
           quality={72}
           data-testid="vehicle-image"
         />
 
-        <div className="absolute top-2.5 left-2.5 z-10 flex flex-col gap-1 items-start">
+        <div className="absolute left-2.5 top-2.5 z-10 flex flex-col items-start gap-1">
           <ListingStockBadge vehicle={vehicle} hideInStock />
           {showVerifiedListingBadge(vehicle) && (
             <div className="flex items-center gap-1 rounded bg-green-600 px-2 py-0.5 text-[10px] font-bold text-white shadow-sm">
@@ -195,17 +246,17 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
           )}
           {isFeatured && (
             <div
-              className="flex items-center gap-1 px-2 py-0.5 rounded shadow-sm"
+              className="flex items-center gap-1 rounded px-2 py-0.5 shadow-sm"
               style={{ background: 'linear-gradient(135deg, #FF6B35 0%, #FF8C42 100%)' }}
             >
-              <span className="text-white font-bold text-[10px] tracking-wide">
+              <span className="text-[10px] font-bold tracking-wide text-white">
                 {t('vehicle.card.featured')}
               </span>
             </div>
           )}
         </div>
 
-        <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5">
+        <div className="absolute right-2.5 top-2.5 z-10 flex items-center gap-1.5">
           <button
             type="button"
             onClick={handleCompareClick}
@@ -215,8 +266,20 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
               isSelectedForCompare ? t('vehicle.card.compareRemove') : t('vehicle.card.compareAdd')
             }
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              aria-hidden
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
+              />
             </svg>
           </button>
           <button
@@ -256,38 +319,64 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
           <>
             <button
               type="button"
-              onClick={(e) => shiftImage(e, -1)}
+              onClick={e => shiftImage(e, -1)}
               className="absolute left-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-[1px] hover:bg-black/50"
               aria-label={t('vehicle.card.prevImage', { defaultValue: 'Previous image' })}
             >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                aria-hidden
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2.5}
+                  d="M15 19l-7-7 7-7"
+                />
               </svg>
             </button>
             <button
               type="button"
-              onClick={(e) => shiftImage(e, 1)}
+              onClick={e => shiftImage(e, 1)}
               className="absolute right-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-[1px] hover:bg-black/50"
               aria-label={t('vehicle.card.nextImage', { defaultValue: 'Next image' })}
             >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                aria-hidden
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2.5}
+                  d="M9 5l7 7-7 7"
+                />
               </svg>
             </button>
           </>
         )}
-
       </div>
 
       {/* Body */}
-      <div className="flex flex-grow flex-col px-3.5 pb-3.5 pt-3 min-w-0">
-        <h3 className="text-[15px] font-bold leading-snug text-[#111827] line-clamp-1">
+      <div className="flex min-w-0 flex-grow flex-col px-3.5 pb-3.5 pt-3">
+        <h3 className="line-clamp-1 text-[15px] font-bold leading-snug text-[#111827]">
           {vehicle.year} {vehicle.make} {vehicle.model}
         </h3>
 
         {subtitle ? (
-          <p className="mt-1 flex items-center gap-1.5 text-[12px] text-gray-500 min-w-0">
-            <svg className="h-3.5 w-3.5 shrink-0 text-gray-400" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+          <p className="mt-1 flex min-w-0 items-center gap-1.5 text-[12px] text-gray-500">
+            <svg
+              className="h-3.5 w-3.5 shrink-0 text-gray-400"
+              viewBox="0 0 16 16"
+              fill="currentColor"
+              aria-hidden
+            >
               <rect x="1" y="1" width="6" height="6" rx="1" />
               <rect x="9" y="1" width="6" height="6" rx="1" />
               <rect x="1" y="9" width="6" height="6" rx="1" />
@@ -300,16 +389,38 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {tf.city ? (
             <span className="inline-flex items-center gap-1 rounded-md bg-gray-100 px-2 py-1 text-[11px] font-medium text-gray-700">
-              <svg className="h-3 w-3 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+              <svg
+                className="h-3 w-3 text-gray-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+                aria-hidden
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"
+                />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"
+                />
               </svg>
               <span data-no-translate>{tf.city}</span>
             </span>
           ) : null}
           {rtoCode ? (
             <span className="inline-flex items-center gap-1 rounded-md bg-gray-100 px-2 py-1 text-[11px] font-medium text-gray-700">
-              <svg className="h-3 w-3 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
+              <svg
+                className="h-3 w-3 text-gray-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+                aria-hidden
+              >
                 <circle cx="12" cy="12" r="8" />
                 <circle cx="12" cy="12" r="2.5" />
                 <path strokeLinecap="round" d="M12 4v3M12 17v3M4 12h3M17 12h3" />
@@ -320,10 +431,16 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
         </div>
 
         <div className="mt-3 grid grid-cols-4 divide-x divide-gray-200 rounded-xl border border-gray-200 bg-white">
-          {specs.map((spec) => (
-            <div key={spec.key} className="flex min-w-0 flex-col items-center gap-1 px-1 py-2.5 text-center">
+          {specs.map(spec => (
+            <div
+              key={spec.key}
+              className="flex min-w-0 flex-col items-center gap-1 px-1 py-2.5 text-center"
+            >
               <span className="text-gray-600">{spec.icon}</span>
-              <span className="w-full truncate text-[10px] font-semibold leading-tight text-gray-800" data-no-translate>
+              <span
+                className="w-full truncate text-[10px] font-semibold leading-tight text-gray-800"
+                data-no-translate
+              >
                 {spec.label}
               </span>
             </div>
@@ -331,20 +448,20 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
         </div>
 
         {/* mt-auto + fixed badge slot keeps price/EMI on one baseline across grid cards */}
-        <div className="mt-auto pt-3 flex items-start justify-between gap-2">
+        <div className="mt-auto flex items-start justify-between gap-2 pt-3">
           <div className="min-w-0">
-            <p className="text-[18px] font-extrabold leading-none text-[#111827] whitespace-nowrap">
+            <p className="whitespace-nowrap text-[18px] font-extrabold leading-none text-[#111827]">
               {t('vehicle.tile.priceLakh', { value: (vehicle.price / 100000).toFixed(2) })}
             </p>
             <div className="mt-1 min-h-[22px]">
               {dealLabel ? <PriceFairnessBadge fairnessLabel={dealLabel} buyerFacing /> : null}
             </div>
           </div>
-          <div className="text-right shrink-0">
-            <p className="text-[10px] text-gray-500 leading-none">
+          <div className="shrink-0 text-right">
+            <p className="text-[10px] leading-none text-gray-500">
               {t('vehicle.card.emiStartsAt', { defaultValue: 'EMI Starts at' })}
             </p>
-            <p className="mt-0.5 text-[12px] font-bold text-gray-800 leading-tight">
+            <p className="mt-0.5 text-[12px] font-bold leading-tight text-gray-800">
               {t('vehicle.card.emiPerMonth', {
                 defaultValue: '₹ {{amount}} /Month',
                 amount: emiAmount,

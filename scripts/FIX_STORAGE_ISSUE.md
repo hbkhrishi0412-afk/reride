@@ -5,6 +5,7 @@
 The diagnostic script found that **the "Images" bucket does not exist** in your Supabase Storage.
 
 However, if you're still seeing the RLS policy error, it could mean:
+
 1. The bucket exists but RLS policies are missing
 2. The bucket name doesn't match (case-sensitive: must be "Images" with capital I)
 3. Connection/permission issues
@@ -14,6 +15,7 @@ However, if you're still seeing the RLS policy error, it could mean:
 ### Step 1: Verify Supabase Connection
 
 Run this to check your connection:
+
 ```bash
 node scripts/test-supabase-images.js
 ```
@@ -60,10 +62,12 @@ You have two options:
 3. Click **"New Policy"** for each operation:
 
 ##### Policy 1: Public Bucket Access (No SELECT policy needed)
+
 - `Images` is configured as a **public bucket**, so direct object URLs work without adding a broad `SELECT` policy on `storage.objects`.
 - Do **not** add `FOR SELECT USING (bucket_id = 'Images')` for `anon`, because that allows clients to list bucket contents.
 
 ##### Policy 2: Authenticated Upload (INSERT) - **THIS IS THE CRITICAL ONE**
+
 - **Policy name:** `Authenticated users can upload images`
 - **Allowed operation:** `INSERT`
 - **Target roles:** `authenticated`
@@ -74,6 +78,7 @@ You have two options:
   ```
 
 ##### Policy 3: Authenticated Update (UPDATE) - Optional
+
 - **Policy name:** `Users can update their own images`
 - **Allowed operation:** `UPDATE`
 - **Target roles:** `authenticated`
@@ -84,6 +89,7 @@ You have two options:
   ```
 
 ##### Policy 4: Authenticated Delete (DELETE) - Optional
+
 - **Policy name:** `Users can delete their own images`
 - **Allowed operation:** `DELETE`
 - **Target roles:** `authenticated`
@@ -96,6 +102,7 @@ You have two options:
 ### Step 5: Verify the Fix
 
 1. Run the diagnostic script again:
+
    ```bash
    node scripts/diagnose-storage-rls.js
    ```
@@ -115,19 +122,23 @@ You have two options:
 ## Common Issues
 
 ### Issue: "Bucket not found"
+
 - **Solution**: Create the bucket as described in Step 2
 - Make sure the bucket name matches exactly: `Images` (capital I)
 
 ### Issue: "row-level security policy" error
+
 - **Solution**: The INSERT policy is missing. Follow Step 4 to create it.
 
 ### Issue: "Permission denied"
+
 - **Solution**: Check that:
   1. The bucket is public (for SELECT operations)
   2. You're authenticated (for INSERT operations)
   3. The policies are correctly configured
 
 ### Issue: Bucket name mismatch
+
 - **Solution**: Supabase bucket names are case-sensitive
 - The code uses `'Images'` (capital I)
 - Make sure your bucket name matches exactly, or update the code in `services/imageUploadService.ts` line 127
@@ -183,4 +194,3 @@ USING (
 2. Run `scripts/check-storage-policies.sql` in SQL Editor to see current policies
 3. Check the browser console for detailed error messages
 4. Verify your Supabase credentials in `.env.local`
-

@@ -16,7 +16,7 @@ describe('Home Parking showcase', () => {
       <MemoryRouter initialEntries={['/']}>
         <HomeServicesHero />
         <LocationProbe />
-      </MemoryRouter>,
+      </MemoryRouter>
     );
 
     expect(screen.getByText(/RC transfer, parking and car service/i)).toBeTruthy();
@@ -43,12 +43,14 @@ describe('Home Parking showcase', () => {
       <MemoryRouter initialEntries={['/']}>
         <HomeParkingSection />
         <LocationProbe />
-      </MemoryRouter>,
+      </MemoryRouter>
     );
 
-    fireEvent.click(screen.getByRole('button', { name: `Parking in ${PARKING_SERVICE_CITIES[0]}` }));
+    fireEvent.click(
+      screen.getByRole('button', { name: `Parking in ${PARKING_SERVICE_CITIES[0]}` })
+    );
     expect(screen.getByTestId('loc').textContent).toBe(
-      `/parking?city=${encodeURIComponent(PARKING_SERVICE_CITIES[0])}`,
+      `/parking?city=${encodeURIComponent(PARKING_SERVICE_CITIES[0])}`
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Monthly parking' }));

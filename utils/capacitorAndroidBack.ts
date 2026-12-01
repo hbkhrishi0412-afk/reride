@@ -23,7 +23,7 @@ export function initCapacitorAndroidBack(): void {
       }
       return import('@capacitor/app');
     })
-    .then((appMod) => {
+    .then(appMod => {
       if (!appMod) return;
       const { App } = appMod;
       void App.addListener('backButton', () => {

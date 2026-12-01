@@ -28,16 +28,19 @@ describe('workshopBooking', () => {
   it('treats an assigned order as incoming only for that workshop', () => {
     const aliases = ['auth-uid'];
     expect(
-      incomingVisibleToProvider({ providerId: 'auth-uid', candidateProviderIds: [] }, aliases),
+      incomingVisibleToProvider({ providerId: 'auth-uid', candidateProviderIds: [] }, aliases)
     ).toBe(true);
     expect(
-      incomingVisibleToProvider({ providerId: 'other', candidateProviderIds: ['auth-uid'] }, aliases),
+      incomingVisibleToProvider(
+        { providerId: 'other', candidateProviderIds: ['auth-uid'] },
+        aliases
+      )
     ).toBe(false);
     expect(incomingVisibleToProvider({ providerId: null, candidateProviderIds: [] }, aliases)).toBe(
-      false,
+      false
     );
     expect(
-      incomingVisibleToProvider({ providerId: null, candidateProviderIds: ['auth-uid'] }, aliases),
+      incomingVisibleToProvider({ providerId: null, candidateProviderIds: ['auth-uid'] }, aliases)
     ).toBe(true);
   });
 
@@ -61,7 +64,9 @@ describe('workshopBooking', () => {
   });
 
   it('lists a workshop only with a real city and a priced menu', () => {
-    const menu = { 'Periodic Services': { serviceType: 'Periodic Services', price: 2499, active: true } };
+    const menu = {
+      'Periodic Services': { serviceType: 'Periodic Services', price: 2499, active: true },
+    };
     expect(catalogHasPricedMenu(menu)).toBe(true);
     expect(catalogStartingFrom(menu)).toBe(2499);
     expect(workshopIsListed({ city: 'Mumbai', hasPricedMenu: true })).toBe(true);

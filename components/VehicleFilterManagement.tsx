@@ -1,7 +1,12 @@
 import React, { useState, useEffect, memo } from 'react';
 import type { VehicleData } from '../types';
 import { VehicleCategory } from '../types';
-import { getVehicleData, createVehicleData, updateVehicleData, deleteVehicleData } from '../services/vehicleDataService';
+import {
+  getVehicleData,
+  createVehicleData,
+  updateVehicleData,
+  deleteVehicleData,
+} from '../services/vehicleDataService';
 import { useApp } from './AppProvider';
 
 interface VehicleFilterManagementProps {
@@ -35,7 +40,7 @@ const VehicleFilterManagement: React.FC<VehicleFilterManagementProps> = memo(({ 
     make: '',
     model: '',
     variants: [] as string[],
-    newVariant: ''
+    newVariant: '',
   });
 
   useEffect(() => {
@@ -48,7 +53,7 @@ const VehicleFilterManagement: React.FC<VehicleFilterManagementProps> = memo(({ 
       setError(null);
       const data = await getVehicleData();
       setVehicleData(data);
-      
+
       // Transform data to flat structure for management
       const items: VehicleDataItem[] = [];
       Object.entries(data).forEach(([category, makes]) => {
@@ -58,13 +63,13 @@ const VehicleFilterManagement: React.FC<VehicleFilterManagementProps> = memo(({ 
               category,
               make: make.name,
               model: model.name,
-              variants: model.variants
+              variants: model.variants,
             });
           });
         });
       });
       setVehicleDataItems(items);
-      
+
       if (onDataUpdate) {
         onDataUpdate(data);
       }
@@ -80,7 +85,7 @@ const VehicleFilterManagement: React.FC<VehicleFilterManagementProps> = memo(({ 
       setFormData(prev => ({
         ...prev,
         variants: [...prev.variants, prev.newVariant.trim()],
-        newVariant: ''
+        newVariant: '',
       }));
     }
   };
@@ -88,13 +93,13 @@ const VehicleFilterManagement: React.FC<VehicleFilterManagementProps> = memo(({ 
   const handleRemoveVariant = (index: number) => {
     setFormData(prev => ({
       ...prev,
-      variants: prev.variants.filter((_, i) => i !== index)
+      variants: prev.variants.filter((_, i) => i !== index),
     }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.category || !formData.make || !formData.model || formData.variants.length === 0) {
       setError('Please fill in all required fields');
       return;
@@ -102,16 +107,16 @@ const VehicleFilterManagement: React.FC<VehicleFilterManagementProps> = memo(({ 
 
     try {
       setError(null);
-      
+
       if (editingItem) {
         // Update existing item
         const result = await updateVehicleData(editingItem._id!, {
           category: formData.category,
           make: formData.make,
           model: formData.model,
-          variants: formData.variants
+          variants: formData.variants,
         });
-        
+
         if (result.success) {
           await loadVehicleData();
           setEditingItem(null);
@@ -125,9 +130,9 @@ const VehicleFilterManagement: React.FC<VehicleFilterManagementProps> = memo(({ 
           category: formData.category,
           make: formData.make,
           model: formData.model,
-          variants: formData.variants
+          variants: formData.variants,
         });
-        
+
         if (result.success) {
           await loadVehicleData();
           resetForm();
@@ -147,29 +152,29 @@ const VehicleFilterManagement: React.FC<VehicleFilterManagementProps> = memo(({ 
       make: item.make,
       model: item.model,
       variants: [...item.variants],
-      newVariant: ''
+      newVariant: '',
     });
     setIsAdding(true);
   };
 
   const handleDelete = async (item: VehicleDataItem) => {
     if (!item._id) return;
-    
+
     void runIfConfirmed(
       'Are you sure you want to delete this vehicle data?',
       async () => {
-      try {
-        const result = await deleteVehicleData(item._id!);
-        if (result.success) {
-          await loadVehicleData();
-        } else {
-          setError(result.error || 'Failed to delete vehicle data');
+        try {
+          const result = await deleteVehicleData(item._id!);
+          if (result.success) {
+            await loadVehicleData();
+          } else {
+            setError(result.error || 'Failed to delete vehicle data');
+          }
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'An error occurred');
         }
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'An error occurred');
-      }
       },
-      { variant: 'danger' },
+      { variant: 'danger' }
     );
   };
 
@@ -179,16 +184,17 @@ const VehicleFilterManagement: React.FC<VehicleFilterManagementProps> = memo(({ 
       make: '',
       model: '',
       variants: [],
-      newVariant: ''
+      newVariant: '',
     });
     setIsAdding(false);
     setEditingItem(null);
   };
 
   const filteredItems = vehicleDataItems.filter(item => {
-    const matchesSearch = item.make.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         item.model.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         item.variants.some(v => v.toLowerCase().includes(searchTerm.toLowerCase()));
+    const matchesSearch =
+      item.make.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.model.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.variants.some(v => v.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesCategory = !selectedCategory || item.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
@@ -196,7 +202,7 @@ const VehicleFilterManagement: React.FC<VehicleFilterManagementProps> = memo(({ 
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+        <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-orange-500"></div>
         <span className="ml-2">Loading vehicle data...</span>
       </div>
     );
@@ -212,7 +218,7 @@ const VehicleFilterManagement: React.FC<VehicleFilterManagementProps> = memo(({ 
         </div>
         <button
           onClick={() => setIsAdding(true)}
-          className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2"
+          className="flex items-center gap-2 rounded-lg bg-orange-600 px-4 py-2 text-white hover:bg-orange-700"
         >
           <span>+</span>
           Add Vehicle Data
@@ -221,7 +227,7 @@ const VehicleFilterManagement: React.FC<VehicleFilterManagementProps> = memo(({ 
 
       {/* Error Message */}
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+        <div className="rounded-lg border border-red-200 bg-red-50 p-4">
           <p className="text-red-800">{error}</p>
         </div>
       )}
@@ -233,14 +239,14 @@ const VehicleFilterManagement: React.FC<VehicleFilterManagementProps> = memo(({ 
             type="text"
             placeholder="Search makes, models, or variants..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+            onChange={e => setSearchTerm(e.target.value)}
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
           />
         </div>
         <select
           value={selectedCategory}
-          onChange={(e) => setSelectedCategory(e.target.value)}
-          className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+          onChange={e => setSelectedCategory(e.target.value)}
+          className="rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
         >
           <option value="">All Categories</option>
           {Object.values(VehicleCategory).map(category => (
@@ -253,19 +259,19 @@ const VehicleFilterManagement: React.FC<VehicleFilterManagementProps> = memo(({ 
 
       {/* Add/Edit Form */}
       {isAdding && (
-        <div className="bg-white border border-gray-200 rounded-lg p-6">
-          <h3 className="text-lg font-semibold mb-4">
+        <div className="rounded-lg border border-gray-200 bg-white p-6">
+          <h3 className="mb-4 text-lg font-semibold">
             {editingItem ? 'Edit Vehicle Data' : 'Add New Vehicle Data'}
           </h3>
-          
+
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                <label className="mb-1 block text-sm font-medium text-gray-700">Category</label>
                 <select
                   value={formData.category}
-                  onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  onChange={e => setFormData(prev => ({ ...prev, category: e.target.value }))}
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
                   required
                 >
                   <option value="">Select Category</option>
@@ -276,26 +282,26 @@ const VehicleFilterManagement: React.FC<VehicleFilterManagementProps> = memo(({ 
                   ))}
                 </select>
               </div>
-              
+
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Make</label>
+                <label className="mb-1 block text-sm font-medium text-gray-700">Make</label>
                 <input
                   type="text"
                   value={formData.make}
-                  onChange={(e) => setFormData(prev => ({ ...prev, make: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  onChange={e => setFormData(prev => ({ ...prev, make: e.target.value }))}
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
                   placeholder="e.g., Maruti Suzuki"
                   required
                 />
               </div>
-              
+
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Model</label>
+                <label className="mb-1 block text-sm font-medium text-gray-700">Model</label>
                 <input
                   type="text"
                   value={formData.model}
-                  onChange={(e) => setFormData(prev => ({ ...prev, model: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  onChange={e => setFormData(prev => ({ ...prev, model: e.target.value }))}
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
                   placeholder="e.g., Swift"
                   required
                 />
@@ -304,31 +310,31 @@ const VehicleFilterManagement: React.FC<VehicleFilterManagementProps> = memo(({ 
 
             {/* Variants */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Variants</label>
-              <div className="flex gap-2 mb-2">
+              <label className="mb-2 block text-sm font-medium text-gray-700">Variants</label>
+              <div className="mb-2 flex gap-2">
                 <input
                   type="text"
                   value={formData.newVariant}
-                  onChange={(e) => setFormData(prev => ({ ...prev, newVariant: e.target.value }))}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  onChange={e => setFormData(prev => ({ ...prev, newVariant: e.target.value }))}
+                  className="flex-1 rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
                   placeholder="Add variant (e.g., LXi, VXi)"
-                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddVariant())}
+                  onKeyPress={e => e.key === 'Enter' && (e.preventDefault(), handleAddVariant())}
                 />
                 <button
                   type="button"
                   onClick={handleAddVariant}
-                  className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+                  className="rounded-lg bg-gray-600 px-4 py-2 text-white hover:bg-gray-700"
                 >
                   Add
                 </button>
               </div>
-              
+
               {formData.variants.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {formData.variants.map((variant, index) => (
                     <span
                       key={index}
-                      className="inline-flex items-center gap-1 px-3 py-1 bg-orange-100 text-orange-800 rounded-full text-sm"
+                      className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-3 py-1 text-sm text-orange-800"
                     >
                       {variant}
                       <button
@@ -347,14 +353,14 @@ const VehicleFilterManagement: React.FC<VehicleFilterManagementProps> = memo(({ 
             <div className="flex gap-2">
               <button
                 type="submit"
-                className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
+                className="rounded-lg bg-orange-600 px-4 py-2 text-white hover:bg-orange-700"
               >
                 {editingItem ? 'Update' : 'Add'} Vehicle Data
               </button>
               <button
                 type="button"
                 onClick={resetForm}
-                className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400"
+                className="rounded-lg bg-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-400"
               >
                 Cancel
               </button>
@@ -364,38 +370,36 @@ const VehicleFilterManagement: React.FC<VehicleFilterManagementProps> = memo(({ 
       )}
 
       {/* Vehicle Data List */}
-      <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+      <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
                   Category
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
                   Make
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
                   Model
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
                   Variants
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="divide-y divide-gray-200 bg-white">
               {filteredItems.map((item, index) => (
                 <tr key={index} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                  <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-900">
                     {item.category.replace('-', ' ').toUpperCase()}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {item.make}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-900">{item.make}</td>
+                  <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-900">
                     {item.model}
                   </td>
                   <td className="px-6 py-4 text-sm text-gray-900">
@@ -403,7 +407,7 @@ const VehicleFilterManagement: React.FC<VehicleFilterManagementProps> = memo(({ 
                       {item.variants.slice(0, 3).map((variant, idx) => (
                         <span
                           key={idx}
-                          className="inline-flex px-2 py-1 bg-gray-100 text-gray-800 rounded text-xs"
+                          className="inline-flex rounded bg-gray-100 px-2 py-1 text-xs text-gray-800"
                         >
                           {variant}
                         </span>
@@ -415,7 +419,7 @@ const VehicleFilterManagement: React.FC<VehicleFilterManagementProps> = memo(({ 
                       )}
                     </div>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <td className="whitespace-nowrap px-6 py-4 text-sm font-medium">
                     <div className="flex gap-2">
                       <button
                         onClick={() => handleEdit(item)}
@@ -436,10 +440,12 @@ const VehicleFilterManagement: React.FC<VehicleFilterManagementProps> = memo(({ 
             </tbody>
           </table>
         </div>
-        
+
         {filteredItems.length === 0 && (
-          <div className="text-center py-8 text-gray-500">
-            {searchTerm || selectedCategory ? 'No matching vehicle data found' : 'No vehicle data available'}
+          <div className="py-8 text-center text-gray-500">
+            {searchTerm || selectedCategory
+              ? 'No matching vehicle data found'
+              : 'No vehicle data available'}
           </div>
         )}
       </div>

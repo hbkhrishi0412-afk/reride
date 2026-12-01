@@ -4,7 +4,11 @@ import { VehicleCategory } from '../vehicle-category.js';
 import type { Vehicle } from '../types.js';
 import { View } from '../types.js';
 import { computePageSeoMeta } from '../utils/pageSeoMeta.js';
-import { buildVehicleDetailJsonLd, organizationJsonLd, vehicleJsonLd } from '../utils/vehicleJsonLd.js';
+import {
+  buildVehicleDetailJsonLd,
+  organizationJsonLd,
+  vehicleJsonLd,
+} from '../utils/vehicleJsonLd.js';
 
 const vehicle = {
   id: 42,
@@ -115,7 +119,7 @@ describe('computePageSeoMeta & VDP duplicate check', () => {
   it('does not mount duplicate VehicleJsonLd inside VehicleDetail.tsx', () => {
     const src = fs.readFileSync(
       path.resolve(__dirname, '..', 'components', 'VehicleDetail.tsx'),
-      'utf8',
+      'utf8'
     );
     expect(src).not.toContain('VehicleJsonLd');
   });

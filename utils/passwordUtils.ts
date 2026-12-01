@@ -34,7 +34,7 @@ export const comparePassword = async (password: string, hash: string): Promise<b
       console.warn('Password comparison failed: hash is missing');
       return false;
     }
-    
+
     // Import bcryptjs dynamically to avoid SSR issues
     const bcryptModule = await import('bcryptjs');
     const bcrypt = bcryptModule.default || bcryptModule;
@@ -52,28 +52,30 @@ export const comparePassword = async (password: string, hash: string): Promise<b
  * @param password - Password to validate
  * @returns Object with validation result and errors
  */
-export const validatePasswordStrength = (password: string): { isValid: boolean; errors: string[] } => {
+export const validatePasswordStrength = (
+  password: string
+): { isValid: boolean; errors: string[] } => {
   const errors: string[] = [];
-  
+
   if (password.length < 6) {
     errors.push('Password must be at least 6 characters long');
   }
-  
+
   if (password.length > 128) {
     errors.push('Password must be less than 128 characters long');
   }
-  
+
   // Add more validation rules as needed
   if (!/[A-Za-z]/.test(password)) {
     errors.push('Password must contain at least one letter');
   }
-  
+
   if (!/[0-9]/.test(password)) {
     errors.push('Password must contain at least one number');
   }
-  
+
   return {
     isValid: errors.length === 0,
-    errors
+    errors,
   };
 };

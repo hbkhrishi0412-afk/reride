@@ -54,18 +54,21 @@ export function vehicleMatchesSearchText(v: Vehicle, query: string): boolean {
 export function resolveMakeFromList(parsed: string | undefined, makes: string[]): string | null {
   if (!parsed) return null;
   const lower = parsed.toLowerCase();
-  return makes.find((m) => m.toLowerCase() === lower) ?? null;
+  return makes.find(m => m.toLowerCase() === lower) ?? null;
 }
 
 export function resolveModelFromVehicles(
   parsed: string | undefined,
   vehicles: Vehicle[],
-  make: string,
+  make: string
 ): string | null {
   if (!parsed || !make) return null;
   const lower = parsed.toLowerCase();
   const models = new Set(
-    vehicles.filter((v) => v.make === make).map((v) => v.model).filter(Boolean),
+    vehicles
+      .filter(v => v.make === make)
+      .map(v => v.model)
+      .filter(Boolean)
   );
   for (const m of models) {
     if (m.toLowerCase() === lower) return m;
@@ -73,20 +76,23 @@ export function resolveModelFromVehicles(
   return null;
 }
 
-export function resolveStringFromList(parsed: string | undefined, options: string[]): string | null {
+export function resolveStringFromList(
+  parsed: string | undefined,
+  options: string[]
+): string | null {
   if (!parsed) return null;
   const lower = parsed.toLowerCase();
-  return options.find((o) => o.toLowerCase() === lower) ?? null;
+  return options.find(o => o.toLowerCase() === lower) ?? null;
 }
 
 export function resolveCategoryFromParse(
   parsed: string | undefined,
-  validCategories: VehicleCategory[],
+  validCategories: VehicleCategory[]
 ): VehicleCategory | 'ALL' | null {
   if (!parsed) return null;
   const lower = parsed.toLowerCase().replace(/[\s_-]+/g, '');
   if (lower === 'all') return 'ALL';
-  const hit = validCategories.find((c) => c.toLowerCase().replace(/[\s_-]+/g, '') === lower);
+  const hit = validCategories.find(c => c.toLowerCase().replace(/[\s_-]+/g, '') === lower);
   return hit ?? null;
 }
 
@@ -102,7 +108,7 @@ export function normalizeParsedOwnership(raw: string | undefined): OwnershipFilt
 export function matchesVehicleFilters(
   vehicle: Vehicle,
   snap: VehicleListFilterSnapshot,
-  searchQuery: string,
+  searchQuery: string
 ): boolean {
   if (snap.categoryFilter !== 'ALL' && vehicle.category !== snap.categoryFilter) return false;
   if (snap.makeFilter && vehicle.make !== snap.makeFilter) return false;
@@ -123,13 +129,16 @@ export function matchesVehicleFilters(
 
   if (snap.locationFilter) {
     const loc = snap.locationFilter.toLowerCase();
-    const hay = [vehicle.city, vehicle.state, vehicle.location].filter(Boolean).join(' ').toLowerCase();
+    const hay = [vehicle.city, vehicle.state, vehicle.location]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
     if (!hay.includes(loc)) return false;
   }
 
   if (snap.selectedFeatures.length > 0) {
-    const feats = new Set((vehicle.features || []).map((f) => f.toLowerCase()));
-    if (!snap.selectedFeatures.every((f) => feats.has(f.toLowerCase()))) return false;
+    const feats = new Set((vehicle.features || []).map(f => f.toLowerCase()));
+    if (!snap.selectedFeatures.every(f => feats.has(f.toLowerCase()))) return false;
   }
 
   if (!vehicleMatchesSearchText(vehicle, searchQuery)) return false;
@@ -147,7 +156,7 @@ export const ALL_VEHICLE_CATEGORIES: VehicleCategory[] = Object.values(CategoryE
  */
 export function urlChipFiltersApplyToServerFetch(
   currentCategory: string | 'ALL' | undefined | null,
-  urlCategory: string | undefined | null,
+  urlCategory: string | undefined | null
 ): boolean {
   const cur = String(currentCategory ?? 'ALL').trim() || 'ALL';
   if (cur === 'ALL' || cur.toUpperCase() === 'ALL') return true;

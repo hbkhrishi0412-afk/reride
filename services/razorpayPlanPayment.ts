@@ -10,15 +10,15 @@ declare global {
 export function isRazorpayConfiguredInClient(): boolean {
   return Boolean(
     typeof import.meta !== 'undefined' &&
-      import.meta.env?.VITE_RAZORPAY_KEY_ID &&
-      String(import.meta.env.VITE_RAZORPAY_KEY_ID).trim().length > 0
+    import.meta.env?.VITE_RAZORPAY_KEY_ID &&
+    String(import.meta.env.VITE_RAZORPAY_KEY_ID).trim().length > 0
   );
 }
 
 export function loadRazorpayCheckoutScript(): Promise<boolean> {
   if (typeof window === 'undefined') return Promise.resolve(false);
   if (window.Razorpay) return Promise.resolve(true);
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     const existing = document.querySelector('script[data-rzp-checkout="1"]');
     if (existing) {
       existing.addEventListener('load', () => resolve(!!window.Razorpay), { once: true });
@@ -102,7 +102,16 @@ export function openRazorpayBoostCheckout(options: {
   }) => void;
   onFailure: (message: string) => void;
 }): void {
-  const { vehicleId, packageId, packageName, amountInr, sellerEmail, sellerName, onSuccess, onFailure } = options;
+  const {
+    vehicleId,
+    packageId,
+    packageName,
+    amountInr,
+    sellerEmail,
+    sellerName,
+    onSuccess,
+    onFailure,
+  } = options;
   const keyFromEnv =
     typeof import.meta !== 'undefined' && import.meta.env?.VITE_RAZORPAY_KEY_ID
       ? String(import.meta.env.VITE_RAZORPAY_KEY_ID).trim()
@@ -251,7 +260,8 @@ export function openRazorpayDealAssistanceCheckout(options: {
   }) => void;
   onFailure: (message: string) => void;
 }): void {
-  const { leadId, packageId, packageName, amountInr, payerEmail, payerName, onSuccess, onFailure } = options;
+  const { leadId, packageId, packageName, amountInr, payerEmail, payerName, onSuccess, onFailure } =
+    options;
   const keyFromEnv =
     typeof import.meta !== 'undefined' && import.meta.env?.VITE_RAZORPAY_KEY_ID
       ? String(import.meta.env.VITE_RAZORPAY_KEY_ID).trim()

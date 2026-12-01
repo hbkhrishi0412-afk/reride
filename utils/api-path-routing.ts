@@ -58,7 +58,9 @@ export function pathHasSegment(pathOnly: string, needle: string): boolean {
 /** Exact route or nested under it (`/api/users`, `/users`, `/api/users/x`). */
 export function matchesApiRoute(pathname: string, route: string): boolean {
   const pathOnly = (pathname || '').split('?')[0] || '';
-  const normalized = route.startsWith('/api/') ? route : `/api${route.startsWith('/') ? route : `/${route}`}`;
+  const normalized = route.startsWith('/api/')
+    ? route
+    : `/api${route.startsWith('/') ? route : `/${route}`}`;
   const bare = normalized.replace(/^\/api/, '') || '/';
   for (const candidate of [normalized, bare]) {
     if (pathOnly === candidate || pathOnly.startsWith(candidate + '/')) return true;
@@ -105,7 +107,7 @@ function headerPathValue(h: string | string[] | undefined): string {
  */
 export function resolveEffectiveApiPathname(
   req: Pick<VercelRequest, 'headers' | 'url' | 'query'>,
-  pathname: string,
+  pathname: string
 ): string {
   const pathOnly = (pathname || '').split('?')[0] || '/';
 

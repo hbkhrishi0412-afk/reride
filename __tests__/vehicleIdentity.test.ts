@@ -92,9 +92,7 @@ describe('vehicleIdentity', () => {
   describe('isHashedClientId', () => {
     it('detects UUID-backed listings', () => {
       const uuid = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890';
-      expect(
-        isHashedClientId({ id: stringToNumericVehicleId(uuid), databaseId: uuid }),
-      ).toBe(true);
+      expect(isHashedClientId({ id: stringToNumericVehicleId(uuid), databaseId: uuid })).toBe(true);
     });
   });
 
@@ -118,14 +116,18 @@ describe('vehicleIdentity', () => {
     it('throws when canonical id is missing', () => {
       const uuid = 'c3d4e5f6-a7b8-9012-cdef-123456789012';
       expect(() =>
-        buildVehicleMutationBody(stringToNumericVehicleId(uuid), [{ id: stringToNumericVehicleId(uuid) }]),
+        buildVehicleMutationBody(stringToNumericVehicleId(uuid), [
+          { id: stringToNumericVehicleId(uuid) },
+        ])
       ).toThrow(VehicleMutationIdentityError);
     });
 
     it('includes inferred databaseId for unsafe numeric primary keys', () => {
       const unsafePk = '17772276006460884';
       const corruptedId = Number(unsafePk);
-      const body = buildVehicleMutationBody(corruptedId, [{ id: corruptedId, status: 'sold' } as any]);
+      const body = buildVehicleMutationBody(corruptedId, [
+        { id: corruptedId, status: 'sold' } as any,
+      ]);
       expect(body).toEqual({ vehicleId: unsafePk, databaseId: unsafePk });
     });
   });
@@ -161,7 +163,7 @@ describe('vehicleIdentity', () => {
       localStorage.setItem(VEHICLE_LIST_CACHE_VERSION_KEY, '1');
       migrateVehicleListCache();
       expect(localStorage.getItem(VEHICLE_LIST_CACHE_VERSION_KEY)).toBe(
-        String(VEHICLE_LIST_CACHE_VERSION),
+        String(VEHICLE_LIST_CACHE_VERSION)
       );
       expect(localStorage.getItem('reRideVehicles_prod')).toBeNull();
     });

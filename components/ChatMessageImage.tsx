@@ -8,12 +8,12 @@ export function ChatMessageImage({ src, className = '' }: { src: string; classNa
       href={src}
       target="_blank"
       rel="noopener noreferrer"
-      className={`block rounded-xl overflow-hidden max-w-[min(100%,280px)] ${className}`}
+      className={`block max-w-[min(100%,280px)] overflow-hidden rounded-xl ${className}`}
     >
       <img
         src={src}
         alt="Shared photo"
-        className="w-full max-h-60 object-cover bg-black/5"
+        className="max-h-60 w-full bg-black/5 object-cover"
         loading="lazy"
         decoding="async"
       />

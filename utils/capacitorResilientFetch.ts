@@ -33,7 +33,7 @@ export function getCapacitorAuthFetchTimeoutMs(): number {
 export async function fetchWithTimeoutAndFallback(
   url: string,
   init: RequestInit,
-  timeoutMs?: number,
+  timeoutMs?: number
 ): Promise<Response> {
   const resolvedTimeout = timeoutMs ?? getCapacitorAuthFetchTimeoutMs();
   const fallbackUrl = resolveFallbackApiUrl(url);

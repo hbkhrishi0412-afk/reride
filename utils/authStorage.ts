@@ -39,7 +39,7 @@ function looksLikeJwt(s: string): boolean {
   const t = s.trim();
   if (t.length < 20) return false;
   const parts = t.split('.');
-  return parts.length === 3 && parts.every((p) => p.length > 0);
+  return parts.length === 3 && parts.every(p => p.length > 0);
 }
 
 /** `exp` claim in seconds, or null if missing/unparseable. */
@@ -119,7 +119,7 @@ function clearSupabaseAuthStorageFromLocalStorage(): void {
         toRemove.push(key);
       }
     }
-    toRemove.forEach((k) => localStorage.removeItem(k));
+    toRemove.forEach(k => localStorage.removeItem(k));
   } catch {
     /* ignore */
   }
@@ -130,7 +130,7 @@ export function clearSupabaseAuthStorage(): void {
   clearSupabaseAuthStorageFromLocalStorage();
   if (typeof window !== 'undefined') {
     void import('./supabaseNativeAuthStorage').then(({ clearSupabaseSecureAuthStorage }) =>
-      clearSupabaseSecureAuthStorage(),
+      clearSupabaseSecureAuthStorage()
     );
   }
 }
@@ -247,7 +247,7 @@ export function getBrowserAccessTokenForApi(): string | null {
  * On Capacitor, the token cache can lag behind `getSession()` while SecureStorage writes finish.
  */
 export async function resolveSupabaseAccessTokenForApi(
-  maxWaitMs: number = 2500,
+  maxWaitMs: number = 2500
 ): Promise<string | null> {
   const immediate = getBrowserAccessTokenForApi();
   if (immediate) return immediate;
@@ -264,7 +264,7 @@ export async function resolveSupabaseAccessTokenForApi(
     } catch {
       /* retry */
     }
-    await new Promise((r) => setTimeout(r, 120));
+    await new Promise(r => setTimeout(r, 120));
   }
   return getBrowserAccessTokenForApi();
 }

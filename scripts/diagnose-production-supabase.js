@@ -22,12 +22,12 @@ function log(message, color = 'reset') {
 
 function checkEnvVar(name, value, isRequired = true) {
   const exists = value && value.trim() !== '';
-  const isPlaceholder = value && (
-    value.includes('your-') ||
-    value.includes('YOUR_') ||
-    value.includes('your-project-ref') ||
-    value.includes('your_supabase')
-  );
+  const isPlaceholder =
+    value &&
+    (value.includes('your-') ||
+      value.includes('YOUR_') ||
+      value.includes('your-project-ref') ||
+      value.includes('your_supabase'));
 
   if (!exists) {
     if (isRequired) {
@@ -60,7 +60,7 @@ function checkEnvVar(name, value, isRequired = true) {
 }
 
 async function testSupabaseConnection(url, anonKey) {
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     if (!url || !anonKey) {
       resolve({ success: false, error: 'Missing URL or key' });
       return;
@@ -68,21 +68,23 @@ async function testSupabaseConnection(url, anonKey) {
 
     // Test connection by querying a simple endpoint
     const testUrl = new URL('/rest/v1/', url);
-    
+
     const options = {
       hostname: testUrl.hostname,
       path: testUrl.pathname,
       method: 'GET',
       headers: {
-        'apikey': anonKey,
-        'Authorization': `Bearer ${anonKey}`,
+        apikey: anonKey,
+        Authorization: `Bearer ${anonKey}`,
         'Content-Type': 'application/json',
       },
     };
 
-    const req = https.request(options, (res) => {
+    const req = https.request(options, res => {
       let data = '';
-      res.on('data', (chunk) => { data += chunk; });
+      res.on('data', chunk => {
+        data += chunk;
+      });
       res.on('end', () => {
         if (res.statusCode === 200 || res.statusCode === 401) {
           // 401 is expected for anon key without proper auth, but means connection works
@@ -93,7 +95,7 @@ async function testSupabaseConnection(url, anonKey) {
       });
     });
 
-    req.on('error', (error) => {
+    req.on('error', error => {
       resolve({ success: false, error: error.message });
     });
 
@@ -108,20 +110,22 @@ async function testSupabaseConnection(url, anonKey) {
 
 async function main() {
   log('\n🔍 Supabase Production Configuration Diagnostic\n', 'cyan');
-  log('This script checks your Supabase configuration to identify why user details might not be getting added.\n');
+  log(
+    'This script checks your Supabase configuration to identify why user details might not be getting added.\n'
+  );
 
   // Check environment variables
   log('📋 Checking Environment Variables...\n', 'blue');
 
   const clientVars = {
-    'VITE_SUPABASE_URL': process.env.VITE_SUPABASE_URL,
-    'VITE_SUPABASE_ANON_KEY': process.env.VITE_SUPABASE_ANON_KEY,
+    VITE_SUPABASE_URL: process.env.VITE_SUPABASE_URL,
+    VITE_SUPABASE_ANON_KEY: process.env.VITE_SUPABASE_ANON_KEY,
   };
 
   const serverVars = {
-    'SUPABASE_URL': process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL,
-    'SUPABASE_ANON_KEY': process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY,
-    'SUPABASE_SERVICE_ROLE_KEY': process.env.SUPABASE_SERVICE_ROLE_KEY,
+    SUPABASE_URL: process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL,
+    SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY,
+    SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
   };
 
   log('Client-side variables (for React app):', 'cyan');
@@ -141,11 +145,14 @@ async function main() {
   log('\n🔴 Critical Issues:', 'red');
   const criticalIssues = [];
 
-  if (!serverResults.SUPABASE_SERVICE_ROLE_KEY?.exists || !serverResults.SUPABASE_SERVICE_ROLE_KEY?.valid) {
+  if (
+    !serverResults.SUPABASE_SERVICE_ROLE_KEY?.exists ||
+    !serverResults.SUPABASE_SERVICE_ROLE_KEY?.valid
+  ) {
     criticalIssues.push({
       issue: 'SUPABASE_SERVICE_ROLE_KEY is missing or invalid',
       impact: 'User registration will FAIL because the API cannot bypass RLS policies',
-      solution: 'Set SUPABASE_SERVICE_ROLE_KEY in your Vercel environment variables'
+      solution: 'Set SUPABASE_SERVICE_ROLE_KEY in your Vercel environment variables',
     });
   }
 
@@ -153,7 +160,7 @@ async function main() {
     criticalIssues.push({
       issue: 'SUPABASE_URL is missing or invalid',
       impact: 'API cannot connect to Supabase',
-      solution: 'Set SUPABASE_URL in your Vercel environment variables'
+      solution: 'Set SUPABASE_URL in your Vercel environment variables',
     });
   }
 
@@ -161,7 +168,7 @@ async function main() {
     criticalIssues.push({
       issue: 'SUPABASE_ANON_KEY is missing or invalid',
       impact: 'API cannot authenticate with Supabase',
-      solution: 'Set SUPABASE_ANON_KEY in your Vercel environment variables'
+      solution: 'Set SUPABASE_ANON_KEY in your Vercel environment variables',
     });
   }
 
@@ -228,7 +235,7 @@ async function main() {
 
   // Summary
   log('\n📊 Summary:', 'cyan');
-  const hasAllRequired = 
+  const hasAllRequired =
     serverResults.SUPABASE_URL?.valid &&
     serverResults.SUPABASE_ANON_KEY?.valid &&
     serverResults.SUPABASE_SERVICE_ROLE_KEY?.valid;
@@ -249,12 +256,14 @@ async function main() {
 
 // Run if called directly
 // Check if this is the main module (ES module equivalent of require.main === module)
-if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('diagnose-production-supabase.js')) {
-  main().catch((error) => {
+if (
+  import.meta.url === `file://${process.argv[1]}` ||
+  process.argv[1]?.endsWith('diagnose-production-supabase.js')
+) {
+  main().catch(error => {
     console.error('Error running diagnostic:', error);
     process.exit(1);
   });
 }
 
 export { main };
-

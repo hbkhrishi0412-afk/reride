@@ -13,7 +13,7 @@ export type AppLanguageCode = (typeof LANGUAGE_OPTIONS)[number]['code'];
 
 function resolveCode(lang: string | undefined): AppLanguageCode {
   const base = (lang || 'en').split('-')[0].toLowerCase();
-  const found = LANGUAGE_OPTIONS.find((o) => o.code === base);
+  const found = LANGUAGE_OPTIONS.find(o => o.code === base);
   return found?.code ?? 'en';
 }
 
@@ -45,7 +45,7 @@ const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
     maxHeight: number;
   } | null>(null);
   const currentCode = resolveCode(i18n.resolvedLanguage || i18n.language);
-  const current = LANGUAGE_OPTIONS.find((o) => o.code === currentCode) || LANGUAGE_OPTIONS[0];
+  const current = LANGUAGE_OPTIONS.find(o => o.code === currentCode) || LANGUAGE_OPTIONS[0];
 
   const closeIfOutside = (target: Node | null) => {
     if (!target) return;
@@ -120,7 +120,7 @@ const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
         <button
           ref={compactButtonRef}
           type="button"
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => setOpen(v => !v)}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-800 shadow-sm transition-colors hover:bg-gray-50 active:scale-95"
           aria-expanded={open}
           aria-haspopup="listbox"
@@ -157,7 +157,7 @@ const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
                 WebkitOverflowScrolling: 'touch',
               }}
             >
-              {LANGUAGE_OPTIONS.map((opt) => (
+              {LANGUAGE_OPTIONS.map(opt => (
                 <button
                   key={opt.code}
                   type="button"
@@ -165,7 +165,9 @@ const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
                   aria-selected={current.code === opt.code}
                   onClick={() => select(opt.code)}
                   className={`flex min-h-[48px] w-full items-center px-4 py-3 text-left text-base transition-colors hover:bg-gray-50 active:bg-gray-100 ${
-                    current.code === opt.code ? 'font-semibold text-blue-600 bg-blue-50/70' : 'text-gray-900'
+                    current.code === opt.code
+                      ? 'bg-blue-50/70 font-semibold text-blue-600'
+                      : 'text-gray-900'
                   }`}
                 >
                   {opt.label}
@@ -181,14 +183,16 @@ const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
   if (variant === 'inline') {
     return (
       <div className={`px-4 py-3 ${className}`}>
-        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">{t('lang.label')}</p>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+          {t('lang.label')}
+        </p>
         <div className="flex flex-col gap-1">
-          {LANGUAGE_OPTIONS.map((opt) => (
+          {LANGUAGE_OPTIONS.map(opt => (
             <button
               key={opt.code}
               type="button"
               onClick={() => select(opt.code)}
-              className={`text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+              className={`rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors ${
                 current.code === opt.code
                   ? 'bg-blue-50 text-blue-700'
                   : 'text-gray-800 hover:bg-gray-50'
@@ -206,8 +210,8 @@ const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
     <div className={`relative ${className}`} ref={rootRef}>
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white/90 px-2 py-1.5 text-sm font-medium text-gray-900 shadow-sm hover:bg-gray-50 transition-colors"
+        onClick={() => setOpen(v => !v)}
+        className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white/90 px-2 py-1.5 text-sm font-medium text-gray-900 shadow-sm transition-colors hover:bg-gray-50"
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label={t('lang.ariaChooseLanguage')}
@@ -243,7 +247,7 @@ const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
           className="absolute right-0 top-full z-[60] mt-1 min-w-[11rem] rounded-lg border border-gray-200 bg-white py-1 shadow-lg"
           role="listbox"
         >
-          {LANGUAGE_OPTIONS.map((opt) => (
+          {LANGUAGE_OPTIONS.map(opt => (
             <button
               key={opt.code}
               type="button"
@@ -251,7 +255,9 @@ const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
               aria-selected={current.code === opt.code}
               onClick={() => select(opt.code)}
               className={`block w-full px-4 py-2.5 text-left text-sm transition-colors hover:bg-gray-50 ${
-                current.code === opt.code ? 'font-semibold text-blue-600 bg-blue-50/50' : 'text-gray-900'
+                current.code === opt.code
+                  ? 'bg-blue-50/50 font-semibold text-blue-600'
+                  : 'text-gray-900'
               }`}
             >
               {opt.label}

@@ -24,14 +24,14 @@ export function sellerMatchesHeaderRegion(seller: User, region: string | undefin
   }
 
   const state = INDIAN_STATES.find(
-    (s) =>
+    s =>
       s.name.toLowerCase() === rl ||
       s.name.toLowerCase().includes(rl) ||
       rl.includes(s.name.toLowerCase())
   );
   if (state) {
     const cities = CITIES_BY_STATE[state.code] || [];
-    if (cities.some((city) => blob.includes(city.toLowerCase()))) return true;
+    if (cities.some(city => blob.includes(city.toLowerCase()))) return true;
     if (blob.includes(state.name.toLowerCase())) return true;
   }
 

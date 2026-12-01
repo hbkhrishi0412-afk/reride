@@ -86,7 +86,7 @@ export function useSupabaseRealtime({
               table,
               ...(filter ? { filter } : {}),
             },
-            (payload) => {
+            payload => {
               if (process.env.NODE_ENV === 'development') {
                 logInfo(`[Realtime] ${table} ${payload.eventType}:`, payload);
               }
@@ -107,18 +107,16 @@ export function useSupabaseRealtime({
               } catch (error) {
                 console.error(`Error handling ${table} real-time event:`, error);
               }
-            },
+            }
           )
-          .subscribe((status) => {
+          .subscribe(status => {
             if (status === 'SUBSCRIBED') {
               retryCountRef.current = 0;
               if (process.env.NODE_ENV === 'development') {
                 logInfo(`✅ Subscribed to ${table} real-time updates`);
               }
             } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-              console.warn(
-                `⏱️ Realtime ${status} for ${table}; scheduling reconnect`,
-              );
+              console.warn(`⏱️ Realtime ${status} for ${table}; scheduling reconnect`);
               scheduleRetry();
             } else if (status === 'CLOSED') {
               if (process.env.NODE_ENV === 'development') {

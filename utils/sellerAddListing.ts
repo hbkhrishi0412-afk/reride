@@ -64,8 +64,8 @@ export async function addSellerListing(deps: AddListingDeps): Promise<boolean> {
     } as Vehicle;
 
     const newVehicle = normalizeVehicleIdentity(await addVehicle(vehicleToAdd));
-    setVehicles((prev) => [...prev, newVehicle]);
-    setSellerInventory?.((prev) => [...prev, newVehicle]);
+    setVehicles(prev => [...prev, newVehicle]);
+    setSellerInventory?.(prev => [...prev, newVehicle]);
 
     addToast(successMessage, 'success');
     return true;
@@ -81,7 +81,7 @@ export async function addSellerListing(deps: AddListingDeps): Promise<boolean> {
 export function prepareSellerVehiclePublishUpdate(
   vehicleData: Vehicle,
   existing: Vehicle | undefined,
-  currentUser: User,
+  currentUser: User
 ): Vehicle {
   if (vehicleData.status !== 'published' || existing?.status === 'published') {
     return vehicleData;
@@ -114,15 +114,26 @@ export async function assertSellerCanPublishListing(deps: {
 }): Promise<boolean> {
   const { validateListingRenewal } = await import('./listingPlanRules.js');
   const plan = deps.planDetails ?? planDetailsForSeller(deps.currentUser);
-  const validation = validateListingRenewal(deps.currentUser, deps.vehicle, deps.sellerVehicles, plan);
+  const validation = validateListingRenewal(
+    deps.currentUser,
+    deps.vehicle,
+    deps.sellerVehicles,
+    plan
+  );
   if (!validation.allowed) {
-    deps.addToast(validation.reason || 'Cannot publish this listing.', validation.limitReached ? 'warning' : 'error');
+    deps.addToast(
+      validation.reason || 'Cannot publish this listing.',
+      validation.limitReached ? 'warning' : 'error'
+    );
     return false;
   }
   return true;
 }
 
-type AddMultipleListingDeps = Omit<AddListingDeps, 'vehicleData' | 'isFeaturing' | 'successMessage' | 'errorMessage'> & {
+type AddMultipleListingDeps = Omit<
+  AddListingDeps,
+  'vehicleData' | 'isFeaturing' | 'successMessage' | 'errorMessage'
+> & {
   vehiclesData: Omit<Vehicle, 'id' | 'averageRating' | 'ratingCount'>[];
 };
 
@@ -149,19 +160,23 @@ export async function addSellerListingsBulk(deps: AddMultipleListingDeps): Promi
       return false;
     }
 
-    const numericLimit = plan.listingLimit === 'unlimited' ? Infinity : Number(plan.listingLimit) || 0;
-    const publishedCount = sellerVehicles.filter((v) => v?.status === 'published').length;
-    const slotsLeft = plan.listingLimit === 'unlimited' ? vehiclesData.length : Math.max(0, numericLimit - publishedCount);
+    const numericLimit =
+      plan.listingLimit === 'unlimited' ? Infinity : Number(plan.listingLimit) || 0;
+    const publishedCount = sellerVehicles.filter(v => v?.status === 'published').length;
+    const slotsLeft =
+      plan.listingLimit === 'unlimited'
+        ? vehiclesData.length
+        : Math.max(0, numericLimit - publishedCount);
     if (slotsLeft < vehiclesData.length) {
       addToast(
         `Your ${plan.name} plan allows ${plan.listingLimit === 'unlimited' ? 'unlimited' : plan.listingLimit} active listing(s). You can add ${slotsLeft} more.`,
-        'warning',
+        'warning'
       );
       return false;
     }
 
     const { addVehicle } = await import('../services/vehicleService');
-    const newVehicles = vehiclesData.map((vehicle) =>
+    const newVehicles = vehiclesData.map(vehicle =>
       normalizeVehicleIdentity({
         ...vehicle,
         id: nextNumericId(),
@@ -170,7 +185,7 @@ export async function addSellerListingsBulk(deps: AddMultipleListingDeps): Promi
         ratingCount: 0,
         createdAt: new Date().toISOString(),
         listingExpiresAt,
-      } as Vehicle),
+      } as Vehicle)
     );
 
     const results: Vehicle[] = [];
@@ -178,8 +193,8 @@ export async function addSellerListingsBulk(deps: AddMultipleListingDeps): Promi
       results.push(normalizeVehicleIdentity(await addVehicle(vehicle)));
     }
 
-    setVehicles((prev) => [...prev, ...results]);
-    setSellerInventory?.((prev) => [...prev, ...results]);
+    setVehicles(prev => [...prev, ...results]);
+    setSellerInventory?.(prev => [...prev, ...results]);
 
     addToast(`${results.length} vehicles added successfully`, 'success');
     return true;

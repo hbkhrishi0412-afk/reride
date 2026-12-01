@@ -51,7 +51,7 @@ function hasCompromisedPasswordProtectionEnabled(config) {
   const keys = collectTruthyFlags(config);
   const expectedTokens = ['hibp', 'pwned', 'compromised', 'leaked'];
 
-  return Array.from(keys).some((key) => expectedTokens.some((token) => key.includes(token)));
+  return Array.from(keys).some(key => expectedTokens.some(token => key.includes(token)));
 }
 
 async function requestJson(url, options = {}) {
@@ -151,6 +151,9 @@ async function main() {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('enable-compromised-password-protection.js')) {
+if (
+  import.meta.url === `file://${process.argv[1]}` ||
+  process.argv[1]?.endsWith('enable-compromised-password-protection.js')
+) {
   main();
 }

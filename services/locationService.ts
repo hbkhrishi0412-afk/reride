@@ -19,17 +19,17 @@ export function calculateDistance(
   const R = 6371; // Earth's radius in km
   const dLat = toRadians(point2.lat - point1.lat);
   const dLng = toRadians(point2.lng - point1.lng);
-  
+
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
     Math.cos(toRadians(point1.lat)) *
-    Math.cos(toRadians(point2.lat)) *
-    Math.sin(dLng / 2) *
-    Math.sin(dLng / 2);
-  
+      Math.cos(toRadians(point2.lat)) *
+      Math.sin(dLng / 2) *
+      Math.sin(dLng / 2);
+
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   const distance = R * c;
-  
+
   return Math.round(distance * 10) / 10; // Round to 1 decimal
 }
 
@@ -74,11 +74,11 @@ export async function findNearbyLandmarks(
 ): Promise<Array<NearbyLandmark & { distance: number }>> {
   const { INDIAN_LANDMARKS } = await import('../constants');
   let landmarks = INDIAN_LANDMARKS;
-  
+
   if (city) {
     landmarks = landmarks.filter(l => l.city === city);
   }
-  
+
   return landmarks
     .map(landmark => ({
       ...landmark,
@@ -93,20 +93,17 @@ export async function findNearbyLandmarks(
 // ============================================
 
 // Filter vehicles by radius
-export function filterVehiclesByRadius(
-  vehicles: Vehicle[],
-  params: RadiusSearchParams
-): Vehicle[] {
+export function filterVehiclesByRadius(vehicles: Vehicle[], params: RadiusSearchParams): Vehicle[] {
   return vehicles
     .filter(vehicle => {
       // Skip if vehicle doesn't have location
       if (!vehicle.exactLocation) return false;
-      
+
       const distance = calculateDistance(params.center, vehicle.exactLocation);
-      
+
       // Check radius
       if (distance > params.radiusKm) return false;
-      
+
       // Apply additional filters if provided
       if (params.filters) {
         if (params.filters.make && vehicle.make !== params.filters.make) return false;
@@ -117,7 +114,7 @@ export function filterVehiclesByRadius(
           if (!params.filters.features.every(f => vehicle.features.includes(f))) return false;
         }
       }
-      
+
       return true;
     })
     .map(vehicle => ({
@@ -140,12 +137,12 @@ export async function getPopularSearchesByCity(city: string): Promise<PopularSea
 // Get city statistics
 export function getCityStats(vehicles: Vehicle[], city: string): CityStats | null {
   const cityVehicles = vehicles.filter(v => v.city === city && v.status === 'published');
-  
+
   if (cityVehicles.length === 0) return null;
-  
+
   const totalPrice = cityVehicles.reduce((sum, v) => sum + v.price, 0);
   const averagePrice = Math.round(totalPrice / cityVehicles.length);
-  
+
   // Get popular makes
   const makeCount: Record<string, number> = {};
   cityVehicles.forEach(v => {
@@ -155,7 +152,7 @@ export function getCityStats(vehicles: Vehicle[], city: string): CityStats | nul
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5)
     .map(([make]) => make);
-  
+
   // Get popular categories
   const categoryCount: Record<string, number> = {};
   cityVehicles.forEach(v => {
@@ -165,9 +162,9 @@ export function getCityStats(vehicles: Vehicle[], city: string): CityStats | nul
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)
     .map(([category]) => category as any);
-  
+
   const stateCode = cityVehicles[0]?.state || '';
-  
+
   return {
     cityName: city,
     stateCode,
@@ -189,11 +186,11 @@ export function trackSearch(query: string, city?: string, state?: string): void 
   try {
     const stored = localStorage.getItem(SEARCH_HISTORY_KEY);
     const searches: PopularSearch[] = stored ? JSON.parse(stored) : [];
-    
+
     const existing = searches.find(
       s => s.query.toLowerCase() === query.toLowerCase() && s.city === city
     );
-    
+
     if (existing) {
       existing.count += 1;
     } else {
@@ -206,11 +203,11 @@ export function trackSearch(query: string, city?: string, state?: string): void 
         createdAt: new Date().toISOString(),
       });
     }
-    
+
     // Keep only top 100 searches
     searches.sort((a, b) => b.count - a.count);
     const topSearches = searches.slice(0, 100);
-    
+
     localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(topSearches));
   } catch (error) {
     console.error('Error tracking search:', error);
@@ -222,7 +219,7 @@ export function getRecentSearches(limit: number = 5): PopularSearch[] {
   try {
     const stored = localStorage.getItem(SEARCH_HISTORY_KEY);
     if (!stored) return [];
-    
+
     const searches: PopularSearch[] = JSON.parse(stored);
     return searches.slice(0, limit);
   } catch (error) {
@@ -247,4 +244,3 @@ export function clearSearchHistory(): void {
 // These can be added later for user saved locations
 // export function saveUserLocation(...)
 // export function getSavedLocations(...)
-

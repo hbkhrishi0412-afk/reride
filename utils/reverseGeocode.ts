@@ -19,13 +19,9 @@ export type LocationSearchResult = {
   importance: number;
 };
 
-function formatCityAndState(
-  cityCanonical: string,
-  stateCode: string,
-  states: StateRow[],
-): string {
+function formatCityAndState(cityCanonical: string, stateCode: string, states: StateRow[]): string {
   const displayCity = getDisplayNameForCity(cityCanonical);
-  const stateName = states.find((s) => s.code === stateCode)?.name;
+  const stateName = states.find(s => s.code === stateCode)?.name;
   return stateName ? `${displayCity}, ${stateName}` : displayCity;
 }
 
@@ -34,7 +30,7 @@ export function labelFromNearestCatalogCoordinate(
   lat: number,
   lon: number,
   allCities: CityRow[],
-  indianStates: StateRow[],
+  indianStates: StateRow[]
 ): string {
   let bestName = 'Mumbai';
   let bestD = Infinity;
@@ -47,7 +43,7 @@ export function labelFromNearestCatalogCoordinate(
   }
   const display = getDisplayNameForCity(bestName);
   const row = allCities.find(
-    (r) => getDisplayNameForCity(r.city).toLowerCase() === display.toLowerCase(),
+    r => getDisplayNameForCity(r.city).toLowerCase() === display.toLowerCase()
   );
   if (row) {
     return formatCityAndState(row.city, row.stateCode, indianStates);
@@ -63,7 +59,7 @@ export type ReverseGeocodeResult = {
 async function fetchNominatimDirect(
   lat: number,
   lon: number,
-  externalSignal?: AbortSignal,
+  externalSignal?: AbortSignal
 ): Promise<ReverseGeocodeResult> {
   const url =
     `https://nominatim.openstreetmap.org/reverse?format=json` +
@@ -89,7 +85,10 @@ async function fetchNominatimDirect(
       },
     });
     if (!response.ok) throw new Error('nominatim-failed');
-    const data = (await response.json()) as { address?: Record<string, string>; display_name?: string };
+    const data = (await response.json()) as {
+      address?: Record<string, string>;
+      display_name?: string;
+    };
     return { address: data.address ?? {}, displayName: data.display_name ?? '' };
   } finally {
     clearTimeout(tid);
@@ -103,7 +102,7 @@ const REVERSE_GEO_API_TIMEOUT_MS = 7000;
 export async function fetchReverseGeocode(
   lat: number,
   lon: number,
-  externalSignal?: AbortSignal,
+  externalSignal?: AbortSignal
 ): Promise<ReverseGeocodeResult> {
   const ac = new AbortController();
   const onExternalAbort = () => ac.abort();
@@ -120,7 +119,7 @@ export async function fetchReverseGeocode(
   try {
     const response = await publicApiFetch(
       `/api/geocode/reverse?lat=${encodeURIComponent(String(lat))}&lon=${encodeURIComponent(String(lon))}`,
-      { method: 'GET', signal: ac.signal },
+      { method: 'GET', signal: ac.signal }
     );
     if (response.ok) {
       const data = (await response.json()) as {
@@ -149,7 +148,7 @@ export async function fetchReverseGeocode(
 export async function fetchReverseGeocodeAddress(
   lat: number,
   lon: number,
-  externalSignal?: AbortSignal,
+  externalSignal?: AbortSignal
 ): Promise<Record<string, string>> {
   const result = await fetchReverseGeocode(lat, lon, externalSignal);
   return result.address;
@@ -161,14 +160,14 @@ export async function fetchReverseGeocodeAddress(
  */
 export async function searchLocations(
   query: string,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<LocationSearchResult[]> {
   if (!query || query.trim().length < 2) return [];
 
   try {
     const response = await publicApiFetch(
       `/api/geocode/search?q=${encodeURIComponent(query.trim())}&limit=8&country=in`,
-      { method: 'GET', signal },
+      { method: 'GET', signal }
     );
     if (!response.ok) return [];
     const data = (await response.json()) as { success?: boolean; results?: LocationSearchResult[] };
@@ -206,12 +205,20 @@ export async function searchLocations(
         importance: number;
       };
       const results = (await resp.json()) as NominatimResult[];
-      return results.map((r) => {
+      return results.map(r => {
         const addr = r.address ?? {};
         return {
           placeId: r.place_id,
           displayName: r.display_name,
-          city: addr.city || addr.town || addr.municipality || addr.village || addr.city_district || addr.suburb || addr.county || '',
+          city:
+            addr.city ||
+            addr.town ||
+            addr.municipality ||
+            addr.village ||
+            addr.city_district ||
+            addr.suburb ||
+            addr.county ||
+            '',
           state: addr.state || addr.state_district || '',
           district: addr.state_district || addr.county || '',
           lat: parseFloat(r.lat),
@@ -252,9 +259,9 @@ export function resolveDisplayLocationFromAddress(
   allCities: CityRow[],
   indianStates: StateRow[],
   lat: number,
-  lon: number,
+  lon: number
 ): string {
-  const allCitiesList = allCities.map((r) => r.city);
+  const allCitiesList = allCities.map(r => r.city);
   const detectedCity = extractCityFromAddress(address);
   const detectedState = address.state || '';
 
@@ -278,30 +285,43 @@ export function resolveDisplayLocationFromAddress(
     const cLower = candidate.toLowerCase().trim();
 
     // Exact match on canonical name
-    const exact = allCitiesList.find((city) => city.toLowerCase() === cLower);
-    if (exact) { matchedCity = exact; break; }
+    const exact = allCitiesList.find(city => city.toLowerCase() === cLower);
+    if (exact) {
+      matchedCity = exact;
+      break;
+    }
 
     // Exact match on display alias (e.g. Bangalore → Bengaluru)
-    const byDisplay = allCitiesList.find((city) => getDisplayNameForCity(city).toLowerCase() === cLower);
-    if (byDisplay) { matchedCity = byDisplay; break; }
+    const byDisplay = allCitiesList.find(
+      city => getDisplayNameForCity(city).toLowerCase() === cLower
+    );
+    if (byDisplay) {
+      matchedCity = byDisplay;
+      break;
+    }
 
     // Partial match: candidate contains a catalog city name or vice-versa
-    const partial = allCitiesList.find(
-      (city) => {
-        const cl = city.toLowerCase();
-        const dl = getDisplayNameForCity(city).toLowerCase();
-        return cl.includes(cLower) || cLower.includes(cl) || dl.includes(cLower) || cLower.includes(dl);
-      },
-    );
-    if (partial) { matchedCity = partial; break; }
+    const partial = allCitiesList.find(city => {
+      const cl = city.toLowerCase();
+      const dl = getDisplayNameForCity(city).toLowerCase();
+      return (
+        cl.includes(cLower) || cLower.includes(cl) || dl.includes(cLower) || cLower.includes(dl)
+      );
+    });
+    if (partial) {
+      matchedCity = partial;
+      break;
+    }
   }
 
   if (matchedCity) {
-    matchedRow = allCities.find(
-      (c) =>
-        c.city.toLowerCase() === matchedCity!.toLowerCase() ||
-        getDisplayNameForCity(c.city).toLowerCase() === getDisplayNameForCity(matchedCity!).toLowerCase(),
-    ) ?? null;
+    matchedRow =
+      allCities.find(
+        c =>
+          c.city.toLowerCase() === matchedCity!.toLowerCase() ||
+          getDisplayNameForCity(c.city).toLowerCase() ===
+            getDisplayNameForCity(matchedCity!).toLowerCase()
+      ) ?? null;
   }
 
   if (matchedRow) {

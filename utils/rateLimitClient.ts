@@ -9,7 +9,8 @@ export function isRateLimitError(err: unknown): boolean {
     return /too many requests|rate limit|429/i.test(err.message);
   }
   if (typeof err === 'object' && err !== null) {
-    const status = (err as { status?: number; code?: number }).status ?? (err as { code?: number }).code;
+    const status =
+      (err as { status?: number; code?: number }).status ?? (err as { code?: number }).code;
     if (status === 429) return true;
   }
   return false;
@@ -27,7 +28,10 @@ export function parseRetryAfterSeconds(response: Response): number | null {
   return null;
 }
 
-export function retryDelayMs(retryAfterSeconds: number | null | undefined, attempt: number): number {
+export function retryDelayMs(
+  retryAfterSeconds: number | null | undefined,
+  attempt: number
+): number {
   if (retryAfterSeconds != null && retryAfterSeconds > 0) {
     return Math.min(retryAfterSeconds, 30) * 1000;
   }
@@ -35,13 +39,13 @@ export function retryDelayMs(retryAfterSeconds: number | null | undefined, attem
 }
 
 export async function sleepMs(ms: number): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, ms));
+  await new Promise(resolve => setTimeout(resolve, ms));
 }
 
 /** Retry only on HTTP 429 / rate-limit errors (web + mobile). */
 export async function withRateLimitRetry<T>(
   fn: (attempt: number) => Promise<T>,
-  maxAttempts = 3,
+  maxAttempts = 3
 ): Promise<T> {
   let lastError: unknown;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {

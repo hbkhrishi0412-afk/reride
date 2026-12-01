@@ -13,17 +13,57 @@ const INDIAN_LOCATIONS: Array<{
   stateCode: string;
   rtoCodes: string[];
 }> = [
-  { city: 'Mumbai', state: 'Maharashtra', stateCode: 'MH', rtoCodes: ['MH-01', 'MH-02', 'MH-03', 'MH-04', 'MH-47'] },
-  { city: 'Delhi', state: 'Delhi', stateCode: 'DL', rtoCodes: ['DL-01', 'DL-02', 'DL-03', 'DL-04', 'DL-05', 'DL-06', 'DL-07', 'DL-08'] },
-  { city: 'Bangalore', state: 'Karnataka', stateCode: 'KA', rtoCodes: ['KA-01', 'KA-02', 'KA-03', 'KA-04', 'KA-05', 'KA-50', 'KA-51'] },
-  { city: 'Hyderabad', state: 'Telangana', stateCode: 'TS', rtoCodes: ['TS-07', 'TS-08', 'TS-09', 'TS-10'] },
-  { city: 'Chennai', state: 'Tamil Nadu', stateCode: 'TN', rtoCodes: ['TN-01', 'TN-02', 'TN-03', 'TN-04', 'TN-05', 'TN-06', 'TN-07'] },
-  { city: 'Kolkata', state: 'West Bengal', stateCode: 'WB', rtoCodes: ['WB-01', 'WB-02', 'WB-03', 'WB-04', 'WB-05'] },
+  {
+    city: 'Mumbai',
+    state: 'Maharashtra',
+    stateCode: 'MH',
+    rtoCodes: ['MH-01', 'MH-02', 'MH-03', 'MH-04', 'MH-47'],
+  },
+  {
+    city: 'Delhi',
+    state: 'Delhi',
+    stateCode: 'DL',
+    rtoCodes: ['DL-01', 'DL-02', 'DL-03', 'DL-04', 'DL-05', 'DL-06', 'DL-07', 'DL-08'],
+  },
+  {
+    city: 'Bangalore',
+    state: 'Karnataka',
+    stateCode: 'KA',
+    rtoCodes: ['KA-01', 'KA-02', 'KA-03', 'KA-04', 'KA-05', 'KA-50', 'KA-51'],
+  },
+  {
+    city: 'Hyderabad',
+    state: 'Telangana',
+    stateCode: 'TS',
+    rtoCodes: ['TS-07', 'TS-08', 'TS-09', 'TS-10'],
+  },
+  {
+    city: 'Chennai',
+    state: 'Tamil Nadu',
+    stateCode: 'TN',
+    rtoCodes: ['TN-01', 'TN-02', 'TN-03', 'TN-04', 'TN-05', 'TN-06', 'TN-07'],
+  },
+  {
+    city: 'Kolkata',
+    state: 'West Bengal',
+    stateCode: 'WB',
+    rtoCodes: ['WB-01', 'WB-02', 'WB-03', 'WB-04', 'WB-05'],
+  },
   { city: 'Pune', state: 'Maharashtra', stateCode: 'MH', rtoCodes: ['MH-12', 'MH-14', 'MH-15'] },
-  { city: 'Ahmedabad', state: 'Gujarat', stateCode: 'GJ', rtoCodes: ['GJ-01', 'GJ-02', 'GJ-06', 'GJ-27'] },
+  {
+    city: 'Ahmedabad',
+    state: 'Gujarat',
+    stateCode: 'GJ',
+    rtoCodes: ['GJ-01', 'GJ-02', 'GJ-06', 'GJ-27'],
+  },
   { city: 'Jaipur', state: 'Rajasthan', stateCode: 'RJ', rtoCodes: ['RJ-14', 'RJ-45'] },
   { city: 'Lucknow', state: 'Uttar Pradesh', stateCode: 'UP', rtoCodes: ['UP-32'] },
-  { city: 'Chandigarh', state: 'Chandigarh', stateCode: 'CH', rtoCodes: ['CH-01', 'CH-02', 'CH-03'] },
+  {
+    city: 'Chandigarh',
+    state: 'Chandigarh',
+    stateCode: 'CH',
+    rtoCodes: ['CH-01', 'CH-02', 'CH-03'],
+  },
   { city: 'Kochi', state: 'Kerala', stateCode: 'KL', rtoCodes: ['KL-07', 'KL-40', 'KL-41'] },
   { city: 'Indore', state: 'Madhya Pradesh', stateCode: 'MP', rtoCodes: ['MP-09'] },
   { city: 'Nagpur', state: 'Maharashtra', stateCode: 'MH', rtoCodes: ['MH-31', 'MH-40'] },
@@ -62,8 +102,19 @@ const VEHICLE_SPECS: VehicleSpec[] = [
     engine: '1.2L K-Series Dual Jet',
     displacement: '1197 cc',
     fuelEfficiency: '22.56 km/l',
-    colors: ['Solid Fire Red', 'Pearl Arctic White', 'Magma Grey', 'Sizzling Red with Pearl Midnight Black Roof'],
-    features: ['SmartPlay Studio', 'Auto Gear Shift', 'Dual Airbags', 'ABS with EBD', 'Rear Parking Camera'],
+    colors: [
+      'Solid Fire Red',
+      'Pearl Arctic White',
+      'Magma Grey',
+      'Sizzling Red with Pearl Midnight Black Roof',
+    ],
+    features: [
+      'SmartPlay Studio',
+      'Auto Gear Shift',
+      'Dual Airbags',
+      'ABS with EBD',
+      'Rear Parking Camera',
+    ],
     bodyType: 'Hatchback',
   },
   {
@@ -111,10 +162,15 @@ const VEHICLE_SPECS: VehicleSpec[] = [
     displacement: '1199 cc',
     fuelEfficiency: '19.28 km/l',
     colors: ['High Street Gold', 'Downtown Red', 'Harbour Blue'],
-    features: ['iRA Connected Car', '7-inch Touchscreen', '5-Star GNCAP Safety', 'Projector Headlamps'],
+    features: [
+      'iRA Connected Car',
+      '7-inch Touchscreen',
+      '5-Star GNCAP Safety',
+      'Projector Headlamps',
+    ],
     bodyType: 'Hatchback',
   },
-  
+
   // Popular Sedans
   {
     make: 'Honda',
@@ -128,7 +184,12 @@ const VEHICLE_SPECS: VehicleSpec[] = [
     engine: '1.5L i-VTEC',
     displacement: '1498 cc',
     fuelEfficiency: '18.4 km/l',
-    colors: ['Platinum White Pearl', 'Modern Steel Metallic', 'Golden Brown Metallic', 'Radiant Red Metallic'],
+    colors: [
+      'Platinum White Pearl',
+      'Modern Steel Metallic',
+      'Golden Brown Metallic',
+      'Radiant Red Metallic',
+    ],
     features: ['8-inch Touchscreen', 'Honda Sensing', 'LaneWatch Camera', 'Electric Sunroof'],
     bodyType: 'Sedan',
   },
@@ -164,7 +225,7 @@ const VEHICLE_SPECS: VehicleSpec[] = [
     features: ['SmartPlay Studio', 'Auto Gear Shift', 'Cruise Control', 'Keyless Entry'],
     bodyType: 'Sedan',
   },
-  
+
   // Popular SUVs
   {
     make: 'Hyundai',
@@ -259,10 +320,15 @@ const VEHICLE_SPECS: VehicleSpec[] = [
     displacement: '2755 cc',
     fuelEfficiency: '10.1 km/l',
     colors: ['Super White', 'Attitude Black', 'Phantom Brown', 'Avant-Garde Bronze'],
-    features: ['8-inch Touchscreen', 'JBL Sound System', 'Wireless Charging', 'Toyota Safety Sense'],
+    features: [
+      '8-inch Touchscreen',
+      'JBL Sound System',
+      'Wireless Charging',
+      'Toyota Safety Sense',
+    ],
     bodyType: 'SUV',
   },
-  
+
   // Two Wheelers
   {
     make: 'Honda',
@@ -316,25 +382,41 @@ const VEHICLE_SPECS: VehicleSpec[] = [
 
 // Realistic descriptions templates
 const DESCRIPTION_TEMPLATES = [
-  (v: VehicleSpec, year: number, km: number, owners: number) => 
+  (v: VehicleSpec, year: number, km: number, owners: number) =>
     `Well-maintained ${year} ${v.make} ${v.model} with ${km.toLocaleString('en-IN')} km on the odometer. ${owners === 1 ? 'Single owner vehicle' : `${owners} owner vehicle`} with complete service history from authorized service center. All documents are in order and insurance is valid. The ${v.bodyType.toLowerCase()} is in excellent condition with no accidents. Genuine buyers may contact for test drive.`,
-  
+
   (v: VehicleSpec, year: number, km: number, owners: number) =>
     `${year} ${v.make} ${v.model} ${v.variants[Math.floor(Math.random() * v.variants.length)]} for sale. Driven ${km.toLocaleString('en-IN')} km only. ${owners === 1 ? 'First owner' : `${owners}nd owner`}, ${v.fuelTypes[0]} variant with all original spare parts. New tyres fitted recently. AC cooling is excellent. All service done on time. Price slightly negotiable for quick sale.`,
-  
+
   (v: VehicleSpec, year: number, km: number, owners: number) =>
     `Selling my ${v.make} ${v.model} (${year} model). This ${v.bodyType.toLowerCase()} has been driven ${km.toLocaleString('en-IN')} km and maintained immaculately. Features include ${v.features.slice(0, 3).join(', ')}. ${owners === 1 ? 'I am the first owner' : `This is a ${owners} owner vehicle`}. Car is in showroom condition. Reason for selling: upgrading to a bigger car. No brokers please.`,
-  
+
   (v: VehicleSpec, year: number, km: number, owners: number) =>
     `${v.make} ${v.model} ${year} model available for sale. ${v.fuelTypes[0]} engine with ${v.transmissions[0]} transmission. Total ${km.toLocaleString('en-IN')} km driven. ${owners === 1 ? 'Single owner' : `${owners} owners`}. All tyres in good condition, battery replaced recently. Comprehensive insurance valid till next year. Interior is scratch-free. Serious buyers only.`,
 ];
 
 // Seller names for mock data
 const SELLER_NAMES = [
-  'Rahul Sharma', 'Priya Singh', 'Amit Kumar', 'Sneha Patel', 'Vikram Reddy',
-  'Anjali Mehta', 'Rajesh Gupta', 'Neha Kapoor', 'Suresh Iyer', 'Deepika Nair',
-  'Arjun Malhotra', 'Kavita Joshi', 'Nikhil Saxena', 'Pooja Agarwal', 'Manish Tiwari',
-  'Sanjay Motors', 'City Auto Sales', 'Premium Cars Hub', 'Reliable Wheels', 'Trust Auto Dealers',
+  'Rahul Sharma',
+  'Priya Singh',
+  'Amit Kumar',
+  'Sneha Patel',
+  'Vikram Reddy',
+  'Anjali Mehta',
+  'Rajesh Gupta',
+  'Neha Kapoor',
+  'Suresh Iyer',
+  'Deepika Nair',
+  'Arjun Malhotra',
+  'Kavita Joshi',
+  'Nikhil Saxena',
+  'Pooja Agarwal',
+  'Manish Tiwari',
+  'Sanjay Motors',
+  'City Auto Sales',
+  'Premium Cars Hub',
+  'Reliable Wheels',
+  'Trust Auto Dealers',
 ];
 
 /**
@@ -355,7 +437,8 @@ function randomPick<T>(arr: T[]): T {
  * Generate a realistic registration number
  */
 function generateRegistrationNumber(rtoCode: string): string {
-  const series = String.fromCharCode(65 + randomInt(0, 25)) + String.fromCharCode(65 + randomInt(0, 25));
+  const series =
+    String.fromCharCode(65 + randomInt(0, 25)) + String.fromCharCode(65 + randomInt(0, 25));
   const number = randomInt(1000, 9999);
   return `${rtoCode}-${series}-${number}`;
 }
@@ -366,46 +449,51 @@ function generateRegistrationNumber(rtoCode: string): string {
 export function generateRealisticVehicle(id: number): Partial<Vehicle> {
   const spec = randomPick(VEHICLE_SPECS);
   const location = randomPick(INDIAN_LOCATIONS);
-  
+
   const year = randomInt(spec.yearRange[0], spec.yearRange[1]);
   const ageYears = new Date().getFullYear() - year;
-  
+
   // Mileage based on age (avg 10-15k km/year)
   const baseMileage = ageYears * randomInt(8000, 15000);
   const mileage = Math.max(5000, Math.min(200000, baseMileage + randomInt(-5000, 5000)));
-  
+
   // Price depreciation based on age and mileage
   const basePrice = randomInt(spec.priceRange[0], spec.priceRange[1]);
   const ageDepreciation = ageYears * 0.08; // 8% per year
   const mileageDepreciation = (mileage / 100000) * 0.1; // 10% per 100k km
   const finalPrice = Math.round(basePrice * (1 - ageDepreciation - mileageDepreciation));
-  
+
   const owners = randomInt(1, Math.min(3, ageYears + 1));
   const rtoCode = randomPick(location.rtoCodes);
   const variant = randomPick(spec.variants);
   const fuelType = randomPick(spec.fuelTypes);
   const transmission = randomPick(spec.transmissions);
   const color = randomPick(spec.colors);
-  
+
   const descTemplate = randomPick(DESCRIPTION_TEMPLATES);
   const description = descTemplate(spec, year, mileage, owners);
-  
+
   const sellerName = randomPick(SELLER_NAMES);
-  const isDealer = sellerName.includes('Motors') || sellerName.includes('Auto') || sellerName.includes('Cars') || sellerName.includes('Wheels') || sellerName.includes('Dealers');
-  const sellerEmail = isDealer 
+  const isDealer =
+    sellerName.includes('Motors') ||
+    sellerName.includes('Auto') ||
+    sellerName.includes('Cars') ||
+    sellerName.includes('Wheels') ||
+    sellerName.includes('Dealers');
+  const sellerEmail = isDealer
     ? `${sellerName.toLowerCase().replace(/\s+/g, '')}@dealer.com`
     : `${sellerName.toLowerCase().replace(/\s+/g, '.')}@gmail.com`;
-  
+
   // Random features subset
   const vehicleFeatures = spec.features
     .sort(() => Math.random() - 0.5)
     .slice(0, randomInt(3, spec.features.length));
-  
+
   // Insurance validity (random future date)
   const insuranceMonth = randomInt(1, 12);
   const insuranceYear = new Date().getFullYear() + randomInt(0, 1);
   const insuranceValidity = `${insuranceYear}-${String(insuranceMonth).padStart(2, '0')}`;
-  
+
   return {
     id,
     category: spec.category,
@@ -438,10 +526,12 @@ export function generateRealisticVehicle(id: number): Partial<Vehicle> {
     state: location.stateCode,
     location: `${location.city}, ${location.state}`,
     registrationNumber: generateRegistrationNumber(rtoCode),
-    groundClearance: spec.category === VehicleCategory.FOUR_WHEELER ? `${randomInt(150, 210)} mm` : undefined,
-    bootSpace: spec.category === VehicleCategory.FOUR_WHEELER && spec.bodyType !== 'Hatchback' 
-      ? `${randomInt(300, 500)} litres` 
-      : undefined,
+    groundClearance:
+      spec.category === VehicleCategory.FOUR_WHEELER ? `${randomInt(150, 210)} mm` : undefined,
+    bootSpace:
+      spec.category === VehicleCategory.FOUR_WHEELER && spec.bodyType !== 'Hatchback'
+        ? `${randomInt(300, 500)} litres`
+        : undefined,
     createdAt: new Date(Date.now() - randomInt(1, 90) * 24 * 60 * 60 * 1000).toISOString(),
     listingStatus: 'active',
     images: [], // Will be replaced with actual images
@@ -453,22 +543,25 @@ export function generateRealisticVehicle(id: number): Partial<Vehicle> {
  */
 export function generateRealisticVehicles(count: number): Partial<Vehicle>[] {
   const vehicles: Partial<Vehicle>[] = [];
-  
+
   for (let i = 1; i <= count; i++) {
     vehicles.push(generateRealisticVehicle(i));
   }
-  
+
   return vehicles;
 }
 
 /**
  * Generate a realistic mock user
  */
-export function generateRealisticUser(email: string, role: 'seller' | 'customer' | 'admin'): Partial<User> {
+export function generateRealisticUser(
+  email: string,
+  role: 'seller' | 'customer' | 'admin'
+): Partial<User> {
   const name = randomPick(SELLER_NAMES.filter(n => !n.includes('Motors') && !n.includes('Auto')));
   const location = randomPick(INDIAN_LOCATIONS);
   const isVerified = Math.random() < 0.4; // 40% verified
-  
+
   return {
     email,
     name,
@@ -487,9 +580,14 @@ export function generateRealisticUser(email: string, role: 'seller' | 'customer'
     responseRate: randomInt(60, 100),
     activeListings: role === 'seller' ? randomInt(1, 10) : 0,
     soldListings: role === 'seller' ? randomInt(0, 30) : 0,
-    subscriptionPlan: role === 'seller' 
-      ? (Math.random() < 0.3 ? 'premium' : Math.random() < 0.5 ? 'pro' : 'free')
-      : undefined,
+    subscriptionPlan:
+      role === 'seller'
+        ? Math.random() < 0.3
+          ? 'premium'
+          : Math.random() < 0.5
+            ? 'pro'
+            : 'free'
+        : undefined,
   };
 }
 
@@ -497,7 +595,7 @@ export function generateRealisticUser(email: string, role: 'seller' | 'customer'
 if (typeof process !== 'undefined' && process.argv[1]?.includes('generateRealisticMockData')) {
   const count = parseInt(process.argv[2] || '50', 10);
   console.log(`Generating ${count} realistic vehicles...`);
-  
+
   const vehicles = generateRealisticVehicles(count);
   console.log(JSON.stringify(vehicles, null, 2));
 }

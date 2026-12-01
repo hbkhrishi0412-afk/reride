@@ -16,8 +16,7 @@ const en = {
   'app.name': 'ReRide',
   'app.tagline': "India's trusted used vehicle transaction platform",
   'home.hero.title': 'Tracked from chat to RC transfer',
-  'home.hero.subtitle':
-    'One deal room per vehicle. RC, offers, and handover on the same thread.',
+  'home.hero.subtitle': 'One deal room per vehicle. RC, offers, and handover on the same thread.',
   'nav.howDealsWork': 'How deals work',
   'nav.myDeals': 'My deals',
   'nav.usedCars': 'Used Cars',
@@ -123,7 +122,8 @@ const en = {
   'compare.title': 'Vehicle Comparison',
   'compare.emptyLine1': "You haven't selected any vehicles to compare yet.",
   'compare.emptyLine2': 'Add up to 4 vehicles from the same category.',
-  'compare.sameCategoryRequired': 'Compare only works within one category. Your list is {{category}} — remove items or pick vehicles from the same category.',
+  'compare.sameCategoryRequired':
+    'Compare only works within one category. Your list is {{category}} — remove items or pick vehicles from the same category.',
   'compare.maxReached': 'You can compare up to {{max}} vehicles at a time.',
   'compare.categoryLabel': 'Category: {{category}}',
   'compare.backToListings': 'Back to Listings',
@@ -190,8 +190,7 @@ const en = {
   'dashboard.bulkModal.cancel': 'Cancel',
   'dashboard.bulkModal.nextReview': 'Next: Review',
   'dashboard.bulkModal.confirmUpload': 'Confirm & Upload',
-  'dashboard.bulkModal.error.missingField':
-    "Row {{row}}: Missing required field '{{field}}'.",
+  'dashboard.bulkModal.error.missingField': "Row {{row}}: Missing required field '{{field}}'.",
   'dashboard.bulkModal.error.numericFields':
     'Row {{row}}: Year, Registration Year, Price, and Mileage must be valid numbers.',
   'buyerDashboard.loginPrompt': 'Please log in to view your dashboard',
@@ -205,7 +204,8 @@ const en = {
   'buyerDashboard.tab.alerts': 'Alerts',
   'buyerDashboard.tab.trackRequests': 'Track Requests',
   'buyerDashboard.trackRequests.title': 'My Service Requests',
-  'buyerDashboard.trackRequests.subtitle': 'Track the status of your car service bookings in one place.',
+  'buyerDashboard.trackRequests.subtitle':
+    'Track the status of your car service bookings in one place.',
   'buyerDashboard.trackRequests.bookService': 'Book a service',
   'buyerDashboard.trackRequests.loading': 'Loading service requests...',
   'buyerDashboard.stat.wishlist': 'Wishlist',
@@ -234,7 +234,8 @@ const en = {
   'buyerDashboard.filter.ownership': 'Ownership: {{value}}',
   'buyerDashboard.emailAlerts': 'Email me about new matches',
   'buyerDashboard.recentActivity': 'Recent Activity',
-  'buyerDashboard.noRecentActivity': 'No recent activity. Start browsing vehicles to see them here!',
+  'buyerDashboard.noRecentActivity':
+    'No recent activity. Start browsing vehicles to see them here!',
   'buyerDashboard.yourAlerts': 'Your Alerts',
   'buyerDashboard.noAlerts':
     "No alerts at the moment. We'll notify you when there are price drops on your wishlist or new matches for your saved searches!",
@@ -344,10 +345,12 @@ const en = {
   'sellerDashboard.loadFailed': 'Unable to load dashboard. Please try logging in again.',
   'sellerDashboard.goToLogin': 'Go to Login',
   'sellerDashboard.configError': 'Configuration Error',
-  'sellerDashboard.configErrorBody': 'Dashboard is missing required functions. Please contact support.',
+  'sellerDashboard.configErrorBody':
+    'Dashboard is missing required functions. Please contact support.',
   'sellerDashboard.reloadPage': 'Reload Page',
   'sellerDashboard.loadContentFailed': 'Unable to Load Dashboard Content',
-  'sellerDashboard.loadContentBody': 'An error occurred while loading the dashboard. Please try refreshing the page.',
+  'sellerDashboard.loadContentBody':
+    'An error occurred while loading the dashboard. Please try refreshing the page.',
   'sellerDashboard.refreshPage': 'Refresh Page',
   'sellerDashboard.pageNotFound': 'Page Not Found',
   'sellerDashboard.sectionNotFound': 'The requested dashboard section could not be found.',
@@ -358,7 +361,8 @@ const en = {
   'sellerDashboard.selectedPartners': 'Selected Partners ({{count}}):',
   'sellerDashboard.removeBankAria': 'Remove {{bank}}',
   'sellerDashboard.hintNoBanks': "No banks selected. Buyers won't see finance partner information.",
-  'sellerDashboard.hintListingsShow': 'This information will be displayed on all your vehicle listings.',
+  'sellerDashboard.hintListingsShow':
+    'This information will be displayed on all your vehicle listings.',
   'sellerDashboard.saving': 'Saving...',
   'sellerDashboard.saved': '✓ Saved',
   'sellerDashboard.saveChanges': 'Save Changes',
@@ -508,8 +512,7 @@ const en = {
   'home.card.rcDesc': 'Safety tips · report listings · never pay full amount upfront',
   'home.featured.badge': 'FEATURED COLLECTION',
   'home.featured.title': 'Featured Vehicles',
-  'home.featured.subtitle':
-    'Recently added vehicles from sellers on ReRide',
+  'home.featured.subtitle': 'Recently added vehicles from sellers on ReRide',
   'home.featured.viewAllVehicles': 'View all vehicles',
   'home.featured.emptyTitle': 'Discover Featured Vehicles',
   'home.featured.emptyBody':
@@ -554,7 +557,8 @@ const en = {
   'home.why.priceDesc': 'See the asking price upfront',
   'home.dealJourney.badge': 'HOW IT WORKS',
   'home.testimonials.title': 'How a ReRide deal works',
-  'home.testimonials.subtitle': 'From first interest to RC transfer — every step tracked on the platform',
+  'home.testimonials.subtitle':
+    'From first interest to RC transfer — every step tracked on the platform',
   'home.testimonials.amitName': '1. Interest',
   'home.testimonials.amitQuote': 'Browse listings with RC details and save vehicles you like.',
   'home.testimonials.amitTag': 'Discover',
@@ -573,7 +577,8 @@ const en = {
   'home.sell.step1Desc': 'Add honest condition details and documents buyers can verify',
   'home.sell.step1Cta': 'Start listing',
   'home.sell.step2Title': 'Accept buyer chats',
-  'home.sell.step2Desc': 'Each interested buyer gets a deal room — chat, offers, and tasks in one place',
+  'home.sell.step2Desc':
+    'Each interested buyer gets a deal room — chat, offers, and tasks in one place',
   'home.sell.step2Cta': 'See seller dashboard',
   'home.sell.step3Title': 'Track to RC transfer',
   'home.sell.step3Desc': 'Follow milestones for token, delivery, documents, and RC handover',
@@ -582,8 +587,7 @@ const en = {
   'home.sell.learnMore': 'How deals work',
   'home.trending.badge': 'TRENDING NOW',
   'home.trending.title': 'Popular Dealers',
-  'home.trending.subtitle':
-    'Discover who other buyers trust — trending dealers with great value',
+  'home.trending.subtitle': 'Discover who other buyers trust — trending dealers with great value',
   'home.trending.viewAll': 'View All Dealers',
   'home.service.badge': 'CAR SERVICE',
   'home.service.title': 'Car Service',
@@ -701,7 +705,8 @@ const en = {
   'auth.backToLogin': 'Back to Login',
   'auth.error.emailPasswordRequired': 'Please enter both email and password.',
   'auth.error.registerFieldsRequired': 'Please fill in all registration fields.',
-  'auth.error.mustAcceptTerms': 'Please accept the Privacy Policy and Terms of Service to create an account.',
+  'auth.error.mustAcceptTerms':
+    'Please accept the Privacy Policy and Terms of Service to create an account.',
   'auth.termsPrefix': 'I agree to the',
   'auth.privacyPolicy': 'Privacy Policy',
   'auth.termsAnd': 'and',
@@ -920,8 +925,7 @@ const en = {
   'vehicle.detail.call': 'Call',
   'vehicle.detail.whatsapp': 'WhatsApp',
   'vehicle.detail.bookTestDrive': 'Book test drive',
-  'vehicle.detail.testDriveLocked':
-    'Test drive unlocks after price is agreed in the deal room.',
+  'vehicle.detail.testDriveLocked': 'Test drive unlocks after price is agreed in the deal room.',
   'toast.testDrive.stageLocked':
     'Complete negotiation in the deal room before booking a test drive.',
   'chat.testDrive.request': 'Test drive request',
@@ -930,8 +934,7 @@ const en = {
   'chat.testDrive.status.declined': 'Declined',
   'chat.testDrive.confirm': 'Confirm',
   'chat.testDrive.decline': 'Decline',
-  'chat.testDrive.messageBody':
-    'Test drive request for {{vehicle}} on {{date}} at {{time}}',
+  'chat.testDrive.messageBody': 'Test drive request for {{vehicle}} on {{date}} at {{time}}',
   'chat.testDrive.replyConfirmed':
     "Test drive confirmed for {{vehicle}}. We'll contact you shortly.",
   'chat.testDrive.replyDeclined': 'Test drive request declined for {{vehicle}}.',
@@ -1010,9 +1013,11 @@ const en = {
   'vehicle.detail.vahan.engineNumber': 'Engine Number',
   'vehicle.detail.vahan.chassisNumber': 'Chassis Number',
   'vehicle.detail.vahan.noDetailsProvided': 'Vahan Details Not Available',
-  'vehicle.detail.vahan.sellerNotProvided': 'The seller has not provided registration, engine, and chassis details for Vahan verification.',
+  'vehicle.detail.vahan.sellerNotProvided':
+    'The seller has not provided registration, engine, and chassis details for Vahan verification.',
   'vehicle.detail.vahan.loginRequired': 'Login to View Vahan Details',
-  'vehicle.detail.vahan.loginDescription': 'Sign in to view official vehicle registration details, engine number, chassis number, and verification status from Vahan.',
+  'vehicle.detail.vahan.loginDescription':
+    'Sign in to view official vehicle registration details, engine number, chassis number, and verification status from Vahan.',
   'vehicle.detail.vahan.loginButton': 'Login to Continue',
   'vehicle.detail.vahan.vehicleSpecs': 'Vehicle Specifications',
   'vehicle.detail.vahan.ownershipStatus': 'Ownership & Insurance Status',
@@ -1022,12 +1027,14 @@ const en = {
   'vehicle.detail.vahan.fitnessValid': 'Valid',
   'vehicle.detail.vahan.hypothecation': 'Hypothecation',
   'vehicle.detail.vahan.noHypothecation': 'No Hypothecation',
-  'vehicle.detail.vahan.disclaimer': 'This information is provided by the seller and verified against available records. Please verify all documents independently before making a purchase decision.',
+  'vehicle.detail.vahan.disclaimer':
+    'This information is provided by the seller and verified against available records. Please verify all documents independently before making a purchase decision.',
   'vehicle.detail.vahan.verified': 'Verified',
   'vehicle.detail.vahan.notVerified': 'Not Verified',
   'vehicle.detail.vahan.sellerProvided': 'Data provided by seller (not verified with Vahan)',
   'vehicle.detail.vahan.notVerifiedTitle': 'Vehicle Not Yet Verified',
-  'vehicle.detail.vahan.notVerifiedDescription': 'This vehicle has not been verified with the official Vahan database. The information shown below is provided by the seller and should be independently verified before purchase.',
+  'vehicle.detail.vahan.notVerifiedDescription':
+    'This vehicle has not been verified with the official Vahan database. The information shown below is provided by the seller and should be independently verified before purchase.',
   'vehicle.detail.ai.generateProsCons': 'Generate Pros & Cons',
   'vehicle.detail.descriptionLabel': 'Description',
   'vehicle.detail.sellerNotes': 'Seller notes',
@@ -1080,8 +1087,7 @@ const en = {
   'carServices.howItWorks': 'How It Works',
   'carServices.commonQuestions': 'Common Questions',
   'carServices.needHelp': 'Need Help?',
-  'carServices.needHelpSubtitle':
-    'Talk to our service advisor and get a slot within minutes',
+  'carServices.needHelpSubtitle': 'Talk to our service advisor and get a slot within minutes',
   'carServices.callCta': 'Call 727-727-7275',
   'carServices.moreCount': '+{{count}} more',
   'carServices.category.periodic': 'Periodic Service',

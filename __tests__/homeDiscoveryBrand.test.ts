@@ -17,7 +17,9 @@ describe('home discovery brand system', () => {
   it('gives each metro its own accent (fallback for unknown)', () => {
     expect(getHomeMobileCityAccent('Mumbai').pin).toBe(HOME_CITY_ACCENTS.Mumbai.pin);
     expect(getHomeMobileCityAccent('Hyderabad').pin).toBe(HOME_CITY_ACCENTS.Hyderabad.pin);
-    expect(getHomeMobileCityAccent('Mumbai').pin).not.toBe(getHomeMobileCityAccent('Hyderabad').pin);
+    expect(getHomeMobileCityAccent('Mumbai').pin).not.toBe(
+      getHomeMobileCityAccent('Hyderabad').pin
+    );
     expect(getHomeMobileCityAccent('Unknown City')).toEqual(HOME_CITY_ACCENT);
   });
 });

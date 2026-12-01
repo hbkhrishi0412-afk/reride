@@ -6,10 +6,10 @@ Use this when wiring **Supabase Auth**, **Realtime**, and the **ReRide API** for
 
 Set in `.env.production` (or CI/Vercel build env) so Vite embeds them in the app:
 
-| Variable | Purpose |
-|----------|---------|
-| `VITE_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
-| `VITE_SUPABASE_ANON_KEY` | Project **anon** key (Dashboard → Project Settings → API) |
+| Variable                    | Purpose                                                                                                                                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_SUPABASE_URL`         | `https://<project-ref>.supabase.co`                                                                                                                                                                                 |
+| `VITE_SUPABASE_ANON_KEY`    | Project **anon** key (Dashboard → Project Settings → API)                                                                                                                                                           |
 | `VITE_GOOGLE_WEB_CLIENT_ID` | **Required for Android** Google sign-in: Web OAuth client ID (same family as [§3b](#3b-native-google-sign-in-android--ios)). Without it, Google is disabled in the app (browser OAuth is not supported on Android). |
 
 After changing these:
@@ -25,11 +25,11 @@ Rebuild the app in Android Studio. Missing values → the app uses a **stub** Su
 
 Serverless handlers need database access:
 
-| Variable | Purpose |
-|----------|---------|
-| `SUPABASE_URL` | Same URL as above (often duplicated from `VITE_SUPABASE_URL`) |
-| `SUPABASE_SERVICE_ROLE_KEY` | **service_role** (secret; never ship to the client) |
-| `SUPABASE_ANON_KEY` | Optional; some code paths accept `VITE_SUPABASE_ANON_KEY` |
+| Variable                    | Purpose                                                       |
+| --------------------------- | ------------------------------------------------------------- |
+| `SUPABASE_URL`              | Same URL as above (often duplicated from `VITE_SUPABASE_URL`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | **service_role** (secret; never ship to the client)           |
+| `SUPABASE_ANON_KEY`         | Optional; some code paths accept `VITE_SUPABASE_ANON_KEY`     |
 
 Redeploy after changes.
 
@@ -39,7 +39,6 @@ Redeploy after changes.
 
 - **Site URL:** your canonical web origin, e.g. `https://www.reride.co.in`
 - **Redirect URLs** (add every origin the app uses):
-
   - `com.reride.app://oauth-callback` (**required for Android Google sign-in**) — without this, after Google approves you stay in Chrome on your **Site URL** (e.g. eride.co.in) and the WebView never gets a session.
   - `https://www.reride.co.in/**`
   - `https://reride.co.in/**` (if you still link apex)
@@ -75,14 +74,14 @@ The app resolves `/api/*` to **`https://www.reride.co.in`** in native WebView (s
 
 ## 6. Auth flows in the app
 
-| Flow | Behavior |
-|------|----------|
-| **UnifiedLogin** email/password | ReRide API login → JWT. **`signInWithPassword` bridge is opt-in** (`VITE_SUPABASE_PASSWORD_BRIDGE=true`); only enable if API users exist in Supabase Auth with the same password. |
-| **Seller `Login.tsx`** | Supabase email/password → `syncWithBackend` |
-| **Google (web)** | `signInWithOAuth` → redirect in the same tab → `AppProvider` + `syncWithBackend` |
-| **Google (Android)** | **Native only** (Google Play Services / Credential Manager): `VITE_GOOGLE_WEB_CLIENT_ID` + Android OAuth client (SHA-1) + both client IDs in Supabase → `signInWithIdToken`. Same pattern as high-traffic Android apps: no Chrome account Web flow. If the env var is missing or native fails, the app shows a clear error instead of opening Chrome. |
-| **Google (iOS)** | Native when the env var is set; if unavailable, `signInWithOAuth` + **SFSafariViewController** (not embedded WebView). |
-| **Session restore** | If ReRide user is missing but Supabase session exists → `syncWithBackend` once (see `AppProvider`) |
+| Flow                            | Behavior                                                                                                                                                                                                                                                                                                                                              |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **UnifiedLogin** email/password | ReRide API login → JWT. **`signInWithPassword` bridge is opt-in** (`VITE_SUPABASE_PASSWORD_BRIDGE=true`); only enable if API users exist in Supabase Auth with the same password.                                                                                                                                                                     |
+| **Seller `Login.tsx`**          | Supabase email/password → `syncWithBackend`                                                                                                                                                                                                                                                                                                           |
+| **Google (web)**                | `signInWithOAuth` → redirect in the same tab → `AppProvider` + `syncWithBackend`                                                                                                                                                                                                                                                                      |
+| **Google (Android)**            | **Native only** (Google Play Services / Credential Manager): `VITE_GOOGLE_WEB_CLIENT_ID` + Android OAuth client (SHA-1) + both client IDs in Supabase → `signInWithIdToken`. Same pattern as high-traffic Android apps: no Chrome account Web flow. If the env var is missing or native fails, the app shows a clear error instead of opening Chrome. |
+| **Google (iOS)**                | Native when the env var is set; if unavailable, `signInWithOAuth` + **SFSafariViewController** (not embedded WebView).                                                                                                                                                                                                                                |
+| **Session restore**             | If ReRide user is missing but Supabase session exists → `syncWithBackend` once (see `AppProvider`)                                                                                                                                                                                                                                                    |
 
 Logout clears ReRide tokens, `reride_oauth_role`, `reride_last_role`, and calls `supabase.auth.signOut()`.
 
@@ -104,16 +103,16 @@ Native shell uses **HashRouter** (`index.tsx`) so paths like `/used-cars` are no
 
 ## 10. Common issues
 
-| Symptom | Likely cause |
-|---------|----------------|
-| CORS / “redirect not allowed for preflight” | Calling **`https://reride.co.in`** for API; use **`www`** (handled in `patchFetchForCapacitor` / `resolveApiUrl`). |
-| Google “provider not enabled” | Google provider off or keys missing in Supabase. |
-| AI / CSRF errors | Ensure API is `www`; `GEMINI_API_KEY` set on server for `/api/gemini`. |
-| No Supabase features | `VITE_SUPABASE_*` missing in **built** bundle — rebuild mobile after env fix. |
-| Chrome shows eride.co.in after Google; app not logged in | Add **`com.reride.app://oauth-callback`** to Supabase **Redirect URLs** (see §3). Otherwise Supabase sends users to your Site URL inside the Custom Tab. |
-| “Why not 100% inside WebView?” | Google OAuth is **disallowed in embedded WebViews**; Custom Tab (or native Google Sign-In + `signInWithIdToken`) is required. |
+| Symptom                                                      | Likely cause                                                                                                                                                                                                           |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CORS / “redirect not allowed for preflight”                  | Calling **`https://reride.co.in`** for API; use **`www`** (handled in `patchFetchForCapacitor` / `resolveApiUrl`).                                                                                                     |
+| Google “provider not enabled”                                | Google provider off or keys missing in Supabase.                                                                                                                                                                       |
+| AI / CSRF errors                                             | Ensure API is `www`; `GEMINI_API_KEY` set on server for `/api/gemini`.                                                                                                                                                 |
+| No Supabase features                                         | `VITE_SUPABASE_*` missing in **built** bundle — rebuild mobile after env fix.                                                                                                                                          |
+| Chrome shows eride.co.in after Google; app not logged in     | Add **`com.reride.app://oauth-callback`** to Supabase **Redirect URLs** (see §3). Otherwise Supabase sends users to your Site URL inside the Custom Tab.                                                               |
+| “Why not 100% inside WebView?”                               | Google OAuth is **disallowed in embedded WebViews**; Custom Tab (or native Google Sign-In + `signInWithIdToken`) is required.                                                                                          |
 | Android shows **old UI / old bugs** after you fixed the repo | WebView is loading a **remote** URL from a past `cap sync` with `RERIDE_VITE_DEV_SERVER_URL` set, or the native install was not rebuilt. Run **`npm run android:bundle`**, clean/rebuild in Android Studio, reinstall. |
 
 ---
 
-*Last updated to match ReRide’s Capacitor + `apiConfig` + `AppProvider` OAuth/restore behavior.*
+_Last updated to match ReRide’s Capacitor + `apiConfig` + `AppProvider` OAuth/restore behavior._

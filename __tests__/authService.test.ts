@@ -35,7 +35,9 @@ jest.mock('firebase/app', () => ({
 }));
 jest.mock('firebase/auth', () => ({
   getAuth: jest.fn(() => ({})),
-  RecaptchaVerifier: jest.fn().mockImplementation(() => ({ clear: jest.fn(), render: jest.fn().mockResolvedValue(0) })),
+  RecaptchaVerifier: jest
+    .fn()
+    .mockImplementation(() => ({ clear: jest.fn(), render: jest.fn().mockResolvedValue(0) })),
   signInWithPhoneNumber: (...args: unknown[]) => mockSignInWithPhoneNumber(...args),
   signOut: jest.fn().mockResolvedValue(undefined),
 }));
@@ -130,7 +132,7 @@ describe('authService (Supabase)', () => {
 
       expect(result.success).toBe(true);
       expect(signInWithOtp).toHaveBeenCalledWith(
-        expect.objectContaining({ phone: expect.stringContaining('91') }),
+        expect.objectContaining({ phone: expect.stringContaining('91') })
       );
     });
 
@@ -149,7 +151,7 @@ describe('authService (Supabase)', () => {
         expect.objectContaining({
           method: 'POST',
           body: expect.stringContaining('send-otp-whatsapp'),
-        }),
+        })
       );
     });
 
@@ -168,14 +170,16 @@ describe('authService (Supabase)', () => {
         expect.objectContaining({
           method: 'POST',
           body: expect.stringContaining('send-otp-messagebot'),
-        }),
+        })
       );
     });
 
     it('Firebase: maps auth error codes to a readable reason', async () => {
       globalThis.__IMPORT_META__.env.VITE_OTP_SMS_PROVIDER = 'firebase';
       mockSignInWithPhoneNumber.mockRejectedValue(
-        Object.assign(new Error('Firebase: Error (auth/billing-not-enabled).'), { code: 'auth/billing-not-enabled' }),
+        Object.assign(new Error('Firebase: Error (auth/billing-not-enabled).'), {
+          code: 'auth/billing-not-enabled',
+        })
       );
 
       const result = await sendOTP('9876543210');
@@ -227,7 +231,11 @@ describe('authService (Supabase)', () => {
 
       const sent = await sendOTP('9876543210');
       expect(sent).toEqual({ success: true, confirmationResult: { phone: '+919876543210' } });
-      expect(mockSignInWithPhoneNumber).toHaveBeenCalledWith(expect.anything(), '+919876543210', expect.anything());
+      expect(mockSignInWithPhoneNumber).toHaveBeenCalledWith(
+        expect.anything(),
+        '+919876543210',
+        expect.anything()
+      );
 
       const result = await verifyOTP(sent.confirmationResult!, '123456', 'seller');
 
@@ -240,7 +248,7 @@ describe('authService (Supabase)', () => {
       expect(result).toEqual({ success: true, sessionComplete: true, appUser: { email: 'p@x' } });
       const { establishSessionFromBackendAuth } = jest.requireMock('../services/userService');
       expect(establishSessionFromBackendAuth).toHaveBeenCalledWith(
-        expect.objectContaining({ accessToken: 'at', refreshToken: undefined }),
+        expect.objectContaining({ accessToken: 'at', refreshToken: undefined })
       );
     });
   });
@@ -252,18 +260,24 @@ describe('authService (Supabase)', () => {
 
     it('Firebase: pre-renders the verifier on open and sendOTP reuses it', async () => {
       globalThis.__IMPORT_META__.env.VITE_OTP_SMS_PROVIDER = 'firebase';
-      const { RecaptchaVerifier } = jest.requireMock('firebase/auth') as { RecaptchaVerifier: jest.Mock };
+      const { RecaptchaVerifier } = jest.requireMock('firebase/auth') as {
+        RecaptchaVerifier: jest.Mock;
+      };
       mockSignInWithPhoneNumber.mockResolvedValue({ confirm: mockConfirm });
 
       initializeRecaptcha();
-      await new Promise((r) => setTimeout(r, 0));
+      await new Promise(r => setTimeout(r, 0));
       expect(RecaptchaVerifier).toHaveBeenCalledTimes(1);
       const prewarmed = RecaptchaVerifier.mock.results[0].value;
       expect(prewarmed.render).toHaveBeenCalled();
 
       await sendOTP('9876543210');
       expect(RecaptchaVerifier).toHaveBeenCalledTimes(1);
-      expect(mockSignInWithPhoneNumber).toHaveBeenCalledWith(expect.anything(), '+919876543210', prewarmed);
+      expect(mockSignInWithPhoneNumber).toHaveBeenCalledWith(
+        expect.anything(),
+        '+919876543210',
+        prewarmed
+      );
       expect(prewarmed.clear).toHaveBeenCalled();
     });
   });

@@ -16,14 +16,21 @@ const KEY_PAGES = [
   { path: '/used-cars', name: 'used-cars', ready: '[data-testid="vehicle-card"], #filters' },
   { path: '/help', name: 'help', ready: 'main, [role="main"]' },
   { path: '/about-us', name: 'about', ready: 'h1' },
-  { path: '/login', name: 'login', ready: '[data-testid="login-portal"], button:has-text("Customer")' },
+  {
+    path: '/login',
+    name: 'login',
+    ready: '[data-testid="login-portal"], button:has-text("Customer")',
+  },
 ] as const;
 
 test.describe('Responsive + zoom matrix @nightly', () => {
   test.describe.configure({ timeout: 300_000, mode: 'serial' });
 
   test.beforeEach(async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name.toLowerCase().includes('mobile safari'), 'Desktop viewport matrix');
+    test.skip(
+      testInfo.project.name.toLowerCase().includes('mobile safari'),
+      'Desktop viewport matrix'
+    );
     await prepareE2EPage(page, testInfo.project.use.baseURL);
   });
 
@@ -33,14 +40,20 @@ test.describe('Responsive + zoom matrix @nightly', () => {
 
       for (const entry of KEY_PAGES) {
         await gotoAndSettle(page, entry.path);
-        await page.locator(entry.ready).first().waitFor({ state: 'visible', timeout: 25_000 }).catch(() => undefined);
+        await page
+          .locator(entry.ready)
+          .first()
+          .waitFor({ state: 'visible', timeout: 25_000 })
+          .catch(() => undefined);
         await assertNoHorizontalOverflow(page);
       }
     });
   }
 
   for (const zoom of ZOOM_LEVELS) {
-    test(`home and used-cars usable at ${Math.round(zoom * 100)}% zoom (1280px)`, async ({ page }) => {
+    test(`home and used-cars usable at ${Math.round(zoom * 100)}% zoom (1280px)`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width: 1280, height: 800 });
 
       for (const entry of [
@@ -48,7 +61,7 @@ test.describe('Responsive + zoom matrix @nightly', () => {
         { path: '/used-cars', ready: '#filters, [data-testid="vehicle-card"]' },
       ] as const) {
         await gotoAndSettle(page, entry.path);
-        await page.evaluate((z) => {
+        await page.evaluate(z => {
           document.documentElement.style.zoom = String(z);
         }, zoom);
 

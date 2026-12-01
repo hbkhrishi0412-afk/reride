@@ -54,4 +54,3 @@ export const loadPlaceholderImageHelper = async () => {
   const { getPlaceholderImage } = await import('../components/vehicleData.js');
   return getPlaceholderImage;
 };
-

@@ -29,7 +29,7 @@ describe('scanApiPathFromString', () => {
     expect(scanApiPathFromString('/api/buyer-activity')).toBe('/api/buyer-activity');
     expect(scanApiPathFromString('/api/vehicles?action=track-view')).toBe('/api/vehicles');
     expect(scanApiPathFromString('/api/service-providers/register')).toBe(
-      '/api/service-providers/register',
+      '/api/service-providers/register'
     );
     expect(scanApiPathFromString('/api/login')).toBe('/api/login');
   });

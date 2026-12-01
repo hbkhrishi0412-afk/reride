@@ -14,7 +14,7 @@ const METADATA_NESTED_KEYS = [
 /** Shallow top-level merge with one-level deep merge for known nested deal objects. */
 export function mergeDealMetadata(
   existing: DealLeadMetadata | null | undefined,
-  patch: Partial<DealLeadMetadata>,
+  patch: Partial<DealLeadMetadata>
 ): DealLeadMetadata {
   const base = { ...(existing || {}) } as DealLeadMetadata;
   const out: DealLeadMetadata = { ...base, ...patch };

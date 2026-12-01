@@ -26,13 +26,17 @@ export const staticPageEn = {
   'about.why.title': 'Why people choose ReRide',
   'about.why.eyebrow': 'Built different',
   'about.feature1.title': 'Deal rooms, not dead ends',
-  'about.feature1.desc': 'Every serious buyer gets a tracked deal — chat, offers, and documents in one place.',
+  'about.feature1.desc':
+    'Every serious buyer gets a tracked deal — chat, offers, and documents in one place.',
   'about.feature2.title': 'Built for India',
-  'about.feature2.desc': '₹ pricing, WhatsApp-friendly contact, and support channels people actually use.',
+  'about.feature2.desc':
+    '₹ pricing, WhatsApp-friendly contact, and support channels people actually use.',
   'about.feature3.title': 'Trust through transparency',
-  'about.feature3.desc': 'RC on listings, safety policies, and clear intermediary terms — no hidden aggregator playbook.',
+  'about.feature3.desc':
+    'RC on listings, safety policies, and clear intermediary terms — no hidden aggregator playbook.',
   'about.contact.title': 'Questions or partnerships?',
-  'about.contact.body': 'Reach us through Support or call {{phone}}. We reply to serious enquiries fast.',
+  'about.contact.body':
+    'Reach us through Support or call {{phone}}. We reply to serious enquiries fast.',
   'about.contact.bodyNoPhone': 'Reach us through Support. We reply to serious enquiries fast.',
   'about.contact.cta': 'Talk to support',
   'about.howDeals.title': 'How a deal works',
@@ -69,17 +73,24 @@ export const staticPageEn = {
     'Share accurate condition and paperwork; misrepresentation hurts trust and can cause disputes.',
   'safety.selling.tip3': 'Confirm payment before handing over keys and documents.',
   'safety.scams.title': 'Scams & red flags',
-  'safety.scams.tip1': 'Pressure to move off-platform, unusual payment apps, or “shipping only” deals.',
+  'safety.scams.tip1':
+    'Pressure to move off-platform, unusual payment apps, or “shipping only” deals.',
   'safety.scams.tip2': 'Prices far below market with excuses for no inspection or test drive.',
   'safety.scams.tip3': 'Requests for OTPs, passwords, or full card details over chat.',
   'safety.dealRoom.title': 'Inside a ReRide deal',
-  'safety.dealRoom.tip1': 'Keep offers, inspection notes, and document uploads in the deal room — not scattered across WhatsApp only.',
-  'safety.dealRoom.tip2': 'Use milestones (offer → token → handover → RC) so both sides know what is done and what is next.',
-  'safety.dealRoom.tip3': 'Never share OTPs or pay the full vehicle amount before you have inspected the car and verified RC.',
+  'safety.dealRoom.tip1':
+    'Keep offers, inspection notes, and document uploads in the deal room — not scattered across WhatsApp only.',
+  'safety.dealRoom.tip2':
+    'Use milestones (offer → token → handover → RC) so both sides know what is done and what is next.',
+  'safety.dealRoom.tip3':
+    'Never share OTPs or pay the full vehicle amount before you have inspected the car and verified RC.',
   'safety.rc.title': 'RC transfer red flags',
-  'safety.rc.tip1': 'Engine or chassis number on the vehicle does not match the RC or Parivahan record.',
-  'safety.rc.tip2': 'Pending loan or hypothecation without a bank NOC; seller cannot produce original RC.',
-  'safety.rc.tip3': 'Pressure to skip RTO formalities or transfer ownership only on a notarised paper.',
+  'safety.rc.tip1':
+    'Engine or chassis number on the vehicle does not match the RC or Parivahan record.',
+  'safety.rc.tip2':
+    'Pending loan or hypothecation without a bank NOC; seller cannot produce original RC.',
+  'safety.rc.tip3':
+    'Pressure to skip RTO formalities or transfer ownership only on a notarised paper.',
   'safety.help.title': 'Need help?',
   'safety.help.body':
     'Report suspicious behaviour from the listing or inbox, or contact Support. For emergencies, contact local authorities.',

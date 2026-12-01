@@ -21,12 +21,17 @@ export async function dispatchPlatformRoute(
   req: VercelRequest,
   res: VercelResponse,
   pathname: string,
-  handlerOptions: HandlerOptions,
+  handlerOptions: HandlerOptions
 ): Promise<void | VercelResponse> {
   if (pathname.includes('/ai') || pathname.endsWith('/ai') || pathname.includes('/gemini')) {
     return await handleAI(req, res, handlerOptions);
   }
-  if (pathname.includes('/faqs') || pathname.endsWith('/faqs') || pathname === '/api/faqs' || pathname === '/faqs') {
+  if (
+    pathname.includes('/faqs') ||
+    pathname.endsWith('/faqs') ||
+    pathname === '/api/faqs' ||
+    pathname === '/faqs'
+  ) {
     if (process.env.NODE_ENV !== 'production') {
       logInfo(`✅ Routing ${req.method} request to handleContent/FAQs handler`);
     }
@@ -90,7 +95,7 @@ export async function dispatchPlatformRewrite(
   req: VercelRequest,
   res: VercelResponse,
   checkPath: string,
-  handlerOptions: HandlerOptions,
+  handlerOptions: HandlerOptions
 ): Promise<void | VercelResponse> {
   if (checkPath.includes('/faqs') || checkPath.endsWith('/faqs')) {
     setContentQueryType(req, 'faqs');
@@ -170,9 +175,9 @@ const MARKETPLACE_SEGMENTS = [
 ] as const;
 
 export function isPlatformPath(pathname: string): boolean {
-  return PLATFORM_SEGMENTS.some((seg) => pathHasSegment(pathname, seg));
+  return PLATFORM_SEGMENTS.some(seg => pathHasSegment(pathname, seg));
 }
 
 export function isMarketplacePath(pathname: string): boolean {
-  return MARKETPLACE_SEGMENTS.some((seg) => pathHasSegment(pathname, seg));
+  return MARKETPLACE_SEGMENTS.some(seg => pathHasSegment(pathname, seg));
 }

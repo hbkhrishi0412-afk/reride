@@ -4,7 +4,7 @@ import { useApp } from './AppProvider';
 import { resolveChatCallPhone, resolveChatOtherPartyName } from '../utils/chatContact';
 
 const ChatWidget = lazy(() =>
-  import('./ChatWidget').then((module) => ({ default: module.ChatWidget })),
+  import('./ChatWidget').then(module => ({ default: module.ChatWidget }))
 );
 
 type AppChatWidgetHostProps = {
@@ -13,7 +13,7 @@ type AppChatWidgetHostProps = {
   onTestDriveResponse?: (
     conversationId: string,
     messageId: number,
-    newStatus: 'confirmed' | 'rejected',
+    newStatus: 'confirmed' | 'rejected'
   ) => void;
   ChatErrorBoundary: React.ComponentType<{ children: React.ReactNode }>;
 };
@@ -55,7 +55,7 @@ const AppChatWidgetHost: React.FC<AppChatWidgetHostProps> = ({
         sendMessage(activeChat.id, messageText);
       }
     },
-    [activeChat, sendMessage, sendMessageWithType],
+    [activeChat, sendMessage, sendMessageWithType]
   );
 
   if (!currentUser || !activeChat) return null;
@@ -74,17 +74,17 @@ const AppChatWidgetHost: React.FC<AppChatWidgetHostProps> = ({
           callTargetPhone={resolveChatCallPhone(users, vehicles, activeChat, role)}
           callTargetName={resolveChatOtherPartyName(users, activeChat, role)}
           isInlineLaunch={chatInlineLaunch}
-          onStartCall={(phone) => {
+          onStartCall={phone => {
             if (!phone) return;
             window.open(`tel:${phone}`);
           }}
           onClose={onClose}
           onSendMessage={handleSend}
           typingStatus={typingStatus}
-          onUserTyping={(conversationId) => {
+          onUserTyping={conversationId => {
             toggleTyping(conversationId, true);
           }}
-          onUserStoppedTyping={(conversationId) => toggleTyping(conversationId, false)}
+          onUserStoppedTyping={conversationId => toggleTyping(conversationId, false)}
           uploaderEmail={currentUser.email}
           onMarkMessagesAsRead={(conversationId, readerRole) => {
             markAsRead(conversationId, { readerRole, forceReadState: true });

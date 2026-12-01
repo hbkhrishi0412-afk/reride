@@ -15,11 +15,7 @@ import { fetchSurepassVehicleValuation } from '../../lib/surepassVehiclePricing.
 import { resolveRateLimit } from '../../lib/rate-limit-resolver.js';
 import { getSecurityConfig } from '../../utils/security-config.js';
 import { getTrustedClientIP } from '../../utils/trusted-client-ip.js';
-import {
-  USE_SUPABASE,
-  supabaseVehicleService,
-  type HandlerOptions,
-} from '../handler-shared.js';
+import { USE_SUPABASE, supabaseVehicleService, type HandlerOptions } from '../handler-shared.js';
 
 export type { ExternalMarketBenchmark, MarketPricingResponse } from '../../utils/vehiclePricing.js';
 
@@ -48,7 +44,7 @@ function cacheKey(params: {
 }
 
 async function fetchPlatformComparables(
-  vehicle: MarketPricingVehicleInput,
+  vehicle: MarketPricingVehicleInput
 ): Promise<Pick<Vehicle, 'price' | 'year' | 'mileage'>[]> {
   if (!USE_SUPABASE) return [];
 
@@ -57,13 +53,13 @@ async function fetchPlatformComparables(
 }
 
 function buildEstimateBenchmark(
-  vehicle: Pick<Vehicle, 'make' | 'model' | 'year' | 'mileage'> & Partial<Pick<Vehicle, 'variant'>>,
+  vehicle: Pick<Vehicle, 'make' | 'model' | 'year' | 'mileage'> & Partial<Pick<Vehicle, 'variant'>>
 ): ExternalMarketBenchmark {
   const newOnRoadPrice = getReferenceOnRoadPrice(
     vehicle.make,
     vehicle.model,
     vehicle.year,
-    vehicle.variant,
+    vehicle.variant
   );
   const fair = estimateFairUsedPrice(vehicle);
   return {
@@ -71,14 +67,15 @@ function buildEstimateBenchmark(
     usedFairLow: fair ? Math.round(fair * 0.88) : null,
     usedFairHigh: fair ? Math.round(fair * 1.12) : null,
     usedFairAverage: fair ?? null,
-    summary: 'Estimated from current Indian used-car retention curves for this model year and mileage.',
+    summary:
+      'Estimated from current Indian used-car retention curves for this model year and mileage.',
     source: 'estimate',
     fetchedAt: new Date().toISOString(),
   };
 }
 
 export async function buildMarketPricingResponse(
-  vehicle: MarketPricingVehicleInput,
+  vehicle: MarketPricingVehicleInput
 ): Promise<MarketPricingResponse> {
   // Public endpoint: Surepass → IBB → platform comparables → static estimate.
   // Gemini live search removed to prevent unauthenticated API-key cost abuse.
@@ -93,7 +90,7 @@ export async function buildMarketPricingResponse(
     ibbExternal ??
     (comparables.length >= 3
       ? (() => {
-          const prices = comparables.map((v) => v.price).sort((a, b) => a - b);
+          const prices = comparables.map(v => v.price).sort((a, b) => a - b);
           const avg = prices.reduce((a, b) => a + b, 0) / prices.length;
           const low = prices[Math.floor(prices.length * 0.2)] ?? prices[0];
           const high = prices[Math.floor(prices.length * 0.8)] ?? prices[prices.length - 1];
@@ -102,7 +99,7 @@ export async function buildMarketPricingResponse(
               vehicle.make,
               vehicle.model,
               vehicle.year,
-              vehicle.variant,
+              vehicle.variant
             ),
             usedFairLow: Math.round(low),
             usedFairHigh: Math.round(high),
@@ -126,7 +123,7 @@ export async function buildMarketPricingResponse(
 export async function handleVehiclePricing(
   req: VercelRequest,
   res: VercelResponse,
-  _options: HandlerOptions,
+  _options: HandlerOptions
 ) {
   if (req.method !== 'GET') {
     return res.status(405).json({ success: false, reason: 'Method not allowed' });

@@ -110,17 +110,17 @@ function parseCarQueryBody(text: string): CarQueryResponse | null {
 
 function specsFromModels(
   models: CarQueryModel[],
-  targetModel: string,
+  targetModel: string
 ): CarQueryVehicleSpecs | null {
   if (!models.length) return null;
 
   const modelLower = targetModel.toLowerCase();
   let bestMatch =
-    models.find((m) => m.model_name.toLowerCase() === modelLower) ||
+    models.find(m => m.model_name.toLowerCase() === modelLower) ||
     models.find(
-      (m) =>
+      m =>
         m.model_name.toLowerCase().includes(modelLower) ||
-        modelLower.includes(m.model_name.toLowerCase()),
+        modelLower.includes(m.model_name.toLowerCase())
     ) ||
     models[0];
 
@@ -128,10 +128,7 @@ function specsFromModels(
     engine: formatEngine(bestMatch),
     transmission: mapTransmission(bestMatch.model_transmission_type),
     fuelType: mapFuelType(bestMatch.model_engine_fuel),
-    fuelEfficiency: formatFuelEfficiency(
-      bestMatch.model_lkm_mixed,
-      bestMatch.model_engine_fuel,
-    ),
+    fuelEfficiency: formatFuelEfficiency(bestMatch.model_lkm_mixed, bestMatch.model_engine_fuel),
     displacement: formatDisplacement(bestMatch.model_engine_cc),
     groundClearance: '',
     bootSpace: '',
@@ -144,7 +141,7 @@ function specsFromModels(
 export async function lookupVehicleSpecsFromCarQuery(
   make: string,
   model: string,
-  year: number,
+  year: number
 ): Promise<CarQueryVehicleSpecs | null> {
   if (!make?.trim() || !model?.trim() || !year || year < 1900) {
     return null;

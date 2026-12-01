@@ -13,15 +13,23 @@ export type DemoProviderServiceRow = {
   etaMinutes: number;
   active: boolean;
   updatedAt: string;
-  includedServices: Array<{ id: string; name: string; price?: number; etaMinutes?: number; active: boolean }>;
+  includedServices: Array<{
+    id: string;
+    name: string;
+    price?: number;
+    etaMinutes?: number;
+    active: boolean;
+  }>;
 };
 
 function buildIncludedServicesForType(serviceType: string) {
   const templates = CAR_SERVICE_SUB_SERVICES[serviceType] || [];
-  return templates.map((line) => ({
+  return templates.map(line => ({
     id: line.id,
     name: line.name,
-    ...(line.suggestedPrice != null && line.suggestedPrice > 0 ? { price: line.suggestedPrice } : {}),
+    ...(line.suggestedPrice != null && line.suggestedPrice > 0
+      ? { price: line.suggestedPrice }
+      : {}),
     ...(line.suggestedEtaMinutes != null ? { etaMinutes: line.suggestedEtaMinutes } : {}),
     active: true,
   }));
@@ -50,7 +58,7 @@ export function buildDemoProviderServices(): Record<string, DemoProviderServiceR
 
 /** High-level categories this demo workshop supports (for legacy category-based matching). */
 export function demoProviderServiceCategories(): ServiceCategory[] {
-  return (Object.keys(SERVICE_CATEGORY_MAP) as ServiceCategory[]).filter((category) =>
-    SERVICE_CATEGORY_MAP[category].some((name) => CAR_SERVICE_OPTIONS.includes(name)),
+  return (Object.keys(SERVICE_CATEGORY_MAP) as ServiceCategory[]).filter(category =>
+    SERVICE_CATEGORY_MAP[category].some(name => CAR_SERVICE_OPTIONS.includes(name))
   );
 }

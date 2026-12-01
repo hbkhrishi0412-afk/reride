@@ -49,7 +49,7 @@ function clampTranslate(x: number, y: number, scale: number, width: number, heig
 export const MobileImageGallery: React.FC<MobileImageGalleryProps> = ({
   images,
   alt = 'Vehicle image',
-  onClose
+  onClose,
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [transform, setTransform] = useState({ scale: 1, x: 0, y: 0 });
@@ -86,7 +86,7 @@ export const MobileImageGallery: React.FC<MobileImageGalleryProps> = ({
             y,
             clampedScale,
             viewport?.clientWidth ?? 0,
-            viewport?.clientHeight ?? 0,
+            viewport?.clientHeight ?? 0
           );
 
     scaleRef.current = clampedScale;
@@ -134,13 +134,13 @@ export const MobileImageGallery: React.FC<MobileImageGalleryProps> = ({
 
   const goToNext = useCallback(() => {
     if (currentIndex < images.length - 1) {
-      setCurrentIndex((index) => index + 1);
+      setCurrentIndex(index => index + 1);
     }
   }, [currentIndex, images.length]);
 
   const goToPrevious = useCallback(() => {
     if (currentIndex > 0) {
-      setCurrentIndex((index) => index - 1);
+      setCurrentIndex(index => index - 1);
     }
   }, [currentIndex]);
 
@@ -194,7 +194,11 @@ export const MobileImageGallery: React.FC<MobileImageGalleryProps> = ({
     if (gesture.mode === 'pinch' && e.touches.length === 2 && gesture.startPinchDistance > 0) {
       const distance = getTouchDistance(e.touches);
       const ratio = distance / gesture.startPinchDistance;
-      applyTransform(gesture.startScale * ratio, gesture.startTranslate.x, gesture.startTranslate.y);
+      applyTransform(
+        gesture.startScale * ratio,
+        gesture.startTranslate.x,
+        gesture.startTranslate.y
+      );
       return;
     }
 
@@ -205,7 +209,7 @@ export const MobileImageGallery: React.FC<MobileImageGalleryProps> = ({
       applyTransform(
         scaleRef.current,
         gesture.startTranslate.x + dx,
-        gesture.startTranslate.y + dy,
+        gesture.startTranslate.y + dy
       );
     }
   };
@@ -259,11 +263,7 @@ export const MobileImageGallery: React.FC<MobileImageGalleryProps> = ({
     if (!e.ctrlKey && !e.metaKey) return;
     e.preventDefault();
     const delta = e.deltaY > 0 ? 0.92 : 1.08;
-    applyTransform(
-      scaleRef.current * delta,
-      translateRef.current.x,
-      translateRef.current.y,
-    );
+    applyTransform(scaleRef.current * delta, translateRef.current.x, translateRef.current.y);
   };
 
   // Keyboard navigation
@@ -302,19 +302,24 @@ export const MobileImageGallery: React.FC<MobileImageGalleryProps> = ({
         {/* Close Button - Top Right */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-50 mobile-tap-target bg-black/60 backdrop-blur-sm rounded-full p-3 active:scale-90 transition-transform"
+          className="mobile-tap-target absolute right-4 top-4 z-50 rounded-full bg-black/60 p-3 backdrop-blur-sm transition-transform active:scale-90"
           style={{ minWidth: '44px', minHeight: '44px' }}
           aria-label="Close gallery"
         >
-          <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          <svg className="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M6 18L18 6M6 6l12 12"
+            />
           </svg>
         </button>
 
         {/* Main Image Container - pinch / pan / double-tap zoom */}
         <div
           ref={viewportRef}
-          className="w-full h-full overflow-hidden touch-none"
+          className="h-full w-full touch-none overflow-hidden"
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
@@ -333,7 +338,7 @@ export const MobileImageGallery: React.FC<MobileImageGalleryProps> = ({
                 ...({ WebkitUserDrag: 'none' } as React.CSSProperties),
               }}
               draggable={false}
-              onError={(e) => swapToPlaceholderOnError(e.currentTarget)}
+              onError={e => swapToPlaceholderOnError(e.currentTarget)}
             />
           </div>
         </div>
@@ -344,28 +349,48 @@ export const MobileImageGallery: React.FC<MobileImageGalleryProps> = ({
             <button
               onClick={goToPrevious}
               disabled={currentIndex === 0}
-              className={`absolute left-4 top-1/2 transform -translate-y-1/2 z-50 mobile-tap-target bg-black/60 backdrop-blur-sm rounded-full p-3 shadow-lg transition-opacity ${
+              className={`mobile-tap-target absolute left-4 top-1/2 z-50 -translate-y-1/2 transform rounded-full bg-black/60 p-3 shadow-lg backdrop-blur-sm transition-opacity ${
                 currentIndex === 0 ? 'opacity-30' : 'opacity-100 active:scale-90'
               }`}
               style={{ minWidth: '44px', minHeight: '44px' }}
               aria-label="Previous image"
             >
-              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              <svg
+                className="h-6 w-6 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15 19l-7-7 7-7"
+                />
               </svg>
             </button>
 
             <button
               onClick={goToNext}
               disabled={currentIndex === images.length - 1}
-              className={`absolute right-4 top-1/2 transform -translate-y-1/2 z-50 mobile-tap-target bg-black/60 backdrop-blur-sm rounded-full p-3 shadow-lg transition-opacity ${
+              className={`mobile-tap-target absolute right-4 top-1/2 z-50 -translate-y-1/2 transform rounded-full bg-black/60 p-3 shadow-lg backdrop-blur-sm transition-opacity ${
                 currentIndex === images.length - 1 ? 'opacity-30' : 'opacity-100 active:scale-90'
               }`}
               style={{ minWidth: '44px', minHeight: '44px' }}
               aria-label="Next image"
             >
-              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              <svg
+                className="h-6 w-6 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 5l7 7-7 7"
+                />
               </svg>
             </button>
           </>
@@ -373,8 +398,8 @@ export const MobileImageGallery: React.FC<MobileImageGalleryProps> = ({
 
         {/* Image Counter - Top Center */}
         {images.length > 1 && (
-          <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-50 bg-black/60 backdrop-blur-sm px-4 py-2 rounded-full pointer-events-none">
-            <span className="text-white text-sm font-semibold">
+          <div className="pointer-events-none absolute left-1/2 top-4 z-50 -translate-x-1/2 transform rounded-full bg-black/60 px-4 py-2 backdrop-blur-sm">
+            <span className="text-sm font-semibold text-white">
               {currentIndex + 1} / {images.length}
             </span>
           </div>
@@ -383,7 +408,7 @@ export const MobileImageGallery: React.FC<MobileImageGalleryProps> = ({
         {/* Thumbnail Strip - Bottom */}
         {images.length > 1 && (
           <div
-            className="absolute bottom-0 left-0 right-0 bg-black/80 backdrop-blur-sm p-4 overflow-x-auto"
+            className="absolute bottom-0 left-0 right-0 overflow-x-auto bg-black/80 p-4 backdrop-blur-sm"
             style={{
               touchAction: 'pan-x',
               WebkitOverflowScrolling: 'touch',
@@ -391,14 +416,14 @@ export const MobileImageGallery: React.FC<MobileImageGalleryProps> = ({
               msOverflowStyle: 'none',
             }}
           >
-            <div className="flex gap-3 justify-center">
+            <div className="flex justify-center gap-3">
               {images.map((image, index) => (
                 <button
                   key={index}
                   onClick={() => goToIndex(index)}
-                  className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all ${
+                  className={`h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border-2 transition-all ${
                     currentIndex === index
-                      ? 'border-orange-500 scale-110'
+                      ? 'scale-110 border-orange-500'
                       : 'border-white/30 opacity-60'
                   }`}
                   style={{ minWidth: '64px', minHeight: '64px' }}
@@ -406,10 +431,10 @@ export const MobileImageGallery: React.FC<MobileImageGalleryProps> = ({
                   <img
                     src={image}
                     alt={`${alt} thumbnail ${index + 1}`}
-                    className="w-full h-full object-cover"
+                    className="h-full w-full object-cover"
                     loading="lazy"
                     decoding="async"
-                    onError={(e) => swapToPlaceholderOnError(e.currentTarget)}
+                    onError={e => swapToPlaceholderOnError(e.currentTarget)}
                   />
                 </button>
               ))}
@@ -419,14 +444,12 @@ export const MobileImageGallery: React.FC<MobileImageGalleryProps> = ({
 
         {/* Swipe Indicator Dots */}
         {images.length > 1 && (
-          <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 z-50 flex gap-2 pointer-events-none">
+          <div className="pointer-events-none absolute bottom-20 left-1/2 z-50 flex -translate-x-1/2 transform gap-2">
             {images.map((_, index) => (
               <div
                 key={index}
                 className={`h-1.5 rounded-full transition-all ${
-                  currentIndex === index
-                    ? 'w-6 bg-orange-500'
-                    : 'w-1.5 bg-white/50'
+                  currentIndex === index ? 'w-6 bg-orange-500' : 'w-1.5 bg-white/50'
                 }`}
               />
             ))}
@@ -439,12 +462,12 @@ export const MobileImageGallery: React.FC<MobileImageGalleryProps> = ({
   // Inline gallery (when no onClose provided - for embedded use)
   return (
     <div className="relative w-full max-w-full overflow-hidden">
-      <div className="relative flex w-full items-center justify-center overflow-hidden bg-gray-100 aspect-[4/3] max-h-[min(42vh,300px)]">
+      <div className="relative flex aspect-[4/3] max-h-[min(42vh,300px)] w-full items-center justify-center overflow-hidden bg-gray-100">
         <img
           src={images[currentIndex]}
           alt={`${alt} ${currentIndex + 1}`}
-          className="max-h-full max-w-full h-full w-full object-contain object-center rounded-lg"
-          onError={(e) => swapToPlaceholderOnError(e.currentTarget)}
+          className="h-full max-h-full w-full max-w-full rounded-lg object-contain object-center"
+          onError={e => swapToPlaceholderOnError(e.currentTarget)}
         />
       </div>
     </div>

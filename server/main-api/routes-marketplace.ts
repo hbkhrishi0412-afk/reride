@@ -24,7 +24,7 @@ export async function dispatchMarketplaceRoute(
   req: VercelRequest,
   res: VercelResponse,
   pathname: string,
-  handlerOptions: HandlerOptions,
+  handlerOptions: HandlerOptions
 ): Promise<void | VercelResponse> {
   // Admin before users/vehicles so /api/admin/* never shadows into public handlers.
   if (matchesApiRoute(pathname, '/api/admin') && !matchesApiRoute(pathname, '/api/admin/login')) {
@@ -42,7 +42,11 @@ export async function dispatchMarketplaceRoute(
     } catch (error) {
       logError('⚠️ Error in handleVehicles wrapper:', error);
       if (firstQueryParam(req.query?.type) === 'data') {
-        return respondServiceUnavailable(res, error, 'Vehicle catalog data is temporarily unavailable.');
+        return respondServiceUnavailable(
+          res,
+          error,
+          'Vehicle catalog data is temporarily unavailable.'
+        );
       }
       throw error;
     }
@@ -92,7 +96,11 @@ export async function dispatchMarketplaceRoute(
       return await handleVehicleData(req, res, handlerOptions);
     } catch (error) {
       logError('⚠️ Error in handleVehicleData wrapper:', error);
-      return respondServiceUnavailable(res, error, 'Vehicle catalog data is temporarily unavailable.');
+      return respondServiceUnavailable(
+        res,
+        error,
+        'Vehicle catalog data is temporarily unavailable.'
+      );
     }
   }
   if (matchesApiRoute(pathname, '/api/system')) {
@@ -145,7 +153,7 @@ export async function dispatchMarketplaceRewrite(
   req: VercelRequest,
   res: VercelResponse,
   checkPath: string,
-  handlerOptions: HandlerOptions,
+  handlerOptions: HandlerOptions
 ): Promise<void | VercelResponse> {
   if (matchesApiRoute(checkPath, '/api/admin') && !matchesApiRoute(checkPath, '/api/admin/login')) {
     return await handleAdmin(req, res, handlerOptions);

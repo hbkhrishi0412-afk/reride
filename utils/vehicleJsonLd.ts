@@ -83,6 +83,9 @@ export function vehicleJsonLd(v: Vehicle, imageUrl: string | undefined): Record<
   };
 }
 
-export function buildVehicleDetailJsonLd(vehicle: Vehicle, imageUrl?: string): Record<string, unknown>[] {
+export function buildVehicleDetailJsonLd(
+  vehicle: Vehicle,
+  imageUrl?: string
+): Record<string, unknown>[] {
   return [organizationJsonLd(), vehicleJsonLd(vehicle, imageUrl)];
 }

@@ -9,11 +9,11 @@ import TranslationProvider from './components/TranslationProvider';
 import PageTransition from './components/PageTransition';
 import SEO from './components/SEO';
 import CookieConsentBanner from './components/CookieConsentBanner';
-import { 
-  VehicleListErrorBoundary, 
-  DashboardErrorBoundary, 
+import {
+  VehicleListErrorBoundary,
+  DashboardErrorBoundary,
   AdminPanelErrorBoundary,
-  AuthenticationErrorBoundary
+  AuthenticationErrorBoundary,
 } from './components/ErrorBoundaries';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -29,7 +29,19 @@ import { trackPageView } from './utils/analytics';
 // Layout/utility components that are always needed - keep as eager imports
 import MobileLayout from './components/MobileLayout';
 import MobileLocationModalHost from './components/MobileLocationModalHost';
-import { View as ViewEnum, Vehicle, User, SubscriptionPlan, Notification, Conversation, ChatMessage, LocationCoordinates, VehicleCategory, type SearchFilters, canBookTestDrive } from './types';
+import {
+  View as ViewEnum,
+  Vehicle,
+  User,
+  SubscriptionPlan,
+  Notification,
+  Conversation,
+  ChatMessage,
+  LocationCoordinates,
+  VehicleCategory,
+  type SearchFilters,
+  canBookTestDrive,
+} from './types';
 import { persistReRideNotifications } from './utils/notificationLocalStorage';
 import { countUnreadMessageThreads } from './utils/unreadCounts';
 import {
@@ -67,7 +79,13 @@ import { buildVehicleMutationBody } from './utils/vehicleIdentity';
 import { computePageSeoMeta } from './utils/pageSeoMeta.js';
 import { openOrCreateVehicleConversation } from './utils/vehicleConversationFlow.js';
 import { stringifyVehicleForSession } from './utils/vehicleSessionCache.js';
-import { createDealLead, getDealLead, advanceDealStage, fetchPendingDealSurveys, acceptDealChat } from './services/dealService.js';
+import {
+  createDealLead,
+  getDealLead,
+  advanceDealStage,
+  fetchPendingDealSurveys,
+  acceptDealChat,
+} from './services/dealService.js';
 import { invalidateMyDealLeadsCache } from './hooks/useMyDealLeads.js';
 import { AppSharedChrome } from './components/app/AppSharedChrome';
 import { mobileChromeForView } from './utils/mobileChrome';
@@ -93,7 +111,6 @@ interface WindowWithSW extends Window {
   __swRefreshHandler?: () => void;
 }
 
-
 const MinimalLoader: React.FC = () => null;
 
 // Lazy-loaded non-critical components (loaded on demand)
@@ -116,28 +133,31 @@ const preloadCriticalComponents = () => {
   const native = isCapacitorNativeApp();
 
   // Home is usually already loading via Suspense / deep-link preload in index.tsx
-  schedulePreload(() => {
-    const jobs = native
-      ? [import('./components/Home')]
-      : [
-          import('./components/VehicleList'),
-          import('./components/VehicleDetail'),
-          import('./components/Home'),
-        ];
-    Promise.all(jobs).catch(() => {});
-  }, native ? 2500 : 500);
+  schedulePreload(
+    () => {
+      const jobs = native
+        ? [import('./components/Home')]
+        : [
+            import('./components/VehicleList'),
+            import('./components/VehicleDetail'),
+            import('./components/Home'),
+          ];
+      Promise.all(jobs).catch(() => {});
+    },
+    native ? 2500 : 500
+  );
 
   if (native) return;
 
   schedulePreload(() => {
     Promise.all([
-      import('./components/Dashboard').catch((error) => {
+      import('./components/Dashboard').catch(error => {
         if (process.env.NODE_ENV === 'development') {
           logWarn('⚠️ Dashboard preload failed (non-critical):', error);
         }
         return null;
       }),
-      import('./components/Profile').catch((error) => {
+      import('./components/Profile').catch(error => {
         if (process.env.NODE_ENV === 'development') {
           logWarn('⚠️ Profile preload failed (non-critical):', error);
         }
@@ -160,17 +180,17 @@ const AppContent: React.FC = () => {
   const { t } = useTranslation();
 
   // Get all app context values in a single hook call
-  const { 
-    currentView, 
+  const {
+    currentView,
     setCurrentView,
     navigate,
     goBack,
-    previousView, 
-    currentUser, 
+    previousView,
+    currentUser,
     setCurrentUser,
-    handleLogout, 
-    comparisonList, 
-    wishlist, 
+    handleLogout,
+    comparisonList,
+    wishlist,
     userLocation,
     setUserLocation,
     addToast,
@@ -255,7 +275,7 @@ const AppContent: React.FC = () => {
     if (!currentUser?.email) return [];
     const e = currentUser.email.toLowerCase().trim();
     return notifications.filter(
-      n => n.recipientEmail && n.recipientEmail.toLowerCase().trim() === e,
+      n => n.recipientEmail && n.recipientEmail.toLowerCase().trim() === e
     );
   }, [notifications, currentUser?.email]);
 
@@ -268,7 +288,7 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     if (!currentUser?.email || currentUser.role === 'admin') return;
     fetchPendingDealSurveys()
-      .then((surveys) => {
+      .then(surveys => {
         if (surveys.length > 0) {
           const s = surveys[0];
           const lead = s.deal_leads;
@@ -344,21 +364,29 @@ const AppContent: React.FC = () => {
         return;
       }
       const chatConversation = hasDeal ? { ...conversation, hasDeal: true } : conversation;
-      const stayOnDetailListing =
-        currentView === ViewEnum.DETAIL && hasDeal && !dealAlreadyTracked;
+      const stayOnDetailListing = currentView === ViewEnum.DETAIL && hasDeal && !dealAlreadyTracked;
       if (!stayOnDetailListing) {
         setActiveChat(chatConversation);
         try {
           localStorage.setItem(
             'reRideActiveChat',
-            JSON.stringify({ id: chatConversation.id, updatedAt: Date.now() }),
+            JSON.stringify({ id: chatConversation.id, updatedAt: Date.now() })
           );
         } catch {
           /* ignore */
         }
       }
     },
-    [currentUser, conversations, setConversations, setActiveChat, addToast, navigate, savePostLoginDetailContext, currentView],
+    [
+      currentUser,
+      conversations,
+      setConversations,
+      setActiveChat,
+      addToast,
+      navigate,
+      savePostLoginDetailContext,
+      currentView,
+    ]
   );
 
   const handleBrowseAllIndia = useCallback(() => {
@@ -387,7 +415,7 @@ const AppContent: React.FC = () => {
       }
       navigate(ViewEnum.USED_CARS, { city });
     },
-    [navigate, setSelectedCity, setUserLocation],
+    [navigate, setSelectedCity, setUserLocation]
   );
 
   const handleRequestTestDrive = useCallback(
@@ -442,19 +470,19 @@ const AppContent: React.FC = () => {
       navigate,
       savePostLoginDetailContext,
       t,
-    ],
+    ]
   );
 
   const handleTestDriveResponse = useCallback(
     async (conversationId: string, messageId: number, newStatus: 'confirmed' | 'rejected') => {
       try {
-        const conversation = conversations.find((c) => c && c.id === conversationId);
+        const conversation = conversations.find(c => c && c.id === conversationId);
         if (!conversation) {
           logWarn('Conversation not found for test drive response:', conversationId);
           return;
         }
 
-        const message = conversation.messages?.find((m) => m && m.id === messageId);
+        const message = conversation.messages?.find(m => m && m.id === messageId);
         if (!message || message.type !== 'test_drive_request') {
           logWarn('Test drive message not found:', messageId);
           return;
@@ -468,9 +496,14 @@ const AppContent: React.FC = () => {
                 date: message.payload?.date || '',
                 time: message.payload?.time || '',
               });
-              window.dispatchEvent(new CustomEvent('reride:deal-lead-updated', { detail: updatedLead }));
+              window.dispatchEvent(
+                new CustomEvent('reride:deal-lead-updated', { detail: updatedLead })
+              );
             } catch (err) {
-              addToast(err instanceof Error ? err.message : t('toast.testDrive.responseFailed'), 'error');
+              addToast(
+                err instanceof Error ? err.message : t('toast.testDrive.responseFailed'),
+                'error'
+              );
               return;
             }
           }
@@ -507,33 +540,32 @@ const AppContent: React.FC = () => {
                   ...conv,
                   messages:
                     conv.messages?.map((msg: ChatMessage) =>
-                      msg.id === messageId ? updatedMessage : msg,
+                      msg.id === messageId ? updatedMessage : msg
                     ) || [],
                 }
-              : conv,
-          ),
+              : conv
+          )
         );
 
         addToast(
-          newStatus === 'confirmed' ? t('toast.testDrive.confirmed') : t('toast.testDrive.declined'),
-          'success',
+          newStatus === 'confirmed'
+            ? t('toast.testDrive.confirmed')
+            : t('toast.testDrive.declined'),
+          'success'
         );
       } catch (error) {
         logError('Failed to respond to test drive request:', error);
         addToast(t('toast.testDrive.responseFailed'), 'error');
       }
     },
-    [conversations, sendMessageWithType, setConversations, addToast, t],
+    [conversations, sendMessageWithType, setConversations, addToast, t]
   );
-  
+
   // Handle service worker update notifications
   useEffect(() => {
     const handleServiceWorkerUpdate = (event: CustomEvent) => {
       const detail = event.detail as { message?: string; action?: () => void };
-      addToast(
-        detail.message || 'A new version is available. Refresh to update.',
-        'info',
-      );
+      addToast(detail.message || 'A new version is available. Refresh to update.', 'info');
 
       if (detail.action) {
         (window as WindowWithSW).__swUpdateAction = detail.action;
@@ -547,9 +579,9 @@ const AppContent: React.FC = () => {
         };
       }
     };
-    
+
     window.addEventListener('sw-update-available', handleServiceWorkerUpdate as EventListener);
-    
+
     return () => {
       window.removeEventListener('sw-update-available', handleServiceWorkerUpdate as EventListener);
     };
@@ -604,18 +636,18 @@ const AppContent: React.FC = () => {
     });
     return () => setCapacitorAndroidBackHandler(null);
   }, [goBack, currentView, addToast, t]);
-  
+
   // Preload critical components after initial render
   React.useEffect(() => {
     preloadCriticalComponents();
   }, []);
-  
+
   // Fix viewport zoom on mount only — do NOT use intervals as it violates
   // WCAG 1.4.4 (users must be able to zoom to 200% without loss of content)
   React.useEffect(() => {
     resetViewportZoom();
   }, []);
-  
+
   const SERVICE_PROVIDER_STORAGE_KEY = 'reRideServiceProvider';
   const [serviceProvider, setServiceProviderRaw] = React.useState<AppServiceProvider | null>(() => {
     try {
@@ -631,13 +663,23 @@ const AppContent: React.FC = () => {
     return null;
   });
   const setServiceProvider = React.useCallback(
-    (next: AppServiceProvider | null | ((prev: AppServiceProvider | null) => AppServiceProvider | null)) => {
-      setServiceProviderRaw((prev) => {
+    (
+      next:
+        | AppServiceProvider
+        | null
+        | ((prev: AppServiceProvider | null) => AppServiceProvider | null)
+    ) => {
+      setServiceProviderRaw(prev => {
         const value = typeof next === 'function' ? next(prev) : next;
         try {
           if (value) {
             // Keep session restore minimal — do not persist phone/address PII in localStorage.
-            const { phone: _phone, mobile: _mobile, address: _address, ...safe } = value as AppServiceProvider & {
+            const {
+              phone: _phone,
+              mobile: _mobile,
+              address: _address,
+              ...safe
+            } = value as AppServiceProvider & {
               phone?: string;
               mobile?: string;
               address?: string;
@@ -684,9 +726,15 @@ const AppContent: React.FC = () => {
       }
       navigate(ViewEnum.CAR_SERVICE_DASHBOARD);
     };
-    window.addEventListener('reride:service-provider-oauth', onServiceProviderGoogleOAuth as EventListener);
+    window.addEventListener(
+      'reride:service-provider-oauth',
+      onServiceProviderGoogleOAuth as EventListener
+    );
     return () =>
-      window.removeEventListener('reride:service-provider-oauth', onServiceProviderGoogleOAuth as EventListener);
+      window.removeEventListener(
+        'reride:service-provider-oauth',
+        onServiceProviderGoogleOAuth as EventListener
+      );
   }, [navigate, setServiceProvider]);
 
   // OAuth may finish (and write reRideServiceProvider) before the listener above mounts.
@@ -717,12 +765,13 @@ const AppContent: React.FC = () => {
   // so a refresh and the `provider` prop do not drop fields that only exist in the API response.
   React.useEffect(() => {
     const onServiceProviderProfileUpdated = (e: Event) => {
-      const detail = (e as CustomEvent<{ profile?: AppServiceProvider; providerId?: string }>).detail;
+      const detail = (e as CustomEvent<{ profile?: AppServiceProvider; providerId?: string }>)
+        .detail;
       const p = detail?.profile;
       if (!p || typeof p !== 'object') return;
       const email = typeof p.email === 'string' ? p.email.trim() : '';
       if (!email) return;
-      setServiceProvider((prev) => {
+      setServiceProvider(prev => {
         if (!prev) {
           return {
             ...p,
@@ -732,11 +781,17 @@ const AppContent: React.FC = () => {
           } as AppServiceProvider;
         }
         if (prev.email && prev.email.toLowerCase() !== email.toLowerCase()) return prev;
-        return { ...prev, ...p, name: p.name || prev.name, city: (p as AppServiceProvider).city ?? prev.city };
+        return {
+          ...prev,
+          ...p,
+          name: p.name || prev.name,
+          city: (p as AppServiceProvider).city ?? prev.city,
+        };
       });
     };
     window.addEventListener('serviceProviderProfileUpdated', onServiceProviderProfileUpdated);
-    return () => window.removeEventListener('serviceProviderProfileUpdated', onServiceProviderProfileUpdated);
+    return () =>
+      window.removeEventListener('serviceProviderProfileUpdated', onServiceProviderProfileUpdated);
   }, [setServiceProvider]);
 
   // If we have an active Supabase session AND the last-known role is
@@ -819,14 +874,19 @@ const AppContent: React.FC = () => {
       }
     };
 
-    const ric = (window as unknown as {
-      requestIdleCallback?: (fn: () => void, opts?: { timeout?: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    }).requestIdleCallback;
+    const ric = (
+      window as unknown as {
+        requestIdleCallback?: (fn: () => void, opts?: { timeout?: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      }
+    ).requestIdleCallback;
     if (typeof ric === 'function') {
-      idleHandle = ric(() => {
-        void run();
-      }, { timeout: 2000 });
+      idleHandle = ric(
+        () => {
+          void run();
+        },
+        { timeout: 2000 }
+      );
     } else {
       timeoutHandle = window.setTimeout(() => {
         void run();
@@ -836,9 +896,11 @@ const AppContent: React.FC = () => {
     return () => {
       cancelled = true;
       try {
-        const cic = (window as unknown as {
-          cancelIdleCallback?: (id: number) => void;
-        }).cancelIdleCallback;
+        const cic = (
+          window as unknown as {
+            cancelIdleCallback?: (id: number) => void;
+          }
+        ).cancelIdleCallback;
         if (idleHandle != null && typeof cic === 'function') cic(idleHandle);
       } catch {
         /* ignore */
@@ -865,15 +927,13 @@ const AppContent: React.FC = () => {
         localStorage.getItem('reride_last_role') ||
         null;
       oauthPending = Boolean(
-        sessionStorage.getItem('reride_oauth_role') || localStorage.getItem('reride_oauth_role'),
+        sessionStorage.getItem('reride_oauth_role') || localStorage.getItem('reride_oauth_role')
       );
     } catch {
       lastRole = null;
     }
     const userLooksLikeProvider =
-      currentUser?.role === 'service_provider' ||
-      lastRole === 'service_provider' ||
-      oauthPending;
+      currentUser?.role === 'service_provider' || lastRole === 'service_provider' || oauthPending;
 
     // Give Google OAuth / session restore time to populate provider before bouncing to login.
     const delayMs = userLooksLikeProvider ? 4000 : 0;
@@ -900,7 +960,9 @@ const AppContent: React.FC = () => {
     setActiveChat(null);
   }, [setActiveChat]);
 
-  const [inboxConversationIdToOpen, setInboxConversationIdToOpen] = React.useState<string | null>(null);
+  const [inboxConversationIdToOpen, setInboxConversationIdToOpen] = React.useState<string | null>(
+    null
+  );
 
   const unreadMessagesCount = React.useMemo(
     () =>
@@ -916,7 +978,7 @@ const AppContent: React.FC = () => {
   const unreadNotificationsCount = React.useMemo(() => {
     if (!currentUser?.email) return 0;
     return notifications.filter(
-      (x) =>
+      x =>
         participantIdMatchesAppUser(x.recipientEmail, currentUser.email, currentUser.id) &&
         !x.isRead
     ).length;
@@ -950,7 +1012,7 @@ const AppContent: React.FC = () => {
     async (role: 'customer' | 'seller') => {
       if (!currentUser?.email) return;
       const email = currentUser.email.toLowerCase().trim();
-      const unread = (conversations || []).filter((c) => {
+      const unread = (conversations || []).filter(c => {
         if (!c) return false;
         if (role === 'seller') {
           if (!conversationBelongsToSeller(c, email, currentUser.id)) return false;
@@ -960,15 +1022,15 @@ const AppContent: React.FC = () => {
         return !c.isReadByCustomer;
       });
       await Promise.all(
-        unread.map((c) =>
+        unread.map(c =>
           markAsRead(c.id, {
             readerRole: role,
             forceReadState: true,
-          }),
-        ),
+          })
+        )
       );
     },
-    [conversations, markAsRead, currentUser],
+    [conversations, markAsRead, currentUser]
   );
 
   /** Seller dashboard message rows: open full inbox thread with deal room (mobile + web). */
@@ -983,12 +1045,15 @@ const AppContent: React.FC = () => {
       }
       void markAsRead(id, { readerRole: 'seller', forceReadState: true });
     },
-    [currentView, markAsRead, navigate, setInboxConversationIdToOpen],
+    [currentView, markAsRead, navigate, setInboxConversationIdToOpen]
   );
 
   /** Dealers & seller profiles are public to view; calling, follow, save, compare require an account. */
   const requireLoginForDealerInteraction = React.useCallback(() => {
-    addToast('Please log in to access all features like calling dealers, saving listings, and more.', 'info');
+    addToast(
+      'Please log in to access all features like calling dealers, saving listings, and more.',
+      'info'
+    );
     navigate(ViewEnum.LOGIN_PORTAL);
   }, [addToast, navigate]);
 
@@ -1030,10 +1095,14 @@ const AppContent: React.FC = () => {
     if (ownership && ['1', '2', '3plus'].includes(ownership)) {
       filters.ownership = ownership as SearchFilters['ownership'];
     }
-    if (minPrice != null && minPrice !== '' && Number.isFinite(Number(minPrice))) filters.minPrice = Number(minPrice);
-    if (maxPrice != null && maxPrice !== '' && Number.isFinite(Number(maxPrice))) filters.maxPrice = Number(maxPrice);
-    if (minYear != null && minYear !== '' && Number.isFinite(Number(minYear))) filters.minYear = Number(minYear);
-    if (maxYear != null && maxYear !== '' && Number.isFinite(Number(maxYear))) filters.maxYear = Number(maxYear);
+    if (minPrice != null && minPrice !== '' && Number.isFinite(Number(minPrice)))
+      filters.minPrice = Number(minPrice);
+    if (maxPrice != null && maxPrice !== '' && Number.isFinite(Number(maxPrice)))
+      filters.maxPrice = Number(maxPrice);
+    if (minYear != null && minYear !== '' && Number.isFinite(Number(minYear)))
+      filters.minYear = Number(minYear);
+    if (maxYear != null && maxYear !== '' && Number.isFinite(Number(maxYear)))
+      filters.maxYear = Number(maxYear);
     if (year != null && year !== '' && Number.isFinite(Number(year))) filters.year = Number(year);
     if (location) filters.location = location;
     return Object.keys(filters).length > 0 ? filters : undefined;
@@ -1049,10 +1118,7 @@ const AppContent: React.FC = () => {
    * the AI proxy responds.
    */
   const applyFilters = React.useCallback(
-    (opts: {
-      filters?: Record<string, string | number>;
-      query?: string;
-    }) => {
+    (opts: { filters?: Record<string, string | number>; query?: string }) => {
       const params = new URLSearchParams();
       const callerFilters = opts.filters || {};
       // When a chip / deep link is followed from the Home hero, the in-app
@@ -1121,9 +1187,9 @@ const AppContent: React.FC = () => {
     (sellerEmail: string | undefined) => {
       const normalized = sellerEmail?.toLowerCase().trim() ?? '';
       if (!normalized) return;
-      const match = users.find((u) => u?.email && u.email.toLowerCase().trim() === normalized);
+      const match = users.find(u => u?.email && u.email.toLowerCase().trim() === normalized);
       const listingSellerName = vehicles.find(
-        (v) => v.sellerEmail?.toLowerCase().trim() === normalized
+        v => v.sellerEmail?.toLowerCase().trim() === normalized
       )?.sellerName;
       setPublicProfile(
         match ??
@@ -1144,99 +1210,106 @@ const AppContent: React.FC = () => {
   );
 
   // Simple handler for service cart submissions (wire to real API as needed)
-  const handleServiceRequestSubmit = React.useCallback(async (payload: AppServiceRequestPayload) => {
-    try {
-      if (!currentUser) {
-        addToast('Please log in to submit a service request.', 'error');
-        throw new Error('Please log in to submit a service request.');
-      }
+  const handleServiceRequestSubmit = React.useCallback(
+    async (payload: AppServiceRequestPayload) => {
+      try {
+        if (!currentUser) {
+          addToast('Please log in to submit a service request.', 'error');
+          throw new Error('Please log in to submit a service request.');
+        }
 
-      const assignedWorkshop =
-        payload.providerId || payload.candidateProviderIds?.[0] || null;
-      if (!assignedWorkshop) {
-        addToast('Choose a workshop to place the order.', 'error');
-        throw new Error('Choose a workshop to place the order.');
-      }
+        const assignedWorkshop = payload.providerId || payload.candidateProviderIds?.[0] || null;
+        if (!assignedWorkshop) {
+          addToast('Choose a workshop to place the order.', 'error');
+          throw new Error('Choose a workshop to place the order.');
+        }
 
-      const firstItem = payload.items?.[0];
-      const serviceName =
-        payload.servicePackages?.find(s => s.id === firstItem?.serviceId)?.name ||
-        payload.serviceTypes?.[0] ||
-        firstItem?.serviceId ||
-        'General service';
-      const vehicleDesc = payload.carDetails
-        ? `${(payload.carDetails as { make?: string; model?: string }).make || ''} ${(payload.carDetails as { make?: string; model?: string }).model || ''}`.trim()
-        : '';
-      const city = payload.address?.city || (payload.carDetails as { city?: string })?.city || selectedCity || '';
+        const firstItem = payload.items?.[0];
+        const serviceName =
+          payload.servicePackages?.find(s => s.id === firstItem?.serviceId)?.name ||
+          payload.serviceTypes?.[0] ||
+          firstItem?.serviceId ||
+          'General service';
+        const vehicleDesc = payload.carDetails
+          ? `${(payload.carDetails as { make?: string; model?: string }).make || ''} ${(payload.carDetails as { make?: string; model?: string }).model || ''}`.trim()
+          : '';
+        const city =
+          payload.address?.city ||
+          (payload.carDetails as { city?: string })?.city ||
+          selectedCity ||
+          '';
 
-      // Map all selected services
-      const services = payload.items?.map(it => {
-        const svcMeta = payload.servicePackages?.find(s => s.id === it.serviceId);
-        return {
-          id: it.serviceId,
-          name: svcMeta?.name || it.serviceId,
-          quantity: it.quantity || 1,
-          // Server prices from the provider catalog using these keys; client price is not trusted.
-          ...(svcMeta?.serviceType ? { serviceType: svcMeta.serviceType } : {}),
-          ...(svcMeta?.includedServiceId ? { includedServiceId: svcMeta.includedServiceId } : {}),
-        };
-      });
-
-      // Use all service types if available, otherwise fall back to first service
-      const allServiceTypes = payload.serviceTypes && payload.serviceTypes.length > 0
-        ? payload.serviceTypes.join(', ')
-        : serviceName;
-      const structuredCar =
-        payload.carDetails && typeof payload.carDetails === 'object' ? payload.carDetails : null;
-      const body = {
-        title: payload.note?.trim() ? payload.note!.trim() : `${allServiceTypes} request`,
-        serviceType: allServiceTypes,
-        customerName: payload.customerName || currentUser?.name || '',
-        customerPhone: payload.customerPhone || currentUser?.mobile || '',
-        customerEmail: currentUser?.email || '',
-        vehicle: vehicleDesc,
-        city,
-        addressLine: payload.address?.line1 || '',
-        pincode: payload.address?.pincode || '',
-        carDetails: structuredCar ?? vehicleDesc,
-        status: 'open' as const,
-        scheduledAt:
-          payload.scheduledDate && payload.slotTimeLabel
-            ? `${payload.scheduledDate} • ${payload.slotTimeLabel}`
-            : payload.slotId || '',
-        notes: payload.note || '',
-        providerId: assignedWorkshop,
-        candidateProviderIds: [assignedWorkshop],
-        services,
-        addressId: payload.addressId,
-        slotId: payload.slotId,
-        scheduledDate: payload.scheduledDate,
-        slotTimeLabel: payload.slotTimeLabel,
-        total: payload.total,
-        couponCode: payload.couponCode,
-      };
-      const resp = await authenticatedFetch('/api/service-requests', {
-        method: 'POST',
-        body: JSON.stringify(body),
-      });
-
-      if (!resp.ok) {
-        const data = await resp.json().catch((error) => {
-          logWarn('Failed to parse service request response:', error);
-          return {};
+        // Map all selected services
+        const services = payload.items?.map(it => {
+          const svcMeta = payload.servicePackages?.find(s => s.id === it.serviceId);
+          return {
+            id: it.serviceId,
+            name: svcMeta?.name || it.serviceId,
+            quantity: it.quantity || 1,
+            // Server prices from the provider catalog using these keys; client price is not trusted.
+            ...(svcMeta?.serviceType ? { serviceType: svcMeta.serviceType } : {}),
+            ...(svcMeta?.includedServiceId ? { includedServiceId: svcMeta.includedServiceId } : {}),
+          };
         });
-        const msg = data.error || `Failed to submit request (status ${resp.status})`;
-        throw new Error(msg);
-      }
 
-      addToast('Service request submitted', 'success');
-    } catch (error) {
-      const msg = error instanceof Error ? error.message : 'Failed to submit service request';
-      logError('Failed to submit service request', error);
-      addToast(msg, 'error');
-      throw error instanceof Error ? error : new Error(msg);
-    }
-  }, [addToast, currentUser, selectedCity]);
+        // Use all service types if available, otherwise fall back to first service
+        const allServiceTypes =
+          payload.serviceTypes && payload.serviceTypes.length > 0
+            ? payload.serviceTypes.join(', ')
+            : serviceName;
+        const structuredCar =
+          payload.carDetails && typeof payload.carDetails === 'object' ? payload.carDetails : null;
+        const body = {
+          title: payload.note?.trim() ? payload.note!.trim() : `${allServiceTypes} request`,
+          serviceType: allServiceTypes,
+          customerName: payload.customerName || currentUser?.name || '',
+          customerPhone: payload.customerPhone || currentUser?.mobile || '',
+          customerEmail: currentUser?.email || '',
+          vehicle: vehicleDesc,
+          city,
+          addressLine: payload.address?.line1 || '',
+          pincode: payload.address?.pincode || '',
+          carDetails: structuredCar ?? vehicleDesc,
+          status: 'open' as const,
+          scheduledAt:
+            payload.scheduledDate && payload.slotTimeLabel
+              ? `${payload.scheduledDate} • ${payload.slotTimeLabel}`
+              : payload.slotId || '',
+          notes: payload.note || '',
+          providerId: assignedWorkshop,
+          candidateProviderIds: [assignedWorkshop],
+          services,
+          addressId: payload.addressId,
+          slotId: payload.slotId,
+          scheduledDate: payload.scheduledDate,
+          slotTimeLabel: payload.slotTimeLabel,
+          total: payload.total,
+          couponCode: payload.couponCode,
+        };
+        const resp = await authenticatedFetch('/api/service-requests', {
+          method: 'POST',
+          body: JSON.stringify(body),
+        });
+
+        if (!resp.ok) {
+          const data = await resp.json().catch(error => {
+            logWarn('Failed to parse service request response:', error);
+            return {};
+          });
+          const msg = data.error || `Failed to submit request (status ${resp.status})`;
+          throw new Error(msg);
+        }
+
+        addToast('Service request submitted', 'success');
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : 'Failed to submit service request';
+        logError('Failed to submit service request', error);
+        addToast(msg, 'error');
+        throw error instanceof Error ? error : new Error(msg);
+      }
+    },
+    [addToast, currentUser, selectedCity]
+  );
 
   const [userCoords, setUserCoords] = React.useState<LocationCoordinates | null>(null);
   const [isLocating, setIsLocating] = useState(false);
@@ -1314,7 +1387,11 @@ const AppContent: React.FC = () => {
         rows.forEach((row: CustomerTrackedServiceRequest) => {
           const previous = serviceRequestStatusRef.current[row.id];
           nextMap[row.id] = row.status;
-          if (hasInitializedServiceRequestTrackingRef.current && previous && previous !== row.status) {
+          if (
+            hasInitializedServiceRequestTrackingRef.current &&
+            previous &&
+            previous !== row.status
+          ) {
             changed.push(row);
           }
         });
@@ -1339,7 +1416,7 @@ const AppContent: React.FC = () => {
           timestamp: new Date().toISOString(),
         }));
 
-        setNotifications((prev) => {
+        setNotifications(prev => {
           const next = [...generatedNotifications, ...prev];
           try {
             persistReRideNotifications(next);
@@ -1354,7 +1431,10 @@ const AppContent: React.FC = () => {
     };
 
     pollCustomerRequestStatuses();
-    const interval = setInterval(pollCustomerRequestStatuses, CLIENT_POLL_INTERVALS_MS.customerServiceRequests);
+    const interval = setInterval(
+      pollCustomerRequestStatuses,
+      CLIENT_POLL_INTERVALS_MS.customerServiceRequests
+    );
     return () => {
       cancelled = true;
       clearInterval(interval);
@@ -1362,7 +1442,9 @@ const AppContent: React.FC = () => {
   }, [addToast, currentUser, setNotifications]);
 
   // Derive registered service providers for the service cart
-  const [serviceProviderBase, setServiceProviderBase] = React.useState<ServiceProviderDirectoryEntry[]>([]);
+  const [serviceProviderBase, setServiceProviderBase] = React.useState<
+    ServiceProviderDirectoryEntry[]
+  >([]);
   const [serviceProviderOptions, setServiceProviderOptions] = React.useState<
     Array<{
       id: string;
@@ -1395,8 +1477,8 @@ const AppContent: React.FC = () => {
 
       if (cancelled) return;
       const fallback: ServiceProviderDirectoryEntry[] = (users || [])
-        .filter((u) => u.role === 'service_provider')
-        .flatMap((u) => {
+        .filter(u => u.role === 'service_provider')
+        .flatMap(u => {
           const id = u.id || u.email || u.name;
           const name = u.dealershipName || u.name;
           if (!id || !name) return [];
@@ -1423,17 +1505,19 @@ const AppContent: React.FC = () => {
       const baseCoords = userCoords || cityCoords;
 
       const enriched = await Promise.all(
-        serviceProviderBase.map(async (p) => {
+        serviceProviderBase.map(async p => {
           const providerCoords = p.city ? await getCityCoordinates(p.city) : null;
           const distanceKm =
-            baseCoords && providerCoords ? calculateDistance(baseCoords, providerCoords) : undefined;
+            baseCoords && providerCoords
+              ? calculateDistance(baseCoords, providerCoords)
+              : undefined;
           return { ...p, distanceKm };
-        }),
+        })
       );
 
       if (!cancelled) {
         setServiceProviderOptions(
-          enriched.map((p) => ({
+          enriched.map(p => ({
             id: p.id,
             name: p.name,
             city: p.city,
@@ -1443,7 +1527,7 @@ const AppContent: React.FC = () => {
             ...(p.reviewCount != null ? { reviewCount: p.reviewCount } : {}),
             ...(p.completedJobs != null ? { completedJobs: p.completedJobs } : {}),
             ...(p.isVerified ? { isVerified: true } : {}),
-          })),
+          }))
         );
       }
     };
@@ -1459,7 +1543,7 @@ const AppContent: React.FC = () => {
       if (!detail || !currentUser?.email || detail.userId !== currentUser.email) {
         return;
       }
-      const v = vehicles.find((x) => x.id === detail.vehicleId);
+      const v = vehicles.find(x => x.id === detail.vehicleId);
       const oldStr = `₹${Number(detail.oldPrice).toLocaleString('en-IN')}`;
       const newStr = `₹${Number(detail.newPrice).toLocaleString('en-IN')}`;
       const message = v
@@ -1479,7 +1563,7 @@ const AppContent: React.FC = () => {
         timestamp: new Date().toISOString(),
       };
 
-      setNotifications((prev) => {
+      setNotifications(prev => {
         const next = [notif, ...prev];
         try {
           persistReRideNotifications(next);
@@ -1498,17 +1582,22 @@ const AppContent: React.FC = () => {
   // Persist active chat id so the dock can reopen the last thread
   React.useEffect(() => {
     if (!currentUser) {
-      try { localStorage.removeItem('reRideActiveChat'); } catch (error) {
+      try {
+        localStorage.removeItem('reRideActiveChat');
+      } catch (error) {
         logDebug('Failed to clear active chat from localStorage (non-critical):', error);
       }
       return;
     }
     if (activeChat?.id) {
       try {
-        localStorage.setItem('reRideActiveChat', JSON.stringify({
-          id: activeChat.id,
-          updatedAt: Date.now(),
-        }));
+        localStorage.setItem(
+          'reRideActiveChat',
+          JSON.stringify({
+            id: activeChat.id,
+            updatedAt: Date.now(),
+          })
+        );
       } catch (error) {
         logWarn('Failed to save active chat to localStorage:', error);
       }
@@ -1529,10 +1618,10 @@ const AppContent: React.FC = () => {
     // Only restore once per user session, not every time conversations change
     const userKey = currentUser?.email || 'anonymous';
     if (!currentUser || activeChat || hasRestoredChatRef.current === userKey) return;
-    
+
     // Only restore if conversations are loaded
     if (!conversations || conversations.length === 0) return;
-    
+
     try {
       const stored = localStorage.getItem('reRideActiveChat');
       if (!stored) {
@@ -1575,7 +1664,11 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     const path = routerLocation.pathname || '';
     if (path.includes('/vehicle/')) return;
-    if (typeof window !== 'undefined' && window.location.hash && window.location.hash.includes('/vehicle/')) {
+    if (
+      typeof window !== 'undefined' &&
+      window.location.hash &&
+      window.location.hash.includes('/vehicle/')
+    ) {
       return;
     }
 
@@ -1587,8 +1680,7 @@ const AppContent: React.FC = () => {
     consumeDeepLinkParams();
     if (!viewEnum) return;
     if (params.id && viewEnum === ViewEnum.DETAIL) {
-      const vehicleId =
-        typeof params.id === 'string' ? parseInt(params.id, 10) : Number(params.id);
+      const vehicleId = typeof params.id === 'string' ? parseInt(params.id, 10) : Number(params.id);
       if (Number.isFinite(vehicleId)) {
         setPendingDeepLinkVehicleId(vehicleId);
       }
@@ -1715,11 +1807,7 @@ const AppContent: React.FC = () => {
     const handleKeyDown = (event: KeyboardEvent) => {
       // Ignore if user is typing in an input, textarea, or contenteditable
       const target = event.target as HTMLElement;
-      if (
-        target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.isContentEditable
-      ) {
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) {
         return;
       }
 
@@ -1728,7 +1816,7 @@ const AppContent: React.FC = () => {
         event.preventDefault();
         setIsCommandPaletteOpen(prev => !prev);
       }
-      
+
       // ? or Ctrl+? to open Keyboard Shortcuts Help
       if (event.key === '?' && !event.shiftKey && !event.metaKey && !event.ctrlKey) {
         event.preventDefault();
@@ -1752,7 +1840,12 @@ const AppContent: React.FC = () => {
         if (storedVehicle) {
           const vehicleToShow = JSON.parse(storedVehicle);
           if (process.env.NODE_ENV === 'development') {
-            logInfo('🔧 Recovered vehicle from sessionStorage:', vehicleToShow?.id, vehicleToShow?.make, vehicleToShow?.model);
+            logInfo(
+              '🔧 Recovered vehicle from sessionStorage:',
+              vehicleToShow?.id,
+              vehicleToShow?.make,
+              vehicleToShow?.model
+            );
           }
           setSelectedVehicle(vehicleToShow);
         }
@@ -1777,8 +1870,6 @@ const AppContent: React.FC = () => {
     }
   }, [openSellerProfileByEmail]);
 
-
-
   const handleAcceptDealChat = React.useCallback(
     async (leadId: string, conversationId?: string) => {
       if (!currentUser || currentUser.role !== 'seller') {
@@ -1789,7 +1880,7 @@ const AppContent: React.FC = () => {
         await acceptDealChat(leadId, conversationId);
         addToast('Chat accepted! Buyer can now message you.', 'success');
         if (conversationId) {
-          const conversation = conversations.find((c) => String(c.id) === String(conversationId));
+          const conversation = conversations.find(c => String(c.id) === String(conversationId));
           if (conversation) {
             if (isMobileApp) {
               setInboxConversationIdToOpen(String(conversation.id));
@@ -1804,7 +1895,15 @@ const AppContent: React.FC = () => {
         addToast(err instanceof Error ? err.message : 'Failed to accept chat', 'error');
       }
     },
-    [currentUser, conversations, addToast, isMobileApp, navigate, setActiveChat, setInboxConversationIdToOpen],
+    [
+      currentUser,
+      conversations,
+      addToast,
+      isMobileApp,
+      navigate,
+      setActiveChat,
+      setInboxConversationIdToOpen,
+    ]
   );
 
   const handleNotificationClick = React.useCallback(
@@ -1828,10 +1927,7 @@ const AppContent: React.FC = () => {
       };
 
       if (notification.targetType === 'deal' && notification.dealLeadId) {
-        if (
-          notification.dealAction === 'view_assistance' &&
-          currentUser?.role === 'admin'
-        ) {
+        if (notification.dealAction === 'view_assistance' && currentUser?.role === 'admin') {
           try {
             sessionStorage.setItem('reride_admin_tab', 'assistanceQueue');
             sessionStorage.setItem('reride_admin_assistance_lead', notification.dealLeadId);
@@ -1842,10 +1938,7 @@ const AppContent: React.FC = () => {
           return;
         }
 
-        if (
-          notification.dealAction === 'view_complaint' &&
-          currentUser?.role === 'admin'
-        ) {
+        if (notification.dealAction === 'view_complaint' && currentUser?.role === 'admin') {
           try {
             sessionStorage.setItem('reride_admin_tab', 'dealComplaints');
           } catch {
@@ -1857,7 +1950,7 @@ const AppContent: React.FC = () => {
 
         const convId = notification.conversationId;
         const conversation = convId
-          ? conversations.find((c) => String(c.id) === String(convId))
+          ? conversations.find(c => String(c.id) === String(convId))
           : undefined;
 
         if (conversation) {
@@ -1885,7 +1978,7 @@ const AppContent: React.FC = () => {
         } else {
           navigate(
             currentUser?.role === 'seller' ? ViewEnum.SELLER_DASHBOARD : ViewEnum.BUYER_DASHBOARD,
-            currentUser?.role === 'seller' ? undefined : { dealId: notification.dealLeadId },
+            currentUser?.role === 'seller' ? undefined : { dealId: notification.dealLeadId }
           );
         }
         return;
@@ -1893,7 +1986,7 @@ const AppContent: React.FC = () => {
 
       if (notification.targetType === 'conversation') {
         const conversation = conversations.find(
-          (conv) => String(conv.id) === String(notification.targetId)
+          conv => String(conv.id) === String(notification.targetId)
         );
         if (!conversation || !currentUser) {
           return;
@@ -1930,7 +2023,7 @@ const AppContent: React.FC = () => {
           : Number(notification.targetId));
       const vehicleMatch =
         rawVid !== undefined && rawVid !== null && !Number.isNaN(Number(rawVid))
-          ? vehicles.find((v) => v.id === Number(rawVid))
+          ? vehicles.find(v => v.id === Number(rawVid))
           : undefined;
 
       if (
@@ -1987,11 +2080,11 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     const onNativePushTap = (event: Event) => {
       const data = normalizeNativePushPayload(
-        (event as CustomEvent<Record<string, unknown>>).detail,
+        (event as CustomEvent<Record<string, unknown>>).detail
       );
 
       if (data.notificationId != null) {
-        const notification = notifications.find((n) => n.id === data.notificationId);
+        const notification = notifications.find(n => n.id === data.notificationId);
         if (notification) {
           handleNotificationClick(notification);
           return;
@@ -2025,7 +2118,7 @@ const AppContent: React.FC = () => {
       }
 
       if (data.vehicleId != null) {
-        const vehicle = vehicles.find((v) => Number(v.id) === data.vehicleId);
+        const vehicle = vehicles.find(v => Number(v.id) === data.vehicleId);
         if (vehicle) {
           selectVehicle(vehicle);
           return;
@@ -2033,9 +2126,7 @@ const AppContent: React.FC = () => {
       }
 
       if (data.view) {
-        const viewEnum = Object.values(ViewEnum).find((v) => v === data.view) as
-          | ViewEnum
-          | undefined;
+        const viewEnum = Object.values(ViewEnum).find(v => v === data.view) as ViewEnum | undefined;
         if (viewEnum) {
           navigate(viewEnum);
         }
@@ -2063,32 +2154,33 @@ const AppContent: React.FC = () => {
     }
   }, []);
 
-  const handleMarkNotificationsAsRead = React.useCallback(async (ids: number[]) => {
-    if (!ids.length) {
-      return;
-    }
+  const handleMarkNotificationsAsRead = React.useCallback(
+    async (ids: number[]) => {
+      if (!ids.length) {
+        return;
+      }
 
-    const updated = notifications.map(notification =>
-      ids.includes(notification.id)
-        ? { ...notification, isRead: true }
-        : notification
-    );
+      const updated = notifications.map(notification =>
+        ids.includes(notification.id) ? { ...notification, isRead: true } : notification
+      );
 
-    setNotifications(updated);
-    persistNotifications(updated);
-    
-    // Update in MongoDB (async, don't block)
-    try {
-      const { updateNotificationInMongoDB } = await import('./services/notificationService');
-      ids.forEach(id => {
-        updateNotificationInMongoDB(id, { isRead: true }).catch(err => {
-          logWarn('Failed to update notification in MongoDB:', err);
+      setNotifications(updated);
+      persistNotifications(updated);
+
+      // Update in MongoDB (async, don't block)
+      try {
+        const { updateNotificationInMongoDB } = await import('./services/notificationService');
+        ids.forEach(id => {
+          updateNotificationInMongoDB(id, { isRead: true }).catch(err => {
+            logWarn('Failed to update notification in MongoDB:', err);
+          });
         });
-      });
-    } catch (error) {
-      logWarn('Failed to import notification service:', error);
-    }
-  }, [notifications, persistNotifications, setNotifications]);
+      } catch (error) {
+        logWarn('Failed to import notification service:', error);
+      }
+    },
+    [notifications, persistNotifications, setNotifications]
+  );
 
   const handleMarkAllNotificationsAsRead = React.useCallback(async () => {
     if (!notifications.length) {
@@ -2102,7 +2194,7 @@ const AppContent: React.FC = () => {
 
     setNotifications(updated);
     persistNotifications(updated);
-    
+
     // Update all in MongoDB (async, don't block)
     const { updateNotificationInMongoDB } = await import('./services/notificationService');
     notifications.forEach(notification => {
@@ -2127,7 +2219,9 @@ const AppContent: React.FC = () => {
       case ViewEnum.RENTAL:
         return 'Browse Cars';
       case ViewEnum.DETAIL:
-        return selectedVehicle ? selectedVehicle.make + ' ' + selectedVehicle.model : 'Vehicle Details';
+        return selectedVehicle
+          ? selectedVehicle.make + ' ' + selectedVehicle.model
+          : 'Vehicle Details';
       case ViewEnum.SELLER_DASHBOARD:
         return 'My Dashboard';
       case ViewEnum.BUYER_DASHBOARD:
@@ -2192,11 +2286,11 @@ const AppContent: React.FC = () => {
         selectedCity,
         sellerDisplayName: publicSellerProfile?.name ?? null,
       }),
-    [currentView, routerLocation.pathname, selectedVehicle, selectedCity, publicSellerProfile?.name],
+    [currentView, routerLocation.pathname, selectedVehicle, selectedCity, publicSellerProfile?.name]
   );
 
   const lastTrackedPathRef = React.useRef<string>(
-    typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search}` : '',
+    typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search}` : ''
   );
   useEffect(() => {
     const nextPath = `${routerLocation.pathname}${routerLocation.search}`;
@@ -2249,7 +2343,7 @@ const AppContent: React.FC = () => {
     if (process.env.NODE_ENV === 'development') {
       logInfo('📱 Rendering Mobile App UI for view:', currentView);
     }
-    
+
     // For ALL other views (Home, Browse, Detail, etc.), show mobile UI using MobileLayout
     // Hide header for HOME view since it has its own hero section
     const chrome = mobileChromeForView(currentView);
@@ -2290,9 +2384,7 @@ const AppContent: React.FC = () => {
         >
           <ErrorBoundary>
             <Suspense fallback={<LoadingSpinner />}>
-              <PageTransition currentView={currentView}>
-                {appViewRenderer}
-              </PageTransition>
+              <PageTransition currentView={currentView}>{appViewRenderer}</PageTransition>
             </Suspense>
           </ErrorBoundary>
         </MobileLayout>
@@ -2306,14 +2398,14 @@ const AppContent: React.FC = () => {
       </>
     );
   }
-  
+
   // Render Desktop/Website Layout
   /** When true, hide site footer (admin ops area); header is always shown on desktop, including on /admin. */
-  const isDesktopAdminNoFooter = currentView === ViewEnum.ADMIN_PANEL && userHasAdminRole(currentUser);
+  const isDesktopAdminNoFooter =
+    currentView === ViewEnum.ADMIN_PANEL && userHasAdminRole(currentUser);
   /** Role dashboards own their chrome — hide marketplace header + footer. */
   const isDesktopRoleWorkspace =
-    currentView === ViewEnum.CAR_SERVICE_DASHBOARD ||
-    currentView === ViewEnum.SELLER_DASHBOARD;
+    currentView === ViewEnum.CAR_SERVICE_DASHBOARD || currentView === ViewEnum.SELLER_DASHBOARD;
   const hideDesktopFooter = isDesktopAdminNoFooter || isDesktopRoleWorkspace;
 
   return (
@@ -2334,7 +2426,7 @@ const AppContent: React.FC = () => {
       />
       <div className={`min-h-screen ${isDesktopAdminNoFooter ? 'bg-slate-100' : 'bg-gray-50'}`}>
         {!isDesktopRoleWorkspace && (
-          <Header 
+          <Header
             onNavigate={navigate}
             currentUser={currentUser}
             serviceProvider={serviceProvider}
@@ -2346,7 +2438,9 @@ const AppContent: React.FC = () => {
             onOpenMessages={handleOpenMessages}
             notifications={notifications.filter(n => {
               if (!n.recipientEmail || !currentUser?.email) return false;
-              return n.recipientEmail.toLowerCase().trim() === currentUser.email.toLowerCase().trim();
+              return (
+                n.recipientEmail.toLowerCase().trim() === currentUser.email.toLowerCase().trim()
+              );
             })}
             onNotificationClick={handleNotificationClick}
             onMarkNotificationsAsRead={handleMarkNotificationsAsRead}
@@ -2368,19 +2462,17 @@ const AppContent: React.FC = () => {
         >
           <ErrorBoundary>
             <Suspense fallback={<LoadingSpinner />}>
-              <PageTransition currentView={currentView}>
-                {appViewRenderer}
-              </PageTransition>
+              <PageTransition currentView={currentView}>{appViewRenderer}</PageTransition>
             </Suspense>
           </ErrorBoundary>
         </main>
         {!hideDesktopFooter && <Footer onNavigate={navigate} />}
-        
+
         {/* Desktop Global Components */}
         <PWAInstallPrompt />
         <ToastContainer />
         <Suspense fallback={<MinimalLoader />}>
-          <CommandPalette 
+          <CommandPalette
             isOpen={isCommandPaletteOpen}
             onClose={() => setIsCommandPaletteOpen(false)}
             onNavigate={navigate}

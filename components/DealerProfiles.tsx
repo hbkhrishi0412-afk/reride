@@ -98,11 +98,13 @@ function sellerHoverTooltipHtml(seller: User): string {
   </div>`;
 }
 
-function clusterHoverTooltipHtml(groupItems: Array<{ seller: User; coords: CompanyLocation }>): string {
+function clusterHoverTooltipHtml(
+  groupItems: Array<{ seller: User; coords: CompanyLocation }>
+): string {
   const n = groupItems.length;
   const preview = groupItems
     .slice(0, 4)
-    .map((i) => escapeHtml(i.seller.dealershipName || i.seller.name))
+    .map(i => escapeHtml(i.seller.dealershipName || i.seller.name))
     .join(', ');
   const more = n > 4 ? ` +${n - 4} more` : '';
   return `<div style="min-width:160px;max-width:280px;padding:2px 0">
@@ -197,11 +199,13 @@ export const DealerMap: React.FC<{
       let minDist = Infinity;
       const R = 6371;
       for (const item of dealersWithCoords) {
-        const dLat = (clickedLat - item.coords.lat) * Math.PI / 180;
-        const dLng = (clickedLng - item.coords.lng) * Math.PI / 180;
+        const dLat = ((clickedLat - item.coords.lat) * Math.PI) / 180;
+        const dLng = ((clickedLng - item.coords.lng) * Math.PI) / 180;
         const a =
           Math.sin(dLat / 2) ** 2 +
-          Math.cos(item.coords.lat * Math.PI / 180) * Math.cos(clickedLat * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+          Math.cos((item.coords.lat * Math.PI) / 180) *
+            Math.cos((clickedLat * Math.PI) / 180) *
+            Math.sin(dLng / 2) ** 2;
         const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         const dist = R * c;
         if (dist < minDist) {
@@ -213,13 +217,13 @@ export const DealerMap: React.FC<{
 
       const areaKey = areaKeyFromSeller(nearest.seller);
       const sameArea = areaKey
-        ? dealersWithCoords.filter((item) => areaKeyFromSeller(item.seller) === areaKey)
+        ? dealersWithCoords.filter(item => areaKeyFromSeller(item.seller) === areaKey)
         : [nearest];
 
       const displayArea = areaDisplayLabelFromSeller(nearest.seller);
       const namesHtml = sameArea
         .map(
-          (item) =>
+          item =>
             `<li class="text-sm text-gray-800 py-0.5">${escapeHtml(item.seller.dealershipName || item.seller.name)}</li>`
         )
         .join('');
@@ -299,7 +303,10 @@ export const DealerMap: React.FC<{
     const isShowroom = (s: User) => isShowroomSeller(s);
 
     layer.clearLayers();
-    const items = filteredSellersWithCoords.filter(item => item.coords !== null) as Array<{ seller: User; coords: CompanyLocation }>;
+    const items = filteredSellersWithCoords.filter(item => item.coords !== null) as Array<{
+      seller: User;
+      coords: CompanyLocation;
+    }>;
 
     const createCountIcon = (count: number, type: 'car-service' | 'showroom' | 'mixed') => {
       const bg = type === 'showroom' ? '#16a34a' : type === 'car-service' ? '#2563eb' : '#7c3aed';
@@ -333,18 +340,20 @@ export const DealerMap: React.FC<{
         const isSelected = selectedDealerEmail === item.seller.email;
         const showroom = isShowroom(item.seller);
         const icon = isSelected
-          ? (showroom ? iconShowroomSelected : iconSelected)
-          : (showroom ? iconShowroomDefault : iconDefault);
+          ? showroom
+            ? iconShowroomSelected
+            : iconSelected
+          : showroom
+            ? iconShowroomDefault
+            : iconDefault;
         const marker = L.marker([lat, lng], { icon });
         const typeLabel = showroom ? ENTITY_LABEL_SELLER : ENTITY_LABEL_SERVICE_PROVIDER;
         const aKey = areaKeyFromSeller(item.seller);
-        const inArea = aKey
-          ? items.filter((i) => areaKeyFromSeller(i.seller) === aKey)
-          : [item];
+        const inArea = aKey ? items.filter(i => areaKeyFromSeller(i.seller) === aKey) : [item];
         const areaLabel = areaDisplayLabelFromSeller(item.seller);
         const namesList = inArea
           .map(
-            (i) =>
+            i =>
               `<li class="text-sm text-gray-800 py-0.5">${escapeHtml(i.seller.dealershipName || i.seller.name)}</li>`
           )
           .join('');
@@ -364,12 +373,10 @@ export const DealerMap: React.FC<{
       } else {
         const marker = L.marker([lat, lng], { icon: createCountIcon(count, clusterType) });
         const aKey = areaKeyFromSeller(groupItems[0].seller);
-        const inArea = aKey
-          ? items.filter((i) => areaKeyFromSeller(i.seller) === aKey)
-          : groupItems;
+        const inArea = aKey ? items.filter(i => areaKeyFromSeller(i.seller) === aKey) : groupItems;
         const namesList = inArea
           .map(
-            (i) =>
+            i =>
               `<li class="text-sm text-gray-800 py-0.5">${escapeHtml(i.seller.dealershipName || i.seller.name)}</li>`
           )
           .join('');
@@ -397,9 +404,17 @@ export const DealerMap: React.FC<{
         layer.addLayer(marker);
       }
     }
-  }, [filteredSellersWithCoords, selectedDealerEmail, iconDefault, iconSelected, iconShowroomDefault, iconShowroomSelected, onDealerSelect]);
+  }, [
+    filteredSellersWithCoords,
+    selectedDealerEmail,
+    iconDefault,
+    iconSelected,
+    iconShowroomDefault,
+    iconShowroomSelected,
+    onDealerSelect,
+  ]);
 
-  return <div ref={containerRef} className="h-full w-full min-h-[200px]" />;
+  return <div ref={containerRef} className="h-full min-h-[200px] w-full" />;
 };
 
 type OpenStatus = { isOpen: boolean; label: string };
@@ -411,7 +426,8 @@ export function getOpenStatus(): OpenStatus {
   const mins = ist.getHours() * 60 + ist.getMinutes();
   const OPEN = 9 * 60 + 30;
   const CLOSE = 20 * 60;
-  if (day !== 0 && mins >= OPEN && mins < CLOSE) return { isOpen: true, label: 'Open now · until 8 PM' };
+  if (day !== 0 && mins >= OPEN && mins < CLOSE)
+    return { isOpen: true, label: 'Open now · until 8 PM' };
   const when = day !== 0 && mins < OPEN ? 'today' : day === 6 || day === 0 ? 'Monday' : 'tomorrow';
   return { isOpen: false, label: `Closed · Opens ${when} 9:30 AM` };
 }
@@ -463,7 +479,10 @@ const CompanyCard = React.memo<{
       } ${coords ? 'cursor-pointer' : ''}`}
     >
       {isSelected && (
-        <span className="absolute inset-y-3 left-0 w-1 rounded-r-full bg-gradient-to-b from-indigo-500 to-violet-500" aria-hidden />
+        <span
+          className="absolute inset-y-3 left-0 w-1 rounded-r-full bg-gradient-to-b from-indigo-500 to-violet-500"
+          aria-hidden
+        />
       )}
       <div className="flex gap-3">
         <img
@@ -476,7 +495,9 @@ const CompanyCard = React.memo<{
         />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h3 className="truncate text-[15px] font-semibold tracking-tight text-slate-900">{name}</h3>
+            <h3 className="truncate text-[15px] font-semibold tracking-tight text-slate-900">
+              {name}
+            </h3>
             {isRerideStaffPick(seller.rerideRecommended) && (
               <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-gradient-to-r from-amber-200 to-amber-400 px-2 py-0.5 text-[10px] font-bold text-amber-900 shadow-sm">
                 <svg className="h-2.5 w-2.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -487,44 +508,81 @@ const CompanyCard = React.memo<{
             )}
           </div>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs">
-            <span className={`inline-flex items-center gap-1 font-medium ${showroom ? 'text-emerald-700' : 'text-blue-700'}`}>
-              <span className={`h-2 w-2 rounded-full ${showroom ? 'bg-emerald-600' : 'bg-blue-600'}`} aria-hidden />
+            <span
+              className={`inline-flex items-center gap-1 font-medium ${showroom ? 'text-emerald-700' : 'text-blue-700'}`}
+            >
+              <span
+                className={`h-2 w-2 rounded-full ${showroom ? 'bg-emerald-600' : 'bg-blue-600'}`}
+                aria-hidden
+              />
               {showroom ? ENTITY_LABEL_SELLER : ENTITY_LABEL_SERVICE_PROVIDER}
             </span>
             {rating && (
               <>
-                <span className="text-slate-300" aria-hidden>•</span>
+                <span className="text-slate-300" aria-hidden>
+                  •
+                </span>
                 <span
                   className="text-slate-700"
                   aria-label={`Rating ${rating.average} out of 5${rating.count != null ? `, ${rating.count} reviews` : ''}`}
                 >
                   <span className="text-amber-500">★</span> {rating.average}
-                  {rating.count != null && <span className="text-slate-400"> ({rating.count})</span>}
+                  {rating.count != null && (
+                    <span className="text-slate-400"> ({rating.count})</span>
+                  )}
                 </span>
               </>
             )}
           </div>
           <div className="mt-1 flex items-center gap-1 text-xs text-slate-500">
-            <svg className="h-3.5 w-3.5 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            <svg
+              className="h-3.5 w-3.5 shrink-0 text-slate-400"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              aria-hidden
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+              />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+              />
             </svg>
             {address ? (
               <>
-                <span className="truncate" title={address}>{address}</span>
+                <span className="truncate" title={address}>
+                  {address}
+                </span>
                 <button
                   type="button"
-                  onClick={(e) => void copyAddress(e)}
+                  onClick={e => void copyAddress(e)}
                   aria-label={copied ? 'Address copied' : 'Copy address'}
                   title={copied ? 'Copied!' : 'Copy address'}
                   className="shrink-0 rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-indigo-600"
                 >
-                  <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
+                  <svg
+                    className="h-3.5 w-3.5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    aria-hidden
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       strokeWidth={2}
-                      d={copied ? 'M5 13l4 4L19 7' : 'M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z'}
+                      d={
+                        copied
+                          ? 'M5 13l4 4L19 7'
+                          : 'M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z'
+                      }
                     />
                   </svg>
                 </button>
@@ -536,20 +594,31 @@ const CompanyCard = React.memo<{
           <div className="mt-2.5 flex items-center gap-2">
             <button
               type="button"
-              onClick={(e) => {
+              onClick={e => {
                 e.stopPropagation();
                 onCall(seller);
               }}
               className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-[0_6px_14px_-6px_rgba(79,70,229,0.6)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
             >
-              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+              <svg
+                className="h-3.5 w-3.5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                aria-hidden
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                />
               </svg>
               Call
             </button>
             <button
               type="button"
-              onClick={(e) => {
+              onClick={e => {
                 e.stopPropagation();
                 onViewProfile(seller.email);
               }}
@@ -560,17 +629,30 @@ const CompanyCard = React.memo<{
             {coords && (
               <button
                 type="button"
-                onClick={(e) => {
+                onClick={e => {
                   e.stopPropagation();
                   onSelect(seller.email, coords);
                 }}
                 aria-label={`Show ${name} on map`}
                 className={`ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium ${
-                  isSelected ? 'bg-indigo-50 text-indigo-700' : 'text-slate-500 hover:bg-slate-50 hover:text-indigo-700'
+                  isSelected
+                    ? 'bg-indigo-50 text-indigo-700'
+                    : 'text-slate-500 hover:bg-slate-50 hover:text-indigo-700'
                 }`}
               >
-                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                <svg
+                  className="h-3.5 w-3.5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  aria-hidden
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
+                  />
                 </svg>
                 Map
               </button>
@@ -602,7 +684,7 @@ const DealerProfiles: React.FC<DealerProfilesProps> = ({
   // Paint the last-known directory instantly; the API refresh replaces it in the background.
   const [sellers, setSellers] = useState<User[]>(() => {
     const cached = readCachedDealerDirectory();
-    return cached.length > 0 ? cached : propSellers ?? [];
+    return cached.length > 0 ? cached : (propSellers ?? []);
   });
   const [isLoadingSellers, setIsLoadingSellers] = useState(true);
   const [sellerLoadError, setSellerLoadError] = useState<string | null>(null);
@@ -610,7 +692,9 @@ const DealerProfiles: React.FC<DealerProfilesProps> = ({
   const [coordMap, setCoordMap] = useState<Map<string, CompanyLocation | null>>(new Map());
   const [selectedDealerCenter, setSelectedDealerCenter] = useState<[number, number] | null>(null);
   const [selectedDealerEmail, setSelectedDealerEmail] = useState<string | null>(null);
-  const [mapSearchSuggestions, setMapSearchSuggestions] = useState<Array<{ displayName: string; lat: number; lon: number }>>([]);
+  const [mapSearchSuggestions, setMapSearchSuggestions] = useState<
+    Array<{ displayName: string; lat: number; lon: number }>
+  >([]);
   const [isMapSearching, setIsMapSearching] = useState(false);
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const mapSearchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -636,9 +720,12 @@ const DealerProfiles: React.FC<DealerProfilesProps> = ({
         if (!ac.signal.aborted) {
           setMapSearchSuggestions(
             results
-              .filter((r) => r.lat && r.lon)
-              .map((r) => ({
-                displayName: r.city && r.state ? `${r.city}, ${r.state}` : r.displayName.split(',').slice(0, 2).join(',').trim(),
+              .filter(r => r.lat && r.lon)
+              .map(r => ({
+                displayName:
+                  r.city && r.state
+                    ? `${r.city}, ${r.state}`
+                    : r.displayName.split(',').slice(0, 2).join(',').trim(),
                 lat: r.lat,
                 lon: r.lon,
               }))
@@ -654,11 +741,14 @@ const DealerProfiles: React.FC<DealerProfilesProps> = ({
     }, 400);
   }, []);
 
-  const handleMapSearchSelect = useCallback((suggestion: { displayName: string; lat: number; lon: number }) => {
-    setMapSearchQuery(suggestion.displayName);
-    setSelectedDealerCenter([suggestion.lat, suggestion.lon]);
-    setMapSearchSuggestions([]);
-  }, []);
+  const handleMapSearchSelect = useCallback(
+    (suggestion: { displayName: string; lat: number; lon: number }) => {
+      setMapSearchQuery(suggestion.displayName);
+      setSelectedDealerCenter([suggestion.lat, suggestion.lon]);
+      setMapSearchSuggestions([]);
+    },
+    []
+  );
 
   // Always fetch the public dealer directory (location/address for map pins).
   // Do not reuse AppProvider `users` — that cache often lacks address fields and would overwrite API data.
@@ -669,7 +759,8 @@ const DealerProfiles: React.FC<DealerProfilesProps> = ({
     void getDealerDirectory().then(({ users, failed }) => {
       if (cancelled) return;
       if (users.length > 0 || !failed) setSellers(users);
-      else setSellerLoadError('Failed to load dealers. Please check your connection and try again.');
+      else
+        setSellerLoadError('Failed to load dealers. Please check your connection and try again.');
       setIsLoadingSellers(false);
     });
     return () => {
@@ -694,14 +785,16 @@ const DealerProfiles: React.FC<DealerProfilesProps> = ({
     const query = searchQuery.trim().toLowerCase();
     const qDigits = query.replace(/\D/g, '');
     // Recommended first, then dealers with a usable address; otherwise keep API order (sort is stable).
-    const rank = (s: User) => (isRerideStaffPick(s.rerideRecommended) ? 2 : 0) + (sellerAddress(s) ? 1 : 0);
+    const rank = (s: User) =>
+      (isRerideStaffPick(s.rerideRecommended) ? 2 : 0) + (sellerAddress(s) ? 1 : 0);
     return sellers
-      .filter((seller) => {
+      .filter(seller => {
         if (userLocation?.trim() && !sellerMatchesHeaderRegion(seller, userLocation)) return false;
         if (!query) return true;
         const name = (seller.dealershipName || seller.name || '').toLowerCase();
         const location = (seller.location || '').toLowerCase();
-        const pinMatch = qDigits.length >= 3 && normalizeIndianPincode(seller.pincode).includes(qDigits);
+        const pinMatch =
+          qDigits.length >= 3 && normalizeIndianPincode(seller.pincode).includes(qDigits);
         return name.includes(query) || location.includes(query) || pinMatch;
       })
       .sort((a, b) => rank(b) - rank(a));
@@ -720,21 +813,27 @@ const DealerProfiles: React.FC<DealerProfilesProps> = ({
     () =>
       companyTypeFilter === 'all'
         ? searchedSellers
-        : searchedSellers.filter(companyTypeFilter === 'showroom' ? isShowroomSeller : isCarServiceProvider),
+        : searchedSellers.filter(
+            companyTypeFilter === 'showroom' ? isShowroomSeller : isCarServiceProvider
+          ),
     [searchedSellers, companyTypeFilter]
   );
 
   const filteredSellersWithCoords = useMemo(
-    () => filteredSellers.map((seller) => ({ seller, coords: coordMap.get(sellerKey(seller)) ?? null })),
+    () =>
+      filteredSellers.map(seller => ({ seller, coords: coordMap.get(sellerKey(seller)) ?? null })),
     [filteredSellers, coordMap]
   );
 
   const pinnedCoords = useMemo(
-    () => filteredSellersWithCoords.flatMap((i) => (i.coords ? [i.coords] : [])),
+    () => filteredSellersWithCoords.flatMap(i => (i.coords ? [i.coords] : [])),
     [filteredSellersWithCoords]
   );
   const mapBounds = useMemo(
-    () => (pinnedCoords.length > 0 ? L.latLngBounds(pinnedCoords.map((c) => [c.lat, c.lng] as [number, number])) : null),
+    () =>
+      pinnedCoords.length > 0
+        ? L.latLngBounds(pinnedCoords.map(c => [c.lat, c.lng] as [number, number]))
+        : null,
     [pinnedCoords]
   );
 
@@ -764,7 +863,7 @@ const DealerProfiles: React.FC<DealerProfilesProps> = ({
   const showError = !!sellerLoadError && sellers.length === 0;
 
   return (
-    <div className="min-h-screen lg:h-screen flex flex-col overflow-hidden bg-slate-50">
+    <div className="flex min-h-screen flex-col overflow-hidden bg-slate-50 lg:h-screen">
       <header className="relative overflow-hidden bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-900 px-4 py-4 text-white lg:px-6">
         <div
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(600px_160px_at_0%_0%,rgba(99,102,241,0.35),transparent_70%),radial-gradient(500px_160px_at_100%_100%,rgba(168,85,247,0.25),transparent_70%)]"
@@ -773,20 +872,38 @@ const DealerProfiles: React.FC<DealerProfilesProps> = ({
         <div className="relative flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-[0_8px_20px_-8px_rgba(99,102,241,0.8)] ring-1 ring-white/20">
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              <svg
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                aria-hidden
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                />
               </svg>
             </span>
             <div className="min-w-0">
               <h1 className="truncate text-lg font-semibold tracking-tight text-white lg:text-xl">
-                Trusted Dealers{userLocation ? <span className="font-normal text-indigo-200"> · {userLocation}</span> : null}
+                Trusted Dealers
+                {userLocation ? (
+                  <span className="font-normal text-indigo-200"> · {userLocation}</span>
+                ) : null}
               </h1>
-              <p className="text-xs text-slate-300 lg:text-sm">Verified showrooms and car service partners</p>
+              <p className="text-xs text-slate-300 lg:text-sm">
+                Verified showrooms and car service partners
+              </p>
             </div>
           </div>
           <div className="flex items-center gap-2 text-xs">
             {isLoadingSellers && sellers.length > 0 && (
-              <span className="text-slate-400" aria-live="polite">Updating…</span>
+              <span className="text-slate-400" aria-live="polite">
+                Updating…
+              </span>
             )}
             <span className="rounded-full bg-white/10 px-3 py-1 font-medium ring-1 ring-white/15">
               <strong className="font-semibold">{typeCounts.all}</strong> dealers
@@ -797,8 +914,19 @@ const DealerProfiles: React.FC<DealerProfilesProps> = ({
               </span>
             )}
             <span className="hidden items-center gap-1 rounded-full bg-emerald-400/15 px-3 py-1 font-medium text-emerald-200 ring-1 ring-emerald-300/30 sm:inline-flex">
-              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+              <svg
+                className="h-3.5 w-3.5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                aria-hidden
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2.5}
+                  d="M5 13l4 4L19 7"
+                />
               </svg>
               Verified partners
             </span>
@@ -806,25 +934,40 @@ const DealerProfiles: React.FC<DealerProfilesProps> = ({
         </div>
       </header>
 
-      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden min-h-0">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
         {/* List — capped height when stacked below lg so the map stays visible */}
-        <aside className="w-full lg:w-[380px] xl:w-[420px] shrink-0 flex flex-col overflow-hidden bg-white max-h-[50vh] min-h-[240px] lg:max-h-none lg:min-h-0 lg:border-r lg:border-slate-200">
+        <aside className="flex max-h-[50vh] min-h-[240px] w-full shrink-0 flex-col overflow-hidden bg-white lg:max-h-none lg:min-h-0 lg:w-[380px] lg:border-r lg:border-slate-200 xl:w-[420px]">
           <div className="space-y-3 border-b border-slate-100 p-3">
             <div className="relative">
-              <svg className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              <svg
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                aria-hidden
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
               </svg>
               <input
                 type="search"
                 placeholder="Search by name, city or PIN"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={e => setSearchQuery(e.target.value)}
                 aria-label="Search dealers by name, city or PIN"
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
               />
             </div>
-            <div className="flex rounded-xl bg-slate-100 p-1 ring-1 ring-inset ring-slate-200/70" role="radiogroup" aria-label="Filter by dealer type">
-              {TYPE_TABS.map((opt) => {
+            <div
+              className="flex rounded-xl bg-slate-100 p-1 ring-1 ring-inset ring-slate-200/70"
+              role="radiogroup"
+              aria-label="Filter by dealer type"
+            >
+              {TYPE_TABS.map(opt => {
                 const active = companyTypeFilter === opt.v;
                 return (
                   <button
@@ -839,7 +982,10 @@ const DealerProfiles: React.FC<DealerProfilesProps> = ({
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    {opt.label} <span className={active ? 'text-white/70' : 'text-slate-400'}>{typeCounts[opt.v]}</span>
+                    {opt.label}{' '}
+                    <span className={active ? 'text-white/70' : 'text-slate-400'}>
+                      {typeCounts[opt.v]}
+                    </span>
                   </button>
                 );
               })}
@@ -865,7 +1011,10 @@ const DealerProfiles: React.FC<DealerProfilesProps> = ({
                 className={`inline-flex items-center gap-1.5 ${status.isOpen ? 'text-emerald-700' : 'text-slate-500'}`}
                 title="Dealer hours: Mon–Sat, 9:30 AM – 8 PM"
               >
-                <span className={`h-1.5 w-1.5 rounded-full ${status.isOpen ? 'bg-emerald-500' : 'bg-slate-400'}`} aria-hidden />
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${status.isOpen ? 'bg-emerald-500' : 'bg-slate-400'}`}
+                  aria-hidden
+                />
                 {status.label}
               </span>
             </div>
@@ -874,8 +1023,11 @@ const DealerProfiles: React.FC<DealerProfilesProps> = ({
           <div className="flex-1 overflow-y-auto bg-slate-50/70">
             {showSpinner ? (
               <div className="space-y-2.5 p-3" aria-busy="true" aria-label="Loading dealers">
-                {[0, 1, 2, 3].map((i) => (
-                  <div key={i} className="h-[108px] animate-pulse rounded-2xl bg-white ring-1 ring-slate-200/70" />
+                {[0, 1, 2, 3].map(i => (
+                  <div
+                    key={i}
+                    className="h-[108px] animate-pulse rounded-2xl bg-white ring-1 ring-slate-200/70"
+                  />
                 ))}
               </div>
             ) : showError ? (
@@ -884,7 +1036,7 @@ const DealerProfiles: React.FC<DealerProfilesProps> = ({
                 <p className="mt-1 text-sm text-slate-500">{sellerLoadError}</p>
                 <button
                   type="button"
-                  onClick={() => setReloadKey((k) => k + 1)}
+                  onClick={() => setReloadKey(k => k + 1)}
                   className="mt-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2 text-sm font-semibold text-white shadow-[0_8px_18px_-8px_rgba(79,70,229,0.6)] hover:brightness-110"
                 >
                   Retry
@@ -893,7 +1045,9 @@ const DealerProfiles: React.FC<DealerProfilesProps> = ({
             ) : filteredSellers.length === 0 ? (
               <div className="p-8 text-center">
                 <p className="font-semibold text-slate-900">
-                  {searchQuery || companyTypeFilter !== 'all' ? 'No matching dealers' : 'No dealers yet'}
+                  {searchQuery || companyTypeFilter !== 'all'
+                    ? 'No matching dealers'
+                    : 'No dealers yet'}
                 </p>
                 <p className="mt-1 text-sm text-slate-500">
                   {searchQuery || companyTypeFilter !== 'all'
@@ -904,7 +1058,12 @@ const DealerProfiles: React.FC<DealerProfilesProps> = ({
             ) : (
               <div className="space-y-2.5 p-3">
                 {filteredSellersWithCoords.map(({ seller, coords }) => (
-                  <div key={seller.email} ref={(el) => { cardRefs.current[seller.email] = el; }}>
+                  <div
+                    key={seller.email}
+                    ref={el => {
+                      cardRefs.current[seller.email] = el;
+                    }}
+                  >
                     <CompanyCard
                       seller={seller}
                       coords={coords}
@@ -920,25 +1079,60 @@ const DealerProfiles: React.FC<DealerProfilesProps> = ({
           </div>
         </aside>
 
-        <section className="flex-1 relative isolate min-h-[45vh] lg:min-h-0 bg-slate-200" aria-label="Dealer map">
-          <div className="absolute top-3 left-3 right-3 lg:right-auto z-[1000] lg:w-80">
+        <section
+          className="relative isolate min-h-[45vh] flex-1 bg-slate-200 lg:min-h-0"
+          aria-label="Dealer map"
+        >
+          <div className="absolute left-3 right-3 top-3 z-[1000] lg:right-auto lg:w-80">
             <div className="relative">
-              <svg className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              <svg
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                aria-hidden
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                />
               </svg>
               <input
                 type="search"
                 placeholder="Jump to a city or area"
                 value={mapSearchQuery}
-                onChange={(e) => handleMapSearchChange(e.target.value)}
+                onChange={e => handleMapSearchChange(e.target.value)}
                 aria-label="Search city to move the map"
                 className="w-full rounded-xl border border-white/60 bg-white/90 py-2.5 pl-9 pr-9 text-sm shadow-[0_12px_30px_-12px_rgba(15,23,42,0.35)] outline-none ring-1 ring-slate-900/5 backdrop-blur placeholder:text-slate-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
               />
               {isMapSearching && (
-                <svg className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-slate-400" fill="none" viewBox="0 0 24 24" aria-hidden>
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                <svg
+                  className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-slate-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  aria-hidden
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  />
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                  />
                 </svg>
               )}
             </div>
@@ -960,9 +1154,18 @@ const DealerProfiles: React.FC<DealerProfilesProps> = ({
           </div>
 
           <div className="absolute bottom-3 left-3 z-[1000] flex flex-wrap items-center gap-3 rounded-xl bg-white/90 px-3.5 py-2 text-xs font-medium text-slate-600 shadow-[0_12px_30px_-12px_rgba(15,23,42,0.35)] ring-1 ring-slate-900/5 backdrop-blur">
-            <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />{ENTITY_LABEL_SELLER}</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-blue-600" />{ENTITY_LABEL_SERVICE_PROVIDER}</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-violet-600" />Mixed</span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />
+              {ENTITY_LABEL_SELLER}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-blue-600" />
+              {ENTITY_LABEL_SERVICE_PROVIDER}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-violet-600" />
+              Mixed
+            </span>
             {pinnedCoords.length > 0 && (
               <span className="border-l border-slate-200 pl-3 text-slate-500">
                 {pinnedCoords.length} of {filteredSellers.length} on map
@@ -973,7 +1176,9 @@ const DealerProfiles: React.FC<DealerProfilesProps> = ({
           {!showSpinner && filteredSellers.length > 0 && pinnedCoords.length === 0 && (
             <div className="pointer-events-none absolute inset-x-0 top-16 z-[500] flex justify-center">
               <p className="rounded-xl bg-white/90 px-3.5 py-2 text-xs font-medium text-slate-600 shadow-[0_12px_30px_-12px_rgba(15,23,42,0.35)] ring-1 ring-slate-900/5 backdrop-blur">
-                {coordMap.size === 0 ? 'Locating dealers on the map…' : 'These dealers haven’t added a map location yet'}
+                {coordMap.size === 0
+                  ? 'Locating dealers on the map…'
+                  : 'These dealers haven’t added a map location yet'}
               </p>
             </div>
           )}

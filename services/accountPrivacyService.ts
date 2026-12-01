@@ -22,7 +22,7 @@ export function downloadProfileExport(currentUser: User): void {
 /** Permanently delete the signed-in user's account (required by Apple/Google app store rules). */
 export async function requestAccountDeletion(
   email: string,
-  opts?: { password?: string },
+  opts?: { password?: string }
 ): Promise<{ success: boolean; message?: string; reason?: string }> {
   const res = await authenticatedFetch('/api/users', {
     method: 'DELETE',
@@ -46,6 +46,10 @@ export async function requestAccountDeletion(
 }
 
 /** @deprecated Use requestAccountDeletion — anonymization alone does not meet app store requirements. */
-export async function requestAccountDataAnonymization(): Promise<{ success: boolean; message?: string; reason?: string }> {
+export async function requestAccountDataAnonymization(): Promise<{
+  success: boolean;
+  message?: string;
+  reason?: string;
+}> {
   return { success: false, reason: 'Use requestAccountDeletion for full account removal.' };
 }

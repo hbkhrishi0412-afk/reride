@@ -31,7 +31,10 @@ import { isRerideStaffPick } from '../../utils/staffPick.js';
 import { userRolesEqual, normalizeUserRoleString } from '../../utils/user-role.js';
 import { verifySupabaseToken } from '../supabase-auth.js';
 import { authenticateRequestDual as authenticateRequestDualCached } from '../auth-request.js';
-import { readVehicleCatalogFromSupabase, writeVehicleCatalogToSupabase } from '../../lib/vehicleCatalogSupabase.js';
+import {
+  readVehicleCatalogFromSupabase,
+  writeVehicleCatalogToSupabase,
+} from '../../lib/vehicleCatalogSupabase.js';
 import { sendInquiryNotificationToSeller } from '../../lib/email.js';
 import { notifySellerInquiryChannels } from '../../lib/sellerInquiryAlerts.js';
 import {
@@ -41,20 +44,21 @@ import {
   MUTATION_IDENTITY_REFRESH_MESSAGE,
   sanitizeVehicleMediaUrls,
 } from '../../utils/vehicleIdentity.js';
-import { isPublicBuyListing, isListingUnderModeration } from '../../services/listingLifecycleService.js';
+import {
+  isPublicBuyListing,
+  isListingUnderModeration,
+} from '../../services/listingLifecycleService.js';
 import { lookupVehicleSpecsFromCarQuery } from '../../lib/carquerySpecs.js';
 import { participantIdMatchesAppUser } from '../../utils/conversationParticipants.js';
-import {
-  detectBufferContentType,
-} from '../../utils/fileContentValidation.js';
+import { detectBufferContentType } from '../../utils/fileContentValidation.js';
 // Supabase admin database utilities (replaces Firebase admin functions)
-import { 
-  adminRead, 
-  adminReadAll, 
-  adminCreate, 
-  adminUpdate, 
+import {
+  adminRead,
+  adminReadAll,
+  adminCreate,
+  adminUpdate,
   adminDelete,
-  DB_PATHS 
+  DB_PATHS,
 } from '../supabase-admin-db.js';
 import { handleAdmin, seedUsers, seedVehicles } from '../handlers/admin.js';
 import { handleHealth, handleSystem, handleUtils } from '../handlers/system.js';
@@ -72,7 +76,10 @@ try {
   // Don't crash the function if Supabase initialization fails at module load
   // We'll handle this gracefully in each handler by returning 503 errors
   const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-  console.warn('⚠️ Supabase initialization failed at module load (function will still work, but Supabase operations will return 503):', errorMessage);
+  console.warn(
+    '⚠️ Supabase initialization failed at module load (function will still work, but Supabase operations will return 503):',
+    errorMessage
+  );
   USE_SUPABASE = false;
 }
 
@@ -99,7 +106,7 @@ type VehicleMutationResolve =
 /** Resolve listing for seller mutations — prefers `databaseId`, then numeric `id`. */
 async function resolveVehicleForMutation(
   body: Record<string, unknown>,
-  options?: { sellerEmailHint?: string },
+  options?: { sellerEmailHint?: string }
 ): Promise<VehicleMutationResolve> {
   const parsed = parseVehicleIdentityFromBody(body);
   if (!hasResolvableVehicleIdentity(parsed)) {
@@ -140,15 +147,15 @@ function setVehicleApiCacheHeaders(req: VercelRequest, res: VercelResponse): voi
     'Cache-Control',
     hasAuth
       ? 'private, no-cache, must-revalidate'
-      : 'public, max-age=0, s-maxage=10, must-revalidate',
+      : 'public, max-age=0, s-maxage=10, must-revalidate'
   );
   res.setHeader('Vary', 'Authorization, Cookie');
 }
-import { 
-  hashPassword, 
-  validatePassword, 
-  generateAccessToken, 
-  generateRefreshToken, 
+import {
+  hashPassword,
+  validatePassword,
+  generateAccessToken,
+  generateRefreshToken,
   generatePasswordResetToken,
   verifyPasswordResetToken,
   validateUserInput,
@@ -158,7 +165,7 @@ import {
   validateEmail,
   verifyToken,
   rotateRefreshToken,
-  type TokenPayload
+  type TokenPayload,
 } from '../../utils/security.js';
 import {
   isRefreshTokenRevoked,
@@ -171,11 +178,26 @@ import { getSecurityConfig } from '../../utils/security-config.js';
 import { attachApiCors } from '../../utils/attach-api-cors.js';
 import { shouldSkipCsrfForCapacitorNative } from '../../utils/csrfCapacitorExempt.js';
 import { logInfo, logWarn, logError, logSecurity } from '../../utils/logger.js';
-import { generateCsrfToken, validateCsrfToken, getCsrfCookieName, getCsrfHeaderName } from '../../utils/csrf.js';
-import { getPublicAppOriginForPasswordReset, sendPasswordResetEmail } from '../../lib/send-password-reset-email.js';
+import {
+  generateCsrfToken,
+  validateCsrfToken,
+  getCsrfCookieName,
+  getCsrfHeaderName,
+} from '../../utils/csrf.js';
+import {
+  getPublicAppOriginForPasswordReset,
+  sendPasswordResetEmail,
+} from '../../lib/send-password-reset-email.js';
 import { checkUpstashRateLimit } from '../../lib/rate-limit-upstash.js';
-import { checkLoginAllowed, recordFailedLogin, clearLoginLockout } from '../../lib/login-lockout.js';
-import { isApiRewriteDestination, resolveEffectiveApiPathname } from '../../utils/api-path-routing.js';
+import {
+  checkLoginAllowed,
+  recordFailedLogin,
+  clearLoginLockout,
+} from '../../lib/login-lockout.js';
+import {
+  isApiRewriteDestination,
+  resolveEffectiveApiPathname,
+} from '../../utils/api-path-routing.js';
 import {
   appendRefreshTokenCookie,
   clearRefreshTokenCookie,
@@ -202,12 +224,14 @@ interface NormalizedUser extends Omit<UserType, 'password'> {
 // Helper: Calculate distance between coordinates
 function calculateDistance(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const R = 6371;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLng = (lng2 - lng1) * Math.PI / 180;
-  const a = 
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-    Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLng / 2) *
+      Math.sin(dLng / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return R * c;
 }
@@ -216,28 +240,44 @@ function calculateDistance(lat1: number, lng1: number, lat2: number, lng2: numbe
 // Ensures role is present, and removes password
 function normalizeUser(user: UserType | null | undefined): NormalizedUser | null {
   if (!user) return null;
-  
+
   // CRITICAL FIX: Generate id from email if missing (shouldn't happen but handle gracefully)
   let id = user.id;
   if (!id && user.email) {
-    const emailKey = user.email.toLowerCase().trim().replace(/[.#$[\]]/g, '_');
-    logWarn('⚠️ User object missing id field, generating from email:', { email: user.email, generatedId: emailKey });
+    const emailKey = user.email
+      .toLowerCase()
+      .trim()
+      .replace(/[.#$[\]]/g, '_');
+    logWarn('⚠️ User object missing id field, generating from email:', {
+      email: user.email,
+      generatedId: emailKey,
+    });
     id = emailKey;
   }
-  
+
   if (!id) {
     logWarn('⚠️ User object missing both id and email fields, cannot normalize');
     return null;
   }
-  
+
   // Ensure role is present (critical for seller / service provider dashboard access)
-  const validRoles = ['customer', 'seller', 'admin', 'service_provider', 'finance_partner'] as const;
+  const validRoles = [
+    'customer',
+    'seller',
+    'admin',
+    'service_provider',
+    'finance_partner',
+  ] as const;
   let role: (typeof validRoles)[number] = user.role as (typeof validRoles)[number];
-  if (!role || typeof role !== 'string' || !validRoles.includes(role as (typeof validRoles)[number])) {
+  if (
+    !role ||
+    typeof role !== 'string' ||
+    !validRoles.includes(role as (typeof validRoles)[number])
+  ) {
     logWarn('⚠️ User object missing or invalid role field:', user.email, 'role:', role);
     role = 'customer';
   }
-  
+
   // Ensure email is present and normalized (derive from id if missing for backwards compatibility)
   let email = user.email ? String(user.email).toLowerCase().trim() : '';
   if (!email && id && typeof id === 'string') {
@@ -262,7 +302,7 @@ function normalizeUser(user: UserType | null | undefined): NormalizedUser | null
   };
 
   normalized.rerideRecommended = isRerideStaffPick(
-    (normalized as { rerideRecommended?: unknown }).rerideRecommended,
+    (normalized as { rerideRecommended?: unknown }).rerideRecommended
   );
 
   return normalized;
@@ -305,40 +345,42 @@ const normalizeAuthActorEmail = (auth: AuthResult | null | undefined): string =>
 
 const authenticateRequest = (req: VercelRequest): AuthResult => {
   const authHeader = req.headers.authorization;
-  
+
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return { isValid: false, error: 'No valid authorization header' };
   }
-  
+
   try {
     const token = authHeader.substring(7); // Remove 'Bearer ' prefix
-    
+
     // Check if JWT_SECRET is configured before attempting verification
     // Use getSecurityConfig().JWT.SECRET (same source as verifyToken) to ensure consistency
     const securityConfig = getSecurityConfig();
     const secret = securityConfig.JWT.SECRET;
     if (!secret) {
       logWarn('⚠️ JWT_SECRET is not set - authentication will fail');
-      return { 
-        isValid: false, 
-        error: 'Server configuration error: JWT_SECRET is missing. Please configure JWT_SECRET in your environment variables.' 
+      return {
+        isValid: false,
+        error:
+          'Server configuration error: JWT_SECRET is missing. Please configure JWT_SECRET in your environment variables.',
       };
     }
-    
+
     const decoded = verifyToken(token);
     // Ensure role is present for the user object
     const user = {
       ...decoded,
-      role: decoded.role || 'customer' as 'customer' | 'seller' | 'admin'
+      role: decoded.role || ('customer' as 'customer' | 'seller' | 'admin'),
     };
     return { isValid: true, user };
   } catch (error) {
     // Provide more specific error messages
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     if (errorMessage.includes('JWT_SECRET')) {
-      return { 
-        isValid: false, 
-        error: 'Server configuration error: JWT_SECRET is missing. Please configure JWT_SECRET in your environment variables.' 
+      return {
+        isValid: false,
+        error:
+          'Server configuration error: JWT_SECRET is missing. Please configure JWT_SECRET in your environment variables.',
       };
     }
     // Preserve JWT-specific error messages from verifyToken (e.g., 'Token has expired', 'Invalid token format')
@@ -358,7 +400,7 @@ const requireAuth = async (
     res.status(401).json({
       success: false,
       reason: auth.error || 'Authentication required.',
-      error: 'Invalid or expired authentication token'
+      error: 'Invalid or expired authentication token',
     });
     return null;
   }
@@ -422,7 +464,7 @@ import { attachViewTrackTokens } from '../../utils/view-track-token.js';
 const getClientIP = (req: VercelRequest): string => getTrustedClientIP(req);
 
 async function checkTrackViewRateLimit(
-  identifier: string,
+  identifier: string
 ): Promise<{ allowed: boolean; remaining: number }> {
   const limits = securityConfig.ENDPOINT_RATE_LIMITS.TRACK_VIEW;
   const result = await resolveRateLimit('track-view', identifier, limits);
@@ -461,7 +503,9 @@ const VEHICLE_CACHE_TTL = 30000; // 30 seconds
 let storefrontAggregateCache: { body: Record<string, unknown>; timestamp: number } | null = null;
 const STOREFRONT_AGGREGATE_CACHE_TTL_MS = 45000;
 
-function setStorefrontAggregateCache(entry: { body: Record<string, unknown>; timestamp: number } | null): void {
+function setStorefrontAggregateCache(
+  entry: { body: Record<string, unknown>; timestamp: number } | null
+): void {
   storefrontAggregateCache = entry;
 }
 
@@ -476,27 +520,32 @@ const cleanupVehicleCache = () => {
 };
 
 // Rate limiting for serverless environments
-const checkRateLimit = async (identifier: string): Promise<{ allowed: boolean; remaining: number }> => {
+const checkRateLimit = async (
+  identifier: string
+): Promise<{ allowed: boolean; remaining: number }> => {
   const now = Date.now();
   const resetTime = now + securityConfig.RATE_LIMIT.WINDOW_MS;
-  
+
   // Use in-memory cache with TTL for rate limiting
   cleanupRateLimitCache();
   const cached = rateLimitCache.get(identifier);
-  
+
   if (cached && cached.resetTime >= now) {
     // Entry exists and is still valid
     cached.count += 1;
     if (cached.count > securityConfig.RATE_LIMIT.MAX_REQUESTS) {
       return { allowed: false, remaining: 0 };
     }
-    return { allowed: true, remaining: Math.max(0, securityConfig.RATE_LIMIT.MAX_REQUESTS - cached.count) };
+    return {
+      allowed: true,
+      remaining: Math.max(0, securityConfig.RATE_LIMIT.MAX_REQUESTS - cached.count),
+    };
   } else {
     // Create new entry
     rateLimitCache.set(identifier, { count: 1, resetTime });
     return { allowed: true, remaining: securityConfig.RATE_LIMIT.MAX_REQUESTS - 1 };
   }
-}
+};
 
 function firstQueryParam(val: string | string[] | undefined): string | undefined {
   if (val === undefined) return undefined;
@@ -504,7 +553,7 @@ function firstQueryParam(val: string | string[] | undefined): string | undefined
 }
 
 function copyQueryRecord(
-  source: VercelRequest['query'],
+  source: VercelRequest['query']
 ): Record<string, string | string[] | undefined> {
   if (!source || typeof source !== 'object') return {};
   const out: Record<string, string | string[] | undefined> = {};
@@ -548,7 +597,7 @@ function mergeQueryStringFromRequestUrl(req: VercelRequest): void {
 function respondServiceUnavailable(
   res: VercelResponse,
   error: unknown,
-  reason?: string,
+  reason?: string
 ): VercelResponse {
   return res.status(503).json({
     success: false,
@@ -622,7 +671,11 @@ function getEffectivePathnameForErrorFallback(req: VercelRequest): string {
     }
   }
 
-  if (isApiRewriteDestination(pathname) && urlPath.startsWith('/api/') && !isApiRewriteDestination(urlPath)) {
+  if (
+    isApiRewriteDestination(pathname) &&
+    urlPath.startsWith('/api/') &&
+    !isApiRewriteDestination(urlPath)
+  ) {
     pathname = urlPath;
   }
   try {
@@ -632,36 +685,134 @@ function getEffectivePathnameForErrorFallback(req: VercelRequest): string {
   }
 }
 
-
-export type { HandlerOptions, AuthResult, NormalizedUser, UserType, VehicleType, VerificationStatus, VehicleMutationResolve, TokenPayload };
+export type {
+  HandlerOptions,
+  AuthResult,
+  NormalizedUser,
+  UserType,
+  VehicleType,
+  VerificationStatus,
+  VehicleMutationResolve,
+  TokenPayload,
+};
 export {
-  USE_SUPABASE, getSupabaseErrorMessage, userService, vehicleService, conversationService,
-  resolveVehicleForMutation, setVehicleApiCacheHeaders, calculateDistance, normalizeUser,
-  toPublicDirectoryUser, normalizeAuthActorEmail, authenticateRequest, authenticateRequestDual,
-  requireAuth, requireAdmin, getClientIP, checkRateLimit, checkTrackViewRateLimit, attachViewTrackTokens,
-  cleanupVehicleCache, vehicleCache, VEHICLE_CACHE_TTL, storefrontAggregateCache,
-  setStorefrontAggregateCache, STOREFRONT_AGGREGATE_CACHE_TTL_MS, firstQueryParam, ensureMutableRequestQuery,
+  USE_SUPABASE,
+  getSupabaseErrorMessage,
+  userService,
+  vehicleService,
+  conversationService,
+  resolveVehicleForMutation,
+  setVehicleApiCacheHeaders,
+  calculateDistance,
+  normalizeUser,
+  toPublicDirectoryUser,
+  normalizeAuthActorEmail,
+  authenticateRequest,
+  authenticateRequestDual,
+  requireAuth,
+  requireAdmin,
+  getClientIP,
+  checkRateLimit,
+  checkTrackViewRateLimit,
+  attachViewTrackTokens,
+  cleanupVehicleCache,
+  vehicleCache,
+  VEHICLE_CACHE_TTL,
+  storefrontAggregateCache,
+  setStorefrontAggregateCache,
+  STOREFRONT_AGGREGATE_CACHE_TTL_MS,
+  firstQueryParam,
+  ensureMutableRequestQuery,
   mergeQueryStringFromRequestUrl,
-  errorToPublicMessage, getEffectivePathnameForErrorFallback,
-  getSupabaseAdminClient, uploadDataUrlImage, PLAN_DETAILS, buildListingRenewalUpdates, computeListingExpiresAtForSeller,
-  isSellerPlanExpired, validateListingRenewal, listingLimitGuardResponse, invalidateSellerPlanCache,
-  resolveSellerPlanDetails, validateSellerCanCreateListing, validateSellerCanPublishListing,
-  VehicleCategory, supabaseUserService, supabaseServiceProviderService, isRerideStaffPick,
-  userRolesEqual, normalizeUserRoleString, verifySupabaseToken, readVehicleCatalogFromSupabase,
-  writeVehicleCatalogToSupabase, sendInquiryNotificationToSeller, notifySellerInquiryChannels,
-  parseVehicleIdentityFromBody, hasResolvableVehicleIdentity, normalizeVehiclesList,
-  MUTATION_IDENTITY_REFRESH_MESSAGE, sanitizeVehicleMediaUrls, isPublicBuyListing, isListingUnderModeration,
-  lookupVehicleSpecsFromCarQuery, participantIdMatchesAppUser, detectBufferContentType,
-  adminRead, adminReadAll, adminCreate, adminUpdate, adminDelete, DB_PATHS,
-  handleAdmin, seedUsers, seedVehicles, handleHealth, handleSystem, handleUtils,
-  hashPassword, validatePassword, generateAccessToken, generateRefreshToken,
-  generatePasswordResetToken, verifyPasswordResetToken, validateUserInput, validatePasswordStrength, sanitizeObject,
-  sanitizeString, validateEmail, verifyToken, rotateRefreshToken, isRefreshTokenRevoked,
-  revokeRefreshToken, isTokenRevokedForUser, revokeAllUserSessions, getSecurityConfig, attachApiCors, shouldSkipCsrfForCapacitorNative,
-  logInfo, logWarn, logError, logSecurity, generateCsrfToken, validateCsrfToken,
-  getCsrfCookieName, getPublicAppOriginForPasswordReset, sendPasswordResetEmail,
-  checkUpstashRateLimit, checkLoginAllowed, recordFailedLogin, clearLoginLockout,
-  resolveEffectiveApiPathname, appendRefreshTokenCookie, clearRefreshTokenCookie,
-  getRefreshTokenFromRequest, isCapacitorAppClient, refreshCookieMaxAgeSeconds, randomBytes,
-  createHmac, randomInt, securityConfig, respondServiceUnavailable,
+  errorToPublicMessage,
+  getEffectivePathnameForErrorFallback,
+  getSupabaseAdminClient,
+  uploadDataUrlImage,
+  PLAN_DETAILS,
+  buildListingRenewalUpdates,
+  computeListingExpiresAtForSeller,
+  isSellerPlanExpired,
+  validateListingRenewal,
+  listingLimitGuardResponse,
+  invalidateSellerPlanCache,
+  resolveSellerPlanDetails,
+  validateSellerCanCreateListing,
+  validateSellerCanPublishListing,
+  VehicleCategory,
+  supabaseUserService,
+  supabaseServiceProviderService,
+  isRerideStaffPick,
+  userRolesEqual,
+  normalizeUserRoleString,
+  verifySupabaseToken,
+  readVehicleCatalogFromSupabase,
+  writeVehicleCatalogToSupabase,
+  sendInquiryNotificationToSeller,
+  notifySellerInquiryChannels,
+  parseVehicleIdentityFromBody,
+  hasResolvableVehicleIdentity,
+  normalizeVehiclesList,
+  MUTATION_IDENTITY_REFRESH_MESSAGE,
+  sanitizeVehicleMediaUrls,
+  isPublicBuyListing,
+  isListingUnderModeration,
+  lookupVehicleSpecsFromCarQuery,
+  participantIdMatchesAppUser,
+  detectBufferContentType,
+  adminRead,
+  adminReadAll,
+  adminCreate,
+  adminUpdate,
+  adminDelete,
+  DB_PATHS,
+  handleAdmin,
+  seedUsers,
+  seedVehicles,
+  handleHealth,
+  handleSystem,
+  handleUtils,
+  hashPassword,
+  validatePassword,
+  generateAccessToken,
+  generateRefreshToken,
+  generatePasswordResetToken,
+  verifyPasswordResetToken,
+  validateUserInput,
+  validatePasswordStrength,
+  sanitizeObject,
+  sanitizeString,
+  validateEmail,
+  verifyToken,
+  rotateRefreshToken,
+  isRefreshTokenRevoked,
+  revokeRefreshToken,
+  isTokenRevokedForUser,
+  revokeAllUserSessions,
+  getSecurityConfig,
+  attachApiCors,
+  shouldSkipCsrfForCapacitorNative,
+  logInfo,
+  logWarn,
+  logError,
+  logSecurity,
+  generateCsrfToken,
+  validateCsrfToken,
+  getCsrfCookieName,
+  getPublicAppOriginForPasswordReset,
+  sendPasswordResetEmail,
+  checkUpstashRateLimit,
+  checkLoginAllowed,
+  recordFailedLogin,
+  clearLoginLockout,
+  resolveEffectiveApiPathname,
+  appendRefreshTokenCookie,
+  clearRefreshTokenCookie,
+  getRefreshTokenFromRequest,
+  isCapacitorAppClient,
+  refreshCookieMaxAgeSeconds,
+  randomBytes,
+  createHmac,
+  randomInt,
+  securityConfig,
+  respondServiceUnavailable,
 };

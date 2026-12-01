@@ -59,7 +59,10 @@ type IncludedServiceDraft = {
   active: boolean;
 };
 
-const draftFromIncluded = (item: IncludedServicePrice, fallbackIdx: number): IncludedServiceDraft => {
+const draftFromIncluded = (
+  item: IncludedServicePrice,
+  fallbackIdx: number
+): IncludedServiceDraft => {
   const unit = pickEtaUnit(item.etaMinutes);
   return {
     id:
@@ -97,11 +100,11 @@ const draftFromTemplate = (tmpl: SubServiceTemplate, fallbackIdx: number): Inclu
 
 const buildDraftsForServiceType = (
   serviceType: string,
-  existing?: IncludedServicePrice[],
+  existing?: IncludedServicePrice[]
 ): IncludedServiceDraft[] => {
   const canonical = getSubServicesFor(serviceType);
   const existingByKey = new Map<string, IncludedServicePrice>();
-  (existing || []).forEach((item) => {
+  (existing || []).forEach(item => {
     const key = subServiceIdFromName(item.name) || String(item.id || '').trim();
     if (key) existingByKey.set(key, item);
   });
@@ -157,12 +160,12 @@ const includedDraftsToPayload = (drafts: IncludedServiceDraft[]): IncludedServic
 
 const rebuildSubServicesForNewType = (
   nextType: string,
-  previousDrafts: IncludedServiceDraft[],
+  previousDrafts: IncludedServiceDraft[]
 ): IncludedServiceDraft[] => {
   const canonicalForNext = getSubServicesFor(nextType);
-  const canonicalKeys = new Set(canonicalForNext.map((t) => subServiceIdFromName(t.name)));
+  const canonicalKeys = new Set(canonicalForNext.map(t => subServiceIdFromName(t.name)));
   const prevByKey = new Map<string, IncludedServiceDraft>();
-  previousDrafts.forEach((d) => {
+  previousDrafts.forEach(d => {
     const key = subServiceIdFromName(d.name);
     if (key && canonicalKeys.has(key)) prevByKey.set(key, d);
   });
@@ -314,7 +317,7 @@ const formatVehicle = (value: unknown): string => {
   const raw = value as Record<string, unknown>;
   const makeModel = [raw.make, raw.model]
     .filter((p): p is string => typeof p === 'string' && p.trim().length > 0)
-    .map((p) => p.trim())
+    .map(p => p.trim())
     .join(' ');
   const year =
     typeof raw.year === 'number' || typeof raw.year === 'string' ? String(raw.year).trim() : '';
@@ -353,15 +356,19 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
   const [openCity, setOpenCity] = useState('');
   const [openServiceType, setOpenServiceType] = useState<'all' | string>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | RequestStatus>('all');
-  const [editorOpen, setEditorOpen] = useState<null | { mode: 'create' | 'edit'; row?: ProviderServiceRow }>(
-    null,
-  );
+  const [editorOpen, setEditorOpen] = useState<null | {
+    mode: 'create' | 'edit';
+    row?: ProviderServiceRow;
+  }>(null);
   /** Remount service sheet so form state resets every time it opens. */
   const [serviceEditorKey, setServiceEditorKey] = useState(0);
-  const openServiceEditor = useCallback((config: { mode: 'create' | 'edit'; row?: ProviderServiceRow }) => {
-    setServiceEditorKey((k) => k + 1);
-    setEditorOpen(config);
-  }, []);
+  const openServiceEditor = useCallback(
+    (config: { mode: 'create' | 'edit'; row?: ProviderServiceRow }) => {
+      setServiceEditorKey(k => k + 1);
+      setEditorOpen(config);
+    },
+    []
+  );
   const closeServiceEditor = useCallback(() => setEditorOpen(null), []);
   const [profileEditorOpen, setProfileEditorOpen] = useState(false);
   const [profileForm, setProfileForm] = useState({
@@ -395,7 +402,7 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
 
   const flashInfo = useCallback((message: string) => {
     setInfo(message);
-    window.setTimeout(() => setInfo((current) => (current === message ? null : current)), 2400);
+    window.setTimeout(() => setInfo(current => (current === message ? null : current)), 2400);
   }, []);
 
   const fetchMyRequests = useCallback(async () => {
@@ -409,13 +416,13 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
         throw new Error(data.error || 'Failed to load requests');
       }
       const data = await resp.json();
-      setRequests(Array.isArray(data) ? data.map((r) => normalizeRequest(r as ServiceRequest)) : []);
+      setRequests(Array.isArray(data) ? data.map(r => normalizeRequest(r as ServiceRequest)) : []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load requests');
     } finally {
       setLoading(false);
     }
-  }, [ provider]);
+  }, [provider]);
 
   const fetchOpenRequests = useCallback(async () => {
     if (!provider) return;
@@ -433,13 +440,15 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
         throw new Error(data.error || 'Failed to load open requests');
       }
       const data = await resp.json();
-      setOpenRequests(Array.isArray(data) ? data.map((r) => normalizeRequest(r as ServiceRequest)) : []);
+      setOpenRequests(
+        Array.isArray(data) ? data.map(r => normalizeRequest(r as ServiceRequest)) : []
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load open requests');
     } finally {
       setOpenLoading(false);
     }
-  }, [ openCity, openServiceType, provider]);
+  }, [openCity, openServiceType, provider]);
 
   const fetchProviderServices = useCallback(async () => {
     if (!provider) return;
@@ -457,7 +466,7 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
     } finally {
       setServicesLoading(false);
     }
-  }, [ provider]);
+  }, [provider]);
 
   const refreshAll = useCallback(() => {
     fetchMyRequests();
@@ -499,14 +508,10 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
 
       requestsChannel = supabase
         .channel(`mobile-provider-requests-${providerKey}`)
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'service_requests' },
-          () => {
-            if (!active) return;
-            refreshAllRef.current();
-          },
-        )
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'service_requests' }, () => {
+          if (!active) return;
+          refreshAllRef.current();
+        })
         .subscribe();
 
       const providerEmail = (provider.email || '').toLowerCase().trim();
@@ -524,7 +529,7 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
             () => {
               if (!active) return;
               refreshAllRef.current();
-            },
+            }
           )
           .subscribe();
       }
@@ -551,37 +556,43 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
 
   /* ----- Stats ----- */
   const stats = useMemo(() => {
-    const accepted = requests.filter((r) => r.status === 'accepted').length;
-    const inProgress = requests.filter((r) => r.status === 'in_progress').length;
-    const completed = requests.filter((r) => r.status === 'completed').length;
+    const accepted = requests.filter(r => r.status === 'accepted').length;
+    const inProgress = requests.filter(r => r.status === 'in_progress').length;
+    const completed = requests.filter(r => r.status === 'completed').length;
     return {
       total: requests.length,
       open: openRequests.length,
       accepted,
       inProgress,
       completed,
-      cancelled: requests.filter((r) => r.status === 'cancelled').length,
+      cancelled: requests.filter(r => r.status === 'cancelled').length,
     };
   }, [requests, openRequests]);
 
   const filteredMine = useMemo(() => {
     if (statusFilter === 'all') return requests;
-    return requests.filter((r) => r.status === statusFilter);
+    return requests.filter(r => r.status === statusFilter);
   }, [requests, statusFilter]);
 
   const sortedOpen = useMemo(() => {
     const providerCity = (localProvider?.city || provider?.city || '').trim().toLowerCase();
     const activeServiceNames = new Set(
       providerServices
-        .filter((s) => s.active !== false)
-        .map((s) => String(s.serviceType || '').trim().toLowerCase())
-        .filter(Boolean),
+        .filter(s => s.active !== false)
+        .map(s =>
+          String(s.serviceType || '')
+            .trim()
+            .toLowerCase()
+        )
+        .filter(Boolean)
     );
     return [...openRequests]
-      .map((req) => {
+      .map(req => {
         let score = 0;
         if (providerCity && req.city && providerCity === req.city.trim().toLowerCase()) score += 50;
-        const reqService = String(req.serviceType || '').trim().toLowerCase();
+        const reqService = String(req.serviceType || '')
+          .trim()
+          .toLowerCase();
         if (reqService && activeServiceNames.has(reqService)) score += 35;
         return { ...req, _matchScore: score };
       })
@@ -594,17 +605,17 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
       setClaimingId(id);
       setError(null);
       try {
-      const resp = await spApiFetch('/api/service-requests', {
+        const resp = await spApiFetch('/api/service-requests', {
           method: 'PATCH',
-        body: JSON.stringify({ id, action: 'accept' }),
+          body: JSON.stringify({ id, action: 'accept' }),
         });
         if (!resp.ok) {
           const data = await resp.json().catch(() => ({}));
           throw new Error(data.error || 'Failed to accept order');
         }
         const updated = normalizeRequest((await resp.json()) as ServiceRequest);
-        setRequests((prev) => [updated, ...prev.filter((r) => r.id !== id)]);
-        setOpenRequests((prev) => prev.filter((r) => r.id !== id));
+        setRequests(prev => [updated, ...prev.filter(r => r.id !== id)]);
+        setOpenRequests(prev => prev.filter(r => r.id !== id));
         flashInfo('Order accepted');
         setActiveTab('mine');
       } catch (err) {
@@ -613,7 +624,7 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
         setClaimingId(null);
       }
     },
-    [flashInfo],
+    [flashInfo]
   );
 
   const declineRequest = useCallback(
@@ -629,7 +640,7 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
           const data = await resp.json().catch(() => ({}));
           throw new Error(data.error || 'Failed to decline order');
         }
-        setOpenRequests((prev) => prev.filter((r) => r.id !== id));
+        setOpenRequests(prev => prev.filter(r => r.id !== id));
         flashInfo('Order declined');
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to decline order');
@@ -637,7 +648,7 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
         setClaimingId(null);
       }
     },
-    [flashInfo],
+    [flashInfo]
   );
 
   const updateStatus = useCallback(
@@ -645,7 +656,7 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
       setUpdatingId(id);
       setError(null);
       try {
-      const resp = await spApiFetch('/api/service-requests', {
+        const resp = await spApiFetch('/api/service-requests', {
           method: 'PATCH',
           body: JSON.stringify({ id, status }),
         });
@@ -654,7 +665,7 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
           throw new Error(data.error || 'Failed to update status');
         }
         const updated = normalizeRequest((await resp.json()) as ServiceRequest);
-        setRequests((prev) => prev.map((r) => (r.id === id ? { ...r, ...updated } : r)));
+        setRequests(prev => prev.map(r => (r.id === id ? { ...r, ...updated } : r)));
         flashInfo(`Marked as ${STATUS_LABELS[status]}`);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to update status');
@@ -662,7 +673,7 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
         setUpdatingId(null);
       }
     },
-    [ flashInfo],
+    [flashInfo]
   );
 
   const deleteRequest = useCallback(
@@ -670,83 +681,80 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
       void runIfConfirmed(
         'Delete this cancelled request?',
         async () => {
-      setDeletingId(id);
-      setError(null);
-      try {
-        const resp = await spApiFetch(`/api/service-requests?id=${encodeURIComponent(id)}`, {
-          method: 'DELETE',
-        });
-        if (!resp.ok) {
-          const data = await resp.json().catch(() => ({}));
-          throw new Error(data.error || 'Failed to delete');
-        }
-        setRequests((prev) => prev.filter((r) => r.id !== id));
-        flashInfo('Request deleted');
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to delete');
-      } finally {
-        setDeletingId(null);
-      }
+          setDeletingId(id);
+          setError(null);
+          try {
+            const resp = await spApiFetch(`/api/service-requests?id=${encodeURIComponent(id)}`, {
+              method: 'DELETE',
+            });
+            if (!resp.ok) {
+              const data = await resp.json().catch(() => ({}));
+              throw new Error(data.error || 'Failed to delete');
+            }
+            setRequests(prev => prev.filter(r => r.id !== id));
+            flashInfo('Request deleted');
+          } catch (err) {
+            setError(err instanceof Error ? err.message : 'Failed to delete');
+          } finally {
+            setDeletingId(null);
+          }
         },
-        { variant: 'danger' },
+        { variant: 'danger' }
       );
     },
-    [flashInfo, runIfConfirmed],
+    [flashInfo, runIfConfirmed]
   );
 
-  const toggleServiceActive = useCallback(
-    async (serviceType: string, active: boolean) => {
-      setSavingService(true);
-      setError(null);
-      try {
+  const toggleServiceActive = useCallback(async (serviceType: string, active: boolean) => {
+    setSavingService(true);
+    setError(null);
+    try {
       const resp = await spApiFetch('/api/provider-services', {
-          method: 'PATCH',
-          body: JSON.stringify({ serviceType, active }),
-        });
-        if (!resp.ok) {
-          const data = await resp.json().catch(() => ({}));
-          throw new Error(data.error || 'Failed to update service');
-        }
-        const data = await resp.json();
-        setProviderServices(Array.isArray(data) ? (data as ProviderServiceRow[]) : []);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to update service');
-      } finally {
-        setSavingService(false);
+        method: 'PATCH',
+        body: JSON.stringify({ serviceType, active }),
+      });
+      if (!resp.ok) {
+        const data = await resp.json().catch(() => ({}));
+        throw new Error(data.error || 'Failed to update service');
       }
-    },
-    [],
-  );
+      const data = await resp.json();
+      setProviderServices(Array.isArray(data) ? (data as ProviderServiceRow[]) : []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update service');
+    } finally {
+      setSavingService(false);
+    }
+  }, []);
 
   const deleteService = useCallback(
     (serviceType: string) => {
       void runIfConfirmed(
         `Remove "${serviceType}" from your services?`,
         async () => {
-      setSavingService(true);
-      setError(null);
-      try {
-        const resp = await spApiFetch(
-          `/api/provider-services?serviceType=${encodeURIComponent(serviceType)}`,
-          { method: 'DELETE' },
-        );
-        if (!resp.ok) {
-          const data = await resp.json().catch(() => ({}));
-          throw new Error(data.error || 'Failed to remove service');
-        }
-        const data = await resp.json();
-        setProviderServices(Array.isArray(data) ? (data as ProviderServiceRow[]) : []);
-        flashInfo('Service removed');
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to remove service');
-      } finally {
-        setSavingService(false);
-      }
+          setSavingService(true);
+          setError(null);
+          try {
+            const resp = await spApiFetch(
+              `/api/provider-services?serviceType=${encodeURIComponent(serviceType)}`,
+              { method: 'DELETE' }
+            );
+            if (!resp.ok) {
+              const data = await resp.json().catch(() => ({}));
+              throw new Error(data.error || 'Failed to remove service');
+            }
+            const data = await resp.json();
+            setProviderServices(Array.isArray(data) ? (data as ProviderServiceRow[]) : []);
+            flashInfo('Service removed');
+          } catch (err) {
+            setError(err instanceof Error ? err.message : 'Failed to remove service');
+          } finally {
+            setSavingService(false);
+          }
         },
-        { variant: 'danger' },
+        { variant: 'danger' }
       );
     },
-    [flashInfo, runIfConfirmed],
+    [flashInfo, runIfConfirmed]
   );
 
   const upsertService = useCallback(
@@ -761,7 +769,7 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
       setSavingService(true);
       setError(null);
       try {
-      const resp = await spApiFetch('/api/provider-services', {
+        const resp = await spApiFetch('/api/provider-services', {
           method: 'PATCH',
           body: JSON.stringify(payload),
         });
@@ -779,7 +787,7 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
         setSavingService(false);
       }
     },
-    [ flashInfo, closeServiceEditor],
+    [flashInfo, closeServiceEditor]
   );
 
   const saveProfile = useCallback(async () => {
@@ -789,11 +797,11 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
     try {
       const skills = profileForm.skills
         .split(',')
-        .map((s) => s.trim())
+        .map(s => s.trim())
         .filter(Boolean);
       const workshops = profileForm.workshops
         .split(',')
-        .map((s) => s.trim())
+        .map(s => s.trim())
         .filter(Boolean);
       const body = {
         email: localProvider.email,
@@ -826,7 +834,7 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
             ...updated,
             name: updated?.name || localProvider.name,
             city: updated?.city || localProvider.city,
-          }),
+          })
         );
         window.dispatchEvent(new Event('storage'));
       } catch {
@@ -837,7 +845,7 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
     } finally {
       setSavingProfile(false);
     }
-  }, [ localProvider, profileForm, flashInfo]);
+  }, [localProvider, profileForm, flashInfo]);
 
   /* ----- No provider: App.tsx auto-redirects to CAR_SERVICE_LOGIN; render
    *        nothing so the user never sees an intermediate "sign-in required"
@@ -847,11 +855,11 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
   }
 
   /* ----- Render helpers ----- */
-  const StatCard: React.FC<{ label: string; value: number | string; tone?: 'amber' | 'blue' | 'indigo' | 'green' | 'gray' }> = ({
-    label,
-    value,
-    tone = 'gray',
-  }) => {
+  const StatCard: React.FC<{
+    label: string;
+    value: number | string;
+    tone?: 'amber' | 'blue' | 'indigo' | 'green' | 'gray';
+  }> = ({ label, value, tone = 'gray' }) => {
     const toneMap: Record<string, string> = {
       amber: 'from-amber-50 to-amber-100 border-amber-200 text-amber-900',
       blue: 'from-blue-50 to-blue-100 border-blue-200 text-blue-900',
@@ -860,11 +868,9 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
       gray: 'from-gray-50 to-gray-100 border-gray-200 text-gray-900',
     };
     return (
-      <div
-        className={`rounded-2xl border bg-gradient-to-br p-3 ${toneMap[tone]}`}
-      >
-        <p className="text-[11px] uppercase tracking-wide font-semibold opacity-75">{label}</p>
-        <p className="text-2xl font-extrabold mt-0.5 tabular-nums">{value}</p>
+      <div className={`rounded-2xl border bg-gradient-to-br p-3 ${toneMap[tone]}`}>
+        <p className="text-[11px] font-semibold uppercase tracking-wide opacity-75">{label}</p>
+        <p className="mt-0.5 text-2xl font-extrabold tabular-nums">{value}</p>
       </div>
     );
   };
@@ -875,25 +881,29 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
   }) => {
     const vehicleText = formatVehicle(req.vehicle) || formatVehicle(req.carDetails);
     const lineItems = (req.services || []).filter(
-      (s): s is ServiceLineItem => !!s && (typeof s.name === 'string' || typeof s.id === 'string'),
+      (s): s is ServiceLineItem => !!s && (typeof s.name === 'string' || typeof s.id === 'string')
     );
-    const finalAmount = completeLineTotal(lineItems) ?? (lineItems.length === 0 && req.total && req.total > 0 ? req.total : null);
+    const finalAmount =
+      completeLineTotal(lineItems) ??
+      (lineItems.length === 0 && req.total && req.total > 0 ? req.total : null);
     const phoneHref = req.customerPhone ? `tel:${req.customerPhone.replace(/\s+/g, '')}` : null;
     const nextPrimary = nextPrimaryStatus(req.status as RequestStatus);
     const isLocked = req.status === 'completed' || req.status === 'cancelled';
 
     return (
-      <div className="rounded-2xl bg-white border border-gray-200 shadow-sm p-3.5">
+      <div className="rounded-2xl border border-gray-200 bg-white p-3.5 shadow-sm">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <h3 className="text-sm font-bold text-gray-900 leading-snug truncate">{req.title || req.serviceType || 'Service request'}</h3>
+            <h3 className="truncate text-sm font-bold leading-snug text-gray-900">
+              {req.title || req.serviceType || 'Service request'}
+            </h3>
             <p className="mt-0.5 text-[12px] text-gray-500">
               {req.serviceType ? `${req.serviceType} · ` : ''}
               {formatRelative(req.createdAt || req.updatedAt)}
             </p>
           </div>
           <span
-            className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border ${statusBadgeClasses(req.status)}`}
+            className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-bold ${statusBadgeClasses(req.status)}`}
           >
             {STATUS_LABELS[req.status]}
           </span>
@@ -902,38 +912,40 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
         <div className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[12px]">
           {req.customerName && (
             <div>
-              <p className="text-gray-400 uppercase text-[10px] font-semibold">Customer</p>
-              <p className="text-gray-800 font-medium truncate">{req.customerName}</p>
+              <p className="text-[10px] font-semibold uppercase text-gray-400">Customer</p>
+              <p className="truncate font-medium text-gray-800">{req.customerName}</p>
             </div>
           )}
           {req.customerPhone && (
             <div>
-              <p className="text-gray-400 uppercase text-[10px] font-semibold">Phone</p>
-              <p className="text-gray-800 font-medium truncate">{req.customerPhone}</p>
+              <p className="text-[10px] font-semibold uppercase text-gray-400">Phone</p>
+              <p className="truncate font-medium text-gray-800">{req.customerPhone}</p>
             </div>
           )}
           {vehicleText && (
             <div className="col-span-2">
-              <p className="text-gray-400 uppercase text-[10px] font-semibold">Vehicle</p>
-              <p className="text-gray-800 font-medium truncate">{vehicleText}</p>
+              <p className="text-[10px] font-semibold uppercase text-gray-400">Vehicle</p>
+              <p className="truncate font-medium text-gray-800">{vehicleText}</p>
             </div>
           )}
           {req.city && (
             <div>
-              <p className="text-gray-400 uppercase text-[10px] font-semibold">City</p>
-              <p className="text-gray-800 font-medium truncate">{req.city}</p>
+              <p className="text-[10px] font-semibold uppercase text-gray-400">City</p>
+              <p className="truncate font-medium text-gray-800">{req.city}</p>
             </div>
           )}
           {req.scheduledAt && (
             <div>
-              <p className="text-gray-400 uppercase text-[10px] font-semibold">Scheduled</p>
-              <p className="text-gray-800 font-medium truncate">{formatDateTime(req.scheduledAt)}</p>
+              <p className="text-[10px] font-semibold uppercase text-gray-400">Scheduled</p>
+              <p className="truncate font-medium text-gray-800">
+                {formatDateTime(req.scheduledAt)}
+              </p>
             </div>
           )}
           {req.addressLine && (
             <div className="col-span-2">
-              <p className="text-gray-400 uppercase text-[10px] font-semibold">Address</p>
-              <p className="text-gray-800 font-medium truncate">
+              <p className="text-[10px] font-semibold uppercase text-gray-400">Address</p>
+              <p className="truncate font-medium text-gray-800">
                 {req.addressLine}
                 {req.pincode ? ` · ${req.pincode}` : ''}
               </p>
@@ -943,9 +955,11 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
 
         {lineItems.length > 0 && (
           <div className="mt-2.5 rounded-xl border border-indigo-100 bg-indigo-50/50 px-3 py-2">
-            <p className="text-[10px] uppercase tracking-wide font-semibold text-indigo-700">Packages</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-indigo-700">
+              Packages
+            </p>
             <ul className="mt-1 space-y-0.5">
-              {lineItems.slice(0, 4).map((line) => {
+              {lineItems.slice(0, 4).map(line => {
                 const qty = line.quantity && line.quantity > 0 ? line.quantity : 1;
                 return (
                   <li
@@ -953,7 +967,7 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
                     className="flex justify-between text-[12px] text-gray-800"
                   >
                     <span className="truncate pr-2">{line.name?.trim() || line.id}</span>
-                    <span className="text-gray-500 tabular-nums shrink-0">×{qty}</span>
+                    <span className="shrink-0 tabular-nums text-gray-500">×{qty}</span>
                   </li>
                 );
               })}
@@ -970,28 +984,28 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
         )}
 
         {req.notes && (
-          <p className="mt-2 text-[12px] text-gray-600 italic line-clamp-3">"{req.notes}"</p>
+          <p className="mt-2 line-clamp-3 text-[12px] italic text-gray-600">"{req.notes}"</p>
         )}
 
         <div className="mt-3 flex flex-wrap gap-2">
           {isOpenPool ? (
             <>
-            <button
-              type="button"
-              onClick={() => claimRequest(req.id)}
-              disabled={claimingId === req.id}
-              className="flex-1 min-w-[120px] rounded-xl bg-blue-600 text-white text-sm font-semibold py-2.5 active:scale-[0.98] disabled:opacity-60 transition"
-            >
-              {claimingId === req.id ? 'Updating…' : 'Accept'}
-            </button>
-            <button
-              type="button"
-              onClick={() => declineRequest(req.id)}
-              disabled={claimingId === req.id}
-              className="rounded-xl border border-red-200 text-red-700 bg-red-50 text-sm font-semibold px-3 py-2.5 disabled:opacity-60"
-            >
-              Decline
-            </button>
+              <button
+                type="button"
+                onClick={() => claimRequest(req.id)}
+                disabled={claimingId === req.id}
+                className="min-w-[120px] flex-1 rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white transition active:scale-[0.98] disabled:opacity-60"
+              >
+                {claimingId === req.id ? 'Updating…' : 'Accept'}
+              </button>
+              <button
+                type="button"
+                onClick={() => declineRequest(req.id)}
+                disabled={claimingId === req.id}
+                className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-semibold text-red-700 disabled:opacity-60"
+              >
+                Decline
+              </button>
             </>
           ) : (
             <>
@@ -1000,11 +1014,11 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
                   type="button"
                   onClick={() => updateStatus(req.id, nextPrimary)}
                   disabled={updatingId === req.id}
-                  className="flex-1 min-w-[110px] rounded-xl bg-blue-600 text-white text-sm font-semibold py-2.5 disabled:opacity-60 active:scale-[0.98]"
+                  className="min-w-[110px] flex-1 rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white active:scale-[0.98] disabled:opacity-60"
                 >
                   {updatingId === req.id
                     ? 'Updating…'
-                    : primaryAdvanceButtonLabel(req.status as RequestStatus) ?? 'Continue'}
+                    : (primaryAdvanceButtonLabel(req.status as RequestStatus) ?? 'Continue')}
                 </button>
               )}
               {req.status === 'cancelled' && (
@@ -1012,7 +1026,7 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
                   type="button"
                   onClick={() => deleteRequest(req.id)}
                   disabled={deletingId === req.id}
-                  className="rounded-xl border border-gray-200 text-gray-700 bg-white text-sm font-semibold px-3 py-2.5 disabled:opacity-60"
+                  className="rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold text-gray-700 disabled:opacity-60"
                 >
                   {deletingId === req.id ? 'Deleting…' : 'Delete'}
                 </button>
@@ -1022,10 +1036,15 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
           {phoneHref && (
             <a
               href={phoneHref}
-              className="rounded-xl border border-gray-200 text-gray-700 bg-white text-sm font-semibold px-3 py-2.5 inline-flex items-center gap-1"
+              className="inline-flex items-center gap-1 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold text-gray-700"
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h2.28a2 2 0 011.94 1.515l.7 2.804a2 2 0 01-.45 1.95l-1.2 1.2a16 16 0 006.586 6.586l1.2-1.2a2 2 0 011.95-.45l2.804.7A2 2 0 0121 18.72V21a2 2 0 01-2 2A18 18 0 013 5z" />
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M3 5a2 2 0 012-2h2.28a2 2 0 011.94 1.515l.7 2.804a2 2 0 01-.45 1.95l-1.2 1.2a16 16 0 006.586 6.586l1.2-1.2a2 2 0 011.95-.45l2.804.7A2 2 0 0121 18.72V21a2 2 0 01-2 2A18 18 0 013 5z"
+                />
               </svg>
               Call
             </a>
@@ -1038,14 +1057,26 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
   /* ----- Tabs render ----- */
   const renderOverview = () => (
     <div className="space-y-4">
-      <div className="rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 text-white p-4 shadow-md">
+      <div className="rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 p-4 text-white shadow-md">
         <p className="text-xs uppercase tracking-wider opacity-80">Welcome back</p>
-        <h2 className="text-lg font-extrabold leading-tight mt-0.5">{localProvider?.name || 'Service Provider'}</h2>
-        <div className="mt-1.5 flex items-center gap-2 text-xs opacity-90 flex-wrap">
+        <h2 className="mt-0.5 text-lg font-extrabold leading-tight">
+          {localProvider?.name || 'Service Provider'}
+        </h2>
+        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs opacity-90">
           <span className="inline-flex items-center gap-1">
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+              />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+              />
             </svg>
             {localProvider?.city?.trim() || 'City pending'}
           </span>
@@ -1065,7 +1096,7 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
         <StatCard label="Completed" value={stats.completed} tone="green" />
       </div>
 
-      <div className="rounded-2xl bg-white border border-gray-200 p-4 shadow-sm">
+      <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-gray-900">Quick actions</h3>
           <button
@@ -1081,14 +1112,14 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
           <button
             type="button"
             onClick={() => setActiveTab('open')}
-            className="rounded-xl border border-blue-200 bg-blue-50 text-blue-700 text-sm font-semibold py-3"
+            className="rounded-xl border border-blue-200 bg-blue-50 py-3 text-sm font-semibold text-blue-700"
           >
             View open pool ({stats.open})
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('mine')}
-            className="rounded-xl border border-gray-200 bg-white text-gray-800 text-sm font-semibold py-3"
+            className="rounded-xl border border-gray-200 bg-white py-3 text-sm font-semibold text-gray-800"
           >
             My active jobs ({stats.accepted + stats.inProgress})
           </button>
@@ -1098,7 +1129,7 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
               setActiveTab('services');
               openServiceEditor({ mode: 'create' });
             }}
-            className="rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-sm font-semibold py-3"
+            className="rounded-xl border border-emerald-200 bg-emerald-50 py-3 text-sm font-semibold text-emerald-700"
           >
             + Add a service
           </button>
@@ -1108,24 +1139,28 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
               setActiveTab('profile');
               setProfileEditorOpen(true);
             }}
-            className="rounded-xl border border-gray-200 bg-white text-gray-800 text-sm font-semibold py-3"
+            className="rounded-xl border border-gray-200 bg-white py-3 text-sm font-semibold text-gray-800"
           >
             Edit profile
           </button>
         </div>
       </div>
 
-      <div className="rounded-2xl bg-white border border-gray-200 p-4 shadow-sm">
+      <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
         <h3 className="text-sm font-bold text-gray-900">Recent activity</h3>
         <ul className="mt-3 divide-y divide-gray-100">
-          {requests.slice(0, 4).map((r) => (
-            <li key={r.id} className="py-2.5 flex items-start justify-between gap-3">
+          {requests.slice(0, 4).map(r => (
+            <li key={r.id} className="flex items-start justify-between gap-3 py-2.5">
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-gray-900 truncate">{r.title || r.serviceType || 'Request'}</p>
-                <p className="text-[12px] text-gray-500">{formatRelative(r.updatedAt || r.createdAt)}</p>
+                <p className="truncate text-sm font-semibold text-gray-900">
+                  {r.title || r.serviceType || 'Request'}
+                </p>
+                <p className="text-[12px] text-gray-500">
+                  {formatRelative(r.updatedAt || r.createdAt)}
+                </p>
               </div>
               <span
-                className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusBadgeClasses(r.status)}`}
+                className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${statusBadgeClasses(r.status)}`}
               >
                 {STATUS_LABELS[r.status]}
               </span>
@@ -1141,34 +1176,36 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
 
   const renderOpenPool = () => (
     <div className="space-y-3">
-      <div className="rounded-2xl bg-white border border-gray-200 p-3 shadow-sm">
+      <div className="rounded-2xl border border-gray-200 bg-white p-3 shadow-sm">
         <div className="flex items-center gap-2">
           <input
             type="text"
             value={openCity}
-            onChange={(e) => setOpenCity(e.target.value)}
+            onChange={e => setOpenCity(e.target.value)}
             placeholder="Filter by city"
-            className="flex-1 px-3 py-2 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            className="flex-1 rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
           <button
             type="button"
             onClick={fetchOpenRequests}
             disabled={openLoading}
-            className="rounded-lg bg-blue-600 text-white text-sm font-semibold px-3 py-2 disabled:opacity-60"
+            className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
           >
             {openLoading ? '…' : 'Go'}
           </button>
         </div>
-        <div className="mt-2 -mx-1 px-1 flex gap-1.5 overflow-x-auto no-scrollbar">
-          {(['all', ...CAR_SERVICE_OPTIONS] as const).map((opt) => {
+        <div className="no-scrollbar -mx-1 mt-2 flex gap-1.5 overflow-x-auto px-1">
+          {(['all', ...CAR_SERVICE_OPTIONS] as const).map(opt => {
             const isActive = openServiceType === opt;
             return (
               <button
                 key={opt}
                 type="button"
                 onClick={() => setOpenServiceType(opt)}
-                className={`shrink-0 px-3 py-1.5 rounded-full text-[12px] font-semibold border ${
-                  isActive ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-200'
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-semibold ${
+                  isActive
+                    ? 'border-blue-600 bg-blue-600 text-white'
+                    : 'border-gray-200 bg-white text-gray-700'
                 }`}
               >
                 {opt === 'all' ? 'All services' : opt}
@@ -1179,26 +1216,26 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
       </div>
 
       {openLoading && sortedOpen.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-gray-200 p-6 text-center text-sm text-gray-500">
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
           Loading open requests…
         </div>
       ) : sortedOpen.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-gray-200 p-6 text-center">
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center">
           <p className="text-sm font-semibold text-gray-700">No open requests right now</p>
           <p className="mt-1 text-[12px] text-gray-500">
             Pull to refresh or expand your service categories to receive more matches.
           </p>
         </div>
       ) : (
-        sortedOpen.map((r) => <RequestCard key={r.id} req={r} isOpenPool />)
+        sortedOpen.map(r => <RequestCard key={r.id} req={r} isOpenPool />)
       )}
     </div>
   );
 
   const renderMyJobs = () => (
     <div className="space-y-3">
-      <div className="-mx-1 px-1 flex gap-1.5 overflow-x-auto no-scrollbar">
-        {(['all', 'accepted', 'in_progress', 'completed', 'cancelled'] as const).map((status) => {
+      <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1">
+        {(['all', 'accepted', 'in_progress', 'completed', 'cancelled'] as const).map(status => {
           const isActive = statusFilter === status;
           const label =
             status === 'all'
@@ -1217,8 +1254,10 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
               key={status}
               type="button"
               onClick={() => setStatusFilter(status)}
-              className={`shrink-0 px-3 py-1.5 rounded-full text-[12px] font-semibold border ${
-                isActive ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-200'
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-semibold ${
+                isActive
+                  ? 'border-blue-600 bg-blue-600 text-white'
+                  : 'border-gray-200 bg-white text-gray-700'
               }`}
             >
               {label}
@@ -1228,23 +1267,23 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
       </div>
 
       {loading && filteredMine.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-gray-200 p-6 text-center text-sm text-gray-500">
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
           Loading your jobs…
         </div>
       ) : filteredMine.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-gray-200 p-6 text-center">
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center">
           <p className="text-sm font-semibold text-gray-700">No jobs in this list</p>
           <p className="mt-1 text-[12px] text-gray-500">Accept an incoming order to get started.</p>
           <button
             type="button"
             onClick={() => setActiveTab('open')}
-            className="mt-3 inline-flex justify-center rounded-xl bg-blue-600 text-white text-sm font-semibold px-4 py-2"
+            className="mt-3 inline-flex justify-center rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
           >
             Browse open pool
           </button>
         </div>
       ) : (
-        filteredMine.map((r) => <RequestCard key={r.id} req={r} />)
+        filteredMine.map(r => <RequestCard key={r.id} req={r} />)
       )}
     </div>
   );
@@ -1252,22 +1291,24 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
   const renderServices = () => (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-bold text-gray-900">My services ({providerServices.length})</h3>
+        <h3 className="text-base font-bold text-gray-900">
+          My services ({providerServices.length})
+        </h3>
         <button
           type="button"
           onClick={() => openServiceEditor({ mode: 'create' })}
-          className="rounded-xl bg-blue-600 text-white text-sm font-semibold px-3 py-2"
+          className="rounded-xl bg-blue-600 px-3 py-2 text-sm font-semibold text-white"
         >
           + Add
         </button>
       </div>
 
       {servicesLoading && providerServices.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-gray-200 p-6 text-center text-sm text-gray-500">
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
           Loading services…
         </div>
       ) : providerServices.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-gray-200 p-6 text-center">
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center">
           <p className="text-sm font-semibold text-gray-700">No services yet</p>
           <p className="mt-1 text-[12px] text-gray-500">
             Add your first service to start receiving matched requests.
@@ -1275,33 +1316,33 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
           <button
             type="button"
             onClick={() => openServiceEditor({ mode: 'create' })}
-            className="mt-3 inline-flex justify-center rounded-xl bg-blue-600 text-white text-sm font-semibold px-4 py-2"
+            className="mt-3 inline-flex justify-center rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
           >
             Add a service
           </button>
         </div>
       ) : (
-        providerServices.map((svc) => (
+        providerServices.map(svc => (
           <div
             key={svc.serviceType}
-            className="rounded-2xl bg-white border border-gray-200 p-3.5 shadow-sm"
+            className="rounded-2xl border border-gray-200 bg-white p-3.5 shadow-sm"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h4 className="text-sm font-bold text-gray-900 truncate">{svc.serviceType}</h4>
-                <p className="mt-0.5 text-[12px] text-gray-500 line-clamp-2">
+                <h4 className="truncate text-sm font-bold text-gray-900">{svc.serviceType}</h4>
+                <p className="mt-0.5 line-clamp-2 text-[12px] text-gray-500">
                   {svc.description || 'No description'}
                 </p>
               </div>
-              <label className="inline-flex items-center cursor-pointer shrink-0">
+              <label className="inline-flex shrink-0 cursor-pointer items-center">
                 <input
                   type="checkbox"
-                  className="sr-only peer"
+                  className="peer sr-only"
                   checked={svc.active !== false}
-                  onChange={(e) => toggleServiceActive(svc.serviceType, e.target.checked)}
+                  onChange={e => toggleServiceActive(svc.serviceType, e.target.checked)}
                   disabled={savingService}
                 />
-                <span className="w-10 h-6 bg-gray-200 rounded-full peer peer-checked:bg-emerald-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:bg-white after:rounded-full after:shadow after:transition-all peer-checked:after:translate-x-4" />
+                <span className="peer relative h-6 w-10 rounded-full bg-gray-200 transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-all after:content-[''] peer-checked:bg-emerald-500 peer-checked:after:translate-x-4" />
               </label>
             </div>
             <div className="mt-2 flex items-center gap-3 text-[12px] text-gray-700">
@@ -1318,27 +1359,32 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
             <p className="mt-1.5 text-[11px] text-gray-600">
               {svc.includedServices && svc.includedServices.length > 0 ? (
                 (() => {
-                  const actives = svc.includedServices.filter((line) => line.active !== false);
+                  const actives = svc.includedServices.filter(line => line.active !== false);
                   const priced = actives.filter(
-                    (line) =>
-                      line.price != null && Number.isFinite(line.price) && (line.price as number) > 0,
+                    line =>
+                      line.price != null &&
+                      Number.isFinite(line.price) &&
+                      (line.price as number) > 0
                   ).length;
                   return (
                     <>
-                      Sub-services: <span className="font-medium text-gray-800">{actives.length}</span> active ·{' '}
+                      Sub-services:{' '}
+                      <span className="font-medium text-gray-800">{actives.length}</span> active ·{' '}
                       <span className="font-medium text-gray-800">{priced}</span> priced
                     </>
                   );
                 })()
               ) : (
-                <span className="text-gray-500">Sub-services: not configured (tap Edit to add)</span>
+                <span className="text-gray-500">
+                  Sub-services: not configured (tap Edit to add)
+                </span>
               )}
             </p>
             <div className="mt-3 flex gap-2">
               <button
                 type="button"
                 onClick={() => openServiceEditor({ mode: 'edit', row: svc })}
-                className="flex-1 rounded-xl border border-gray-200 bg-white text-gray-800 text-sm font-semibold py-2"
+                className="flex-1 rounded-xl border border-gray-200 bg-white py-2 text-sm font-semibold text-gray-800"
               >
                 Edit
               </button>
@@ -1346,7 +1392,7 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
                 type="button"
                 onClick={() => deleteService(svc.serviceType)}
                 disabled={savingService}
-                className="rounded-xl border border-red-200 text-red-700 bg-red-50 text-sm font-semibold px-3 py-2 disabled:opacity-60"
+                className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 disabled:opacity-60"
               >
                 Remove
               </button>
@@ -1359,59 +1405,59 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
 
   const renderProfile = () => (
     <div className="space-y-3">
-      <div className="rounded-2xl bg-white border border-gray-200 p-4 shadow-sm">
+      <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="text-base font-bold text-gray-900 truncate">{localProvider?.name}</h3>
-            <p className="text-[12px] text-gray-500 truncate">{localProvider?.email}</p>
+            <h3 className="truncate text-base font-bold text-gray-900">{localProvider?.name}</h3>
+            <p className="truncate text-[12px] text-gray-500">{localProvider?.email}</p>
           </div>
           <button
             type="button"
             onClick={() => setProfileEditorOpen(true)}
-            className="rounded-xl bg-blue-600 text-white text-sm font-semibold px-3 py-2 shrink-0"
+            className="shrink-0 rounded-xl bg-blue-600 px-3 py-2 text-sm font-semibold text-white"
           >
             Edit
           </button>
         </div>
         <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-[12px]">
           <div>
-            <dt className="text-gray-400 uppercase text-[10px] font-semibold">Phone</dt>
-            <dd className="text-gray-800 font-medium">{localProvider?.phone || '—'}</dd>
+            <dt className="text-[10px] font-semibold uppercase text-gray-400">Phone</dt>
+            <dd className="font-medium text-gray-800">{localProvider?.phone || '—'}</dd>
           </div>
           <div>
-            <dt className="text-gray-400 uppercase text-[10px] font-semibold">City</dt>
-            <dd className="text-gray-800 font-medium">{localProvider?.city || '—'}</dd>
+            <dt className="text-[10px] font-semibold uppercase text-gray-400">City</dt>
+            <dd className="font-medium text-gray-800">{localProvider?.city || '—'}</dd>
           </div>
           <div>
-            <dt className="text-gray-400 uppercase text-[10px] font-semibold">State</dt>
-            <dd className="text-gray-800 font-medium">{localProvider?.state || '—'}</dd>
+            <dt className="text-[10px] font-semibold uppercase text-gray-400">State</dt>
+            <dd className="font-medium text-gray-800">{localProvider?.state || '—'}</dd>
           </div>
           <div>
-            <dt className="text-gray-400 uppercase text-[10px] font-semibold">Availability</dt>
-            <dd className="text-gray-800 font-medium">{localProvider?.availability || '—'}</dd>
+            <dt className="text-[10px] font-semibold uppercase text-gray-400">Availability</dt>
+            <dd className="font-medium text-gray-800">{localProvider?.availability || '—'}</dd>
           </div>
           <div className="col-span-2">
-            <dt className="text-gray-400 uppercase text-[10px] font-semibold">Workshops</dt>
-            <dd className="text-gray-800 font-medium">
+            <dt className="text-[10px] font-semibold uppercase text-gray-400">Workshops</dt>
+            <dd className="font-medium text-gray-800">
               {localProvider?.workshops?.length ? localProvider.workshops.join(', ') : '—'}
             </dd>
           </div>
           <div className="col-span-2">
-            <dt className="text-gray-400 uppercase text-[10px] font-semibold">Skills</dt>
-            <dd className="text-gray-800 font-medium">
+            <dt className="text-[10px] font-semibold uppercase text-gray-400">Skills</dt>
+            <dd className="font-medium text-gray-800">
               {localProvider?.skills?.length ? localProvider.skills.join(', ') : '—'}
             </dd>
           </div>
           <div className="col-span-2">
-            <dt className="text-gray-400 uppercase text-[10px] font-semibold">Categories</dt>
+            <dt className="text-[10px] font-semibold uppercase text-gray-400">Categories</dt>
             <dd className="mt-1 flex flex-wrap gap-1.5">
               {(localProvider?.serviceCategories || []).length === 0 && (
                 <span className="text-gray-500">—</span>
               )}
-              {(localProvider?.serviceCategories || []).map((cat) => (
+              {(localProvider?.serviceCategories || []).map(cat => (
                 <span
                   key={cat}
-                  className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200"
+                  className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700"
                 >
                   {cat}
                 </span>
@@ -1432,7 +1478,7 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
             }
             onLogout();
           }}
-          className="w-full rounded-xl border border-red-200 text-red-700 bg-red-50 text-sm font-semibold py-3"
+          className="w-full rounded-xl border border-red-200 bg-red-50 py-3 text-sm font-semibold text-red-700"
         >
           Log out
         </button>
@@ -1441,11 +1487,11 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
   );
 
   return (
-    <div className="px-3 py-3 pb-24 max-w-3xl mx-auto">
+    <div className="mx-auto max-w-3xl px-3 py-3 pb-24">
       {/* Sticky tab bar */}
-      <div className="sticky top-0 z-10 -mx-3 px-3 py-2 bg-gradient-to-b from-gray-50 via-gray-50/95 to-gray-50/80 backdrop-blur-md mb-3">
-        <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
-          {TAB_ORDER.map((t) => {
+      <div className="sticky top-0 z-10 -mx-3 mb-3 bg-gradient-to-b from-gray-50 via-gray-50/95 to-gray-50/80 px-3 py-2 backdrop-blur-md">
+        <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
+          {TAB_ORDER.map(t => {
             const isActive = activeTab === t.id;
             const badge =
               t.id === 'open' && stats.open > 0
@@ -1458,16 +1504,16 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
                 key={t.id}
                 type="button"
                 onClick={() => setActiveTab(t.id)}
-                className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold border transition-colors ${
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
                   isActive
-                    ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                    : 'bg-white text-gray-700 border-gray-200'
+                    ? 'border-blue-600 bg-blue-600 text-white shadow-sm'
+                    : 'border-gray-200 bg-white text-gray-700'
                 }`}
               >
                 {t.label}
                 {badge != null && (
                   <span
-                    className={`inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full text-[10px] font-extrabold px-1 ${
+                    className={`inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-extrabold ${
                       isActive ? 'bg-white/20 text-white' : 'bg-amber-500 text-white'
                     }`}
                   >
@@ -1483,12 +1529,12 @@ const MobileCarServiceDashboard: React.FC<Props> = ({ provider, onNavigate, onLo
       {(error || info) && (
         <div className="mb-3">
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-700 flex items-start justify-between gap-2">
+            <div className="flex items-start justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-700">
               <span className="leading-snug">{error}</span>
               <button
                 type="button"
                 onClick={() => setError(null)}
-                className="text-red-700 font-bold"
+                className="font-bold text-red-700"
               >
                 ✕
               </button>
@@ -1551,20 +1597,26 @@ interface ServiceEditorProps {
   }) => void;
 }
 
-const ServiceEditorSheet: React.FC<ServiceEditorProps> = ({ mode, row, saving, onClose, onSubmit }) => {
+const ServiceEditorSheet: React.FC<ServiceEditorProps> = ({
+  mode,
+  row,
+  saving,
+  onClose,
+  onSubmit,
+}) => {
   const initialType = row?.serviceType || CAR_SERVICE_OPTIONS[0];
   const initialUnit = pickEtaUnit(row?.etaMinutes);
 
   const [serviceType, setServiceType] = useState<string>(initialType);
   const [price, setPrice] = useState<string>(row?.price != null ? String(row.price) : '');
   const [etaMinutes, setEtaMinutes] = useState<string>(
-    row?.etaMinutes != null ? String(etaValueInUnit(row.etaMinutes, initialUnit)) : '',
+    row?.etaMinutes != null ? String(etaValueInUnit(row.etaMinutes, initialUnit)) : ''
   );
   const [etaUnit, setEtaUnit] = useState<EtaUnit>(initialUnit);
   const [description, setDescription] = useState<string>(row?.description || '');
   const [active, setActive] = useState<boolean>(row?.active !== false);
   const [includedDrafts, setIncludedDrafts] = useState<IncludedServiceDraft[]>(() =>
-    buildDraftsForServiceType(initialType, row?.includedServices),
+    buildDraftsForServiceType(initialType, row?.includedServices)
   );
 
   const subServiceTotal = useMemo(
@@ -1574,25 +1626,25 @@ const ServiceEditorSheet: React.FC<ServiceEditorProps> = ({ mode, row, saving, o
         const n = Number(d.priceText);
         return Number.isFinite(n) && n > 0 ? sum + n : sum;
       }, 0),
-    [includedDrafts],
+    [includedDrafts]
   );
 
   const updateSub = (idx: number, patch: Partial<IncludedServiceDraft>) => {
-    setIncludedDrafts((prev) => {
+    setIncludedDrafts(prev => {
       const next = prev.slice();
       next[idx] = { ...next[idx], ...patch };
       return next;
     });
   };
   const removeSub = (idx: number) => {
-    setIncludedDrafts((prev) => {
+    setIncludedDrafts(prev => {
       const next = prev.slice();
       next.splice(idx, 1);
       return next;
     });
   };
   const addCustom = () => {
-    setIncludedDrafts((prev) => [
+    setIncludedDrafts(prev => [
       ...prev,
       {
         id: `custom-${Date.now()}`,
@@ -1605,7 +1657,7 @@ const ServiceEditorSheet: React.FC<ServiceEditorProps> = ({ mode, row, saving, o
     ]);
   };
   const toggleAll = (v: boolean) => {
-    setIncludedDrafts((prev) => prev.map((d) => ({ ...d, active: v })));
+    setIncludedDrafts(prev => prev.map(d => ({ ...d, active: v })));
   };
 
   const onServiceTypeChange = (name: string) => {
@@ -1624,7 +1676,7 @@ const ServiceEditorSheet: React.FC<ServiceEditorProps> = ({ mode, row, saving, o
       if (!description) setDescription(tmpl.description);
     }
     if (mode === 'create') {
-      setIncludedDrafts((prev) => rebuildSubServicesForNewType(name, prev));
+      setIncludedDrafts(prev => rebuildSubServicesForNewType(name, prev));
     }
   };
 
@@ -1651,7 +1703,7 @@ const ServiceEditorSheet: React.FC<ServiceEditorProps> = ({ mode, row, saving, o
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center"
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
       <button
@@ -1660,26 +1712,26 @@ const ServiceEditorSheet: React.FC<ServiceEditorProps> = ({ mode, row, saving, o
         onClick={onClose}
         className="absolute inset-0 bg-black/40"
       />
-      <div className="relative w-full sm:max-w-lg bg-white rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[min(92vh,900px)] flex flex-col">
-        <div className="shrink-0 border-b border-gray-100 px-4 py-3 flex items-center justify-between bg-white rounded-t-2xl">
+      <div className="relative flex max-h-[min(92vh,900px)] w-full flex-col rounded-t-2xl bg-white shadow-xl sm:max-w-lg sm:rounded-2xl">
+        <div className="flex shrink-0 items-center justify-between rounded-t-2xl border-b border-gray-100 bg-white px-4 py-3">
           <h3 className="text-base font-bold text-gray-900">
             {mode === 'edit' ? 'Edit service' : 'Add service'}
           </h3>
-          <button type="button" onClick={onClose} className="text-gray-500 text-sm font-semibold">
+          <button type="button" onClick={onClose} className="text-sm font-semibold text-gray-500">
             Cancel
           </button>
         </div>
 
-        <div className="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-3">
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
           <div>
-            <label className="block text-[12px] font-semibold text-gray-700 mb-1">Service</label>
+            <label className="mb-1 block text-[12px] font-semibold text-gray-700">Service</label>
             <select
               value={serviceType}
-              onChange={(e) => onServiceTypeChange(e.target.value)}
+              onChange={e => onServiceTypeChange(e.target.value)}
               disabled={mode === 'edit'}
-              className="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none disabled:bg-gray-50"
+              className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
             >
-              {CAR_SERVICE_OPTIONS.map((opt) => (
+              {CAR_SERVICE_OPTIONS.map(opt => (
                 <option key={opt} value={opt}>
                   {opt}
                 </option>
@@ -1688,47 +1740,51 @@ const ServiceEditorSheet: React.FC<ServiceEditorProps> = ({ mode, row, saving, o
           </div>
 
           <div>
-            <label className="block text-[12px] font-semibold text-gray-700 mb-1">Full service price (₹)</label>
+            <label className="mb-1 block text-[12px] font-semibold text-gray-700">
+              Full service price (₹)
+            </label>
             <div className="flex items-center gap-2">
               <input
                 type="number"
                 value={price}
-                onChange={(e) => setPrice(e.target.value)}
+                onChange={e => setPrice(e.target.value)}
                 inputMode="decimal"
                 min={0}
                 placeholder="0"
-                className="w-full min-w-0 px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none tabular-nums"
+                className="w-full min-w-0 rounded-lg border border-gray-200 px-3 py-2.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
               {subServiceTotal > 0 && (
                 <button
                   type="button"
                   onClick={applySubTotalAsBase}
-                  className="shrink-0 rounded-lg border border-blue-200 bg-blue-50 px-2 py-1.5 text-[11px] font-semibold text-blue-700 whitespace-nowrap"
+                  className="shrink-0 whitespace-nowrap rounded-lg border border-blue-200 bg-blue-50 px-2 py-1.5 text-[11px] font-semibold text-blue-700"
                 >
                   Use ₹{subServiceTotal.toLocaleString('en-IN')}
                 </button>
               )}
             </div>
-            <p className="mt-0.5 text-[11px] text-gray-500">Charged when a customer books the full bundle.</p>
+            <p className="mt-0.5 text-[11px] text-gray-500">
+              Charged when a customer books the full bundle.
+            </p>
           </div>
 
           <div>
-            <label className="block text-[12px] font-semibold text-gray-700 mb-1">ETA</label>
+            <label className="mb-1 block text-[12px] font-semibold text-gray-700">ETA</label>
             <div className="flex gap-2">
               <input
                 type="number"
                 value={etaMinutes}
-                onChange={(e) => setEtaMinutes(e.target.value)}
+                onChange={e => setEtaMinutes(e.target.value)}
                 min={0}
                 step="any"
                 inputMode="decimal"
                 placeholder={etaUnit === 'day' ? '1' : etaUnit === 'hr' ? '2' : '120'}
-                className="flex-1 min-w-0 px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none tabular-nums"
+                className="min-w-0 flex-1 rounded-lg border border-gray-200 px-3 py-2.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
               <select
                 value={etaUnit}
-                onChange={(e) => setEtaUnit(e.target.value as EtaUnit)}
-                className="shrink-0 px-2 py-2 rounded-lg border border-gray-200 text-sm bg-white"
+                onChange={e => setEtaUnit(e.target.value as EtaUnit)}
+                className="shrink-0 rounded-lg border border-gray-200 bg-white px-2 py-2 text-sm"
                 aria-label="ETA unit"
               >
                 <option value="min">min</option>
@@ -1739,25 +1795,30 @@ const ServiceEditorSheet: React.FC<ServiceEditorProps> = ({ mode, row, saving, o
           </div>
 
           <div>
-            <label className="block text-[12px] font-semibold text-gray-700 mb-1">Description</label>
+            <label className="mb-1 block text-[12px] font-semibold text-gray-700">
+              Description
+            </label>
             <textarea
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={e => setDescription(e.target.value)}
               rows={2}
               placeholder="What's included, how you work, etc."
-              className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none"
+              className="w-full resize-none rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
-          <div className="border border-gray-200 rounded-xl p-3 bg-gray-50/80">
+          <div className="rounded-xl border border-gray-200 bg-gray-50/80 p-3">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <p className="text-[12px] font-semibold text-gray-800">Sub-services &amp; per-item pricing</p>
-                <p className="text-[11px] text-gray-500 mt-0.5">
-                  Set a price for each sub-task. Customers can book the full service or only what they need.
+                <p className="text-[12px] font-semibold text-gray-800">
+                  Sub-services &amp; per-item pricing
+                </p>
+                <p className="mt-0.5 text-[11px] text-gray-500">
+                  Set a price for each sub-task. Customers can book the full service or only what
+                  they need.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-1.5 justify-end">
+              <div className="flex flex-wrap justify-end gap-1.5">
                 <button
                   type="button"
                   onClick={() => toggleAll(true)}
@@ -1783,7 +1844,7 @@ const ServiceEditorSheet: React.FC<ServiceEditorProps> = ({ mode, row, saving, o
             </div>
 
             {includedDrafts.length === 0 ? (
-              <p className="mt-3 text-center text-xs text-gray-500 py-4 border border-dashed border-gray-300 rounded-lg bg-white">
+              <p className="mt-3 rounded-lg border border-dashed border-gray-300 bg-white py-4 text-center text-xs text-gray-500">
                 No sub-services. Tap &ldquo;+ Add custom&rdquo; to add one.
               </p>
             ) : (
@@ -1791,55 +1852,61 @@ const ServiceEditorSheet: React.FC<ServiceEditorProps> = ({ mode, row, saving, o
                 {includedDrafts.map((draft, idx) => (
                   <li
                     key={draft.id || `sub-${idx}`}
-                    className={`rounded-xl border p-2.5 bg-white ${draft.active ? '' : 'opacity-60'}`}
+                    className={`rounded-xl border bg-white p-2.5 ${draft.active ? '' : 'opacity-60'}`}
                   >
                     <div className="flex items-start gap-2">
                       <input
                         type="checkbox"
                         checked={draft.active}
-                        onChange={(e) => updateSub(idx, { active: e.target.checked })}
-                        className="h-5 w-5 mt-0.5 rounded border-gray-300 text-blue-600"
+                        onChange={e => updateSub(idx, { active: e.target.checked })}
+                        className="mt-0.5 h-5 w-5 rounded border-gray-300 text-blue-600"
                         style={{ accentColor: '#2563EB' }}
                         title={draft.active ? 'On — visible' : 'Off — hidden'}
                       />
                       <input
                         type="text"
                         value={draft.name}
-                        onChange={(e) => updateSub(idx, { name: e.target.value })}
+                        onChange={e => updateSub(idx, { name: e.target.value })}
                         placeholder="Sub-service name"
-                        className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-gray-200 text-sm"
+                        className="min-w-0 flex-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm"
                       />
                     </div>
                     <div className="mt-2 grid grid-cols-2 gap-2">
                       <div>
-                        <span className="text-[10px] font-semibold text-gray-500 uppercase">Price (₹)</span>
+                        <span className="text-[10px] font-semibold uppercase text-gray-500">
+                          Price (₹)
+                        </span>
                         <input
                           type="number"
                           min={0}
                           value={draft.priceText}
-                          onChange={(e) => updateSub(idx, { priceText: e.target.value })}
+                          onChange={e => updateSub(idx, { priceText: e.target.value })}
                           inputMode="decimal"
                           placeholder="0"
-                          className="mt-0.5 w-full px-2.5 py-1.5 rounded-lg border border-gray-200 text-sm tabular-nums"
+                          className="mt-0.5 w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm tabular-nums"
                         />
                       </div>
                       <div>
-                        <span className="text-[10px] font-semibold text-gray-500 uppercase">ETA</span>
+                        <span className="text-[10px] font-semibold uppercase text-gray-500">
+                          ETA
+                        </span>
                         <div className="mt-0.5 flex gap-1">
                           <input
                             type="number"
                             min={0}
                             step="any"
                             value={draft.etaText}
-                            onChange={(e) => updateSub(idx, { etaText: e.target.value })}
+                            onChange={e => updateSub(idx, { etaText: e.target.value })}
                             inputMode="decimal"
-                            placeholder={draft.etaUnit === 'day' ? '1' : draft.etaUnit === 'hr' ? '2' : '30'}
-                            className="min-w-0 flex-1 px-2 py-1.5 rounded-lg border border-gray-200 text-sm tabular-nums"
+                            placeholder={
+                              draft.etaUnit === 'day' ? '1' : draft.etaUnit === 'hr' ? '2' : '30'
+                            }
+                            className="min-w-0 flex-1 rounded-lg border border-gray-200 px-2 py-1.5 text-sm tabular-nums"
                           />
                           <select
                             value={draft.etaUnit || 'min'}
-                            onChange={(e) => updateSub(idx, { etaUnit: e.target.value as EtaUnit })}
-                            className="shrink-0 max-w-[4.5rem] px-1 py-1.5 rounded-lg border border-gray-200 text-xs bg-white"
+                            onChange={e => updateSub(idx, { etaUnit: e.target.value as EtaUnit })}
+                            className="max-w-[4.5rem] shrink-0 rounded-lg border border-gray-200 bg-white px-1 py-1.5 text-xs"
                             aria-label="Sub-service ETA unit"
                           >
                             <option value="min">min</option>
@@ -1853,7 +1920,7 @@ const ServiceEditorSheet: React.FC<ServiceEditorProps> = ({ mode, row, saving, o
                       <button
                         type="button"
                         onClick={() => removeSub(idx)}
-                        className="text-xs font-semibold text-red-600 py-1 px-2 -mr-2"
+                        className="-mr-2 px-2 py-1 text-xs font-semibold text-red-600"
                       >
                         Remove
                       </button>
@@ -1866,29 +1933,33 @@ const ServiceEditorSheet: React.FC<ServiceEditorProps> = ({ mode, row, saving, o
             {subServiceTotal > 0 && (
               <div className="mt-3 flex items-center justify-between rounded-lg bg-gray-100 px-2.5 py-2 text-xs text-gray-800">
                 <span>Sum of active sub-service prices</span>
-                <span className="font-semibold tabular-nums">₹{subServiceTotal.toLocaleString('en-IN')}</span>
+                <span className="font-semibold tabular-nums">
+                  ₹{subServiceTotal.toLocaleString('en-IN')}
+                </span>
               </div>
             )}
           </div>
 
-          <label className="flex items-center justify-between rounded-lg border border-gray-200 px-3 py-2.5 bg-white">
-            <span className="text-sm font-semibold text-gray-800">Active (visible to customers)</span>
+          <label className="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-3 py-2.5">
+            <span className="text-sm font-semibold text-gray-800">
+              Active (visible to customers)
+            </span>
             <input
               type="checkbox"
               checked={active}
-              onChange={(e) => setActive(e.target.checked)}
+              onChange={e => setActive(e.target.checked)}
               className="h-5 w-5"
               style={{ accentColor: '#2563EB' }}
             />
           </label>
         </div>
 
-        <div className="shrink-0 border-t border-gray-100 p-3 bg-white pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="shrink-0 border-t border-gray-100 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <button
             type="button"
             onClick={handleSubmit}
             disabled={saving || !serviceType}
-            className="w-full rounded-xl bg-blue-600 text-white text-sm font-bold py-3 disabled:opacity-60 active:scale-[0.98]"
+            className="w-full rounded-xl bg-blue-600 py-3 text-sm font-bold text-white active:scale-[0.98] disabled:opacity-60"
           >
             {saving ? 'Saving…' : mode === 'edit' ? 'Update service' : 'Save service'}
           </button>
@@ -1928,43 +1999,42 @@ const ProfileEditorSheet: React.FC<ProfileEditorProps> = ({
   onSubmit,
 }) => {
   const toggleCategory = (cat: ServiceCategory) => {
-    setForm((prev) => {
+    setForm(prev => {
       const has = prev.serviceCategories.includes(cat);
       return {
         ...prev,
         serviceCategories: has
-          ? prev.serviceCategories.filter((c) => c !== cat)
+          ? prev.serviceCategories.filter(c => c !== cat)
           : [...prev.serviceCategories, cat],
       };
     });
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+    >
       <button
         type="button"
         aria-label="Close"
         onClick={onClose}
         className="absolute inset-0 bg-black/40"
       />
-      <div className="relative w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between">
+      <div className="relative max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white shadow-xl sm:max-w-md sm:rounded-2xl">
+        <div className="sticky top-0 flex items-center justify-between border-b border-gray-100 bg-white px-4 py-3">
           <h3 className="text-base font-bold text-gray-900">Edit profile</h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-gray-500 text-sm font-semibold"
-          >
+          <button type="button" onClick={onClose} className="text-sm font-semibold text-gray-500">
             Cancel
           </button>
         </div>
-        <div className="p-4 space-y-3">
+        <div className="space-y-3 p-4">
           <Field label="Name">
             <input
               type="text"
               value={form.name}
-              onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-              className="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
+              className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </Field>
           <div className="grid grid-cols-2 gap-3">
@@ -1972,32 +2042,32 @@ const ProfileEditorSheet: React.FC<ProfileEditorProps> = ({
               <input
                 type="tel"
                 value={form.phone}
-                onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-                className="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                onChange={e => setForm(p => ({ ...p, phone: e.target.value }))}
+                className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </Field>
             <Field label="City">
               <input
                 type="text"
                 value={form.city}
-                onChange={(e) => setForm((p) => ({ ...p, city: e.target.value }))}
-                className="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                onChange={e => setForm(p => ({ ...p, city: e.target.value }))}
+                className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </Field>
             <Field label="State">
               <input
                 type="text"
                 value={form.state}
-                onChange={(e) => setForm((p) => ({ ...p, state: e.target.value }))}
-                className="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                onChange={e => setForm(p => ({ ...p, state: e.target.value }))}
+                className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </Field>
             <Field label="District">
               <input
                 type="text"
                 value={form.district}
-                onChange={(e) => setForm((p) => ({ ...p, district: e.target.value }))}
-                className="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                onChange={e => setForm(p => ({ ...p, district: e.target.value }))}
+                className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </Field>
           </div>
@@ -2005,44 +2075,45 @@ const ProfileEditorSheet: React.FC<ProfileEditorProps> = ({
             <input
               type="text"
               value={form.availability}
-              onChange={(e) => setForm((p) => ({ ...p, availability: e.target.value }))}
+              onChange={e => setForm(p => ({ ...p, availability: e.target.value }))}
               placeholder="weekdays / weekends / 24x7"
-              className="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </Field>
           <Field label="Workshops (comma separated)">
             <input
               type="text"
               value={form.workshops}
-              onChange={(e) => setForm((p) => ({ ...p, workshops: e.target.value }))}
-              className="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              onChange={e => setForm(p => ({ ...p, workshops: e.target.value }))}
+              className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </Field>
           <Field label="Skills (comma separated)">
             <input
               type="text"
               value={form.skills}
-              onChange={(e) => setForm((p) => ({ ...p, skills: e.target.value }))}
-              className="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              onChange={e => setForm(p => ({ ...p, skills: e.target.value }))}
+              className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </Field>
           <div>
             <p className="text-[12px] font-semibold text-gray-700">Service categories</p>
-            <p className="text-[11px] text-gray-500 mt-0.5 mb-1.5">
-              Tap a card to turn that group on or off. Each group unlocks the service types listed under it; you set
-              exact prices in Services.
+            <p className="mb-1.5 mt-0.5 text-[11px] text-gray-500">
+              Tap a card to turn that group on or off. Each group unlocks the service types listed
+              under it; you set exact prices in Services.
             </p>
             <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-[10px] text-gray-600">
               <p className="font-semibold text-gray-800">What this means</p>
               <p className="mt-0.5 leading-relaxed">
-                Categories are <span className="text-gray-800">buckets</span>, not the long checklist on Services &
-                Pricing. The Services tab has one dropdown per <span className="text-gray-800">main service</span> (e.g.
-                Periodic Services) and checkboxes for <span className="text-gray-800">sub-tasks</span> (e.g. oil change)
+                Categories are <span className="text-gray-800">buckets</span>, not the long
+                checklist on Services & Pricing. The Services tab has one dropdown per{' '}
+                <span className="text-gray-800">main service</span> (e.g. Periodic Services) and
+                checkboxes for <span className="text-gray-800">sub-tasks</span> (e.g. oil change)
                 under that main service.
               </p>
             </div>
             <div className="space-y-2">
-              {SERVICE_CATEGORIES.map((cat) => {
+              {SERVICE_CATEGORIES.map(cat => {
                 const active = form.serviceCategories.includes(cat);
                 const includes = (SERVICE_CATEGORY_MAP[cat] || []).join(' · ');
                 return (
@@ -2050,8 +2121,10 @@ const ProfileEditorSheet: React.FC<ProfileEditorProps> = ({
                     key={cat}
                     type="button"
                     onClick={() => toggleCategory(cat)}
-                    className={`w-full text-left rounded-xl border p-2.5 transition ${
-                      active ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white active:bg-gray-50'
+                    className={`w-full rounded-xl border p-2.5 text-left transition ${
+                      active
+                        ? 'border-blue-500 bg-blue-50'
+                        : 'border-gray-200 bg-white active:bg-gray-50'
                     }`}
                   >
                     <div className="flex items-start gap-2">
@@ -2062,17 +2135,31 @@ const ProfileEditorSheet: React.FC<ProfileEditorProps> = ({
                         aria-hidden
                       >
                         {active ? (
-                          <svg className="h-2.5 w-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                          <svg
+                            className="h-2.5 w-2.5 text-white"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={3}
+                              d="M5 13l4 4L19 7"
+                            />
                           </svg>
                         ) : null}
                       </span>
                       <div className="min-w-0">
-                        <p className={`text-[12px] font-semibold ${active ? 'text-blue-900' : 'text-gray-900'}`}>{cat}</p>
-                        <p className="text-[10px] text-gray-600 mt-0.5 leading-relaxed">
+                        <p
+                          className={`text-[12px] font-semibold ${active ? 'text-blue-900' : 'text-gray-900'}`}
+                        >
+                          {cat}
+                        </p>
+                        <p className="mt-0.5 text-[10px] leading-relaxed text-gray-600">
                           {SERVICE_CATEGORY_DESCRIPTIONS[cat]}
                         </p>
-                        <p className="text-[10px] text-gray-500 mt-1">
+                        <p className="mt-1 text-[10px] text-gray-500">
                           <span className="font-medium text-gray-600">Types: </span>
                           {includes}
                         </p>
@@ -2084,12 +2171,12 @@ const ProfileEditorSheet: React.FC<ProfileEditorProps> = ({
             </div>
           </div>
         </div>
-        <div className="sticky bottom-0 bg-white border-t border-gray-100 p-3">
+        <div className="sticky bottom-0 border-t border-gray-100 bg-white p-3">
           <button
             type="button"
             onClick={onSubmit}
             disabled={saving}
-            className="w-full rounded-xl bg-blue-600 text-white text-sm font-bold py-3 disabled:opacity-60 active:scale-[0.98]"
+            className="w-full rounded-xl bg-blue-600 py-3 text-sm font-bold text-white active:scale-[0.98] disabled:opacity-60"
           >
             {saving ? 'Saving…' : 'Save profile'}
           </button>
@@ -2101,7 +2188,7 @@ const ProfileEditorSheet: React.FC<ProfileEditorProps> = ({
 
 const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
   <div>
-    <label className="block text-[12px] font-semibold text-gray-700 mb-1">{label}</label>
+    <label className="mb-1 block text-[12px] font-semibold text-gray-700">{label}</label>
     {children}
   </div>
 );

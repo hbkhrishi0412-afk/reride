@@ -10,7 +10,7 @@ export type ApiAuthRole = 'customer' | 'seller' | 'admin' | 'service_provider' |
 export async function resolveAuthRoleFromEmail(
   email: string,
   /** Optional hint from server-set app_metadata only — never user_metadata. */
-  appMetadataRole?: unknown,
+  appMetadataRole?: unknown
 ): Promise<ApiAuthRole> {
   const normalizedEmail = email.toLowerCase().trim();
   if (!normalizedEmail) return 'customer';

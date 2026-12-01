@@ -16,7 +16,7 @@ export async function waitForAppMounted(page: Page, timeout = 60_000) {
       return !root.innerHTML.includes('Loading ReRide');
     },
     undefined,
-    { timeout },
+    { timeout }
   );
 }
 
@@ -43,7 +43,7 @@ export async function prepareE2EPage(page: Page, baseURL = 'http://localhost:517
       url: `${origin}/`,
     },
   ]);
-  await page.addInitScript((users) => {
+  await page.addInitScript(users => {
     // Init scripts run on EVERY navigation. Seed users each time (idempotent), but only
     // clear auth/session state once per test — otherwise page.goto() after login logs the user out.
     localStorage.setItem('reRideUsers', JSON.stringify(users));
@@ -66,7 +66,7 @@ export async function prepareE2EPage(page: Page, baseURL = 'http://localhost:517
           toRemove.push(key);
         }
       }
-      toRemove.forEach((k) => localStorage.removeItem(k));
+      toRemove.forEach(k => localStorage.removeItem(k));
     };
 
     localStorage.setItem('reRideUsers', JSON.stringify(users));
@@ -124,19 +124,18 @@ export async function loginViaPortal(page: Page, role: 'seller' | 'customer', ba
   await page.goto(`/login?role=${role}`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
   await dismissCookieBanner(page);
   await waitForAppMounted(page);
-  const emailField = page.locator('#email-address, #mobile-email, input[name="email"], input[type="email"]').first();
+  const emailField = page
+    .locator('#email-address, #mobile-email, input[name="email"], input[type="email"]')
+    .first();
   const roleLabel = role === 'seller' ? LOGIN_ROLE_SELLER : LOGIN_ROLE_CUSTOMER;
   const roleButton = page.getByRole('button', { name: roleLabel }).first();
   // ?role= usually skips the role picker, but lazy chunks can render either late — wait for whichever appears.
-  await emailField
-    .or(roleButton)
-    .first()
-    .waitFor({ state: 'visible', timeout: 60_000 });
+  await emailField.or(roleButton).first().waitFor({ state: 'visible', timeout: 60_000 });
   if (!(await emailField.isVisible())) {
     await roleButton.click();
     await emailField.waitFor({ state: 'visible', timeout: 30_000 });
   }
-  const user = E2E_TEST_USERS.find((u) => u.role === role)!;
+  const user = E2E_TEST_USERS.find(u => u.role === role)!;
   await submitCredentialForm(page, user.email, user.password);
 }
 
@@ -150,8 +149,10 @@ export async function loginAsAdmin(page: Page, baseURL?: string) {
   await page.goto('/admin/login', { waitUntil: 'domcontentloaded', timeout: 60_000 });
   await dismissCookieBanner(page);
   await waitForAppMounted(page);
-  await page.getByRole('button', { name: /Sign in as Admin/i }).waitFor({ state: 'visible', timeout: 60_000 });
-  const user = E2E_TEST_USERS.find((u) => u.role === 'admin')!;
+  await page
+    .getByRole('button', { name: /Sign in as Admin/i })
+    .waitFor({ state: 'visible', timeout: 60_000 });
+  const user = E2E_TEST_USERS.find(u => u.role === 'admin')!;
   await submitCredentialForm(page, user.email, user.password);
   await page.waitForURL(isPostAdminLoginUrl, { timeout: 30_000 });
 }
@@ -164,11 +165,11 @@ export async function loginAsSeller(page: Page, baseURL?: string) {
 export async function loginAsCustomer(page: Page, baseURL?: string) {
   await loginViaPortal(page, 'customer', baseURL);
   await page.waitForURL(
-    (url) => {
+    url => {
       const path = url.pathname.replace(/\/$/, '') || '/';
       return path === '/' || !path.includes('login');
     },
-    { timeout: 30_000 },
+    { timeout: 30_000 }
   );
   await page.getByText('Test Customer').first().waitFor({ state: 'visible', timeout: 20_000 });
   await page.waitForFunction(
@@ -176,15 +177,15 @@ export async function loginAsCustomer(page: Page, baseURL?: string) {
       try {
         return Boolean(
           sessionStorage.getItem('reRideAccessToken') ||
-            localStorage.getItem('reRideAccessToken') ||
-            localStorage.getItem('reRideRefreshToken'),
+          localStorage.getItem('reRideAccessToken') ||
+          localStorage.getItem('reRideRefreshToken')
         );
       } catch {
         return false;
       }
     },
     undefined,
-    { timeout: 30_000 },
+    { timeout: 30_000 }
   );
 }
 

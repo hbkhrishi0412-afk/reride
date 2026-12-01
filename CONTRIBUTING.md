@@ -21,12 +21,14 @@ Thank you for your interest in contributing to ReRide! This document provides gu
 ## Getting Started
 
 1. **Fork and Clone**
+
    ```bash
    git clone https://github.com/your-username/reride.git
    cd reride
    ```
 
 2. **Install Dependencies**
+
    ```bash
    npm install
    ```
@@ -64,6 +66,7 @@ footer (optional)
 ```
 
 Types:
+
 - `feat`: New feature
 - `fix`: Bug fix
 - `docs`: Documentation
@@ -73,6 +76,7 @@ Types:
 - `chore`: Maintenance
 
 Example:
+
 ```
 feat(auth): add OAuth login support
 
@@ -103,7 +107,7 @@ Closes #123
 - **Formatting**: Use Prettier (configured in `.prettierrc.json`)
 - **Linting**: Use ESLint (configured in `.eslintrc.cjs`)
 - **Imports**: Use absolute imports where possible
-- **Naming**: 
+- **Naming**:
   - Components: PascalCase (`UserProfile.tsx`)
   - Functions: camelCase (`getUserData`)
   - Constants: UPPER_SNAKE_CASE (`MAX_RETRIES`)
@@ -201,6 +205,7 @@ npm run test:a11y
    - Update CHANGELOG.md
 
 2. **Run Tests**
+
    ```bash
    npm run lint
    npm run type-check
@@ -229,17 +234,3 @@ npm run test:a11y
 ## Questions?
 
 Feel free to open an issue or contact the maintainers.
-
-
-
-
-
-
-
-
-
-
-
-
-
-

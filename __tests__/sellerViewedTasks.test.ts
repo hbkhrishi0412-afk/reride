@@ -14,9 +14,12 @@ describe('sellerViewedTasks', () => {
     expect(countActionableSellerTasks([], 2)).toBe(2);
     expect(
       countActionableSellerTasks(
-        [{ id: 't1', type: 'accept_chat' }, { id: 't2', type: 'respond_offer' }],
-        0,
-      ),
+        [
+          { id: 't1', type: 'accept_chat' },
+          { id: 't2', type: 'respond_offer' },
+        ],
+        0
+      )
     ).toBe(2);
   });
 
@@ -30,15 +33,13 @@ describe('sellerViewedTasks', () => {
           { id: 'deal_test_drive', type: 'confirm_test_drive' },
           { id: 'deal_accept', type: 'accept_chat' },
         ],
-        0,
-      ),
+        0
+      )
     ).toBe(1);
   });
 
   it('does not dismiss action-required tasks on view', () => {
     markSellerTaskViewed('deal_accept');
-    expect(
-      countActionableSellerTasks([{ id: 'deal_accept', type: 'accept_chat' }], 0),
-    ).toBe(1);
+    expect(countActionableSellerTasks([{ id: 'deal_accept', type: 'accept_chat' }], 0)).toBe(1);
   });
 });

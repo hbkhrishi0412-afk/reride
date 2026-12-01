@@ -18,7 +18,9 @@ import {
 } from '../lib/dynamicTranslate';
 
 function normalizeLang(raw: string | undefined | null): string {
-  return String(raw || 'en').split('-')[0].toLowerCase();
+  return String(raw || 'en')
+    .split('-')[0]
+    .toLowerCase();
 }
 
 /**
@@ -58,7 +60,7 @@ export function useTranslatedText(text: string | undefined | null): string {
     setTranslated(original);
 
     let cancelled = false;
-    translateText(original, lang).then((result) => {
+    translateText(original, lang).then(result => {
       if (cancelled) return;
       if (langRef.current !== lang) return;
       if (result && result !== original) {
@@ -66,7 +68,9 @@ export function useTranslatedText(text: string | undefined | null): string {
       }
     });
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [original, lang]);
 
   return translated;
@@ -83,7 +87,7 @@ export function useTranslatedArray(items: string[] | undefined | null): string[]
 
   const [translated, setTranslated] = useState<string[]>(() => {
     if (!isAutoTranslatableLanguage(lang)) return originals;
-    return originals.map((s) => getCachedTranslation(s, lang) ?? s);
+    return originals.map(s => getCachedTranslation(s, lang) ?? s);
   });
 
   const langRef = useRef(lang);
@@ -103,7 +107,7 @@ export function useTranslatedArray(items: string[] | undefined | null): string[]
       return;
     }
 
-    const results = originals.map((s) => getCachedTranslation(s, lang) ?? s);
+    const results = originals.map(s => getCachedTranslation(s, lang) ?? s);
     setTranslated(results);
 
     const needsTranslation = originals
@@ -113,12 +117,10 @@ export function useTranslatedArray(items: string[] | undefined | null): string[]
     if (needsTranslation.length === 0) return;
 
     let cancelled = false;
-    Promise.all(
-      needsTranslation.map(({ s }) => translateText(s, lang))
-    ).then((translated) => {
+    Promise.all(needsTranslation.map(({ s }) => translateText(s, lang))).then(translated => {
       if (cancelled) return;
       if (langRef.current !== lang) return;
-      setTranslated((prev) => {
+      setTranslated(prev => {
         const next = [...prev];
         translated.forEach((val, j) => {
           const idx = needsTranslation[j]?.i;
@@ -128,7 +130,9 @@ export function useTranslatedArray(items: string[] | undefined | null): string[]
       });
     });
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [serialized, lang]);
 
   return translated;
@@ -145,7 +149,7 @@ export function useTranslatedFields<K extends string>(
   const lang = normalizeLang(i18n.resolvedLanguage || i18n.language);
 
   const keys = Object.keys(fields) as K[];
-  const serialized = keys.map((k) => `${k}=${fields[k] ?? ''}`).join('|');
+  const serialized = keys.map(k => `${k}=${fields[k] ?? ''}`).join('|');
 
   const [translated, setTranslated] = useState<Record<K, string>>(() => {
     const result = {} as Record<K, string>;
@@ -183,22 +187,22 @@ export function useTranslatedFields<K extends string>(
     if (pending.length === 0) return;
 
     let cancelled = false;
-    Promise.all(pending.map(({ value }) => translateText(value, lang))).then(
-      (results) => {
-        if (cancelled) return;
-        if (langRef.current !== lang) return;
-        setTranslated((prev) => {
-          const next = { ...prev };
-          results.forEach((val, i) => {
-            const p = pending[i];
-            if (p && val) next[p.key] = val;
-          });
-          return next;
+    Promise.all(pending.map(({ value }) => translateText(value, lang))).then(results => {
+      if (cancelled) return;
+      if (langRef.current !== lang) return;
+      setTranslated(prev => {
+        const next = { ...prev };
+        results.forEach((val, i) => {
+          const p = pending[i];
+          if (p && val) next[p.key] = val;
         });
-      }
-    );
+        return next;
+      });
+    });
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [serialized, lang]);
 
   return translated;

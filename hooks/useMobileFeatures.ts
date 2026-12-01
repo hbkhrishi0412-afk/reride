@@ -26,7 +26,7 @@ import {
   type LocationCoordinates,
   type PushNotificationOptions,
   type CameraOptions,
-  type ShareData
+  type ShareData,
 } from '../utils/mobileFeatures';
 
 // ============================================
@@ -88,7 +88,7 @@ export function usePushNotifications() {
     requestPermission,
     subscribe,
     unsubscribe,
-    notify
+    notify,
   };
 }
 
@@ -119,20 +119,23 @@ export function useCamera() {
     }
   }, []);
 
-  const compress = useCallback(async (
-    dataUrl: string,
-    maxWidth: number = 1920,
-    maxHeight: number = 1920,
-    quality: number = 0.8
-  ) => {
-    return compressImage(dataUrl, maxWidth, maxHeight, quality);
-  }, []);
+  const compress = useCallback(
+    async (
+      dataUrl: string,
+      maxWidth: number = 1920,
+      maxHeight: number = 1920,
+      quality: number = 0.8
+    ) => {
+      return compressImage(dataUrl, maxWidth, maxHeight, quality);
+    },
+    []
+  );
 
   return {
     isCapturing,
     capture,
     captureMultiple,
-    compress
+    compress,
   };
 }
 
@@ -162,20 +165,20 @@ export function useLocation() {
     }
   }, []);
 
-  const startWatching = useCallback((enableHighAccuracy: boolean = true) => {
-    if (watchId !== null) {
-      clearLocationWatch(watchId);
-    }
+  const startWatching = useCallback(
+    (enableHighAccuracy: boolean = true) => {
+      if (watchId !== null) {
+        clearLocationWatch(watchId);
+      }
 
-    const id = watchLocation(
-      (loc) => setLocation(loc),
-      { enableHighAccuracy }
-    );
+      const id = watchLocation(loc => setLocation(loc), { enableHighAccuracy });
 
-    if (id !== null) {
-      setWatchId(id);
-    }
-  }, [watchId]);
+      if (id !== null) {
+        setWatchId(id);
+      }
+    },
+    [watchId]
+  );
 
   const stopWatching = useCallback(() => {
     if (watchId !== null) {
@@ -199,7 +202,7 @@ export function useLocation() {
     getLocation,
     startWatching,
     stopWatching,
-    isWatching: watchId !== null
+    isWatching: watchId !== null,
   };
 }
 
@@ -227,7 +230,7 @@ export function useAppBadge() {
   return {
     count,
     updateBadge,
-    clear
+    clear,
   };
 }
 
@@ -248,27 +251,30 @@ export function useShare() {
     }
   }, []);
 
-  const shareVehicleListing = useCallback(async (vehicle: {
-    id: number;
-    make: string;
-    model: string;
-    year: number;
-    price: number;
-    images?: string[];
-  }) => {
-    setIsSharing(true);
-    try {
-      const success = await shareVehicle(vehicle);
-      return success;
-    } finally {
-      setIsSharing(false);
-    }
-  }, []);
+  const shareVehicleListing = useCallback(
+    async (vehicle: {
+      id: number;
+      make: string;
+      model: string;
+      year: number;
+      price: number;
+      images?: string[];
+    }) => {
+      setIsSharing(true);
+      try {
+        const success = await shareVehicle(vehicle);
+        return success;
+      } finally {
+        setIsSharing(false);
+      }
+    },
+    []
+  );
 
   return {
     isSharing,
     share,
-    shareVehicleListing
+    shareVehicleListing,
   };
 }
 
@@ -306,7 +312,7 @@ export function useDeepLinking() {
   return {
     params,
     createLink,
-    getParams
+    getParams,
   };
 }
 
@@ -315,34 +321,36 @@ export function useDeepLinking() {
 // ============================================
 
 export function useOfflineMode() {
-  const [isOnline, setIsOnlineState] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
+  const [isOnline, setIsOnlineState] = useState(
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
   const [pendingActions, setPendingActions] = useState<any[]>([]);
 
   useEffect(() => {
-    const unsubscribe = onOnlineStatusChange((online) => {
+    const unsubscribe = onOnlineStatusChange(online => {
       setIsOnlineState(online);
     });
 
     return unsubscribe;
   }, []);
 
-  const queueAction = useCallback(async (action: {
-    type: string;
-    url: string;
-    method: string;
-    headers: Record<string, string>;
-    body?: any;
-  }) => {
-    await queueOfflineAction(action);
-    setPendingActions(prev => [...prev, action]);
-  }, []);
+  const queueAction = useCallback(
+    async (action: {
+      type: string;
+      url: string;
+      method: string;
+      headers: Record<string, string>;
+      body?: any;
+    }) => {
+      await queueOfflineAction(action);
+      setPendingActions(prev => [...prev, action]);
+    },
+    []
+  );
 
   return {
     isOnline,
     pendingActions,
-    queueAction
+    queueAction,
   };
 }
-
-
-

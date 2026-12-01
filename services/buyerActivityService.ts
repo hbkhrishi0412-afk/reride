@@ -7,25 +7,36 @@ import { authenticatedFetch, handleApiResponse } from '../utils/authenticatedFet
  */
 export async function saveBuyerActivityToSupabase(
   activity: BuyerActivity,
-  extras?: { removePriceDrops?: number[]; removeSavedSearchIds?: string[] },
+  extras?: { removePriceDrops?: number[]; removeSavedSearchIds?: string[] }
 ): Promise<{ success: boolean; data?: BuyerActivity; error?: string }> {
   try {
     const normalized: BuyerActivity = {
       ...activity,
-      userId: String(activity.userId || '').toLowerCase().trim(),
+      userId: String(activity.userId || '')
+        .toLowerCase()
+        .trim(),
     };
     const response = await authenticatedFetch('/api/buyer-activity', {
       method: 'POST',
       body: JSON.stringify({
         ...normalized,
         ...(extras?.removePriceDrops ? { removePriceDrops: extras.removePriceDrops } : {}),
-        ...(extras?.removeSavedSearchIds?.length ? { removeSavedSearchIds: extras.removeSavedSearchIds } : {}),
+        ...(extras?.removeSavedSearchIds?.length
+          ? { removeSavedSearchIds: extras.removeSavedSearchIds }
+          : {}),
       }),
     });
 
-    const result = await handleApiResponse<{ data?: BuyerActivity; reason?: string; error?: string }>(response);
+    const result = await handleApiResponse<{
+      data?: BuyerActivity;
+      reason?: string;
+      error?: string;
+    }>(response);
     if (!result.success) {
-      return { success: false, error: result.reason || result.error || 'Failed to save buyer activity' };
+      return {
+        success: false,
+        error: result.reason || result.error || 'Failed to save buyer activity',
+      };
     }
     return { success: true, data: result.data?.data };
   } catch (error) {
@@ -37,13 +48,21 @@ export async function saveBuyerActivityToSupabase(
 /**
  * Get buyer activity from Supabase
  */
-export async function getBuyerActivityFromSupabase(userId: string): Promise<{ success: boolean; data?: BuyerActivity; error?: string }> {
+export async function getBuyerActivityFromSupabase(
+  userId: string
+): Promise<{ success: boolean; data?: BuyerActivity; error?: string }> {
   try {
     const result = await queueRequest(
       async () => {
         const q = encodeURIComponent(String(userId).toLowerCase().trim());
-        const response = await authenticatedFetch(`/api/buyer-activity?userId=${q}`, { method: 'GET' });
-        const parsed = await handleApiResponse<{ data?: BuyerActivity; reason?: string; error?: string }>(response);
+        const response = await authenticatedFetch(`/api/buyer-activity?userId=${q}`, {
+          method: 'GET',
+        });
+        const parsed = await handleApiResponse<{
+          data?: BuyerActivity;
+          reason?: string;
+          error?: string;
+        }>(response);
         if (!parsed.success) {
           throw new Error(parsed.reason || parsed.error || 'Failed to get buyer activity');
         }
@@ -62,7 +81,10 @@ export async function getBuyerActivityFromSupabase(userId: string): Promise<{ su
 /**
  * Update buyer activity in Supabase
  */
-export async function updateBuyerActivityInSupabase(userId: string, updates: Partial<BuyerActivity>): Promise<{ success: boolean; data?: BuyerActivity; error?: string }> {
+export async function updateBuyerActivityInSupabase(
+  userId: string,
+  updates: Partial<BuyerActivity>
+): Promise<{ success: boolean; data?: BuyerActivity; error?: string }> {
   try {
     const uid = String(userId).toLowerCase().trim();
     const response = await authenticatedFetch('/api/buyer-activity', {
@@ -70,9 +92,16 @@ export async function updateBuyerActivityInSupabase(userId: string, updates: Par
       body: JSON.stringify({ ...updates, userId: uid }),
     });
 
-    const result = await handleApiResponse<{ data?: BuyerActivity; reason?: string; error?: string }>(response);
+    const result = await handleApiResponse<{
+      data?: BuyerActivity;
+      reason?: string;
+      error?: string;
+    }>(response);
     if (!result.success) {
-      return { success: false, error: result.reason || result.error || 'Failed to update buyer activity' };
+      return {
+        success: false,
+        error: result.reason || result.error || 'Failed to update buyer activity',
+      };
     }
     return { success: true, data: result.data?.data };
   } catch (error) {
@@ -80,5 +109,3 @@ export async function updateBuyerActivityInSupabase(userId: string, updates: Par
     return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
   }
 }
-
-

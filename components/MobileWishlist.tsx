@@ -73,16 +73,16 @@ export const MobileWishlist: React.FC<MobileWishlistProps> = ({
   if (isHydratingWishlist) {
     return (
       <div className="min-h-full bg-gray-50" aria-busy="true" aria-label="Loading wishlist">
-        <div className="bg-white border-b border-gray-200 p-4">
-          <div className="h-6 w-40 bg-gray-200 rounded animate-pulse" />
+        <div className="border-b border-gray-200 bg-white p-4">
+          <div className="h-6 w-40 animate-pulse rounded bg-gray-200" />
         </div>
-        <div className="p-4 space-y-3">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="bg-white rounded-xl border border-gray-100 overflow-hidden">
-              <div className="aspect-[4/3] bg-gray-200 animate-pulse" />
-              <div className="p-4 space-y-2">
-                <div className="h-4 w-3/4 bg-gray-200 rounded animate-pulse" />
-                <div className="h-4 w-1/2 bg-gray-200 rounded animate-pulse" />
+        <div className="space-y-3 p-4">
+          {[0, 1, 2].map(i => (
+            <div key={i} className="overflow-hidden rounded-xl border border-gray-100 bg-white">
+              <div className="aspect-[4/3] animate-pulse bg-gray-200" />
+              <div className="space-y-2 p-4">
+                <div className="h-4 w-3/4 animate-pulse rounded bg-gray-200" />
+                <div className="h-4 w-1/2 animate-pulse rounded bg-gray-200" />
               </div>
             </div>
           ))}
@@ -93,22 +93,27 @@ export const MobileWishlist: React.FC<MobileWishlistProps> = ({
 
   if (wishlistVehicles.length === 0) {
     return (
-      <div className="min-h-full bg-gray-50 flex items-center justify-center">
-        <div className="text-center px-4">
+      <div className="flex min-h-full items-center justify-center bg-gray-50">
+        <div className="px-4 text-center">
           <svg
-            className="w-20 h-20 text-gray-300 mx-auto mb-4"
+            className="mx-auto mb-4 h-20 w-20 text-gray-300"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
           >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+            />
           </svg>
-          <h2 className="text-xl font-bold text-gray-900 mb-2">Your wishlist is empty</h2>
-          <p className="text-gray-600 mb-6">Start saving vehicles you like!</p>
+          <h2 className="mb-2 text-xl font-bold text-gray-900">Your wishlist is empty</h2>
+          <p className="mb-6 text-gray-600">Start saving vehicles you like!</p>
           {onNavigate && (
             <button
               onClick={() => onNavigate(ViewEnum.USED_CARS)}
-              className="px-6 py-3 bg-orange-500 text-white rounded-xl font-semibold"
+              className="rounded-xl bg-orange-500 px-6 py-3 font-semibold text-white"
             >
               Browse Vehicles
             </button>
@@ -120,23 +125,31 @@ export const MobileWishlist: React.FC<MobileWishlistProps> = ({
 
   return (
     <div className="min-h-full bg-gray-50">
-      <div className="bg-white border-b border-gray-200 p-4 flex items-center justify-between">
-        <h1 className="text-xl font-bold text-gray-900">
-          My Wishlist ({wishlistVehicles.length})
-        </h1>
+      <div className="flex items-center justify-between border-b border-gray-200 bg-white p-4">
+        <h1 className="text-xl font-bold text-gray-900">My Wishlist ({wishlistVehicles.length})</h1>
         <div className="flex gap-2">
           <button
             onClick={() => setViewMode(viewMode === 'grid' ? 'list' : 'grid')}
-            className="p-2 rounded-lg bg-gray-100 text-gray-700"
+            className="rounded-lg bg-gray-100 p-2 text-gray-700"
             style={{ minWidth: '44px', minHeight: '44px' }}
           >
             {viewMode === 'grid' ? (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
               </svg>
             ) : (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
+                />
               </svg>
             )}
           </button>
@@ -145,15 +158,15 @@ export const MobileWishlist: React.FC<MobileWishlistProps> = ({
 
       {viewMode === 'list' ? (
         <div className="divide-y divide-gray-200">
-          {wishlistVehicles.map((vehicle) => {
+          {wishlistVehicles.map(vehicle => {
             const open = swipedId === vehicle.id;
             return (
               <div key={vehicle.id} className="relative overflow-hidden bg-white">
                 <button
                   type="button"
                   aria-label="Remove from wishlist"
-                  className="absolute inset-y-0 right-0 w-20 bg-red-500 text-white text-sm font-semibold"
-                  onClick={(e) => {
+                  className="absolute inset-y-0 right-0 w-20 bg-red-500 text-sm font-semibold text-white"
+                  onClick={e => {
                     e.stopPropagation();
                     onToggleWishlist(vehicle.id);
                     setSwipedId(null);
@@ -162,7 +175,7 @@ export const MobileWishlist: React.FC<MobileWishlistProps> = ({
                   Remove
                 </button>
                 <div
-                  className="relative bg-white p-4 active:bg-gray-50 transition-transform"
+                  className="relative bg-white p-4 transition-transform active:bg-gray-50"
                   style={{ transform: open ? 'translateX(-5rem)' : 'translateX(0)' }}
                   onClick={() => {
                     if (open) {
@@ -171,7 +184,7 @@ export const MobileWishlist: React.FC<MobileWishlistProps> = ({
                     }
                     onSelectVehicle(vehicle);
                   }}
-                  onTouchStart={(e) => handleSwipeStart(e, vehicle.id)}
+                  onTouchStart={e => handleSwipeStart(e, vehicle.id)}
                   onTouchMove={handleSwipeMove}
                   onTouchEnd={() => handleSwipeEnd(vehicle.id)}
                 >
@@ -179,19 +192,19 @@ export const MobileWishlist: React.FC<MobileWishlistProps> = ({
                     <img
                       src={getFirstValidImage(vehicle.images ?? [], vehicle.id)}
                       alt={`${vehicle.make} ${vehicle.model}`}
-                      className="w-24 h-24 rounded-xl object-cover flex-shrink-0"
+                      className="h-24 w-24 flex-shrink-0 rounded-xl object-cover"
                       loading="lazy"
                       decoding="async"
-                      onError={(e) => swapToPlaceholderOnError(e.currentTarget)}
+                      onError={e => swapToPlaceholderOnError(e.currentTarget)}
                     />
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-gray-900 mb-1">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="mb-1 font-semibold text-gray-900">
                         {vehicle.year} {vehicle.make} {vehicle.model}
                       </h3>
                       {vehicle.variant && (
-                        <p className="text-sm text-gray-600 mb-2">{vehicle.variant}</p>
+                        <p className="mb-2 text-sm text-gray-600">{vehicle.variant}</p>
                       )}
-                      <p className="text-lg font-bold text-orange-500 mb-2">
+                      <p className="mb-2 text-lg font-bold text-orange-500">
                         ₹{vehicle.price.toLocaleString('en-IN')}
                       </p>
                       <div className="flex items-center gap-4 text-xs text-gray-600">
@@ -203,25 +216,25 @@ export const MobileWishlist: React.FC<MobileWishlistProps> = ({
                       </div>
                     </div>
                     <button
-                      onClick={(e) => {
+                      onClick={e => {
                         e.stopPropagation();
                         onToggleWishlist(vehicle.id);
                       }}
-                      className="p-2 text-red-500 flex-shrink-0"
+                      className="flex-shrink-0 p-2 text-red-500"
                       style={{ minWidth: '44px', minHeight: '44px' }}
                     >
-                      <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                      <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                       </svg>
                     </button>
                   </div>
-                  <div className="flex gap-2 mt-3">
+                  <div className="mt-3 flex gap-2">
                     <button
-                      onClick={(e) => {
+                      onClick={e => {
                         e.stopPropagation();
                         onToggleCompare(vehicle.id);
                       }}
-                      className={`flex-1 py-2 px-4 rounded-lg text-sm font-semibold ${
+                      className={`flex-1 rounded-lg px-4 py-2 text-sm font-semibold ${
                         comparisonList.includes(vehicle.id)
                           ? 'bg-orange-500 text-white'
                           : 'bg-gray-100 text-gray-700'
@@ -231,11 +244,11 @@ export const MobileWishlist: React.FC<MobileWishlistProps> = ({
                     </button>
                     {onViewSellerProfile && vehicle.sellerEmail && (
                       <button
-                        onClick={(e) => {
+                        onClick={e => {
                           e.stopPropagation();
                           onViewSellerProfile(vehicle.sellerEmail);
                         }}
-                        className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-semibold"
+                        className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700"
                       >
                         Seller
                       </button>
@@ -248,39 +261,39 @@ export const MobileWishlist: React.FC<MobileWishlistProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3 p-4">
-          {wishlistVehicles.map((vehicle) => (
+          {wishlistVehicles.map(vehicle => (
             <div
               key={vehicle.id}
-              className="bg-white rounded-xl overflow-hidden shadow-sm active:scale-95 transition-transform"
+              className="overflow-hidden rounded-xl bg-white shadow-sm transition-transform active:scale-95"
               onClick={() => onSelectVehicle(vehicle)}
             >
               <div className="relative">
                 <img
                   src={getFirstValidImage(vehicle.images ?? [], vehicle.id)}
                   alt={`${vehicle.make} ${vehicle.model}`}
-                  className="w-full h-32 object-cover"
+                  className="h-32 w-full object-cover"
                   loading="lazy"
                   decoding="async"
-                  onError={(e) => swapToPlaceholderOnError(e.currentTarget)}
+                  onError={e => swapToPlaceholderOnError(e.currentTarget)}
                 />
                 <button
-                  onClick={(e) => {
+                  onClick={e => {
                     e.stopPropagation();
                     onToggleWishlist(vehicle.id);
                   }}
-                  className="absolute top-2 right-2 p-2 bg-white/90 backdrop-blur-sm rounded-full text-red-500"
+                  className="absolute right-2 top-2 rounded-full bg-white/90 p-2 text-red-500 backdrop-blur-sm"
                   style={{ minWidth: '36px', minHeight: '36px' }}
                 >
-                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                   </svg>
                 </button>
               </div>
               <div className="p-3">
-                <h3 className="font-semibold text-sm text-gray-900 mb-1 line-clamp-1">
+                <h3 className="mb-1 line-clamp-1 text-sm font-semibold text-gray-900">
                   {vehicle.year} {vehicle.make} {vehicle.model}
                 </h3>
-                <p className="text-base font-bold text-orange-500 mb-1">
+                <p className="mb-1 text-base font-bold text-orange-500">
                   ₹{vehicle.price.toLocaleString('en-IN')}
                 </p>
                 <p className="text-xs text-gray-600">

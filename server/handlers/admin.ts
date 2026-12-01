@@ -3,7 +3,10 @@
  */
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import {
-  USE_SUPABASE, adminRead, DB_PATHS, HandlerOptions,
+  USE_SUPABASE,
+  adminRead,
+  DB_PATHS,
+  HandlerOptions,
   supabaseUserService as userService,
   supabaseVehicleService as vehicleService,
   authenticateRequestDual,
@@ -24,7 +27,11 @@ function firstQueryParam(value: string | string[] | undefined): string {
   return value || '';
 }
 
-export async function handleAdmin(req: VercelRequest, res: VercelResponse, _options: HandlerOptions) {
+export async function handleAdmin(
+  req: VercelRequest,
+  res: VercelResponse,
+  _options: HandlerOptions
+) {
   const action = firstQueryParam(req.query.action as string | string[] | undefined);
 
   const adminAuth = await authenticateRequestDual(req);
@@ -88,7 +95,9 @@ export async function handleAdmin(req: VercelRequest, res: VercelResponse, _opti
       return res.status(403).json({ success: false, reason: 'Seed disabled in production' });
     }
     if (!USE_SUPABASE) {
-      return res.status(503).json({ success: false, message: 'Database not configured', fallback: true });
+      return res
+        .status(503)
+        .json({ success: false, message: 'Database not configured', fallback: true });
     }
     try {
       const users = await seedUsers();
@@ -113,30 +122,82 @@ export async function handleAdmin(req: VercelRequest, res: VercelResponse, _opti
 // ── Seed helpers ────────────────────────────────────────────────────────────
 
 export async function seedUsers(productionSecret?: string): Promise<UserType[]> {
-  const isProduction = process.env.NODE_ENV === 'production' || process.env.VERCEL_ENV === 'production';
+  const isProduction =
+    process.env.NODE_ENV === 'production' || process.env.VERCEL_ENV === 'production';
   if (isProduction && !productionSecret) throw new Error('Production seeding requires secret key');
 
-  const adminPw = process.env.SEED_ADMIN_PASSWORD || (isProduction ? generateRandomPassword() : 'password');
-  const sellerPw = process.env.SEED_SELLER_PASSWORD || (isProduction ? generateRandomPassword() : 'password');
-  const customerPw = process.env.SEED_CUSTOMER_PASSWORD || (isProduction ? generateRandomPassword() : 'password');
+  const adminPw =
+    process.env.SEED_ADMIN_PASSWORD || (isProduction ? generateRandomPassword() : 'password');
+  const sellerPw =
+    process.env.SEED_SELLER_PASSWORD || (isProduction ? generateRandomPassword() : 'password');
+  const customerPw =
+    process.env.SEED_CUSTOMER_PASSWORD || (isProduction ? generateRandomPassword() : 'password');
 
   const now = new Date();
   const expiry = new Date(now);
   expiry.setMonth(expiry.getMonth() + 1);
 
   const sampleUsers: Array<Omit<UserType, 'id'>> = [
-    { email: 'admin@test.com', password: await hashPassword(adminPw), name: 'Admin User', mobile: '9876543210', location: 'Mumbai', role: 'admin', status: 'active', isVerified: true, subscriptionPlan: 'premium', featuredCredits: 100, createdAt: now.toISOString() },
-    { email: 'seller@test.com', password: await hashPassword(sellerPw), name: 'Prestige Motors', mobile: '+91-98765-43210', location: 'Delhi', role: 'seller', status: 'active', isVerified: true, subscriptionPlan: 'premium', featuredCredits: 5, usedCertifications: 1, dealershipName: 'Prestige Motors', bio: 'Luxury vehicles', planActivatedDate: now.toISOString(), planExpiryDate: expiry.toISOString(), createdAt: now.toISOString() },
-    { email: 'customer@test.com', password: await hashPassword(customerPw), name: 'Test Customer', mobile: '9876543212', location: 'Bangalore', role: 'customer', status: 'active', isVerified: false, subscriptionPlan: 'free', featuredCredits: 0, createdAt: now.toISOString() },
+    {
+      email: 'admin@test.com',
+      password: await hashPassword(adminPw),
+      name: 'Admin User',
+      mobile: '9876543210',
+      location: 'Mumbai',
+      role: 'admin',
+      status: 'active',
+      isVerified: true,
+      subscriptionPlan: 'premium',
+      featuredCredits: 100,
+      createdAt: now.toISOString(),
+    },
+    {
+      email: 'seller@test.com',
+      password: await hashPassword(sellerPw),
+      name: 'Prestige Motors',
+      mobile: '+91-98765-43210',
+      location: 'Delhi',
+      role: 'seller',
+      status: 'active',
+      isVerified: true,
+      subscriptionPlan: 'premium',
+      featuredCredits: 5,
+      usedCertifications: 1,
+      dealershipName: 'Prestige Motors',
+      bio: 'Luxury vehicles',
+      planActivatedDate: now.toISOString(),
+      planExpiryDate: expiry.toISOString(),
+      createdAt: now.toISOString(),
+    },
+    {
+      email: 'customer@test.com',
+      password: await hashPassword(customerPw),
+      name: 'Test Customer',
+      mobile: '9876543212',
+      location: 'Bangalore',
+      role: 'customer',
+      status: 'active',
+      isVerified: false,
+      subscriptionPlan: 'free',
+      featuredCredits: 0,
+      createdAt: now.toISOString(),
+    },
   ];
 
   if (!isProduction) {
-    logInfo('Seed passwords: admin=' + (process.env.SEED_ADMIN_PASSWORD ? '[env]' : adminPw) + ' seller=' + (process.env.SEED_SELLER_PASSWORD ? '[env]' : sellerPw));
+    logInfo(
+      'Seed passwords: admin=' +
+        (process.env.SEED_ADMIN_PASSWORD ? '[env]' : adminPw) +
+        ' seller=' +
+        (process.env.SEED_SELLER_PASSWORD ? '[env]' : sellerPw)
+    );
   }
 
   const existing = await userService.findAll();
   for (const u of existing) {
-    if (['admin@test.com', 'seller@test.com', 'customer@test.com'].includes(u.email.toLowerCase())) {
+    if (
+      ['admin@test.com', 'seller@test.com', 'customer@test.com'].includes(u.email.toLowerCase())
+    ) {
       await userService.delete(u.email);
     }
   }
@@ -150,9 +211,25 @@ export async function seedUsers(productionSecret?: string): Promise<UserType[]> 
 
 export async function seedVehicles(): Promise<VehicleType[]> {
   const makes = ['Tata', 'Mahindra', 'Hyundai', 'Maruti Suzuki', 'Honda', 'Toyota', 'Kia', 'MG'];
-  const modelsByMake: Record<string, string[]> = { Tata: ['Nexon', 'Harrier', 'Safari'], Mahindra: ['XUV700', 'Scorpio', 'Thar'], Hyundai: ['Creta', 'Venue', 'i20'], 'Maruti Suzuki': ['Brezza', 'Swift', 'Baleno'], Honda: ['City', 'Amaze'], Toyota: ['Fortuner', 'Innova'], Kia: ['Seltos', 'Sonet'], MG: ['Hector', 'Astor'] };
+  const modelsByMake: Record<string, string[]> = {
+    Tata: ['Nexon', 'Harrier', 'Safari'],
+    Mahindra: ['XUV700', 'Scorpio', 'Thar'],
+    Hyundai: ['Creta', 'Venue', 'i20'],
+    'Maruti Suzuki': ['Brezza', 'Swift', 'Baleno'],
+    Honda: ['City', 'Amaze'],
+    Toyota: ['Fortuner', 'Innova'],
+    Kia: ['Seltos', 'Sonet'],
+    MG: ['Hector', 'Astor'],
+  };
   const cities = ['Mumbai', 'Delhi', 'Bangalore', 'Pune', 'Chennai', 'Hyderabad'];
-  const statesByCity: Record<string, string> = { Mumbai: 'MH', Pune: 'MH', Delhi: 'DL', Bangalore: 'KA', Chennai: 'TN', Hyderabad: 'TS' };
+  const statesByCity: Record<string, string> = {
+    Mumbai: 'MH',
+    Pune: 'MH',
+    Delhi: 'DL',
+    Bangalore: 'KA',
+    Chennai: 'TN',
+    Hyderabad: 'TS',
+  };
 
   // Cleanup existing test vehicles
   try {
@@ -164,7 +241,9 @@ export async function seedVehicles(): Promise<VehicleType[]> {
         /* skip */
       }
     }
-  } catch { /* skip cleanup errors */ }
+  } catch {
+    /* skip cleanup errors */
+  }
 
   const vehicles: VehicleType[] = [];
   const pick = <T>(arr: T[]): T => arr[randomInt(0, arr.length)]!;
@@ -179,26 +258,41 @@ export async function seedVehicles(): Promise<VehicleType[]> {
 
     try {
       const v = await vehicleService.create({
-        make, model, variant: model, year,
+        make,
+        model,
+        variant: model,
+        year,
         price: Math.round((300000 + randomInt(0, 2_000_000)) / 5000) * 5000,
         mileage: randomInt(0, 100_000),
         category: VehicleCategory.FOUR_WHEELER,
         sellerEmail: 'seller@test.com',
-        status: 'published', isFeatured: randomInt(0, 10) > 6,
+        status: 'published',
+        isFeatured: randomInt(0, 10) > 6,
         views: randomInt(0, 1000),
         images: [`https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&sig=${i}`],
         features: ['Power Steering', 'AC', 'ABS', 'Airbags'],
         description: `${year} ${make} ${model} in ${city}`,
-        engine: `${engineSize} cc`, transmission: 'Manual', fuelType: 'Petrol',
+        engine: `${engineSize} cc`,
+        transmission: 'Manual',
+        fuelType: 'Petrol',
         fuelEfficiency: `${12 + randomInt(0, 13)} km/l`,
-        color: 'White', location: `${city}, ${state}`, city, state,
-        registrationYear: year, insuranceValidity: new Date(Date.now() + 365 * 86400000).toISOString(),
-        insuranceType: 'Comprehensive', rto: `${state}-01`,
-        noOfOwners: 1, displacement: `${engineSize} cc`,
-        groundClearance: '170 mm', bootSpace: '300 litres',
+        color: 'White',
+        location: `${city}, ${state}`,
+        city,
+        state,
+        registrationYear: year,
+        insuranceValidity: new Date(Date.now() + 365 * 86400000).toISOString(),
+        insuranceType: 'Comprehensive',
+        rto: `${state}-01`,
+        noOfOwners: 1,
+        displacement: `${engineSize} cc`,
+        groundClearance: '170 mm',
+        bootSpace: '300 litres',
       });
       vehicles.push(v);
-    } catch { /* skip individual failures */ }
+    } catch {
+      /* skip individual failures */
+    }
   }
   return vehicles;
 }

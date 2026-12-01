@@ -25,7 +25,7 @@ describe('filterVehiclesBySellerEmail', () => {
       base({ id: 3, sellerEmail: 'Seller@Test.com' }),
     ];
     const result = filterVehiclesBySellerEmail(list, 'seller@test.com');
-    expect(result.map((v) => v.id)).toEqual([1, 3]);
+    expect(result.map(v => v.id)).toEqual([1, 3]);
   });
 
   it('returns empty when email is missing', () => {

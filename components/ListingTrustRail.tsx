@@ -26,16 +26,14 @@ export const ListingTrustRail: React.FC<ListingTrustRailProps> = ({
       aria-label={t('trust.rail.aria', { defaultValue: 'Listing trust: RC, seller, deal' })}
       data-testid="listing-trust-rail"
     >
-      {slots.map((slot) => (
+      {slots.map(slot => (
         <span
           key={slot.id}
           role="listitem"
           data-slot={slot.id}
           data-met={slot.met ? 'true' : 'false'}
           className={`inline-flex min-w-0 items-center justify-center gap-0.5 rounded-md px-1 py-0.5 text-[9px] font-semibold leading-tight tracking-tight ${
-            slot.met
-              ? 'bg-emerald-50 text-emerald-800'
-              : 'bg-stone-100 text-stone-500'
+            slot.met ? 'bg-emerald-50 text-emerald-800' : 'bg-stone-100 text-stone-500'
           }`}
         >
           <span aria-hidden="true">{slot.met ? '✓' : '·'}</span>

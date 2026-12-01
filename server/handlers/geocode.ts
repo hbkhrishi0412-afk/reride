@@ -74,14 +74,21 @@ interface ForwardLocation {
 
 const INDIA_BBOX = '68.1,6.5,97.4,37.1';
 
-async function searchPhoton(q: string, countryCode: string, limit: number): Promise<ForwardLocation[] | null> {
+async function searchPhoton(
+  q: string,
+  countryCode: string,
+  limit: number
+): Promise<ForwardLocation[] | null> {
   const cc = countryCode.trim().toLowerCase();
   const url =
     `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}` +
     `&limit=${Math.min(limit * 2, 20)}&lang=en` +
     (cc === 'in' ? `&bbox=${INDIA_BBOX}` : '');
   try {
-    const upstream = await fetch(url, { headers: NOMINATIM_HEADERS, signal: AbortSignal.timeout?.(5000) });
+    const upstream = await fetch(url, {
+      headers: NOMINATIM_HEADERS,
+      signal: AbortSignal.timeout?.(5000),
+    });
     if (!upstream.ok) return null;
     type PhotonFeature = {
       properties?: {
@@ -110,7 +117,7 @@ async function searchPhoton(q: string, countryCode: string, limit: number): Prom
       const parts: string[] = [];
       for (const part of [p.name, p.street, p.locality, p.district, p.city, p.state, p.postcode]) {
         const s = part?.trim();
-        if (s && !parts.some((x) => x.toLowerCase() === s.toLowerCase())) parts.push(s);
+        if (s && !parts.some(x => x.toLowerCase() === s.toLowerCase())) parts.push(s);
       }
       if (!parts.length) continue;
       out.push({
@@ -134,7 +141,11 @@ async function searchPhoton(q: string, countryCode: string, limit: number): Prom
   }
 }
 
-async function searchNominatim(q: string, countryCode: string, limit: number): Promise<ForwardLocation[] | null> {
+async function searchNominatim(
+  q: string,
+  countryCode: string,
+  limit: number
+): Promise<ForwardLocation[] | null> {
   const url =
     `https://nominatim.openstreetmap.org/search?format=json` +
     `&q=${encodeURIComponent(q)}` +
@@ -162,11 +173,17 @@ async function searchNominatim(q: string, countryCode: string, limit: number): P
     };
 
     const results = (await upstream.json()) as NominatimResult[];
-    return results.map((r) => {
+    return results.map(r => {
       const addr = r.address ?? {};
       const city =
-        addr.city || addr.town || addr.municipality || addr.village ||
-        addr.city_district || addr.suburb || addr.county || '';
+        addr.city ||
+        addr.town ||
+        addr.municipality ||
+        addr.village ||
+        addr.city_district ||
+        addr.suburb ||
+        addr.county ||
+        '';
       const state = addr.state || addr.state_district || '';
       const district = addr.state_district || addr.county || '';
 
@@ -176,7 +193,8 @@ async function searchNominatim(q: string, countryCode: string, limit: number): P
         city,
         state,
         district,
-        locality: addr.suburb || addr.neighbourhood || addr.quarter || addr.locality || addr.village || '',
+        locality:
+          addr.suburb || addr.neighbourhood || addr.quarter || addr.locality || addr.village || '',
         postcode: addr.postcode || '',
         lat: parseFloat(r.lat),
         lon: parseFloat(r.lon),
@@ -191,9 +209,14 @@ async function searchNominatim(q: string, countryCode: string, limit: number): P
 
 // Photon handles partial/type-ahead queries (e.g. "hotel annapurna hyder"); fall back to Nominatim for exact addresses.
 // Returns null only when both upstreams failed.
-async function searchUpstream(q: string, countryCode: string, limit: number): Promise<ForwardLocation[] | null> {
+async function searchUpstream(
+  q: string,
+  countryCode: string,
+  limit: number
+): Promise<ForwardLocation[] | null> {
   const photon = await searchPhoton(q, countryCode, limit);
-  const nominatim = !photon || photon.length < 3 ? await searchNominatim(q, countryCode, limit) : null;
+  const nominatim =
+    !photon || photon.length < 3 ? await searchNominatim(q, countryCode, limit) : null;
   if (photon === null && nominatim === null) return null;
 
   const seen = new Set<string>();
@@ -230,7 +253,7 @@ async function handleForwardSearch(req: VercelRequest, res: VercelResponse) {
     if (results === null && i === 0) {
       return res.status(502).json({ success: false, reason: 'Search upstream failed' });
     }
-    const hits = results?.filter((r) => r.displayName.toLowerCase().includes(area));
+    const hits = results?.filter(r => r.displayName.toLowerCase().includes(area));
     if (hits?.length) return res.status(200).json({ success: true, results: hits });
   }
 
@@ -246,7 +269,9 @@ export async function handleGeocode(req: VercelRequest, res: VercelResponse) {
   const rate = await resolveRateLimit('geocode', getTrustedClientIP(req), limits);
   if (!rate.allowed) {
     res.setHeader('Retry-After', String(Math.max(1, Math.ceil(limits.WINDOW_MS / 1000))));
-    return res.status(429).json({ success: false, reason: 'Too many location requests. Please wait a moment.' });
+    return res
+      .status(429)
+      .json({ success: false, reason: 'Too many location requests. Please wait a moment.' });
   }
 
   const pathname = (req.url ?? '').split('?')[0];

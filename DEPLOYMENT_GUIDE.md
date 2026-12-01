@@ -20,6 +20,7 @@ Complete guide for deploying the ReRide Vehicle Marketplace Platform to producti
 Before deploying, ensure all items are completed:
 
 ### Code Quality
+
 - [ ] All tests passing (`npm test` and `npm run test:e2e`)
 - [ ] No linting errors (`npm run lint`)
 - [ ] Type checking passes (`npm run type-check`)
@@ -28,12 +29,14 @@ Before deploying, ensure all items are completed:
 - [ ] No hardcoded secrets or API keys
 
 ### Build Verification
+
 - [ ] Production build succeeds (`npm run build`)
 - [ ] Build output verified (`npm run preview`)
 - [ ] Bundle size within limits (< 1MB per chunk)
 - [ ] No build warnings or errors
 
 ### Configuration
+
 - [ ] Environment variables documented
 - [ ] Production environment variables set
 - [ ] Database migrations ready
@@ -41,6 +44,7 @@ Before deploying, ensure all items are completed:
 - [ ] Domain DNS configured
 
 ### Testing
+
 - [ ] Unit tests passing
 - [ ] E2E tests passing
 - [ ] Manual testing completed
@@ -48,6 +52,7 @@ Before deploying, ensure all items are completed:
 - [ ] Mobile testing completed
 
 ### Documentation
+
 - [ ] README.md updated
 - [ ] API documentation complete
 - [ ] Deployment guide reviewed
@@ -81,6 +86,7 @@ Vercel is the recommended deployment platform for this project.
 **Framework Preset:** Vite
 
 **Build Settings:**
+
 - **Build Command:** `npm run build:vercel` (maps Supabase integration env → `VITE_*` then builds)
 - **Output Directory:** `dist`
 - **Install Command:** `npm install`
@@ -91,7 +97,8 @@ Vercel is the recommended deployment platform for this project.
 
 Add all required environment variables in Vercel Dashboard:
 
-**Client-side Variables (VITE_*):**
+**Client-side Variables (VITE\_\*):**
+
 ```
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your_anon_key
@@ -99,6 +106,7 @@ VITE_SENTRY_DSN=your_sentry_dsn (optional)
 ```
 
 **Server-side Variables:**
+
 ```
 SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_ANON_KEY=your_anon_key
@@ -108,6 +116,7 @@ GEMINI_API_KEY=your_gemini_key (optional)
 ```
 
 **How to Add:**
+
 1. Go to Project Settings → Environment Variables
 2. Add each variable
 3. Select environments (Production, Preview, Development)
@@ -116,11 +125,13 @@ GEMINI_API_KEY=your_gemini_key (optional)
 ### Step 4: Deploy
 
 **Automatic Deployment:**
+
 - Push to `main` branch → Production deployment
 - Push to other branches → Preview deployment
 - Open Pull Request → Preview deployment
 
 **Manual Deployment:**
+
 ```bash
 # Install Vercel CLI
 npm i -g vercel
@@ -151,6 +162,7 @@ vercel
 If deploying only the frontend:
 
 1. **Build the application:**
+
    ```bash
    npm run build
    ```
@@ -194,13 +206,14 @@ For full-stack deployment with API:
 #### Using AWS
 
 1. **Frontend (S3 + CloudFront):**
+
    ```bash
    # Build
    npm run build
-   
+
    # Upload to S3
    aws s3 sync dist/ s3://your-bucket-name --delete
-   
+
    # Invalidate CloudFront
    aws cloudfront create-invalidation --distribution-id YOUR_ID --paths "/*"
    ```
@@ -213,6 +226,7 @@ For full-stack deployment with API:
 #### Using Docker
 
 1. **Create Dockerfile:**
+
    ```dockerfile
    FROM node:20-alpine AS builder
    WORKDIR /app
@@ -220,7 +234,7 @@ For full-stack deployment with API:
    RUN npm ci
    COPY . .
    RUN npm run build
-   
+
    FROM nginx:alpine
    COPY --from=builder /app/dist /usr/share/nginx/html
    COPY nginx.conf /etc/nginx/nginx.conf
@@ -262,12 +276,14 @@ NODE_ENV=production
 ### Generating Secure Secrets
 
 **JWT Secret:**
+
 ```bash
 # Generate random secret
 node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
 ```
 
 **Save securely:**
+
 - Never commit to Git
 - Use environment variable management
 - Rotate regularly
@@ -315,10 +331,12 @@ node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
 ### Database Backup
 
 **Automatic Backups:**
+
 - Supabase provides automatic daily backups
 - Configure in Project Settings → Database → Backups
 
 **Manual Backup:**
+
 ```sql
 -- Export data (use Supabase CLI or pg_dump)
 pg_dump -h db.your-project.supabase.co -U postgres -d postgres > backup.sql
@@ -403,6 +421,7 @@ npm run verify-deployment
 ### Database Rollback
 
 **If migration fails:**
+
 ```sql
 -- Revert last migration
 -- (Keep migration scripts for rollback)
@@ -412,6 +431,7 @@ DROP TABLE IF EXISTS new_table_name;
 ```
 
 **Restore from Backup:**
+
 ```bash
 # Restore database
 psql -h db.your-project.supabase.co -U postgres -d postgres < backup.sql
@@ -436,11 +456,13 @@ git push origin main --force
 ### Error Tracking
 
 **Sentry Setup:**
+
 1. Create Sentry project
 2. Add `VITE_SENTRY_DSN` to environment variables
 3. Errors automatically tracked
 
 **Monitor:**
+
 - Error rates
 - Error types
 - User impact
@@ -449,11 +471,13 @@ git push origin main --force
 ### Analytics
 
 **Google Analytics:**
+
 1. Create GA4 property
 2. Add tracking ID to environment
 3. Implement in code (if not already)
 
 **Monitor:**
+
 - Page views
 - User behavior
 - Conversion rates
@@ -462,11 +486,13 @@ git push origin main --force
 ### Uptime Monitoring
 
 **Services:**
+
 - UptimeRobot (free)
 - Pingdom
 - StatusCake
 
 **Monitor:**
+
 - API endpoints
 - Frontend availability
 - Response times
@@ -474,11 +500,13 @@ git push origin main --force
 ### Performance Monitoring
 
 **Tools:**
+
 - Vercel Analytics (built-in)
 - Google PageSpeed Insights
 - WebPageTest
 
 **Metrics to Track:**
+
 - Page load time
 - API response time
 - Error rate
@@ -487,18 +515,21 @@ git push origin main --force
 ### Regular Maintenance
 
 **Weekly:**
+
 - [ ] Review error logs
 - [ ] Check performance metrics
 - [ ] Verify backups
 - [ ] Update dependencies (if needed)
 
 **Monthly:**
+
 - [ ] Security audit
 - [ ] Performance optimization
 - [ ] Database optimization
 - [ ] Dependency updates
 
 **Quarterly:**
+
 - [ ] Full security review
 - [ ] Backup restoration test
 - [ ] Disaster recovery drill
@@ -511,12 +542,14 @@ git push origin main --force
 ### Deployment Fails
 
 **Check:**
+
 1. Build logs in Vercel dashboard
 2. Environment variables set correctly
 3. Dependencies installed
 4. TypeScript errors
 
 **Common Issues:**
+
 - Missing environment variables
 - Build timeout (increase in settings)
 - Memory limit exceeded
@@ -525,12 +558,14 @@ git push origin main --force
 ### API Not Working
 
 **Check:**
+
 1. API routes deployed correctly
 2. Environment variables set
 3. Database connection
 4. CORS configuration
 
 **Debug:**
+
 ```bash
 # Test API locally
 npm run dev:api
@@ -554,6 +589,7 @@ The used-cars (Buy Car) page shows this when the vehicles API fails or returns n
 **Likely cause:** `/api/vehicles` returns **503** because Supabase is not configured in production.
 
 **Fix:**
+
 1. In **Vercel** → your project → **Settings** → **Environment Variables**
 2. For **Production**, add:
    - `SUPABASE_URL` = your Supabase project URL (same as `VITE_SUPABASE_URL`, e.g. `https://xxxx.supabase.co`)
@@ -563,6 +599,7 @@ The used-cars (Buy Car) page shows this when the vehicles API fails or returns n
 After redeploying, open the used-cars page and click **Retry** if it still shows the error. If the API still returns 503, the toast will show a reminder to set these variables.
 
 **Also check:**
+
 - Vercel logs (Logs tab) for `GET /api/vehicles` — if you see "Returning 0 published vehicles" or 503, the above env vars are required.
 - **Routing:** If `x-vercel-original-path` is not set, the API uses `req.url` as fallback so `/api/vehicles` still reaches the vehicles handler. If you see vehicles requests returning user-list or wrong JSON, routing may have failed (check Vercel runtime and that `api/main.ts` receives the correct path).
 - **Timeouts:** Initial load waits up to 4.5s (longer on native); if the serverless function is cold or slow, click **Retry** to fetch again.
@@ -582,12 +619,14 @@ You should see `Cross-Origin-Resource-Policy: cross-origin` and `Access-Control-
 ### Database Connection Issues
 
 **Check:**
+
 1. Supabase credentials correct
 2. Database accessible
 3. Network connectivity
 4. RLS policies
 
 **Debug:**
+
 ```bash
 npm run db:diagnose
 npm run db:verify
@@ -596,12 +635,14 @@ npm run db:verify
 ### Performance Issues
 
 **Optimize:**
+
 1. Enable CDN caching
 2. Optimize images
 3. Enable compression
 4. Review bundle size
 
 **Tools:**
+
 ```bash
 npm run build:analyze
 npm run perf:analyze
@@ -640,9 +681,5 @@ For deployment issues:
 
 ---
 
-*Last Updated: 2024*
-*Deployment Guide Version: 1.0*
-
-
-
-
+_Last Updated: 2024_
+_Deployment Guide Version: 1.0_

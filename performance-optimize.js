@@ -2,7 +2,7 @@
 
 /**
  * Performance Optimization Script for ReRide
- * 
+ *
  * This script helps optimize the development experience by:
  * 1. Cleaning caches
  * 2. Pre-warming the development server
@@ -19,13 +19,9 @@ console.log('==========================================');
 // Clean function
 function cleanCaches() {
   console.log('\n🧹 Cleaning caches...');
-  
-  const dirsToClean = [
-    'node_modules/.vite',
-    'dist',
-    '.vite'
-  ];
-  
+
+  const dirsToClean = ['node_modules/.vite', 'dist', '.vite'];
+
   dirsToClean.forEach(dir => {
     try {
       if (fs.existsSync(dir)) {
@@ -41,10 +37,10 @@ function cleanCaches() {
 // Optimize function
 function optimize() {
   console.log('\n⚡ Optimizing for performance...');
-  
+
   // Check if we're in development mode
   const isDev = process.env.NODE_ENV !== 'production';
-  
+
   if (isDev) {
     console.log('🔧 Development optimizations:');
     console.log('  - React.StrictMode disabled for faster renders');
@@ -63,20 +59,20 @@ function optimize() {
 // Bundle analysis function
 function analyzeBundle() {
   console.log('\n📊 Bundle Analysis:');
-  
+
   try {
     // Run build to analyze bundle
     console.log('Building for analysis...');
     execSync('npm run build', { stdio: 'pipe' });
-    
+
     // Check if dist folder exists
     if (fs.existsSync('dist')) {
       const distFiles = fs.readdirSync('dist/assets');
       const jsFiles = distFiles.filter(file => file.endsWith('.js'));
       const cssFiles = distFiles.filter(file => file.endsWith('.css'));
-      
+
       console.log(`\n📦 Generated ${jsFiles.length} JS chunks and ${cssFiles.length} CSS files`);
-      
+
       // Show file sizes
       jsFiles.forEach(file => {
         const filePath = path.join('dist/assets', file);
@@ -93,19 +89,19 @@ function analyzeBundle() {
 // Main execution
 function main() {
   const args = process.argv.slice(2);
-  
+
   if (args.includes('--clean')) {
     cleanCaches();
   }
-  
+
   if (args.includes('--optimize')) {
     optimize();
   }
-  
+
   if (args.includes('--analyze')) {
     analyzeBundle();
   }
-  
+
   if (args.length === 0) {
     console.log('\n📋 Available commands:');
     console.log('  --clean    Clean all caches');
@@ -113,7 +109,7 @@ function main() {
     console.log('  --analyze  Analyze bundle size');
     console.log('\n💡 Example: node performance-optimize.js --clean --optimize');
   }
-  
+
   console.log('\n✨ Performance optimization complete!');
 }
 

@@ -21,14 +21,14 @@ interface VehicleListFiltersProps {
   selectedFeatures: string[];
   featureSearch: string;
   isFeaturesOpen: boolean;
-  
+
   // Vehicle data
   vehicleData: any;
   isLoadingVehicleData: boolean;
   uniqueMakes: string[];
   uniqueModels: string[];
   indianStates: Array<{ name: string; code: string }>;
-  
+
   // Filter handlers
   onCategoryChange: (category: VehicleCategory | 'ALL') => void;
   onMakeChange: (make: string) => void;
@@ -43,14 +43,14 @@ interface VehicleListFiltersProps {
   onFeatureSearchChange: (search: string) => void;
   onFeatureToggle: (feature: string) => void;
   onClearFilters: () => void;
-  
+
   // Constants
   minPrice: number;
   maxPrice: number;
   minMileage: number;
   maxMileage: number;
   uniqueCategories: string[];
-  
+
   // Mobile specific
   isMobile?: boolean;
 }
@@ -95,22 +95,8 @@ export const VehicleListFilters: React.FC<VehicleListFiltersProps> = ({
   minMileage,
   maxMileage,
   uniqueCategories,
-  isMobile = false
+  isMobile = false,
 }) => {
   // Filters are rendered inline in VehicleList.tsx; this export is kept for modular imports.
   return null;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -8,11 +8,9 @@ export function normalizeSellerEmail(email: string | null | undefined): string {
 /** Keep only vehicles owned by the given seller email. */
 export function filterVehiclesBySellerEmail(
   vehicles: Vehicle[] | null | undefined,
-  sellerEmail: string | null | undefined,
+  sellerEmail: string | null | undefined
 ): Vehicle[] {
   const normalized = normalizeSellerEmail(sellerEmail);
   if (!normalized || !Array.isArray(vehicles)) return [];
-  return vehicles.filter(
-    (v) => v && normalizeSellerEmail(v.sellerEmail) === normalized,
-  );
+  return vehicles.filter(v => v && normalizeSellerEmail(v.sellerEmail) === normalized);
 }

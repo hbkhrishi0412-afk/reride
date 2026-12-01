@@ -15,12 +15,9 @@ type CompletedRequestRow = {
 
 /** Aggregate trust metrics from completed service_requests rows (pure — easy to test). */
 export function aggregateTrustStatsFromRows(
-  rows: CompletedRequestRow[],
+  rows: CompletedRequestRow[]
 ): Record<string, ProviderTrustStats> {
-  const acc: Record<
-    string,
-    { completedJobs: number; reviewCount: number; ratingSum: number }
-  > = {};
+  const acc: Record<string, { completedJobs: number; reviewCount: number; ratingSum: number }> = {};
 
   for (const row of rows) {
     const providerId = row.provider_id ? String(row.provider_id).trim() : '';
@@ -83,8 +80,10 @@ function resolveProviderAuthId(user: Record<string, unknown>): string {
  * Uses service_providers.id (auth uid) as the canonical booking id when available.
  */
 export async function enrichPublicServiceProviderUsers<T extends object>(
-  users: T[],
-): Promise<Array<T & { rating?: number; reviewCount?: number; completedJobs?: number; isVerified?: boolean }>> {
+  users: T[]
+): Promise<
+  Array<T & { rating?: number; reviewCount?: number; completedJobs?: number; isVerified?: boolean }>
+> {
   if (users.length === 0) return [];
 
   let trustByProviderId: Record<string, ProviderTrustStats> = {};
@@ -115,7 +114,9 @@ export async function enrichPublicServiceProviderUsers<T extends object>(
       }
       const categories = row.serviceCategories;
       providerMetaById.set(row.id, {
-        ...(Array.isArray(categories) && categories.length > 0 ? { serviceCategories: categories } : {}),
+        ...(Array.isArray(categories) && categories.length > 0
+          ? { serviceCategories: categories }
+          : {}),
         city: row.city,
         name: row.name,
         hasPricedMenu: Boolean(row.hasPricedMenu),
@@ -127,43 +128,45 @@ export async function enrichPublicServiceProviderUsers<T extends object>(
   }
 
   return users
-    .map((user) => {
-    const raw = user as Record<string, unknown>;
-    const email = typeof raw.email === 'string' ? raw.email.toLowerCase().trim() : '';
-    const authId = resolveProviderAuthId(raw);
-    const providerId = authId || (email ? providerIdByEmail.get(email) : '') || '';
-    const stats = providerId ? trustByProviderId[providerId] : undefined;
-    const columnRating = providerId ? ratingByProviderId[providerId] : null;
-    const spMeta = providerId ? providerMetaById.get(providerId) : undefined;
-    if (!spMeta || !workshopIsListed({ city: spMeta.city, hasPricedMenu: Boolean(spMeta.hasPricedMenu) })) {
-      return null;
-    }
+    .map(user => {
+      const raw = user as Record<string, unknown>;
+      const email = typeof raw.email === 'string' ? raw.email.toLowerCase().trim() : '';
+      const authId = resolveProviderAuthId(raw);
+      const providerId = authId || (email ? providerIdByEmail.get(email) : '') || '';
+      const stats = providerId ? trustByProviderId[providerId] : undefined;
+      const columnRating = providerId ? ratingByProviderId[providerId] : null;
+      const spMeta = providerId ? providerMetaById.get(providerId) : undefined;
+      if (
+        !spMeta ||
+        !workshopIsListed({ city: spMeta.city, hasPricedMenu: Boolean(spMeta.hasPricedMenu) })
+      ) {
+        return null;
+      }
 
-    const rating =
-      stats?.rating ??
-      (columnRating != null && Number.isFinite(columnRating) ? columnRating : undefined) ??
-      (typeof raw.averageRating === 'number' ? raw.averageRating : undefined) ??
-      (typeof raw.rating === 'number' ? raw.rating : undefined);
+      const rating =
+        stats?.rating ??
+        (columnRating != null && Number.isFinite(columnRating) ? columnRating : undefined) ??
+        (typeof raw.averageRating === 'number' ? raw.averageRating : undefined) ??
+        (typeof raw.rating === 'number' ? raw.rating : undefined);
 
-    const reviewCount =
-      stats?.reviewCount ??
-      (typeof raw.ratingCount === 'number' ? raw.ratingCount : undefined);
+      const reviewCount =
+        stats?.reviewCount ?? (typeof raw.ratingCount === 'number' ? raw.ratingCount : undefined);
 
-    const completedJobs = stats?.completedJobs;
+      const completedJobs = stats?.completedJobs;
 
-    return {
-      ...user,
-      ...(providerId ? { id: providerId } : {}),
-      ...(spMeta?.name && !raw.name ? { name: spMeta.name } : {}),
-      ...(spMeta?.city ? { city: spMeta.city, location: spMeta.city } : {}),
-      ...(spMeta?.serviceCategories ? { serviceCategories: spMeta.serviceCategories } : {}),
-      ...(typeof spMeta?.startingFrom === 'number' ? { startingFrom: spMeta.startingFrom } : {}),
-      ...(rating != null && Number.isFinite(rating) ? { rating, averageRating: rating } : {}),
-      ...(reviewCount != null && reviewCount > 0 ? { reviewCount } : {}),
-      ...(completedJobs != null && completedJobs > 0 ? { completedJobs } : {}),
-      ...(raw.isVerified ? { isVerified: true } : {}),
-    };
-  })
+      return {
+        ...user,
+        ...(providerId ? { id: providerId } : {}),
+        ...(spMeta?.name && !raw.name ? { name: spMeta.name } : {}),
+        ...(spMeta?.city ? { city: spMeta.city, location: spMeta.city } : {}),
+        ...(spMeta?.serviceCategories ? { serviceCategories: spMeta.serviceCategories } : {}),
+        ...(typeof spMeta?.startingFrom === 'number' ? { startingFrom: spMeta.startingFrom } : {}),
+        ...(rating != null && Number.isFinite(rating) ? { rating, averageRating: rating } : {}),
+        ...(reviewCount != null && reviewCount > 0 ? { reviewCount } : {}),
+        ...(completedJobs != null && completedJobs > 0 ? { completedJobs } : {}),
+        ...(raw.isVerified ? { isVerified: true } : {}),
+      };
+    })
     .filter((row): row is NonNullable<typeof row> => row !== null);
 }
 

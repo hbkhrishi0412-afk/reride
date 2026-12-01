@@ -27,13 +27,11 @@ const supabase = createClient(supabaseUrl, supabaseKey);
 
 async function checkUsers() {
   console.log('🔍 Checking users in Supabase database...\n');
-  
+
   try {
     // Check if users table exists
-    const { data, error, count } = await supabase
-      .from('users')
-      .select('*', { count: 'exact' });
-    
+    const { data, error, count } = await supabase.from('users').select('*', { count: 'exact' });
+
     if (error) {
       console.error('❌ Error querying users table:', error.message);
       if (error.code === '42P01') {
@@ -43,9 +41,9 @@ async function checkUsers() {
       }
       process.exit(1);
     }
-    
+
     console.log(`✅ Found ${count || data?.length || 0} users in the database\n`);
-    
+
     if (data && data.length > 0) {
       console.log('📋 User list:');
       data.forEach((user, index) => {
@@ -68,7 +66,6 @@ async function checkUsers() {
       console.log('   2. Use the Admin Panel to create a user');
       console.log('   3. Run a migration script if you have existing users');
     }
-    
   } catch (error) {
     console.error('❌ Unexpected error:', error.message);
     process.exit(1);
@@ -76,4 +73,3 @@ async function checkUsers() {
 }
 
 checkUsers();
-

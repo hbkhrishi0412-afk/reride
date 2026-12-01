@@ -17,7 +17,7 @@ import {
 } from './shared.js';
 
 /** Pipeline stage advancement and offer responses. */
-export const handleStageHandlers: DealActionHandler = async (ctx) => {
+export const handleStageHandlers: DealActionHandler = async ctx => {
   const { req, res, subPath, method } = ctx;
 
   if (method === 'POST' && subPath === 'advance-stage') {
@@ -99,8 +99,8 @@ export const handleStageHandlers: DealActionHandler = async (ctx) => {
         const amount = Number(payload.amount);
         metadata.acceptedOfferAmount = amount;
         if (metadata.offers && metadata.currentOfferId) {
-          metadata.offers = metadata.offers.map((o) =>
-            o.id === metadata.currentOfferId ? { ...o, status: 'accepted' } : o,
+          metadata.offers = metadata.offers.map(o =>
+            o.id === metadata.currentOfferId ? { ...o, status: 'accepted' } : o
           );
         }
         label = `Price agreed: ₹${amount.toLocaleString('en-IN')}`;
@@ -254,7 +254,10 @@ export const handleStageHandlers: DealActionHandler = async (ctx) => {
       res.status(400).json({ success: false, reason: 'Invalid response' });
       return true;
     }
-    if (response === 'countered' && (!Number.isFinite(counterAmount) || (counterAmount ?? 0) <= 0)) {
+    if (
+      response === 'countered' &&
+      (!Number.isFinite(counterAmount) || (counterAmount ?? 0) <= 0)
+    ) {
       res.status(400).json({ success: false, reason: 'Valid counter amount is required' });
       return true;
     }
@@ -267,7 +270,7 @@ export const handleStageHandlers: DealActionHandler = async (ctx) => {
     const row = participant.row;
 
     const metadata = { ...(row.metadata as DealLeadMetadata) };
-    const currentOffer = metadata.offers?.find((o) => o.id === metadata.currentOfferId);
+    const currentOffer = metadata.offers?.find(o => o.id === metadata.currentOfferId);
     if (!currentOffer) {
       res.status(400).json({ success: false, reason: 'No pending offer' });
       return true;

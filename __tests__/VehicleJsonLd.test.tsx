@@ -21,7 +21,7 @@ describe('VehicleJsonLd & SEO tags', () => {
     render(
       <HelmetProvider>
         <VehicleJsonLd vehicle={vehicle as never} />
-      </HelmetProvider>,
+      </HelmetProvider>
     );
     const scripts = document.querySelectorAll('script[type="application/ld+json"]');
     expect(scripts.length).toBeGreaterThanOrEqual(1);
@@ -33,21 +33,25 @@ describe('VehicleJsonLd & SEO tags', () => {
     const { rerender } = render(
       <HelmetProvider>
         <SEO title="Home" path="/" />
-      </HelmetProvider>,
+      </HelmetProvider>
     );
     await waitFor(() => {
-      expect(document.querySelector('meta[property="og:locale"]')?.getAttribute('content')).toBe('en_IN');
-      expect(document.querySelector('meta[name="twitter:card"]')?.getAttribute('content')).toBe('summary');
+      expect(document.querySelector('meta[property="og:locale"]')?.getAttribute('content')).toBe(
+        'en_IN'
+      );
+      expect(document.querySelector('meta[name="twitter:card"]')?.getAttribute('content')).toBe(
+        'summary'
+      );
     });
 
     rerender(
       <HelmetProvider>
         <SEO title="Creta" path="/vehicle/42" image="https://cdn.example.com/creta.jpg" />
-      </HelmetProvider>,
+      </HelmetProvider>
     );
     await waitFor(() => {
       expect(document.querySelector('meta[name="twitter:card"]')?.getAttribute('content')).toBe(
-        'summary_large_image',
+        'summary_large_image'
       );
     });
   });

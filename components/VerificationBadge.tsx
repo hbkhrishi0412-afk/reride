@@ -16,7 +16,10 @@ export default function VerificationBadge({ vehicle, className = '' }: Verificat
   if (vehicle.certificationStatus === 'certified' && vehicle.certifiedInspection) {
     badges.push({ label: 'Certified inspection', title: vehicle.certifiedInspection.summary });
   }
-  if (vehicle.accidentHistory?.length === 0 || (vehicle.accidentHistory && vehicle.accidentHistory.every(a => a.severity === 'Minor'))) {
+  if (
+    vehicle.accidentHistory?.length === 0 ||
+    (vehicle.accidentHistory && vehicle.accidentHistory.every(a => a.severity === 'Minor'))
+  ) {
     badges.push({ label: 'Accident free', title: 'No major accidents reported' });
   }
   if (vehicle.noOfOwners === 1) {
@@ -31,13 +34,15 @@ export default function VerificationBadge({ vehicle, className = '' }: Verificat
 
   return (
     <div className={`flex flex-wrap gap-2 ${className}`}>
-      {badges.map((b) => (
+      {badges.map(b => (
         <span
           key={b.label}
           title={b.title}
           className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800"
         >
-          <span className="mr-1" aria-hidden>✓</span>
+          <span className="mr-1" aria-hidden>
+            ✓
+          </span>
           {b.label}
         </span>
       ))}

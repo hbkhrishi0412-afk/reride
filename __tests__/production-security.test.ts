@@ -21,7 +21,9 @@ describe('production-security', () => {
   it('detects leaked password protection flags', () => {
     expect(hasLeakedPasswordProtectionEnabled({ password_hibp_enabled: true })).toBe(true);
     expect(
-      hasLeakedPasswordProtectionEnabled({ security: { password: { haveibeenpwned_enabled: true } } }),
+      hasLeakedPasswordProtectionEnabled({
+        security: { password: { haveibeenpwned_enabled: true } },
+      })
     ).toBe(true);
     expect(hasLeakedPasswordProtectionEnabled({ mailer_autoconfirm: true })).toBe(false);
   });
@@ -43,9 +45,9 @@ describe('production-security', () => {
     const result = await verifyProductionSecurityReadiness();
     expect(result.ok).toBe(false);
     if (!result.ok) {
-      expect(result.issues.some((i) => i.includes('distributed security') || i.includes('Upstash'))).toBe(
-        true,
-      );
+      expect(
+        result.issues.some(i => i.includes('distributed security') || i.includes('Upstash'))
+      ).toBe(true);
     }
   });
 

@@ -25,11 +25,14 @@ jest.mock('../utils/authStorage', () => ({
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { logout } = require('../services/userService') as typeof import('../services/userService');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { clearNativeTokens } = require('../utils/nativeTokenStorage') as typeof import('../utils/nativeTokenStorage');
+const { clearNativeTokens } =
+  require('../utils/nativeTokenStorage') as typeof import('../utils/nativeTokenStorage');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { clearSupabaseAuthStorageAsync } = require('../utils/authStorage') as typeof import('../utils/authStorage');
+const { clearSupabaseAuthStorageAsync } =
+  require('../utils/authStorage') as typeof import('../utils/authStorage');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { resetAuthFetchStateAfterLogout } = require('../utils/authenticatedFetch') as typeof import('../utils/authenticatedFetch');
+const { resetAuthFetchStateAfterLogout } =
+  require('../utils/authenticatedFetch') as typeof import('../utils/authenticatedFetch');
 
 describe('userService.logout', () => {
   beforeEach(() => {

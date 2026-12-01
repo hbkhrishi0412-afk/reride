@@ -43,7 +43,9 @@ const SellCarAdmin: React.FC<SellCarAdminProps> = ({ onNavigate, embedded = fals
   const [selectedSubmission, setSelectedSubmission] = useState<SellCarSubmission | null>(null);
   const [adminNotes, setAdminNotes] = useState('');
   const [estimatedPrice, setEstimatedPrice] = useState('');
-  const [newStatus, setNewStatus] = useState<'pending' | 'contacted' | 'completed' | 'rejected'>('pending');
+  const [newStatus, setNewStatus] = useState<'pending' | 'contacted' | 'completed' | 'rejected'>(
+    'pending'
+  );
 
   const itemsPerPage = 10;
 
@@ -58,7 +60,7 @@ const SellCarAdmin: React.FC<SellCarAdminProps> = ({ onNavigate, embedded = fals
         page: currentPage,
         limit: itemsPerPage,
         status: statusFilter !== 'all' ? statusFilter : undefined,
-        search: searchTerm || undefined
+        search: searchTerm || undefined,
       });
 
       if (result.success && result.data) {
@@ -81,7 +83,7 @@ const SellCarAdmin: React.FC<SellCarAdminProps> = ({ onNavigate, embedded = fals
       const result = await sellCarAPI.updateSubmission(id, {
         status: updates.status,
         adminNotes: updates.adminNotes,
-        estimatedPrice: updates.estimatedPrice
+        estimatedPrice: updates.estimatedPrice,
       });
 
       if (result.success) {
@@ -102,30 +104,35 @@ const SellCarAdmin: React.FC<SellCarAdminProps> = ({ onNavigate, embedded = fals
     void runIfConfirmed(
       'Are you sure you want to delete this submission?',
       async () => {
-    try {
-      const result = await sellCarAPI.deleteSubmission(id);
-      
-      if (result.success) {
-        fetchSubmissions();
-      } else {
-        addToast(result.error || 'Failed to delete submission', 'error');
-      }
-    } catch (err) {
-      addToast('Failed to delete submission', 'error');
-      console.error('Error deleting submission:', err);
-    }
+        try {
+          const result = await sellCarAPI.deleteSubmission(id);
+
+          if (result.success) {
+            fetchSubmissions();
+          } else {
+            addToast(result.error || 'Failed to delete submission', 'error');
+          }
+        } catch (err) {
+          addToast('Failed to delete submission', 'error');
+          console.error('Error deleting submission:', err);
+        }
       },
-      { variant: 'danger' },
+      { variant: 'danger' }
     );
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'pending': return 'bg-yellow-100 text-yellow-800';
-      case 'contacted': return 'bg-blue-100 text-blue-800';
-      case 'completed': return 'bg-green-100 text-green-800';
-      case 'rejected': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'pending':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'contacted':
+        return 'bg-blue-100 text-blue-800';
+      case 'completed':
+        return 'bg-green-100 text-green-800';
+      case 'rejected':
+        return 'bg-red-100 text-red-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
     }
   };
 
@@ -135,7 +142,7 @@ const SellCarAdmin: React.FC<SellCarAdminProps> = ({ onNavigate, embedded = fals
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
   };
 
@@ -145,11 +152,11 @@ const SellCarAdmin: React.FC<SellCarAdminProps> = ({ onNavigate, embedded = fals
         className={
           embedded
             ? 'flex min-h-[280px] items-center justify-center'
-            : 'min-h-screen bg-gray-50 flex items-center justify-center'
+            : 'flex min-h-screen items-center justify-center bg-gray-50'
         }
       >
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
+          <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2 border-purple-600"></div>
           <p className="text-gray-600">Loading submissions...</p>
         </div>
       </div>
@@ -159,16 +166,16 @@ const SellCarAdmin: React.FC<SellCarAdminProps> = ({ onNavigate, embedded = fals
   return (
     <div className={embedded ? 'min-h-0' : 'min-h-screen bg-gray-50'}>
       {!embedded && (
-        <div className="bg-white shadow-sm border-b">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-center py-6">
+        <div className="border-b bg-white shadow-sm">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between py-6">
               <div>
                 <h1 className="text-3xl font-bold text-gray-900">Sell Car Submissions</h1>
-                <p className="text-gray-600 mt-1">Manage customer car selling requests</p>
+                <p className="mt-1 text-gray-600">Manage customer car selling requests</p>
               </div>
               <button
                 onClick={() => onNavigate(ViewEnum.HOME)}
-                className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                className="rounded-lg bg-purple-600 px-4 py-2 text-white transition-colors hover:bg-purple-700"
               >
                 Back to Home
               </button>
@@ -180,35 +187,33 @@ const SellCarAdmin: React.FC<SellCarAdminProps> = ({ onNavigate, embedded = fals
       {embedded && (
         <div className="mb-6">
           <p className="text-xs font-semibold uppercase tracking-wide text-violet-600">Intake</p>
-          <h2 className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">Sell car submissions</h2>
+          <h2 className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">
+            Sell car submissions
+          </h2>
           <p className="mt-1 text-sm text-slate-600">Manage customer car selling requests</p>
         </div>
       )}
 
       {/* Filters */}
-      <div className={embedded ? '' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6'}>
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className={embedded ? '' : 'mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8'}>
+        <div className="mb-6 rounded-lg bg-white p-6 shadow-sm">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Search
-              </label>
+              <label className="mb-2 block text-sm font-medium text-gray-700">Search</label>
               <input
                 type="text"
                 placeholder="Search by registration, make, model, or contact..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                onChange={e => setSearchTerm(e.target.value)}
+                className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Status Filter
-              </label>
+              <label className="mb-2 block text-sm font-medium text-gray-700">Status Filter</label>
               <select
                 value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                onChange={e => setStatusFilter(e.target.value)}
+                className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500"
               >
                 <option value="all">All Status</option>
                 <option value="pending">Pending</option>
@@ -224,7 +229,7 @@ const SellCarAdmin: React.FC<SellCarAdminProps> = ({ onNavigate, embedded = fals
                   setStatusFilter('all');
                   setCurrentPage(1);
                 }}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition-colors"
+                className="rounded-md bg-gray-200 px-4 py-2 text-gray-700 transition-colors hover:bg-gray-300"
               >
                 Clear Filters
               </button>
@@ -234,46 +239,52 @@ const SellCarAdmin: React.FC<SellCarAdminProps> = ({ onNavigate, embedded = fals
 
         {/* Error Message */}
         {error && (
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6">
+          <div className="mb-6 rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700">
             {error}
           </div>
         )}
 
         {/* Submissions Table */}
-        <div className="bg-white rounded-lg shadow-sm overflow-hidden">
+        <div className="overflow-hidden rounded-lg bg-white shadow-sm">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
                     Registration
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
                     Car Details
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
                     Contact
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
                     Status
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
                     Submitted
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody className="divide-y divide-gray-200 bg-white">
                 {submissions.map((submission, index) => (
-                  <tr key={submission._id ?? `sub-${index}-${submission.registration}-${submission.submittedAt}`} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap">
+                  <tr
+                    key={
+                      submission._id ??
+                      `sub-${index}-${submission.registration}-${submission.submittedAt}`
+                    }
+                    className="hover:bg-gray-50"
+                  >
+                    <td className="whitespace-nowrap px-6 py-4">
                       <div className="text-sm font-medium text-gray-900">
                         {submission.registration}
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td className="whitespace-nowrap px-6 py-4">
                       <div className="text-sm text-gray-900">
                         {submission.year} {submission.make} {submission.model}
                       </div>
@@ -281,23 +292,24 @@ const SellCarAdmin: React.FC<SellCarAdminProps> = ({ onNavigate, embedded = fals
                         {submission.variant} • {submission.fuelType} • {submission.transmission}
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">
-                        {submission.customerContact}
-                      </div>
+                    <td className="whitespace-nowrap px-6 py-4">
+                      <div className="text-sm text-gray-900">{submission.customerContact}</div>
                       <div className="text-sm text-gray-500">
-                        {[submission.state, submission.district].filter(Boolean).join(', ') || submission.district}
+                        {[submission.state, submission.district].filter(Boolean).join(', ') ||
+                          submission.district}
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(submission.status)}`}>
+                    <td className="whitespace-nowrap px-6 py-4">
+                      <span
+                        className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${getStatusColor(submission.status)}`}
+                      >
                         {submission.status}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
                       {formatDate(submission.submittedAt)}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <td className="whitespace-nowrap px-6 py-4 text-sm font-medium">
                       <div className="flex space-x-2">
                         <button
                           onClick={() => setSelectedSubmission(submission)}
@@ -321,24 +333,24 @@ const SellCarAdmin: React.FC<SellCarAdminProps> = ({ onNavigate, embedded = fals
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
-              <div className="flex-1 flex justify-between sm:hidden">
+            <div className="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
+              <div className="flex flex-1 justify-between sm:hidden">
                 <button
                   onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                   disabled={currentPage === 1}
-                  className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
+                  className="relative inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                 >
                   Previous
                 </button>
                 <button
                   onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
                   disabled={currentPage === totalPages}
-                  className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
+                  className="relative ml-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                 >
                   Next
                 </button>
               </div>
-              <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+              <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
                 <div>
                   <p className="text-sm text-gray-700">
                     Showing page <span className="font-medium">{currentPage}</span> of{' '}
@@ -346,18 +358,18 @@ const SellCarAdmin: React.FC<SellCarAdminProps> = ({ onNavigate, embedded = fals
                   </p>
                 </div>
                 <div>
-                  <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
+                  <nav className="relative z-0 inline-flex -space-x-px rounded-md shadow-sm">
                     <button
                       onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                       disabled={currentPage === 1}
-                      className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+                      className="relative inline-flex items-center rounded-l-md border border-gray-300 bg-white px-2 py-2 text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50"
                     >
                       Previous
                     </button>
                     <button
                       onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
                       disabled={currentPage === totalPages}
-                      className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+                      className="relative inline-flex items-center rounded-r-md border border-gray-300 bg-white px-2 py-2 text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50"
                     >
                       Next
                     </button>
@@ -371,31 +383,38 @@ const SellCarAdmin: React.FC<SellCarAdminProps> = ({ onNavigate, embedded = fals
 
       {/* Submission Detail Modal */}
       {selectedSubmission && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-          <div className="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
+        <div className="fixed inset-0 z-50 h-full w-full overflow-y-auto bg-gray-600 bg-opacity-50">
+          <div className="relative top-20 mx-auto w-11/12 rounded-md border bg-white p-5 shadow-lg md:w-3/4 lg:w-1/2">
             <div className="mt-3">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="text-lg font-medium text-gray-900">
-                  Submission Details
-                </h3>
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="text-lg font-medium text-gray-900">Submission Details</h3>
                 <button
                   onClick={() => setSelectedSubmission(null)}
                   className="text-gray-400 hover:text-gray-600"
                 >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M6 18L18 6M6 6l12 12"
+                    />
                   </svg>
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Registration Number</label>
+                  <label className="block text-sm font-medium text-gray-700">
+                    Registration Number
+                  </label>
                   <p className="mt-1 text-sm text-gray-900">{selectedSubmission.registration}</p>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700">Make & Model</label>
-                  <p className="mt-1 text-sm text-gray-900">{selectedSubmission.make} {selectedSubmission.model}</p>
+                  <p className="mt-1 text-sm text-gray-900">
+                    {selectedSubmission.make} {selectedSubmission.model}
+                  </p>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700">Variant</label>
@@ -414,7 +433,9 @@ const SellCarAdmin: React.FC<SellCarAdminProps> = ({ onNavigate, embedded = fals
                   <p className="mt-1 text-sm text-gray-900">{selectedSubmission.district}</p>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Number of Owners</label>
+                  <label className="block text-sm font-medium text-gray-700">
+                    Number of Owners
+                  </label>
                   <p className="mt-1 text-sm text-gray-900">{selectedSubmission.noOfOwners}</p>
                 </div>
                 <div>
@@ -430,28 +451,40 @@ const SellCarAdmin: React.FC<SellCarAdminProps> = ({ onNavigate, embedded = fals
                   <p className="mt-1 text-sm text-gray-900">{selectedSubmission.transmission}</p>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Customer Contact</label>
+                  <label className="block text-sm font-medium text-gray-700">
+                    Customer Contact
+                  </label>
                   <p className="mt-1 text-sm text-gray-900">{selectedSubmission.customerContact}</p>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700">Current Status</label>
-                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(selectedSubmission.status)}`}>
+                  <span
+                    className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${getStatusColor(selectedSubmission.status)}`}
+                  >
                     {selectedSubmission.status}
                   </span>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700">Submitted At</label>
-                  <p className="mt-1 text-sm text-gray-900">{formatDate(selectedSubmission.submittedAt)}</p>
+                  <p className="mt-1 text-sm text-gray-900">
+                    {formatDate(selectedSubmission.submittedAt)}
+                  </p>
                 </div>
               </div>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Update Status</label>
+                  <label className="mb-2 block text-sm font-medium text-gray-700">
+                    Update Status
+                  </label>
                   <select
                     value={newStatus}
-                    onChange={(e) => setNewStatus(e.target.value as 'pending' | 'contacted' | 'completed' | 'rejected')}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    onChange={e =>
+                      setNewStatus(
+                        e.target.value as 'pending' | 'contacted' | 'completed' | 'rejected'
+                      )
+                    }
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500"
                   >
                     <option value="pending">Pending</option>
                     <option value="contacted">Contacted</option>
@@ -461,42 +494,48 @@ const SellCarAdmin: React.FC<SellCarAdminProps> = ({ onNavigate, embedded = fals
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Admin Notes</label>
+                  <label className="mb-2 block text-sm font-medium text-gray-700">
+                    Admin Notes
+                  </label>
                   <textarea
                     value={adminNotes}
-                    onChange={(e) => setAdminNotes(e.target.value)}
+                    onChange={e => setAdminNotes(e.target.value)}
                     placeholder="Add notes about this submission..."
                     rows={3}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Estimated Price (₹)</label>
+                  <label className="mb-2 block text-sm font-medium text-gray-700">
+                    Estimated Price (₹)
+                  </label>
                   <input
                     type="number"
                     value={estimatedPrice}
-                    onChange={(e) => setEstimatedPrice(e.target.value)}
+                    onChange={e => setEstimatedPrice(e.target.value)}
                     placeholder="Enter estimated price..."
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500"
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end space-x-3 mt-6">
+              <div className="mt-6 flex justify-end space-x-3">
                 <button
                   onClick={() => setSelectedSubmission(null)}
-                  className="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition-colors"
+                  className="rounded-md bg-gray-200 px-4 py-2 text-gray-700 transition-colors hover:bg-gray-300"
                 >
                   Cancel
                 </button>
                 <button
-                  onClick={() => updateSubmission(selectedSubmission._id, {
-                    status: newStatus,
-                    adminNotes,
-                    estimatedPrice: estimatedPrice ? parseFloat(estimatedPrice) : undefined
-                  })}
-                  className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 transition-colors"
+                  onClick={() =>
+                    updateSubmission(selectedSubmission._id, {
+                      status: newStatus,
+                      adminNotes,
+                      estimatedPrice: estimatedPrice ? parseFloat(estimatedPrice) : undefined,
+                    })
+                  }
+                  className="rounded-md bg-purple-600 px-4 py-2 text-white transition-colors hover:bg-purple-700"
                 >
                   Update Submission
                 </button>

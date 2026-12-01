@@ -26,7 +26,10 @@ interface AuthContext {
   error?: string;
 }
 
-async function getUserRoleByEmail(email: string, supabase: ReturnType<typeof getSupabaseAdminClient>): Promise<string | null> {
+async function getUserRoleByEmail(
+  email: string,
+  supabase: ReturnType<typeof getSupabaseAdminClient>
+): Promise<string | null> {
   try {
     const { data, error } = await supabase
       .from('users')
@@ -44,7 +47,10 @@ async function getUserRoleByEmail(email: string, supabase: ReturnType<typeof get
   }
 }
 
-async function getAuthContext(req: VercelRequest, supabase: ReturnType<typeof getSupabaseAdminClient>): Promise<AuthContext> {
+async function getAuthContext(
+  req: VercelRequest,
+  supabase: ReturnType<typeof getSupabaseAdminClient>
+): Promise<AuthContext> {
   const auth = await authenticateRequestDual(req);
   if (!auth.isValid || !auth.user) {
     return {
@@ -84,15 +90,13 @@ export async function handleServices(req: VercelRequest, res: VercelResponse) {
     const authContext = await getAuthContext(req, supabase);
 
     if (req.method === 'GET') {
-      let query = supabase
-        .from('services')
-        .select('*');
-      
+      let query = supabase.from('services').select('*');
+
       // Public users only see active services, admins see all
       if (!authContext.isAdmin) {
         query = query.eq('active', true);
       }
-      
+
       const { data, error } = await query.order('display_order', { ascending: true });
 
       if (error) {
@@ -118,7 +122,7 @@ export async function handleServices(req: VercelRequest, res: VercelResponse) {
 
     if (req.method === 'POST') {
       const service = req.body as Partial<Service>;
-      
+
       if (!service.name || !service.display_name) {
         return res.status(400).json({ error: 'Missing required fields: name, display_name' });
       }
@@ -138,11 +142,7 @@ export async function handleServices(req: VercelRequest, res: VercelResponse) {
         metadata: service.metadata || {},
       };
 
-      const { data, error } = await supabase
-        .from('services')
-        .insert(serviceData)
-        .select()
-        .single();
+      const { data, error } = await supabase.from('services').insert(serviceData).select().single();
 
       if (error) {
         throw new Error(`Failed to create service: ${error.message}`);
@@ -198,7 +198,7 @@ export async function handleServices(req: VercelRequest, res: VercelResponse) {
 
     if (req.method === 'DELETE') {
       const { id } = req.query as { id: string };
-      
+
       if (!id) {
         return res.status(400).json({ error: 'Missing service id' });
       }
@@ -228,4 +228,3 @@ export async function handleServices(req: VercelRequest, res: VercelResponse) {
     return res.status(500).json({ error: 'Something went wrong. Please try again.' });
   }
 }
-

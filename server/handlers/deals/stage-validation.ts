@@ -3,7 +3,11 @@ import { DEAL_PIPELINE_STAGES, pipelineStageIndex } from '../../../types.js';
 
 const VALID_DEAL_STAGES = new Set<string>(DEAL_PIPELINE_STAGES);
 
-const ADVANCE_BLOCKED_STAGES = new Set<DealStage>(['lead_created', 'chat_accepted', 'offer_accepted']);
+const ADVANCE_BLOCKED_STAGES = new Set<DealStage>([
+  'lead_created',
+  'chat_accepted',
+  'offer_accepted',
+]);
 
 function normalizeEmail(email: string): string {
   return email.toLowerCase().trim();

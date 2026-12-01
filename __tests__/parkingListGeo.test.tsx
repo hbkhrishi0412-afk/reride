@@ -27,7 +27,17 @@ jest.mock('../components/parking/ParkingMapPicker', () => ({
   },
 }));
 
-const hit = { displayName: 'MG Road, Bengaluru, Karnataka, India', city: 'Bengaluru', state: 'Karnataka', lat: 12.97, lon: 77.6, district: '', placeId: 1, type: 'road', importance: 0.5 };
+const hit = {
+  displayName: 'MG Road, Bengaluru, Karnataka, India',
+  city: 'Bengaluru',
+  state: 'Karnataka',
+  lat: 12.97,
+  lon: 77.6,
+  district: '',
+  placeId: 1,
+  type: 'road',
+  importance: 0.5,
+};
 
 it('survives signing in while the page is open (hook order stays stable)', async () => {
   const { default: ParkingListSpot } = await import('../components/parking/ParkingListSpot');
@@ -48,8 +58,11 @@ it('suggests places while typing and fills the address when one is picked', asyn
   mockGeocode.mockResolvedValue([hit]);
   render(
     <MemoryRouter>
-      <ParkingListSpot currentUser={{ email: 'host@x.in', name: 'Host', mobile: '9876543210' } as never} onLogin={() => undefined} />
-    </MemoryRouter>,
+      <ParkingListSpot
+        currentUser={{ email: 'host@x.in', name: 'Host', mobile: '9876543210' } as never}
+        onLogin={() => undefined}
+      />
+    </MemoryRouter>
   );
 
   fireEvent.click(screen.getByRole('button', { name: 'Home / independent house' }));
@@ -73,18 +86,33 @@ it('auto-fills the search box and address fields when pinning or moving the pin 
   mockGeocode.mockClear();
   mockReverseGeocode
     .mockResolvedValueOnce({
-      address: { road: 'Rampally Main Road', village: 'Rampally', city: 'Hyderabad', state: 'Telangana', postcode: '501301' },
+      address: {
+        road: 'Rampally Main Road',
+        village: 'Rampally',
+        city: 'Hyderabad',
+        state: 'Telangana',
+        postcode: '501301',
+      },
       displayName: 'Rampally Main Road, Rampally, Hyderabad, Telangana, 501301, India',
     })
     .mockResolvedValueOnce({
-      address: { road: '100 Feet Road', suburb: 'Madhapur', city: 'Hyderabad', state: 'Telangana', postcode: '500081' },
+      address: {
+        road: '100 Feet Road',
+        suburb: 'Madhapur',
+        city: 'Hyderabad',
+        state: 'Telangana',
+        postcode: '500081',
+      },
       displayName: '100 Feet Road, Madhapur, Hyderabad, Telangana, 500081, India',
     });
 
   render(
     <MemoryRouter>
-      <ParkingListSpot currentUser={{ email: 'host@x.in', name: 'Host', mobile: '9876543210' } as never} onLogin={() => undefined} />
-    </MemoryRouter>,
+      <ParkingListSpot
+        currentUser={{ email: 'host@x.in', name: 'Host', mobile: '9876543210' } as never}
+        onLogin={() => undefined}
+      />
+    </MemoryRouter>
   );
 
   fireEvent.click(screen.getByRole('button', { name: 'Home / independent house' }));
@@ -98,7 +126,9 @@ it('auto-fills the search box and address fields when pinning or moving the pin 
   });
 
   await waitFor(() =>
-    expect(screen.getByLabelText('Find your location')).toHaveValue('Rampally Main Road, Rampally, Hyderabad, Telangana, 501301'),
+    expect(screen.getByLabelText('Find your location')).toHaveValue(
+      'Rampally Main Road, Rampally, Hyderabad, Telangana, 501301'
+    )
   );
   expect(screen.getByLabelText('Full address')).toHaveValue('Rampally Main Road, Rampally');
   expect(screen.getByLabelText('City')).toHaveValue('Hyderabad');
@@ -110,13 +140,15 @@ it('auto-fills the search box and address fields when pinning or moving the pin 
     capturedOnPick!(17.4483, 78.3915);
   });
   await waitFor(() =>
-    expect(screen.getByLabelText('Find your location')).toHaveValue('100 Feet Road, Madhapur, Hyderabad, Telangana, 500081'),
+    expect(screen.getByLabelText('Find your location')).toHaveValue(
+      '100 Feet Road, Madhapur, Hyderabad, Telangana, 500081'
+    )
   );
   expect(screen.getByLabelText('Full address')).toHaveValue('100 Feet Road, Madhapur');
   expect(screen.getByLabelText('Area / locality')).toHaveValue('Madhapur');
   expect(screen.getByLabelText('Pincode')).toHaveValue('500081');
 
   // Programmatic fill from the pin must not trigger forward autocomplete searches
-  await new Promise((r) => setTimeout(r, 450));
+  await new Promise(r => setTimeout(r, 450));
   expect(mockGeocode).not.toHaveBeenCalled();
 });

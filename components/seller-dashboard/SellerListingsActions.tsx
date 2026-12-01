@@ -17,7 +17,11 @@ export type SellerListingsActionsProps = {
   onCertify: () => void;
 };
 
-function certLabel(status: CertificationStatus | undefined): { label: string; disabled?: boolean; hint: string } {
+function certLabel(status: CertificationStatus | undefined): {
+  label: string;
+  disabled?: boolean;
+  hint: string;
+} {
   switch (status) {
     case 'requested':
       return { label: 'Pending review', disabled: true, hint: 'Certification pending approval' };
@@ -70,7 +74,11 @@ const SellerListingsActions: React.FC<SellerListingsActionsProps> = ({
   };
 
   return (
-    <div ref={rootRef} className="relative flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
+    <div
+      ref={rootRef}
+      className="relative flex items-center justify-end gap-1.5"
+      onClick={e => e.stopPropagation()}
+    >
       {isExpired && (
         <button
           type="button"
@@ -95,7 +103,11 @@ const SellerListingsActions: React.FC<SellerListingsActionsProps> = ({
         type="button"
         disabled={vehicle.status !== 'published'}
         onClick={() => run(onBoost)}
-        title={vehicle.status === 'published' ? 'Boost for more visibility' : 'Publish this listing before boosting'}
+        title={
+          vehicle.status === 'published'
+            ? 'Boost for more visibility'
+            : 'Publish this listing before boosting'
+        }
         className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold tracking-wide text-white transition ${
           vehicle.status === 'published' ? 'hover:brightness-110' : 'cursor-not-allowed opacity-45'
         }`}
@@ -104,7 +116,15 @@ const SellerListingsActions: React.FC<SellerListingsActionsProps> = ({
           boxShadow: '0 8px 18px -12px rgba(232, 90, 42, 0.7)',
         }}
       >
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          aria-hidden
+        >
           <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         Boost
@@ -122,7 +142,7 @@ const SellerListingsActions: React.FC<SellerListingsActionsProps> = ({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="More actions"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => setOpen(v => !v)}
         className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100"
         style={{ border: '1px solid rgba(15,23,42,0.10)' }}
       >

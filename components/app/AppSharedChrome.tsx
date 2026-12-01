@@ -32,7 +32,7 @@ type AppSharedChromeProps = {
   onTestDriveResponse: (
     conversationId: string,
     messageId: number,
-    newStatus: 'confirmed' | 'rejected',
+    newStatus: 'confirmed' | 'rejected'
   ) => void | Promise<void>;
 };
 

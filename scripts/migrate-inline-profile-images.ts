@@ -44,7 +44,7 @@ async function main(): Promise<void> {
   if (!apply) console.log('Dry run. Re-run with --apply to migrate.');
 }
 
-main().catch((err) => {
+main().catch(err => {
   console.error(err);
   process.exit(1);
 });

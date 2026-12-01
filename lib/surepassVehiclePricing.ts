@@ -52,7 +52,7 @@ function unwrapData(body: Record<string, unknown>): Record<string, unknown> {
 
 export function parseSurepassValuationResponse(
   body: Record<string, unknown>,
-  summaryPrefix = 'Valuation from Surepass',
+  summaryPrefix = 'Valuation from Surepass'
 ): ExternalMarketBenchmark | null {
   const data = unwrapData(body);
 
@@ -62,19 +62,19 @@ export function parseSurepassValuationResponse(
     data.idvValue,
     data.insured_declared_value,
     data.market_value,
-    data.fair_market_value,
+    data.fair_market_value
   );
   const onRoad = pickNumber(
     data.on_road_price,
     data.onRoadPrice,
     data.onroad_price,
-    data.road_price,
+    data.road_price
   );
   const exShowroom = pickNumber(
     data.ex_showroom_price,
     data.exShowroomPrice,
     data.showroom_price,
-    data.ex_showroom,
+    data.ex_showroom
   );
   const usedLow = pickNumber(data.min_price, data.price_min, data.lower_price, data.usedFairLow);
   const usedHigh = pickNumber(data.max_price, data.price_max, data.upper_price, data.usedFairHigh);
@@ -83,7 +83,7 @@ export function parseSurepassValuationResponse(
     data.used_price,
     data.fair_price,
     data.market_price,
-    idv,
+    idv
   );
 
   const newOnRoadPrice = onRoad ?? exShowroom ?? null;
@@ -105,7 +105,7 @@ export function parseSurepassValuationResponse(
 
 async function postSurepass(
   path: string,
-  payload: Record<string, unknown>,
+  payload: Record<string, unknown>
 ): Promise<Record<string, unknown> | null> {
   if (!path?.trim()) return null;
 
@@ -132,10 +132,15 @@ async function postSurepass(
 
 function vehiclePayload(
   vehicle: Pick<Vehicle, 'make' | 'model' | 'year'> &
-    Partial<Pick<Vehicle, 'variant' | 'city' | 'state' | 'fuelType' | 'transmission' | 'color' | 'noOfOwners'>> & {
+    Partial<
+      Pick<
+        Vehicle,
+        'variant' | 'city' | 'state' | 'fuelType' | 'transmission' | 'color' | 'noOfOwners'
+      >
+    > & {
       mileage?: number;
       registrationNumber?: string;
-    },
+    }
 ): Record<string, unknown> {
   return {
     make: vehicle.make,
@@ -163,16 +168,19 @@ function vehiclePayload(
 
 async function fetchIdvValuation(
   vehicle: Pick<Vehicle, 'make' | 'model' | 'year' | 'mileage'> &
-    Partial<Pick<Vehicle, 'variant' | 'city' | 'state' | 'fuelType' | 'transmission' | 'color' | 'noOfOwners'>>,
+    Partial<
+      Pick<
+        Vehicle,
+        'variant' | 'city' | 'state' | 'fuelType' | 'transmission' | 'color' | 'noOfOwners'
+      >
+    >
 ): Promise<ExternalMarketBenchmark | null> {
   const path = process.env.SUREPASS_IDV_PATH || '/api/v1/vehicle/idv-calculator';
   const body = await postSurepass(path, vehiclePayload(vehicle));
   return body ? parseSurepassValuationResponse(body, 'Used-car IDV from Surepass') : null;
 }
 
-async function fetchRcToIdv(
-  registrationNumber: string,
-): Promise<ExternalMarketBenchmark | null> {
+async function fetchRcToIdv(registrationNumber: string): Promise<ExternalMarketBenchmark | null> {
   const path = process.env.SUREPASS_RC_TO_IDV_PATH || '/api/v1/rc/rc-to-idv';
   const body = await postSurepass(path, {
     rc_number: registrationNumber,
@@ -185,8 +193,18 @@ async function fetchRcToIdv(
 async function fetchNewVehiclePrice(
   vehicle: Pick<Vehicle, 'make' | 'model' | 'year'> &
     Partial<
-      Pick<Vehicle, 'variant' | 'city' | 'state' | 'fuelType' | 'transmission' | 'color' | 'mileage' | 'noOfOwners'>
-    >,
+      Pick<
+        Vehicle,
+        | 'variant'
+        | 'city'
+        | 'state'
+        | 'fuelType'
+        | 'transmission'
+        | 'color'
+        | 'mileage'
+        | 'noOfOwners'
+      >
+    >
 ): Promise<number | null> {
   const path = process.env.SUREPASS_VEHICLE_PRICE_PATH || '/api/v1/vehicle/vehicle-price-check';
   const body = await postSurepass(path, vehiclePayload(vehicle));
@@ -197,7 +215,7 @@ async function fetchNewVehiclePrice(
 
 function mergeBenchmarks(
   primary: ExternalMarketBenchmark,
-  newOnRoadFromPriceCheck: number | null,
+  newOnRoadFromPriceCheck: number | null
 ): ExternalMarketBenchmark {
   if (!newOnRoadFromPriceCheck) return primary;
   return {
@@ -211,9 +229,16 @@ export async function fetchSurepassVehicleValuation(
     Partial<
       Pick<
         Vehicle,
-        'variant' | 'city' | 'state' | 'fuelType' | 'transmission' | 'color' | 'noOfOwners' | 'registrationNumber'
+        | 'variant'
+        | 'city'
+        | 'state'
+        | 'fuelType'
+        | 'transmission'
+        | 'color'
+        | 'noOfOwners'
+        | 'registrationNumber'
       >
-    >,
+    >
 ): Promise<ExternalMarketBenchmark | null> {
   if (!isSurepassConfigured()) return null;
 

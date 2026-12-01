@@ -41,9 +41,11 @@ if (!supabaseAnonKey || supabaseAnonKey.includes('your_supabase_anon_key')) {
 
 // Check 3: Service Role Key (CRITICAL for admin operations)
 console.log('\n3. Checking SUPABASE_SERVICE_ROLE_KEY (CRITICAL)...');
-if (!supabaseServiceRoleKey || 
-    supabaseServiceRoleKey.trim() === '' || 
-    supabaseServiceRoleKey.includes('your_supabase_service_role_key')) {
+if (
+  !supabaseServiceRoleKey ||
+  supabaseServiceRoleKey.trim() === '' ||
+  supabaseServiceRoleKey.includes('your_supabase_service_role_key')
+) {
   console.error('❌ SUPABASE_SERVICE_ROLE_KEY is MISSING!');
   console.error('   This is REQUIRED for fetching users in production.');
   console.error('\n   To fix:');
@@ -66,7 +68,7 @@ if (supabaseUrl && supabaseAnonKey) {
     const { data, error, count } = await supabaseAnon
       .from('users')
       .select('*', { count: 'exact', head: true });
-    
+
     if (error) {
       console.error('❌ Error querying users table with anon key:', error.message);
       if (error.message.includes('permission') || error.message.includes('RLS')) {
@@ -93,14 +95,14 @@ if (supabaseUrl && supabaseServiceRoleKey) {
     const { data, error, count } = await supabaseAdmin
       .from('users')
       .select('*', { count: 'exact', head: true });
-    
+
     if (error) {
       console.error('❌ Error querying users table with service_role key:', error.message);
       console.error('   This should NOT happen - service_role key bypasses RLS');
     } else {
       console.log('✅ Service role key can connect to database');
       console.log('   Users count (bypassing RLS):', count || 0);
-      
+
       if (count === 0) {
         console.warn('   ⚠️  No users found in database');
         console.warn('   Check Supabase Dashboard to verify users exist');
@@ -124,7 +126,7 @@ if (supabaseUrl && supabaseServiceRoleKey) {
       .from('users')
       .select('id, email, name, mobile')
       .limit(5);
-    
+
     if (error) {
       console.error('❌ Error reading users table:', error.message);
     } else if (data && data.length > 0) {
@@ -146,10 +148,9 @@ console.log('\n' + '='.repeat(60));
 console.log('\n📋 SUMMARY:');
 console.log('\nTo fix "Total Users: 0" in production:');
 console.log('1. ✅ Ensure SUPABASE_SERVICE_ROLE_KEY is set in Vercel environment variables');
-console.log('2. ✅ Make sure it\'s set for "Production" environment (not just Preview/Development)');
+console.log(
+  '2. ✅ Make sure it\'s set for "Production" environment (not just Preview/Development)'
+);
 console.log('3. ✅ Redeploy your application after adding the key');
 console.log('4. ✅ Check Vercel function logs for /api/users endpoint');
 console.log('\nFor more details, see: ADMIN_USER_DATA_FIX.md');
-
-
-

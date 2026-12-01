@@ -45,17 +45,17 @@ export const MobilePushNotificationManager: React.FC<MobilePushNotificationManag
   useEffect(() => {
     if (permission !== 'granted') return;
 
-    const validIds = new Set(notifications.map((n) => n.id));
+    const validIds = new Set(notifications.map(n => n.id));
     if (shownLocalNotificationIdsRef.current.size > 100) {
       shownLocalNotificationIdsRef.current = new Set(
-        [...shownLocalNotificationIdsRef.current].filter((id) => validIds.has(id))
+        [...shownLocalNotificationIdsRef.current].filter(id => validIds.has(id))
       );
     }
 
     const muted = getEffectiveMuteKeys(profileMuteKeys);
     const unreadNew = notifications
-      .filter((n) => !n.isRead && !shownLocalNotificationIdsRef.current.has(n.id))
-      .filter((n) => !isStoryMuted(n, muted))
+      .filter(n => !n.isRead && !shownLocalNotificationIdsRef.current.has(n.id))
+      .filter(n => !isStoryMuted(n, muted))
       .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 
     for (const n of unreadNew) {
@@ -97,7 +97,7 @@ export const MobilePushNotificationManager: React.FC<MobilePushNotificationManag
                 action: d.action,
                 conversationId: d.conversationId,
               },
-            }),
+            })
           );
           return;
         }
@@ -109,11 +109,11 @@ export const MobilePushNotificationManager: React.FC<MobilePushNotificationManag
                 leadId: d.leadId,
                 action: d.action,
               },
-            }),
+            })
           );
           return;
         }
-        const notification = notifications.find((n) => n.id === notificationId);
+        const notification = notifications.find(n => n.id === notificationId);
         if (notification && onNotificationClick) {
           onNotificationClick(notification);
         }
@@ -134,43 +134,3 @@ function getNotificationUrl(notification: Notification): string {
 }
 
 export default MobilePushNotificationManager;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

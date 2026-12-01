@@ -5,7 +5,9 @@ async function deleteTestProvider(email: string) {
   const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return;
-  const supabase = createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
+  const supabase = createClient(url, key, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
   const { data: row } = await supabase.from('users').select('id').eq('email', email).maybeSingle();
   if (!row) return;
   await supabase.from('service_providers').delete().eq('id', row.id);
@@ -28,9 +30,11 @@ test.describe('Car services (provider) smoke', () => {
     await expect(page.locator('input[type="email"]').first()).toBeVisible({
       timeout: 30_000,
     });
-    await expect(page.locator('#car-service-password, input[name="password"]').first()).toBeVisible({
-      timeout: 30_000,
-    });
+    await expect(page.locator('#car-service-password, input[name="password"]').first()).toBeVisible(
+      {
+        timeout: 30_000,
+      }
+    );
   });
 
   // Regression: registering a service provider must land on the dashboard, not bounce back
@@ -39,7 +43,9 @@ test.describe('Car services (provider) smoke', () => {
   // `on_auth_user_created` DB trigger (it inserts its own row for the new auth user first) —
   // the insert silently failed, leaving the account without a role/password and permanently
   // unable to log in.
-  test('service provider signup lands on the dashboard (not bounced back to login)', async ({ page }) => {
+  test('service provider signup lands on the dashboard (not bounced back to login)', async ({
+    page,
+  }) => {
     const email = `e2e-sp-${Date.now()}@example.com`;
     const password = 'E2eTest#2026';
     try {

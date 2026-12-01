@@ -38,7 +38,7 @@ export function hasLikelyRefreshSource(): boolean {
  */
 export function mergeConversationMessagesForRealtime(
   local: ChatMessage[],
-  remote: ChatMessage[],
+  remote: ChatMessage[]
 ): ChatMessage[] {
   const byId = new Map<number, ChatMessage>();
   const remoteIds = new Set<number>();
@@ -58,14 +58,14 @@ export function mergeConversationMessagesForRealtime(
     }
   }
   return Array.from(byId.values()).sort(
-    (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime(),
+    (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
   );
 }
 
 /** Merge full conversation lists: keep optimistic local messages while absorbing server updates. */
 export function mergeConversationLists(
   local: Conversation[],
-  remote: Conversation[],
+  remote: Conversation[]
 ): Conversation[] {
   const remoteMap = new Map<string, Conversation>();
   for (const c of remote) {
@@ -79,7 +79,7 @@ export function mergeConversationLists(
     if (!rc?.id) continue;
     const key = String(rc.id);
     seen.add(key);
-    const lc = local.find((l) => l && String(l.id) === key);
+    const lc = local.find(l => l && String(l.id) === key);
     if (lc) {
       const msgs = mergeConversationMessagesForRealtime(lc.messages || [], rc.messages || []);
       merged.push({ ...rc, messages: msgs });

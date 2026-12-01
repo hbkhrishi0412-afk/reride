@@ -17,12 +17,12 @@ export const ListingTrustFilterBar: React.FC<ListingTrustFilterBarProps> = ({
 
   return (
     <div
-      className={`flex gap-2 overflow-x-auto pb-0.5 scrollbar-hide ${className}`}
+      className={`scrollbar-hide flex gap-2 overflow-x-auto pb-0.5 ${className}`}
       style={{ scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch' }}
       role="group"
       aria-label={t('listings.trustFilter.aria', { defaultValue: 'Trust filters' })}
     >
-      {LISTING_TRUST_SIGNALS.map((opt) => {
+      {LISTING_TRUST_SIGNALS.map(opt => {
         const active = value === opt.id;
         return (
           <button
@@ -30,10 +30,10 @@ export const ListingTrustFilterBar: React.FC<ListingTrustFilterBarProps> = ({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(active ? '' : opt.id)}
-            className={`flex-shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold border transition-all active:scale-[0.98] ${
+            className={`flex-shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-all active:scale-[0.98] ${
               active
-                ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                : 'bg-white text-gray-800 border-gray-300 hover:border-emerald-400 hover:text-emerald-800'
+                ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
+                : 'border-gray-300 bg-white text-gray-800 hover:border-emerald-400 hover:text-emerald-800'
             }`}
           >
             {t(opt.labelKey, { defaultValue: opt.defaultLabel })}

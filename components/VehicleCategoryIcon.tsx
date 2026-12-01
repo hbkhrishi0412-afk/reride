@@ -51,14 +51,8 @@ const FourWheeler: React.FC<IconProps> = ({ className }) => (
         strokeWidth="1.2"
       />
       {/* greenhouse / windows */}
-      <path
-        d="M18 22 L21 18 Q21.7 17.2 22.7 17.2 L27.3 17.2 Q27.3 22 27.3 22 Z"
-        fill={GLASS}
-      />
-      <path
-        d="M28 17.2 L31 17.2 Q32 17.2 32.5 18 L35 22 L28 22 Z"
-        fill={GLASS}
-      />
+      <path d="M18 22 L21 18 Q21.7 17.2 22.7 17.2 L27.3 17.2 Q27.3 22 27.3 22 Z" fill={GLASS} />
+      <path d="M28 17.2 L31 17.2 Q32 17.2 32.5 18 L35 22 L28 22 Z" fill={GLASS} />
       {/* belt-line / door gap */}
       <line x1="10" y1="27" x2="42" y2="27" stroke={BODY_SHADE} strokeWidth="0.9" />
       {/* door handle hint */}
@@ -149,12 +143,7 @@ const ThreeWheeler: React.FC<IconProps> = ({ className }) => (
     <ellipse cx="24" cy="40" rx="15" ry="1.6" fill="rgba(0,0,0,0.22)" className="vc-shadow" />
     <g className="vc-body">
       {/* canopy (curved roof) */}
-      <path
-        d="M12 20 Q24 10 36 20"
-        fill={BODY}
-        stroke={OUTLINE}
-        strokeWidth="1.2"
-      />
+      <path d="M12 20 Q24 10 36 20" fill={BODY} stroke={OUTLINE} strokeWidth="1.2" />
       {/* cabin box (rickshaw body) */}
       <path
         d="M10 22 L12 20 L36 20 L38 22 L38 32 L10 32 Z"
@@ -202,7 +191,16 @@ const Commercial: React.FC<IconProps> = ({ className }) => (
     <ellipse cx="24" cy="40" rx="17" ry="1.7" fill="rgba(0,0,0,0.22)" className="vc-shadow" />
     <g className="vc-body">
       {/* cargo box */}
-      <rect x="4" y="18" width="24" height="14" rx="1.2" fill={BODY} stroke={OUTLINE} strokeWidth="1.2" />
+      <rect
+        x="4"
+        y="18"
+        width="24"
+        height="14"
+        rx="1.2"
+        fill={BODY}
+        stroke={OUTLINE}
+        strokeWidth="1.2"
+      />
       {/* cargo vertical ribs */}
       <line x1="12" y1="18" x2="12" y2="32" stroke={BODY_SHADE} strokeWidth="0.8" />
       <line x1="20" y1="18" x2="20" y2="32" stroke={BODY_SHADE} strokeWidth="0.8" />
@@ -248,21 +246,34 @@ const Farm: React.FC<IconProps> = ({ className }) => (
     <ellipse cx="24" cy="40" rx="16" ry="1.7" fill="rgba(0,0,0,0.22)" className="vc-shadow" />
     <g className="vc-body">
       {/* hood */}
-      <rect x="6" y="22" width="14" height="10" rx="1.2" fill={BODY} stroke={OUTLINE} strokeWidth="1.2" />
-      {/* grille lines */}
-      <line x1="8" y1="25" x2="18" y2="25" stroke={BODY_SHADE} strokeWidth="0.7" />
-      <line x1="8" y1="28" x2="18" y2="28" stroke={BODY_SHADE} strokeWidth="0.7" />
-      {/* cab */}
-      <path
-        d="M20 14 L30 14 L32 22 L20 22 Z"
+      <rect
+        x="6"
+        y="22"
+        width="14"
+        height="10"
+        rx="1.2"
         fill={BODY}
         stroke={OUTLINE}
         strokeWidth="1.2"
       />
+      {/* grille lines */}
+      <line x1="8" y1="25" x2="18" y2="25" stroke={BODY_SHADE} strokeWidth="0.7" />
+      <line x1="8" y1="28" x2="18" y2="28" stroke={BODY_SHADE} strokeWidth="0.7" />
+      {/* cab */}
+      <path d="M20 14 L30 14 L32 22 L20 22 Z" fill={BODY} stroke={OUTLINE} strokeWidth="1.2" />
       {/* cab glass */}
       <path d="M22 15.5 L29 15.5 L30.5 20.5 L22 20.5 Z" fill={GLASS} />
       {/* rear body */}
-      <rect x="20" y="22" width="14" height="10" rx="1.2" fill={BODY} stroke={OUTLINE} strokeWidth="1.2" />
+      <rect
+        x="20"
+        y="22"
+        width="14"
+        height="10"
+        rx="1.2"
+        fill={BODY}
+        stroke={OUTLINE}
+        strokeWidth="1.2"
+      />
       {/* exhaust stack */}
       <rect x="8.5" y="14" width="2.2" height="8" rx="0.6" fill={OUTLINE} />
       <ellipse cx="9.6" cy="14" rx="1.3" ry="0.6" fill={BODY_SHADE} />
@@ -314,4 +325,3 @@ const VehicleCategoryIcon: React.FC<Props> = ({ category, className }) => {
 };
 
 export default VehicleCategoryIcon;
-

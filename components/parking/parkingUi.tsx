@@ -50,16 +50,25 @@ const SPOT_BADGE: Record<ParkingSpotStatus, [string, string]> = {
 };
 
 export function StatusBadge({ kind, status }: { kind: 'booking' | 'spot'; status: string }) {
-  const [label, cls] =
-    ((kind === 'booking' ? BOOKING_BADGE : SPOT_BADGE) as Record<string, [string, string]>)[status] ||
-    [status, 'bg-gray-100 text-gray-700'];
-  return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${cls}`}>{label}</span>;
+  const [label, cls] = (
+    (kind === 'booking' ? BOOKING_BADGE : SPOT_BADGE) as Record<string, [string, string]>
+  )[status] || [status, 'bg-gray-100 text-gray-700'];
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${cls}`}
+    >
+      {label}
+    </span>
+  );
 }
 
 export function Stars({ value, count }: { value: number; count: number }) {
   if (!count) return <span className="text-xs text-gray-500">New</span>;
   return (
-    <span className="inline-flex items-center gap-1 text-sm font-semibold text-gray-800" aria-label={`Rated ${value.toFixed(1)} out of 5 from ${count} reviews`}>
+    <span
+      className="inline-flex items-center gap-1 text-sm font-semibold text-gray-800"
+      aria-label={`Rated ${value.toFixed(1)} out of 5 from ${count} reviews`}
+    >
       <svg className="h-4 w-4 text-amber-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
         <path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L10 14.9 4.8 17.7l1-5.9L1.5 7.7l5.9-.8L10 1.5z" />
       </svg>
@@ -71,14 +80,28 @@ export function Stars({ value, count }: { value: number; count: number }) {
 
 export function Spinner({ className = 'h-5 w-5' }: { className?: string }) {
   return (
-    <svg className={`${className} animate-spin text-orange-500`} viewBox="0 0 24 24" fill="none" role="status" aria-label="Loading">
+    <svg
+      className={`${className} animate-spin text-orange-500`}
+      viewBox="0 0 24 24"
+      fill="none"
+      role="status"
+      aria-label="Loading"
+    >
       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
     </svg>
   );
 }
 
-export function EmptyState({ title, body, action }: { title: string; body?: string; action?: React.ReactNode }) {
+export function EmptyState({
+  title,
+  body,
+  action,
+}: {
+  title: string;
+  body?: string;
+  action?: React.ReactNode;
+}) {
   return (
     <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center">
       <p className="text-lg font-semibold text-gray-900">{title}</p>
@@ -91,7 +114,10 @@ export function EmptyState({ title, body, action }: { title: string; body?: stri
 export function ErrorNote({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+    <div
+      role="alert"
+      className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+    >
       {message}
     </div>
   );
@@ -101,19 +127,25 @@ export function ErrorNote({ message }: { message: string | null }) {
 export function useParkingToast() {
   const toast = useOptionalToast();
   return React.useCallback(
-    (message: string, type: 'success' | 'error' | 'info' = 'info') => toast?.addToast(message, type),
-    [toast],
+    (message: string, type: 'success' | 'error' | 'info' = 'info') =>
+      toast?.addToast(message, type),
+    [toast]
   );
 }
 
 /** Google Maps search link: pinned coordinates when we have them, otherwise the text query. */
-export const mapsLink = (lat: number | null | undefined, lng: number | null | undefined, fallbackQuery: string) =>
+export const mapsLink = (
+  lat: number | null | undefined,
+  lng: number | null | undefined,
+  fallbackQuery: string
+) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lat != null && lng != null ? `${lat},${lng}` : fallbackQuery)}`;
 
-export const errMsg = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong. Please try again.');
+export const errMsg = (e: unknown) =>
+  e instanceof Error ? e.message : 'Something went wrong. Please try again.';
 
 export function toggle<T>(list: T[], item: T): T[] {
-  return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
+  return list.includes(item) ? list.filter(x => x !== item) : [...list, item];
 }
 
 /** 30-minute start-time options for pickers: [{ value: minutes, label }]. */

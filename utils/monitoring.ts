@@ -42,9 +42,10 @@ export async function initErrorTracking(): Promise<void> {
     });
 
     errorTracker = {
-      captureException: (error, context) => Sentry.captureException(error, { contexts: { custom: context } }),
+      captureException: (error, context) =>
+        Sentry.captureException(error, { contexts: { custom: context } }),
       captureMessage: (message, level) => Sentry.captureMessage(message, level || 'error'),
-      setUser: (user) => Sentry.setUser(user),
+      setUser: user => Sentry.setUser(user),
       setContext: (key, context) => Sentry.setContext(key, context),
     };
 
@@ -56,7 +57,10 @@ export async function initErrorTracking(): Promise<void> {
         });
       },
       captureMessage: (message, level) => {
-        Sentry.captureMessage(message, level === 'warning' ? 'warning' : level === 'info' ? 'info' : 'error');
+        Sentry.captureMessage(
+          message,
+          level === 'warning' ? 'warning' : level === 'info' ? 'info' : 'error'
+        );
       },
     };
   } catch (error) {
@@ -123,34 +127,36 @@ export function initWebVitals(onPerfEntry?: (metric: WebVitals) => void): void {
     return;
   }
 
-  import('web-vitals').then(({ onCLS, onINP, onFCP, onLCP, onTTFB }) => {
-    const reportMetric = (metric: WebVitals) => {
-      if (onPerfEntry) {
-        onPerfEntry(metric);
-      }
-
-      // Surface in Sentry performance breadcrumbs when available
-      try {
-        if (errorTracker) {
-          errorTracker.captureMessage(`web_vital:${metric.name}`, 'info');
+  import('web-vitals')
+    .then(({ onCLS, onINP, onFCP, onLCP, onTTFB }) => {
+      const reportMetric = (metric: WebVitals) => {
+        if (onPerfEntry) {
+          onPerfEntry(metric);
         }
-      } catch {
-        /* ignore */
-      }
 
-      if (process.env.NODE_ENV === 'development' || forceEnable) {
-        logInfo(`[Web Vitals] ${metric.name}: ${metric.value.toFixed(2)}`);
-      }
-    };
+        // Surface in Sentry performance breadcrumbs when available
+        try {
+          if (errorTracker) {
+            errorTracker.captureMessage(`web_vital:${metric.name}`, 'info');
+          }
+        } catch {
+          /* ignore */
+        }
 
-    onCLS(reportMetric);
-    onINP(reportMetric);
-    onFCP(reportMetric);
-    onLCP(reportMetric);
-    onTTFB(reportMetric);
-  }).catch(() => {
-    /* web-vitals optional */
-  });
+        if (process.env.NODE_ENV === 'development' || forceEnable) {
+          logInfo(`[Web Vitals] ${metric.name}: ${metric.value.toFixed(2)}`);
+        }
+      };
+
+      onCLS(reportMetric);
+      onINP(reportMetric);
+      onFCP(reportMetric);
+      onLCP(reportMetric);
+      onTTFB(reportMetric);
+    })
+    .catch(() => {
+      /* web-vitals optional */
+    });
 }
 
 // Structured Logging
@@ -203,17 +209,3 @@ export function structuredLog(
 export function getRecentLogs(count: number = 50): LogEntry[] {
   return logBuffer.slice(-count);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Vercel Environment Variables Verification Script
- * 
+ *
  * This script helps verify that all required environment variables are set
  * Run this locally to check what needs to be added to Vercel
  */
@@ -28,11 +28,7 @@ const requiredEnvVars = {
     'FIREBASE_DATABASE_URL',
   ],
   // Other required variables
-  other: [
-    'JWT_SECRET',
-    'MONGODB_URI',
-    'GEMINI_API_KEY',
-  ],
+  other: ['JWT_SECRET', 'MONGODB_URI', 'GEMINI_API_KEY'],
 };
 
 console.log('🔍 Vercel Environment Variables Verification\n');
@@ -83,13 +79,15 @@ console.log('\n' + '='.repeat(60));
 
 if (allPresent) {
   console.log('\n✅ All required environment variables are set!');
-  console.log('💡 Note: This checks local .env files. Make sure all variables are also set in Vercel Dashboard.');
+  console.log(
+    '💡 Note: This checks local .env files. Make sure all variables are also set in Vercel Dashboard.'
+  );
 } else {
   console.log('\n❌ Missing Environment Variables:');
   missingVars.forEach(varName => {
     console.log(`   - ${varName}`);
   });
-  
+
   console.log('\n📝 Instructions to Fix:');
   console.log('1. Go to Vercel Dashboard → Your Project → Settings → Environment Variables');
   console.log('2. Add each missing variable listed above');
@@ -104,4 +102,3 @@ if (allPresent) {
 
 console.log('\n' + '='.repeat(60));
 process.exit(allPresent ? 0 : 1);
-

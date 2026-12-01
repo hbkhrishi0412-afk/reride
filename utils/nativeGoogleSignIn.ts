@@ -86,7 +86,8 @@ function isUserCanceledError(e: unknown): boolean {
 
 /** Maps Credential Manager / Play Services errors to actionable copy for the login UI. */
 export function formatNativeGoogleSignInError(err: unknown): string {
-  const o = err && typeof err === 'object' ? (err as { code?: string | number; message?: string }) : null;
+  const o =
+    err && typeof err === 'object' ? (err as { code?: string | number; message?: string }) : null;
   const code = String(o?.code ?? '');
   const msg = (o?.message || (err instanceof Error ? err.message : '') || '').toLowerCase();
 

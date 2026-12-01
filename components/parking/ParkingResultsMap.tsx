@@ -85,7 +85,9 @@ const ParkingResultsMap: React.FC<Props> = ({ spots, mode, center, city, radiusK
           `<span style="width:0;height:0;margin-top:-1px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #f97316"></span>` +
           `</div>`,
       });
-      L.marker([s.lat, s.lng], { icon, title: s.title }).on('click', () => openRef.current(s.id)).addTo(layer);
+      L.marker([s.lat, s.lng], { icon, title: s.title })
+        .on('click', () => openRef.current(s.id))
+        .addTo(layer);
       pts.push([s.lat, s.lng]);
     }
     if (pts.length) {

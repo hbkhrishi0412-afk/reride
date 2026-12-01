@@ -60,7 +60,7 @@ const SellerDashboardContent: React.FC<SellerDashboardContentProps> = ({
                   conversationId,
                   messageText,
                   type,
-                  payload as Parameters<typeof handlers.sendMessageWithType>[3],
+                  payload as Parameters<typeof handlers.sendMessageWithType>[3]
                 );
               } else {
                 handlers.sendMessage(conversationId, messageText);
@@ -68,14 +68,17 @@ const SellerDashboardContent: React.FC<SellerDashboardContentProps> = ({
             }}
             onMarkConversationAsRead={handlers.markAsRead}
             typingStatus={handlers.typingStatus}
-            onUserTyping={(conversationId) => {
+            onUserTyping={conversationId => {
               handlers.toggleTyping(conversationId, true);
             }}
-            onUserStoppedTyping={(conversationId) => {
+            onUserStoppedTyping={conversationId => {
               handlers.toggleTyping(conversationId, false);
             }}
             onMarkMessagesAsRead={(conversationId, _readerRole) => {
-              handlers.markAsRead(conversationId, { readerRole: _readerRole, forceReadState: true });
+              handlers.markAsRead(conversationId, {
+                readerRole: _readerRole,
+                forceReadState: true,
+              });
             }}
             onFlagContent={handlers.flagContent}
             onLogout={handlers.handleLogoutAll}
@@ -124,7 +127,7 @@ const SellerDashboardContent: React.FC<SellerDashboardContentProps> = ({
               handlers.sendMessage(conversationId, messageText);
             }
           }}
-          onMarkConversationAsReadBySeller={(conversationId) =>
+          onMarkConversationAsReadBySeller={conversationId =>
             handlers.markAsRead(conversationId, { readerRole: 'seller', forceReadState: true })
           }
           onSetConversationReadState={(conversationId, isRead) =>
@@ -132,8 +135,8 @@ const SellerDashboardContent: React.FC<SellerDashboardContentProps> = ({
           }
           onMarkAllAsReadBySeller={() => void handlers.markAllVisibleAsRead('seller')}
           typingStatus={handlers.typingStatus}
-          onUserTyping={(conversationId) => handlers.toggleTyping(conversationId, true)}
-          onUserStoppedTyping={(conversationId) => handlers.toggleTyping(conversationId, false)}
+          onUserTyping={conversationId => handlers.toggleTyping(conversationId, true)}
+          onUserStoppedTyping={conversationId => handlers.toggleTyping(conversationId, false)}
           onMarkMessagesAsRead={(conversationId, _readerRole) =>
             handlers.markAsRead(conversationId, { readerRole: 'seller', forceReadState: true })
           }

@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Conversation, DealLead } from '../types';
-import { createDealLead, getDealLead, resolveDealLeadForConversation } from '../services/dealService';
+import {
+  createDealLead,
+  getDealLead,
+  resolveDealLeadForConversation,
+} from '../services/dealService';
 
 type UseDealRoomOptions = {
   initialDealLead?: DealLead | null;
@@ -12,10 +16,10 @@ const dealLeadCache = new Map<string, DealLead>();
 
 export function useDealRoomForConversation(
   conversation: Conversation,
-  { initialDealLead = null, currentUserRole }: UseDealRoomOptions,
+  { initialDealLead = null, currentUserRole }: UseDealRoomOptions
 ) {
   const [dealLead, setDealLead] = useState<DealLead | null>(
-    initialDealLead ?? dealLeadCache.get(conversation.id) ?? null,
+    initialDealLead ?? dealLeadCache.get(conversation.id) ?? null
   );
   const [dealLeadLoading, setDealLeadLoading] = useState(false);
   // Buyer waiting on accept: keep chat primary. Seller / active deal: open for actions.
@@ -26,11 +30,10 @@ export function useDealRoomForConversation(
   });
   const [dealRoomError, setDealRoomError] = useState<string | null>(null);
   const panelDefaultedForLead = useRef<string | null>(
-    (initialDealLead ?? dealLeadCache.get(conversation.id))?.id ?? null,
+    (initialDealLead ?? dealLeadCache.get(conversation.id))?.id ?? null
   );
 
-  const chatBlockedByDeal =
-    dealLead?.chatStatus === 'pending' && currentUserRole === 'customer';
+  const chatBlockedByDeal = dealLead?.chatStatus === 'pending' && currentUserRole === 'customer';
 
   useEffect(() => {
     setDealLead(initialDealLead ?? dealLeadCache.get(conversation.id) ?? null);
@@ -50,7 +53,8 @@ export function useDealRoomForConversation(
   }, [dealLead, currentUserRole]);
 
   useEffect(() => {
-    if (dealLead && dealLead.conversationId === conversation.id) dealLeadCache.set(conversation.id, dealLead);
+    if (dealLead && dealLead.conversationId === conversation.id)
+      dealLeadCache.set(conversation.id, dealLead);
   }, [dealLead, conversation.id]);
 
   useEffect(() => {
@@ -68,11 +72,11 @@ export function useDealRoomForConversation(
     void resolveDealLeadForConversation(conversation, {
       retryCount: conversation.hasDeal ? 6 : 2,
     })
-      .then((lead) => {
+      .then(lead => {
         if (!cancelled) setDealLead(lead);
       })
       .catch(() => {
-        if (!cancelled) setDealLead((prev) => prev ?? null);
+        if (!cancelled) setDealLead(prev => prev ?? null);
       });
     return () => {
       cancelled = true;
@@ -89,7 +93,7 @@ export function useDealRoomForConversation(
     let cancelled = false;
     const timer = setTimeout(() => {
       void getDealLead({ leadId })
-        .then((lead) => {
+        .then(lead => {
           if (!cancelled && lead) setDealLead(lead);
         })
         .catch(() => {});

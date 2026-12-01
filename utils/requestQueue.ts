@@ -37,7 +37,7 @@ class RequestQueue {
     const {
       priority = 0,
       maxRetries = 3,
-      id = `req_${Date.now()}_${randomAlphanumeric(12)}`
+      id = `req_${Date.now()}_${randomAlphanumeric(12)}`,
     } = options;
 
     return new Promise<T>((resolve, reject) => {
@@ -48,7 +48,7 @@ class RequestQueue {
         retries: 0,
         maxRetries,
         resolve,
-        reject
+        reject,
       };
 
       // Insert based on priority (higher priority first)
@@ -82,25 +82,35 @@ class RequestQueue {
         queuedRequest.resolve(result);
       } catch (error: any) {
         // Handle rate limiting (429) with exponential backoff
-        if (error.status === 429 || error.code === 429 || (error.response && error.response.status === 429)) {
+        if (
+          error.status === 429 ||
+          error.code === 429 ||
+          (error.response && error.response.status === 429)
+        ) {
           if (queuedRequest.retries < queuedRequest.maxRetries) {
             queuedRequest.retries++;
             const backoffDelay = retryDelayMs(error.retryAfter, queuedRequest.retries - 1);
-            
-            console.warn(`⚠️ Rate limited (429). Retrying request ${queuedRequest.id} after ${backoffDelay}ms (attempt ${queuedRequest.retries}/${queuedRequest.maxRetries})`);
-            
+
+            console.warn(
+              `⚠️ Rate limited (429). Retrying request ${queuedRequest.id} after ${backoffDelay}ms (attempt ${queuedRequest.retries}/${queuedRequest.maxRetries})`
+            );
+
             // Re-queue with higher priority (so it gets processed after backoff)
             setTimeout(() => {
               this.queue.unshift(queuedRequest); // Add to front of queue
               this.processQueue();
             }, backoffDelay);
-            
+
             // Wait before processing next request
             await this.delay(backoffDelay);
             continue;
           } else {
-            console.error(`❌ Request ${queuedRequest.id} failed after ${queuedRequest.maxRetries} retries due to rate limiting`);
-            queuedRequest.reject(new Error('Too many requests. Please wait a moment and try again.'));
+            console.error(
+              `❌ Request ${queuedRequest.id} failed after ${queuedRequest.maxRetries} retries due to rate limiting`
+            );
+            queuedRequest.reject(
+              new Error('Too many requests. Please wait a moment and try again.')
+            );
           }
         } else {
           // For other errors, reject immediately
@@ -125,11 +135,13 @@ class RequestQueue {
       return await queuedRequest.request();
     } catch (error: any) {
       // Check if it's a 429 error
-      if (error.status === 429 || 
-          error.code === 429 || 
-          (error.response && error.response.status === 429) ||
-          (error.message && error.message.includes('429')) ||
-          (error.message && error.message.includes('Too many requests'))) {
+      if (
+        error.status === 429 ||
+        error.code === 429 ||
+        (error.response && error.response.status === 429) ||
+        (error.message && error.message.includes('429')) ||
+        (error.message && error.message.includes('Too many requests'))
+      ) {
         throw { ...error, status: 429, code: 429 };
       }
       throw error;
@@ -194,7 +206,7 @@ export async function batchRequests<T>(
   for (let i = 0; i < requests.length; i++) {
     const result = await queueRequest(requests[i], { priority, id: `batch_${i}` });
     results.push(result);
-    
+
     // Delay between requests (except for the last one)
     if (i < requests.length - 1) {
       await new Promise(resolve => setTimeout(resolve, delayBetweenRequests));
@@ -203,4 +215,3 @@ export async function batchRequests<T>(
 
   return results;
 }
-

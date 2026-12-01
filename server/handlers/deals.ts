@@ -14,7 +14,11 @@ import { handleReturnLifecycle } from './deals/return-lifecycle.js';
 import { firstQueryParam } from './deals/shared.js';
 import { InvalidJsonBodyError } from './deals/context.js';
 
-export async function handleDeals(req: VercelRequest, res: VercelResponse, _options: HandlerOptions) {
+export async function handleDeals(
+  req: VercelRequest,
+  res: VercelResponse,
+  _options: HandlerOptions
+) {
   if (!USE_SUPABASE) {
     return res.status(503).json({ success: false, reason: 'Database not available' });
   }

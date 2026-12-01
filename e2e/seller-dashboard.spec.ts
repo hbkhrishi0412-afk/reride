@@ -19,12 +19,18 @@ test.describe('Seller dashboard', () => {
     await expect(page.locator('.lg\\:grid-cols-\\[260px_1fr\\]')).toHaveCount(1);
 
     await page.setViewportSize({ width: 900, height: 800 });
-    await expect(page.locator('.lg\\:grid-cols-\\[260px_1fr\\]')).toHaveCount(0, { timeout: 15_000 });
-    await expect(page.getByRole('button', { name: /Listings/i }).first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('.lg\\:grid-cols-\\[260px_1fr\\]')).toHaveCount(0, {
+      timeout: 15_000,
+    });
+    await expect(page.getByRole('button', { name: /Listings/i }).first()).toBeVisible({
+      timeout: 15_000,
+    });
   });
 
   test('shows dashboard navigation tabs', async ({ page }) => {
-    await expect(page.getByRole('button', { name: /Overview|Listings|Messages|Analytics/i }).first()).toBeVisible({
+    await expect(
+      page.getByRole('button', { name: /Overview|Listings|Messages|Analytics/i }).first()
+    ).toBeVisible({
       timeout: 30_000,
     });
   });

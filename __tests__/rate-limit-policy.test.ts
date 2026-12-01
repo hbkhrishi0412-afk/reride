@@ -1,7 +1,4 @@
-import {
-  getRateLimitTierConfig,
-  resolveGatewayRateLimit,
-} from '../lib/rate-limit-policy.js';
+import { getRateLimitTierConfig, resolveGatewayRateLimit } from '../lib/rate-limit-policy.js';
 
 describe('rate-limit-policy', () => {
   it('uses public-read tier for anonymous catalog GET', () => {

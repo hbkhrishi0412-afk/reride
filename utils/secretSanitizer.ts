@@ -36,7 +36,7 @@ export function sanitizeError(error: unknown): string {
   }
 
   let errorMessage = '';
-  
+
   if (error instanceof Error) {
     errorMessage = error.message;
   } else if (typeof error === 'string') {
@@ -51,7 +51,7 @@ export function sanitizeError(error: unknown): string {
 
   // Sanitize the message
   let sanitized = errorMessage;
-  
+
   // Replace sensitive patterns with placeholders
   SENSITIVE_PATTERNS.forEach(pattern => {
     sanitized = sanitized.replace(pattern, (_match, key) => {
@@ -64,7 +64,7 @@ export function sanitizeError(error: unknown): string {
 
   // Additional sanitization for common patterns
   // Remove any remaining long strings that might be keys
-  sanitized = sanitized.replace(/([a-zA-Z0-9_\-]{40,})/g, (match) => {
+  sanitized = sanitized.replace(/([a-zA-Z0-9_\-]{40,})/g, match => {
     // If it looks like a key/token (long alphanumeric), redact it
     if (match.length > 40 && /^[a-zA-Z0-9_\-]+$/.test(match)) {
       return '[REDACTED]';
@@ -92,10 +92,20 @@ export function sanitizeError(error: unknown): string {
  */
 export function sanitizeObject<T extends Record<string, unknown>>(
   obj: T,
-  sensitiveFields: string[] = ['password', 'token', 'secret', 'key', 'apiKey', 'accessToken', 'refreshToken', 'privateKey', 'serviceRoleKey']
+  sensitiveFields: string[] = [
+    'password',
+    'token',
+    'secret',
+    'key',
+    'apiKey',
+    'accessToken',
+    'refreshToken',
+    'privateKey',
+    'serviceRoleKey',
+  ]
 ): Partial<T> {
   const sanitized: Partial<T> = { ...obj };
-  
+
   sensitiveFields.forEach(field => {
     if (field in sanitized) {
       (sanitized as Record<string, unknown>)[field] = '[REDACTED]';

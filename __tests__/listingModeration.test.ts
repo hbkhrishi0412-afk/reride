@@ -9,7 +9,9 @@ describe('isListingUnderModeration', () => {
   });
 
   it('does not block a plan-limit demotion (suspended/draft, not flagged)', () => {
-    expect(isListingUnderModeration(v({ isFlagged: false, listingStatus: 'suspended' }))).toBe(false);
+    expect(isListingUnderModeration(v({ isFlagged: false, listingStatus: 'suspended' }))).toBe(
+      false
+    );
     expect(isListingUnderModeration(v({ listingStatus: 'draft' }))).toBe(false);
     expect(isListingUnderModeration(v({}))).toBe(false);
   });

@@ -17,11 +17,11 @@ import {
   mapComplaintRow,
 } from './shared.js';
 
-const VALID_CATEGORIES = DEAL_COMPLAINT_CATEGORIES.map((c) => c.value) as DealComplaintCategory[];
+const VALID_CATEGORIES = DEAL_COMPLAINT_CATEGORIES.map(c => c.value) as DealComplaintCategory[];
 const VALID_STATUSES: DealComplaintStatus[] = ['open', 'investigating', 'resolved', 'dismissed'];
 
 /** Deal-linked complaints (deal_complaints table). */
-export const handleDealComplaints: DealActionHandler = async (ctx) => {
+export const handleDealComplaints: DealActionHandler = async ctx => {
   const { req, res, subPath, method } = ctx;
 
   if (method === 'POST' && subPath === 'create-deal-complaint') {
@@ -37,7 +37,9 @@ export const handleDealComplaints: DealActionHandler = async (ctx) => {
     const message = String(body.message || '').trim();
 
     if (!leadId || !VALID_CATEGORIES.includes(category) || !message) {
-      res.status(400).json({ success: false, reason: 'leadId, category, and message are required' });
+      res
+        .status(400)
+        .json({ success: false, reason: 'leadId, category, and message are required' });
       return true;
     }
 
@@ -119,7 +121,10 @@ export const handleDealComplaints: DealActionHandler = async (ctx) => {
     const supabase = getSupabaseAdminClient();
     const isAdmin = auth.role === 'admin';
 
-    let query = supabase.from('deal_complaints').select('*').order('created_at', { ascending: false });
+    let query = supabase
+      .from('deal_complaints')
+      .select('*')
+      .order('created_at', { ascending: false });
 
     if (leadId) {
       const participant = await assertDealParticipant(leadId, auth);
@@ -181,7 +186,11 @@ export const handleDealComplaints: DealActionHandler = async (ctx) => {
     }
 
     const supabase = getSupabaseAdminClient();
-    const { data: existing } = await supabase.from('deal_complaints').select('*').eq('id', complaintId).single();
+    const { data: existing } = await supabase
+      .from('deal_complaints')
+      .select('*')
+      .eq('id', complaintId)
+      .single();
     if (!existing) {
       res.status(404).json({ success: false, reason: 'Complaint not found' });
       return true;

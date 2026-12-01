@@ -2,7 +2,7 @@
 
 /**
  * Category Sync Test Script
- * 
+ *
  * This script tests the category synchronization between Admin Dashboard and Seller Dashboard
  */
 
@@ -23,7 +23,7 @@ const colors = {
   green: '\x1b[32m',
   yellow: '\x1b[33m',
   blue: '\x1b[34m',
-  cyan: '\x1b[36m'
+  cyan: '\x1b[36m',
 };
 
 function log(message, color = 'reset') {
@@ -34,38 +34,38 @@ function makeRequest(url, options = {}) {
   return new Promise((resolve, reject) => {
     const isHttps = url.startsWith('https://');
     const client = isHttps ? https : http;
-    
+
     const requestOptions = {
       timeout: CONFIG.TIMEOUT,
-      ...options
+      ...options,
     };
 
-    const req = client.request(url, requestOptions, (res) => {
+    const req = client.request(url, requestOptions, res => {
       let data = '';
-      
-      res.on('data', (chunk) => {
+
+      res.on('data', chunk => {
         data += chunk;
       });
-      
+
       res.on('end', () => {
         try {
           const jsonData = JSON.parse(data);
           resolve({
             status: res.statusCode,
             headers: res.headers,
-            data: jsonData
+            data: jsonData,
           });
         } catch (error) {
           resolve({
             status: res.statusCode,
             headers: res.headers,
-            data
+            data,
           });
         }
       });
     });
 
-    req.on('error', (error) => {
+    req.on('error', error => {
       reject(error);
     });
 
@@ -77,37 +77,37 @@ function makeRequest(url, options = {}) {
     if (options.body) {
       req.write(options.body);
     }
-    
+
     req.end();
   });
 }
 
 async function testCategoryConsistency() {
   log('\n🔍 Testing Category Consistency...', 'cyan');
-  
+
   try {
     // Test vehicle data endpoint
     const response = await makeRequest(`${CONFIG.BASE_URL}/api/vehicle-data`);
-    
+
     if (response.status === 200 && response.data) {
       const categories = Object.keys(response.data);
       log(`✅ Vehicle data loaded successfully`, 'green');
       log(`   Categories found: ${categories.length}`, 'blue');
       log(`   Categories: ${categories.join(', ')}`, 'blue');
-      
+
       // Check if all expected categories are present
       const expectedCategories = [
         'FOUR_WHEELER',
-        'TWO_WHEELER', 
+        'TWO_WHEELER',
         'THREE_WHEELER',
         'COMMERCIAL',
         'FARM',
-        'CONSTRUCTION'
+        'CONSTRUCTION',
       ];
-      
+
       const missingCategories = expectedCategories.filter(cat => !categories.includes(cat));
       const extraCategories = categories.filter(cat => !expectedCategories.includes(cat));
-      
+
       if (missingCategories.length === 0 && extraCategories.length === 0) {
         log('✅ All expected categories are present', 'green');
         return true;
@@ -134,73 +134,71 @@ async function testCategoryConsistency() {
 
 async function testCategoryPersistence() {
   log('\n🔍 Testing Category Persistence...', 'cyan');
-  
+
   try {
     // First, get current data
     const getResponse = await makeRequest(`${CONFIG.BASE_URL}/api/vehicle-data`);
-    
+
     if (getResponse.status !== 200) {
       log('❌ Failed to get current vehicle data', 'red');
       return false;
     }
-    
+
     const currentData = getResponse.data;
     const originalCategoryCount = Object.keys(currentData).length;
-    
+
     // Add a test category
     const testData = {
       ...currentData,
       TEST_CATEGORY: [
         {
-          name: "Test Make",
-          models: [
-            { name: "Test Model", variants: ["Test Variant"] }
-          ]
-        }
-      ]
+          name: 'Test Make',
+          models: [{ name: 'Test Model', variants: ['Test Variant'] }],
+        },
+      ],
     };
-    
+
     // Save the test data
     const saveResponse = await makeRequest(`${CONFIG.BASE_URL}/api/vehicle-data`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
       },
-      body: JSON.stringify(testData)
+      body: JSON.stringify(testData),
     });
-    
+
     if (saveResponse.status !== 200 || !saveResponse.data.success) {
       log('❌ Failed to save test category', 'red');
       return false;
     }
-    
+
     log('✅ Test category saved successfully', 'green');
-    
+
     // Verify the category was saved
     const verifyResponse = await makeRequest(`${CONFIG.BASE_URL}/api/vehicle-data`);
-    
+
     if (verifyResponse.status === 200 && verifyResponse.data) {
       const newCategoryCount = Object.keys(verifyResponse.data).length;
       const hasTestCategory = verifyResponse.data.TEST_CATEGORY;
-      
+
       if (newCategoryCount > originalCategoryCount && hasTestCategory) {
         log('✅ Test category persisted successfully', 'green');
-        
+
         // Clean up - restore original data
         const restoreResponse = await makeRequest(`${CONFIG.BASE_URL}/api/vehicle-data`, {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
           },
-          body: JSON.stringify(currentData)
+          body: JSON.stringify(currentData),
         });
-        
+
         if (restoreResponse.status === 200) {
           log('✅ Original data restored', 'green');
         } else {
           log('⚠️ Failed to restore original data', 'yellow');
         }
-        
+
         return true;
       } else {
         log('❌ Test category was not persisted', 'red');
@@ -219,19 +217,19 @@ async function testCategoryPersistence() {
 
 async function testCategorySync() {
   log('\n🔍 Testing Category Sync...', 'cyan');
-  
+
   try {
     // Test both endpoints return the same data
     const endpoint1Response = await makeRequest(`${CONFIG.BASE_URL}/api/vehicle-data`);
     const endpoint2Response = await makeRequest(`${CONFIG.BASE_URL}/api/vehicles?type=data`);
-    
+
     if (endpoint1Response.status === 200 && endpoint2Response.status === 200) {
       const data1 = endpoint1Response.data;
       const data2 = endpoint2Response.data;
-      
+
       const categories1 = Object.keys(data1).sort();
       const categories2 = Object.keys(data2).sort();
-      
+
       if (JSON.stringify(categories1) === JSON.stringify(categories2)) {
         log('✅ Both endpoints return consistent category data', 'green');
         return true;
@@ -257,11 +255,11 @@ async function testCategorySync() {
 async function main() {
   log('🚀 Starting Category Sync Tests...', 'bright');
   log(`📍 Target URL: ${CONFIG.BASE_URL}`, 'blue');
-  
+
   const results = {
     consistency: false,
     persistence: false,
-    sync: false
+    sync: false,
   };
 
   // Run all tests
@@ -272,15 +270,15 @@ async function main() {
   // Summary
   log('\n📊 Test Results Summary:', 'bright');
   log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'cyan');
-  
+
   const tests = [
     { name: 'Category Consistency', result: results.consistency },
     { name: 'Category Persistence', result: results.persistence },
-    { name: 'Category Sync', result: results.sync }
+    { name: 'Category Sync', result: results.sync },
   ];
 
   let allPassed = true;
-  
+
   tests.forEach(test => {
     const status = test.result ? '✅ PASS' : '❌ FAIL';
     const color = test.result ? 'green' : 'red';

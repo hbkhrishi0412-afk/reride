@@ -51,7 +51,7 @@ export async function registerAndSyncNativePushToken(userEmail: string | undefin
 
     if (!listenersInstalled) {
       listenersInstalled = true;
-      await PushNotifications.addListener('registration', async (t) => {
+      await PushNotifications.addListener('registration', async t => {
         const token = t.value;
         if (!token) return;
         try {
@@ -67,15 +67,13 @@ export async function registerAndSyncNativePushToken(userEmail: string | undefin
           /* table may be missing */
         }
       });
-      void PushNotifications.addListener('registrationError', (e) => {
+      void PushNotifications.addListener('registrationError', e => {
         console.warn('[ReRide] Push registration error:', e.error);
       });
-      void PushNotifications.addListener('pushNotificationActionPerformed', (action) => {
+      void PushNotifications.addListener('pushNotificationActionPerformed', action => {
         const data = (action.notification?.data ?? {}) as Record<string, unknown>;
         if (typeof window !== 'undefined') {
-          window.dispatchEvent(
-            new CustomEvent('reride:native-push-tap', { detail: data }),
-          );
+          window.dispatchEvent(new CustomEvent('reride:native-push-tap', { detail: data }));
         }
       });
     }

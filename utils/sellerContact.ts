@@ -13,7 +13,7 @@ export function buildSellerWhatsAppUrl(vehicle: Vehicle, seller?: User | null): 
   const raw = getSellerWhatsAppNumber(vehicle, seller);
   if (!raw) return null;
   const message = encodeURIComponent(
-    `Hi, I'm interested in your ${vehicle.year} ${vehicle.make} ${vehicle.model} listed on ReRide for ₹${vehicle.price.toLocaleString('en-IN')}`,
+    `Hi, I'm interested in your ${vehicle.year} ${vehicle.make} ${vehicle.model} listed on ReRide for ₹${vehicle.price.toLocaleString('en-IN')}`
   );
   const cleanNumber = raw.replace(/\D/g, '');
   if (!cleanNumber) return null;

@@ -15,7 +15,11 @@ const validateSupabaseServerConfig = (config: { url: string; anonKey: string }) 
     missingFields.push('SUPABASE_URL');
   }
 
-  if (!config.anonKey || config.anonKey.trim() === '' || config.anonKey.includes('your_supabase_anon_key')) {
+  if (
+    !config.anonKey ||
+    config.anonKey.trim() === '' ||
+    config.anonKey.includes('your_supabase_anon_key')
+  ) {
     missingFields.push('SUPABASE_ANON_KEY');
   }
 
@@ -87,13 +91,15 @@ export async function uploadDataUrlImage(dataUrl: string, folder: string): Promi
   const match = /^data:image\/[a-z+.-]+;base64,([A-Za-z0-9+/=\s]+)$/i.exec(dataUrl);
   if (!match) throw new Error('Unsupported inline image.');
   const buffer = Buffer.from(match[1], 'base64');
-  if (!buffer.length || buffer.length > 10 * 1024 * 1024) throw new Error('Image must be under 10MB.');
+  if (!buffer.length || buffer.length > 10 * 1024 * 1024)
+    throw new Error('Image must be under 10MB.');
   const mime = detectBufferContentType(buffer);
-  if (!mime || !INLINE_IMAGE_MIME.includes(mime)) throw new Error('Only JPEG, PNG and WebP images are allowed.');
+  if (!mime || !INLINE_IMAGE_MIME.includes(mime))
+    throw new Error('Only JPEG, PNG and WebP images are allowed.');
 
   const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
   const safeFolder = folder.replace(/[^a-zA-Z0-9@._\-/]/g, '').slice(0, 120);
-  const filePath = `${safeFolder}/${Date.now()}_${Array.from(globalThis.crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('')}.${ext}`;
+  const filePath = `${safeFolder}/${Date.now()}_${Array.from(globalThis.crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('')}.${ext}`;
   const supabase = getSupabaseAdminClient();
   const { error } = await supabase.storage
     .from('Images')

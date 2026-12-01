@@ -23,7 +23,7 @@ export interface VahanVerifyResult {
 export function applyVahanVerifyToVehicleFields<T extends Partial<Vehicle>>(
   prev: T,
   registrationNumber: string,
-  result: VahanVerifyResult,
+  result: VahanVerifyResult
 ): T {
   const next: T = {
     ...prev,
@@ -55,7 +55,10 @@ async function parseJson<T>(response: Response): Promise<T> {
     const message =
       typeof reason === 'string'
         ? reason
-        : reason && typeof reason === 'object' && 'message' in reason && typeof (reason as { message: unknown }).message === 'string'
+        : reason &&
+            typeof reason === 'object' &&
+            'message' in reason &&
+            typeof (reason as { message: unknown }).message === 'string'
           ? (reason as { message: string }).message
           : 'Request failed';
     throw new Error(message);
@@ -73,7 +76,7 @@ async function parseJson<T>(response: Response): Promise<T> {
 
 export async function verifyVahanRegistration(
   registrationNumber: string,
-  vehicleId?: number | string,
+  vehicleId?: number | string
 ): Promise<VahanVerifyResult> {
   const response = await authenticatedFetch(`${BASE}?action=vahan-verify`, {
     method: 'POST',
@@ -90,7 +93,7 @@ export async function verifyVahanRegistration(
 
 export async function initiateTrustDeal(
   vehicleId: number | string,
-  buyerEmail: string,
+  buyerEmail: string
 ): Promise<{ dealId: string; status: string }> {
   const response = await authenticatedFetch(`${BASE}?action=deal-initiate`, {
     method: 'POST',
@@ -115,10 +118,10 @@ export async function fetchPendingDeals(): Promise<VehicleTrustDeal[]> {
 }
 
 export async function fetchRatingEligibility(
-  vehicleId: number | string,
+  vehicleId: number | string
 ): Promise<{ eligibility: RatingEligibility; dealId?: string }> {
   const response = await authenticatedFetch(
-    `${BASE}?action=rating-eligibility&vehicleId=${encodeURIComponent(String(vehicleId))}`,
+    `${BASE}?action=rating-eligibility&vehicleId=${encodeURIComponent(String(vehicleId))}`
   );
   const data = await parseJson<{
     success: boolean;
@@ -131,7 +134,7 @@ export async function fetchRatingEligibility(
 export async function submitPeerRating(
   dealId: string,
   rating: number,
-  comment?: string,
+  comment?: string
 ): Promise<void> {
   const response = await authenticatedFetch(`${BASE}?action=submit-rating`, {
     method: 'POST',
@@ -156,7 +159,7 @@ export async function fetchPrePurchaseInspectors(city?: string): Promise<PrePurc
 
 export function buildSellerDisclosureChecklist(
   category: import('../vehicle-category.js').VehicleCategory,
-  items: UniversalSellerChecklist['items'],
+  items: UniversalSellerChecklist['items']
 ): UniversalSellerChecklist {
   return finalizeSellerChecklist(category, items);
 }

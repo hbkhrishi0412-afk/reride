@@ -17,7 +17,7 @@ test('dealer pins: city fallback first, precise geocode cached across calls', as
   } as unknown as User;
 
   const partials: Array<Map<string, unknown>> = [];
-  const first = await getSellerMapCoordinatesBatch([seller], (m) => partials.push(m));
+  const first = await getSellerMapCoordinatesBatch([seller], m => partials.push(m));
 
   expect(partials).toHaveLength(1);
   expect(partials[0].get('a@x.com')).not.toBeNull();

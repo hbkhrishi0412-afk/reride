@@ -10,7 +10,8 @@ jest.mock('../utils/environment', () => ({
 
 // Load after jest.mock so ErrorBoundary binds to the mocked environment module.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const ErrorBoundary = require('../components/ErrorBoundary').default as typeof import('../components/ErrorBoundary').default;
+const ErrorBoundary = require('../components/ErrorBoundary')
+  .default as typeof import('../components/ErrorBoundary').default;
 
 // Component that throws an error
 const ThrowError: React.FC<{ shouldThrow?: boolean }> = ({ shouldThrow = false }) => {
@@ -94,7 +95,7 @@ describe('ErrorBoundary', () => {
         <ThrowError shouldThrow={true} />
       </ErrorBoundary>
     );
-    
+
     expect(screen.getByText('Error Details', { selector: 'summary' })).toBeInTheDocument();
     expect(screen.getByTestId('error-message')).toHaveTextContent('Test error');
   });
@@ -107,7 +108,7 @@ describe('ErrorBoundary', () => {
         <ThrowError shouldThrow={true} />
       </ErrorBoundary>
     );
-    
+
     expect(screen.queryByText('Error Details', { selector: 'summary' })).not.toBeInTheDocument();
   });
 
@@ -117,7 +118,7 @@ describe('ErrorBoundary', () => {
         <ThrowError shouldThrow={true} />
       </ErrorBoundary>
     );
-    
+
     fireEvent.click(screen.getByText('Refresh Page'));
     expect(mockReload).toHaveBeenCalled();
   });
@@ -130,7 +131,7 @@ describe('ErrorBoundary', () => {
     render(
       <ErrorBoundary>
         <AlwaysFails />
-      </ErrorBoundary>,
+      </ErrorBoundary>
     );
 
     expect(screen.getByText('Something went wrong')).toBeInTheDocument();

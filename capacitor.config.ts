@@ -18,7 +18,9 @@ import { CapacitorConfig } from '@capacitor/cli';
  */
 // Never bake a live-reload URL into production / CAPACITOR_BUILD syncs (blank WebView if the URL dies).
 const liveReloadUrl =
-  process.env.CAPACITOR_BUILD === '1' || process.env.NODE_ENV === 'production' || process.env.RERIDE_CAP_LIVE_RELOAD !== '1'
+  process.env.CAPACITOR_BUILD === '1' ||
+  process.env.NODE_ENV === 'production' ||
+  process.env.RERIDE_CAP_LIVE_RELOAD !== '1'
     ? ''
     : (process.env.RERIDE_VITE_DEV_SERVER_URL || '').trim();
 
@@ -30,9 +32,7 @@ const config: CapacitorConfig = {
     // https → WebView is a secure context; http://10.0.2.2 (local dev API) needs mixed-content
     // allowance in MainActivity.java. Do not switch to http here unless you accept non-HTTPS WebView.
     androidScheme: 'https',
-    ...(liveReloadUrl
-      ? { url: liveReloadUrl, cleartext: true }
-      : {}),
+    ...(liveReloadUrl ? { url: liveReloadUrl, cleartext: true } : {}),
   },
   plugins: {
     // Native Google: @capawesome/capacitor-google-sign-in + VITE_GOOGLE_WEB_CLIENT_ID at Vite build time.
@@ -43,12 +43,12 @@ const config: CapacitorConfig = {
       // slow devices and wasted time on fast ones.
       launchShowDuration: 0,
       launchAutoHide: false,
-      backgroundColor: "#FFFFFF",
+      backgroundColor: '#FFFFFF',
       showSpinner: true,
-      spinnerColor: "#FF6B35",
-      androidSpinnerStyle: "large",
-      iosSpinnerStyle: "large"
-    }
+      spinnerColor: '#FF6B35',
+      androidSpinnerStyle: 'large',
+      iosSpinnerStyle: 'large',
+    },
   },
   android: {
     buildOptions: {
@@ -60,13 +60,9 @@ const config: CapacitorConfig = {
       keystorePath: process.env.ANDROID_KEYSTORE_PATH || undefined,
       keystoreAlias: process.env.ANDROID_KEYSTORE_ALIAS || undefined,
       keystorePassword: process.env.ANDROID_KEYSTORE_PASSWORD || undefined,
-      keystoreType: 'jks' // or 'pkcs12' for .p12 files
-    }
-  }
+      keystoreType: 'jks', // or 'pkcs12' for .p12 files
+    },
+  },
 };
 
 export default config;
-
-
-
-

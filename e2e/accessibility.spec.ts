@@ -30,7 +30,10 @@ test.describe('Accessibility smoke', () => {
     const published = await fetchPublishedVehicles(request);
     test.skip(published.length === 0, 'No published vehicles in catalog');
 
-    await page.goto(`/vehicle/${published[0].id}`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+    await page.goto(`/vehicle/${published[0].id}`, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60_000,
+    });
     await expect(page.getByTestId('listing-stock-badge').first()).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole('button', { name: /Chat with Seller/i }).first()).toBeVisible();
   });
@@ -39,7 +42,10 @@ test.describe('Accessibility smoke', () => {
     const published = await fetchPublishedVehicles(request);
     test.skip(published.length === 0, 'No published vehicles in catalog');
 
-    await page.goto(`/vehicle/${published[0].id}`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+    await page.goto(`/vehicle/${published[0].id}`, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60_000,
+    });
     await expect(page.getByTestId('listing-stock-badge').first()).toBeVisible({ timeout: 20_000 });
     await injectAxe(page);
     const violations = await getViolations(page, undefined, {
@@ -72,7 +78,10 @@ test.describe('Accessibility smoke', () => {
     const published = await fetchPublishedVehicles(request);
     test.skip(published.length === 0, 'No published vehicles in catalog');
 
-    await page.goto(`/vehicle/${published[0].id}`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+    await page.goto(`/vehicle/${published[0].id}`, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60_000,
+    });
     await expect(page.getByTestId('listing-stock-badge').first()).toBeVisible({ timeout: 20_000 });
     const img = page.locator('[data-testid="vehicle-image"], img').first();
     await expect(img).toBeVisible({ timeout: 20_000 });
@@ -83,6 +92,6 @@ test.describe('Accessibility smoke', () => {
 
 function formatAxeViolations(violations: Awaited<ReturnType<typeof getViolations>>): string {
   return violations
-    .map((v) => `${v.id}: ${v.help}\n  ${v.nodes.map((n) => n.html).join('\n  ')}`)
+    .map(v => `${v.id}: ${v.help}\n  ${v.nodes.map(n => n.html).join('\n  ')}`)
     .join('\n\n');
 }

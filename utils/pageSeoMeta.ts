@@ -81,7 +81,8 @@ export function computePageSeoMeta(params: {
     case View.SERVICE_CART:
       return {
         title: 'Book Car Service',
-        description: 'Complete your car service booking — pick slot, address, and workshop on ReRide.',
+        description:
+          'Complete your car service booking — pick slot, address, and workshop on ReRide.',
         path: '/car-services/cart',
       };
     case View.DEALER_PROFILES:
@@ -100,7 +101,8 @@ export function computePageSeoMeta(params: {
     case View.PRICING:
       return {
         title: 'Seller Plans & Pricing',
-        description: 'ReRide plans for dealers and individual sellers — listings, featured credits, and more.',
+        description:
+          'ReRide plans for dealers and individual sellers — listings, featured credits, and more.',
         path: '/pricing',
       };
     case View.SUPPORT:
@@ -139,7 +141,8 @@ export function computePageSeoMeta(params: {
     case View.SAFETY_CENTER:
       return {
         title: 'Trust & Safety',
-        description: 'Safety tips for buying and selling used vehicles and completing deals on ReRide.',
+        description:
+          'Safety tips for buying and selling used vehicles and completing deals on ReRide.',
         path: '/safety-center',
       };
     case View.REFUND_POLICY:
@@ -174,7 +177,7 @@ export function computePageSeoMeta(params: {
       };
     case View.ABOUT_US:
       return {
-        title: 'About ReRide — India\'s Deal Platform for Used Vehicles',
+        title: "About ReRide — India's Deal Platform for Used Vehicles",
         description:
           'ReRide helps buyers and sellers manage used vehicle deals from first interest to RC transfer.',
         path: '/about-us',

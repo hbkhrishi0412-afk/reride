@@ -7,6 +7,7 @@
 Vercel counts **every** `.ts`/`.js` file under `api/` as one serverless function (not just files with a default export).
 
 ### Files in api/ (each = 1 function)
+
 - `api/main.ts` - Main API handler; most `/api/*` requests are rewritten here
 - `api/send-sms-hook.ts` - Supabase Auth **Send SMS** hook (raw body + Standard Webhooks verify); `bodyParser: false`
 - `api/auth.ts` - Authentication utilities
@@ -21,6 +22,7 @@ Vercel counts **every** `.ts`/`.js` file under `api/` as one serverless function
 Shared modules **not** counted as separate functions: `lib/vehicleCatalogSupabase.ts`, `lib/api-route-cors.ts`, `server/sendSmsHook.ts`, `server/handlers/*`.
 
 ### Not in api/ (not counted by Vercel)
+
 - `server/handlers/*` - Handler modules (admin, system, content, sell-car, shared, index); imported by main.ts when needed
 
 ## Routing Configuration
@@ -37,6 +39,7 @@ Shared modules **not** counted as separate functions: `lib/vehicleCatalogSupabas
 ```
 
 This means:
+
 - ✅ `/api/send-sms-hook` → `api/send-sms-hook.ts` (Supabase SMS hook)
 - ✅ Other `/api/*` → `api/main.ts` and internal handlers
 
@@ -49,6 +52,7 @@ npm run verify:functions
 ```
 
 Or directly:
+
 ```bash
 node scripts/verify-serverless-functions.js
 ```

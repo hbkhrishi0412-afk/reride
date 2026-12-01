@@ -39,8 +39,8 @@ export const getCarData = (): ScrapedCarData => {
           { name: 'Ertiga', variants: ['LXi', 'VXi', 'ZXi', 'ZXi+'] },
           { name: 'Vitara Brezza', variants: ['LDi', 'VDi', 'ZDi', 'ZDi+'] },
           { name: 'S-Cross', variants: ['Sigma', 'Delta', 'Zeta', 'Alpha'] },
-          { name: 'Ignis', variants: ['Sigma', 'Delta', 'Zeta', 'Alpha'] }
-        ]
+          { name: 'Ignis', variants: ['Sigma', 'Delta', 'Zeta', 'Alpha'] },
+        ],
       },
       {
         name: 'Hyundai',
@@ -55,8 +55,8 @@ export const getCarData = (): ScrapedCarData => {
           { name: 'Verna', variants: ['S', 'SX', 'SX(O)'] },
           { name: 'Tucson', variants: ['GLS', 'GLS(O)', 'GLS(O) AT'] },
           { name: 'Kona Electric', variants: ['Premium'] },
-          { name: 'Aura', variants: ['Magna', 'Sportz', 'Asta'] }
-        ]
+          { name: 'Aura', variants: ['Magna', 'Sportz', 'Asta'] },
+        ],
       },
       {
         name: 'Tata',
@@ -71,8 +71,8 @@ export const getCarData = (): ScrapedCarData => {
           { name: 'Safari', variants: ['XE', 'XM', 'XZ', 'XZ+'] },
           { name: 'Hexa', variants: ['XE', 'XM', 'XZ', 'XZ+'] },
           { name: 'Zest', variants: ['XE', 'XM', 'XZ', 'XZ+'] },
-          { name: 'Bolt', variants: ['XE', 'XM', 'XZ', 'XZ+'] }
-        ]
+          { name: 'Bolt', variants: ['XE', 'XM', 'XZ', 'XZ+'] },
+        ],
       },
       {
         name: 'Honda',
@@ -87,8 +87,8 @@ export const getCarData = (): ScrapedCarData => {
           { name: 'Accord', variants: ['V', 'VX', 'ZX'] },
           { name: 'BR-V', variants: ['E', 'S', 'V', 'VX'] },
           { name: 'Brio', variants: ['E', 'S', 'V', 'VX'] },
-          { name: 'Mobilio', variants: ['E', 'S', 'V', 'VX'] }
-        ]
+          { name: 'Mobilio', variants: ['E', 'S', 'V', 'VX'] },
+        ],
       },
       {
         name: 'Renault',
@@ -103,8 +103,8 @@ export const getCarData = (): ScrapedCarData => {
           { name: 'Pulse', variants: ['RXE', 'RXL', 'RXT', 'RXZ'] },
           { name: 'Fluence', variants: ['RXE', 'RXL', 'RXT', 'RXZ'] },
           { name: 'Scala', variants: ['RXE', 'RXL', 'RXT', 'RXZ'] },
-          { name: 'Koleos', variants: ['RXE', 'RXL', 'RXT', 'RXZ'] }
-        ]
+          { name: 'Koleos', variants: ['RXE', 'RXL', 'RXT', 'RXZ'] },
+        ],
       },
       {
         name: 'Mahindra',
@@ -119,8 +119,8 @@ export const getCarData = (): ScrapedCarData => {
           { name: 'TUV300', variants: ['T4', 'T6', 'T8'] },
           { name: 'KUV100', variants: ['K2', 'K4', 'K6', 'K8'] },
           { name: 'Verito', variants: ['D2', 'D4', 'D6'] },
-          { name: 'Xylo', variants: ['E2', 'E4', 'E6', 'E8'] }
-        ]
+          { name: 'Xylo', variants: ['E2', 'E4', 'E6', 'E8'] },
+        ],
       },
       {
         name: 'Kia',
@@ -135,8 +135,8 @@ export const getCarData = (): ScrapedCarData => {
           { name: 'Rio', variants: ['HTE', 'HTK', 'HTX'] },
           { name: 'Optima', variants: ['GT Line', 'GT Line AWD'] },
           { name: 'Cadenza', variants: ['Premium', 'Luxury'] },
-          { name: 'Sorento', variants: ['GT Line', 'GT Line AWD'] }
-        ]
+          { name: 'Sorento', variants: ['GT Line', 'GT Line AWD'] },
+        ],
       },
       {
         name: 'Toyota',
@@ -151,8 +151,8 @@ export const getCarData = (): ScrapedCarData => {
           { name: 'Prius', variants: ['Hybrid'] },
           { name: 'Land Cruiser', variants: ['Prado', '200'] },
           { name: 'Yaris', variants: ['G', 'GX', 'VX', 'ZX'] },
-          { name: 'Glanza', variants: ['G', 'GX', 'VX', 'ZX'] }
-        ]
+          { name: 'Glanza', variants: ['G', 'GX', 'VX', 'ZX'] },
+        ],
       },
       {
         name: 'Volkswagen',
@@ -167,8 +167,8 @@ export const getCarData = (): ScrapedCarData => {
           { name: 'Jetta', variants: ['Comfortline', 'Highline', 'Topline'] },
           { name: 'Beetle', variants: ['Design', 'Sport'] },
           { name: 'Touareg', variants: ['Comfortline', 'Highline', 'Topline'] },
-          { name: 'Ameo', variants: ['Comfortline', 'Highline', 'Topline'] }
-        ]
+          { name: 'Ameo', variants: ['Comfortline', 'Highline', 'Topline'] },
+        ],
       },
       {
         name: 'Skoda',
@@ -183,8 +183,8 @@ export const getCarData = (): ScrapedCarData => {
           { name: 'Karoq', variants: ['Ambition', 'Style'] },
           { name: 'Fabia', variants: ['Ambition', 'Style'] },
           { name: 'Yeti', variants: ['Ambition', 'Style'] },
-          { name: 'Laura', variants: ['Ambition', 'Style'] }
-        ]
+          { name: 'Laura', variants: ['Ambition', 'Style'] },
+        ],
       },
       {
         name: 'MG',
@@ -199,8 +199,8 @@ export const getCarData = (): ScrapedCarData => {
           { name: 'ZS', variants: ['Style', 'Super', 'Sharp'] },
           { name: 'RX5', variants: ['Style', 'Super', 'Sharp'] },
           { name: 'RX8', variants: ['Style', 'Super', 'Sharp'] },
-          { name: 'HS', variants: ['Style', 'Super', 'Sharp'] }
-        ]
+          { name: 'HS', variants: ['Style', 'Super', 'Sharp'] },
+        ],
       },
       {
         name: 'Nissan',
@@ -215,8 +215,8 @@ export const getCarData = (): ScrapedCarData => {
           { name: 'Datsun GO+', variants: ['XL', 'XV', 'XV Premium'] },
           { name: 'Datsun Redi-GO', variants: ['XL', 'XV', 'XV Premium'] },
           { name: 'GT-R', variants: ['Premium'] },
-          { name: '370Z', variants: ['Premium'] }
-        ]
+          { name: '370Z', variants: ['Premium'] },
+        ],
       },
       {
         name: 'Ford',
@@ -231,8 +231,8 @@ export const getCarData = (): ScrapedCarData => {
           { name: 'Fiesta', variants: ['Ambiente', 'Trend', 'Titanium'] },
           { name: 'Mondeo', variants: ['Trend', 'Titanium'] },
           { name: 'Focus', variants: ['Trend', 'Titanium'] },
-          { name: 'Territory', variants: ['Trend', 'Titanium'] }
-        ]
+          { name: 'Territory', variants: ['Trend', 'Titanium'] },
+        ],
       },
       {
         name: 'BMW',
@@ -247,8 +247,8 @@ export const getCarData = (): ScrapedCarData => {
           { name: 'X7', variants: ['xDrive30d', 'xDrive40i', 'M50i'] },
           { name: 'Z4', variants: ['sDrive20i', 'sDrive30i', 'M40i'] },
           { name: 'iX', variants: ['xDrive40', 'xDrive50'] },
-          { name: 'i4', variants: ['eDrive40', 'M50'] }
-        ]
+          { name: 'i4', variants: ['eDrive40', 'M50'] },
+        ],
       },
       {
         name: 'Mercedes-Benz',
@@ -263,8 +263,8 @@ export const getCarData = (): ScrapedCarData => {
           { name: 'GLE', variants: ['GLE300d', 'GLE450', 'AMG GLE53'] },
           { name: 'GLS', variants: ['GLS400d', 'GLS450', 'AMG GLS63'] },
           { name: 'EQC', variants: ['EQC400'] },
-          { name: 'EQS', variants: ['EQS450', 'EQS580'] }
-        ]
+          { name: 'EQS', variants: ['EQS450', 'EQS580'] },
+        ],
       },
       {
         name: 'Audi',
@@ -279,8 +279,8 @@ export const getCarData = (): ScrapedCarData => {
           { name: 'Q5', variants: ['40 TDI', '45 TFSI', 'SQ5'] },
           { name: 'Q7', variants: ['45 TDI', '55 TFSI', 'SQ7'] },
           { name: 'Q8', variants: ['45 TDI', '55 TFSI', 'RS Q8'] },
-          { name: 'e-tron', variants: ['50', '55', 'GT'] }
-        ]
+          { name: 'e-tron', variants: ['50', '55', 'GT'] },
+        ],
       },
       {
         name: 'Volvo',
@@ -295,8 +295,8 @@ export const getCarData = (): ScrapedCarData => {
           { name: 'V60', variants: ['Momentum', 'R-Design', 'Inscription'] },
           { name: 'V90', variants: ['Momentum', 'R-Design', 'Inscription'] },
           { name: 'C30', variants: ['Momentum', 'R-Design'] },
-          { name: 'C70', variants: ['Momentum', 'R-Design'] }
-        ]
+          { name: 'C70', variants: ['Momentum', 'R-Design'] },
+        ],
       },
       {
         name: 'Jeep',
@@ -311,8 +311,8 @@ export const getCarData = (): ScrapedCarData => {
           { name: 'Commander', variants: ['Sport', 'Longitude', 'Limited'] },
           { name: 'Avenger', variants: ['Sport', 'Longitude', 'Limited'] },
           { name: 'Patriot', variants: ['Sport', 'Longitude', 'Limited'] },
-          { name: 'Liberty', variants: ['Sport', 'Longitude', 'Limited'] }
-        ]
+          { name: 'Liberty', variants: ['Sport', 'Longitude', 'Limited'] },
+        ],
       },
       {
         name: 'Land Rover',
@@ -327,8 +327,8 @@ export const getCarData = (): ScrapedCarData => {
           { name: 'Defender', variants: ['P200', 'P300', 'P400'] },
           { name: 'Freelander', variants: ['TD4', 'Si4'] },
           { name: 'LR2', variants: ['SE', 'HSE'] },
-          { name: 'LR3', variants: ['SE', 'HSE'] }
-        ]
+          { name: 'LR3', variants: ['SE', 'HSE'] },
+        ],
       },
       {
         name: 'Porsche',
@@ -338,13 +338,16 @@ export const getCarData = (): ScrapedCarData => {
           { name: '718', variants: ['Cayman', 'Boxster', 'Cayman S', 'Boxster S'] },
           { name: 'Macan', variants: ['Macan', 'Macan S', 'Macan GTS', 'Macan Turbo'] },
           { name: 'Cayenne', variants: ['Cayenne', 'Cayenne S', 'Cayenne GTS', 'Cayenne Turbo'] },
-          { name: 'Panamera', variants: ['Panamera', 'Panamera S', 'Panamera GTS', 'Panamera Turbo'] },
+          {
+            name: 'Panamera',
+            variants: ['Panamera', 'Panamera S', 'Panamera GTS', 'Panamera Turbo'],
+          },
           { name: 'Taycan', variants: ['Taycan', 'Taycan 4S', 'Taycan Turbo', 'Taycan Turbo S'] },
           { name: 'Cayman', variants: ['Cayman', 'Cayman S', 'Cayman GTS'] },
           { name: 'Boxster', variants: ['Boxster', 'Boxster S', 'Boxster GTS'] },
           { name: 'Carrera GT', variants: ['GT'] },
-          { name: '918 Spyder', variants: ['Spyder'] }
-        ]
+          { name: '918 Spyder', variants: ['Spyder'] },
+        ],
       },
       {
         name: 'Mini',
@@ -359,8 +362,8 @@ export const getCarData = (): ScrapedCarData => {
           { name: 'Roadster', variants: ['Cooper', 'Cooper S'] },
           { name: 'Coupe', variants: ['Cooper', 'Cooper S'] },
           { name: 'John Cooper Works', variants: ['JCW'] },
-          { name: 'GP', variants: ['GP'] }
-        ]
+          { name: 'GP', variants: ['GP'] },
+        ],
       },
       {
         name: 'Mitsubishi',
@@ -375,10 +378,10 @@ export const getCarData = (): ScrapedCarData => {
           { name: 'Montero', variants: ['ES', 'SE', 'GT'] },
           { name: 'Diamante', variants: ['ES', 'SE', 'GT'] },
           { name: 'Expo', variants: ['ES', 'SE', 'GT'] },
-          { name: 'Mighty Max', variants: ['ES', 'SE', 'GT'] }
-        ]
-      }
-    ]
+          { name: 'Mighty Max', variants: ['ES', 'SE', 'GT'] },
+        ],
+      },
+    ],
   };
 };
 
@@ -391,10 +394,10 @@ export const simulateScrapingDelay = (ms: number = 1000): Promise<void> => {
 export const fetchCarDataFromReride = async (): Promise<ScrapedCarData> => {
   logInfo('🔍 Simulating web scraping from Reride...');
   await simulateScrapingDelay(1500);
-  
+
   const data = getCarData();
   logInfo('✅ Successfully extracted car data:', data.makes.length, 'makes found');
-  
+
   return data;
 };
 
@@ -404,7 +407,11 @@ export const getModelsByMake = (make: string, carData: ScrapedCarData): CarModel
   return makeData?.models ?? [];
 };
 
-export const getVariantsByModel = (make: string, model: string, carData: ScrapedCarData): string[] => {
+export const getVariantsByModel = (
+  make: string,
+  model: string,
+  carData: ScrapedCarData
+): string[] => {
   const makeData = carData?.makes?.find(m => m.name === make);
   if (!makeData?.models?.length) return [];
 
@@ -419,18 +426,17 @@ export const getIndianDistricts = (): string[] => getAllDistrictsFlattenedSorted
 export const getIndianStates = (): string[] => getIndianStatesSorted();
 
 /** Districts for a selected state or UT (empty if unknown). */
-export const getDistrictsByState = (state: string): string[] =>
-  getDistrictsForState(state);
+export const getDistrictsByState = (state: string): string[] => getDistrictsForState(state);
 
 // Years from 2025 to 1990
 export const getCarYears = (): string[] => {
   const currentYear = new Date().getFullYear();
   const years: string[] = [];
-  
+
   for (let year = currentYear + 1; year >= 1990; year--) {
     years.push(year.toString());
   }
-  
+
   return years;
 };
 

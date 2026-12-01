@@ -23,7 +23,7 @@ function withNativeKvLock<T>(label: string, op: () => Promise<T>): Promise<T> {
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(
         () => reject(new Error(`Native storage timed out (${label})`)),
-        NATIVE_KV_TIMEOUT_MS,
+        NATIVE_KV_TIMEOUT_MS
       );
     });
     try {

@@ -81,7 +81,9 @@ const langChangeListeners = new Set<LangChangeListener>();
 
 export function onLanguageApplied(fn: LangChangeListener): () => void {
   langChangeListeners.add(fn);
-  return () => { langChangeListeners.delete(fn); };
+  return () => {
+    langChangeListeners.delete(fn);
+  };
 }
 
 function shouldSkipElement(el: Element | null | undefined): boolean {
@@ -161,13 +163,14 @@ function translateTextNode(node: Text): void {
   }
 
   trackTextNode(node, original);
-  void translateText(core, langSnapshot).then((translated) => {
+  void translateText(core, langSnapshot).then(translated => {
     if (!translated || translated === core) return;
-    if (langGeneration !== genSnapshot || currentLang !== langSnapshot || currentLang === 'en') return;
+    if (langGeneration !== genSnapshot || currentLang !== langSnapshot || currentLang === 'en')
+      return;
     // If the node text changed since we started (React update), check if
     // the current value is still the original English — only then overwrite.
     const cur = node.nodeValue;
-    if (cur !== original && cur !== (leading + core + trailing)) return;
+    if (cur !== original && cur !== leading + core + trailing) return;
     TRANSLATING_NODES.add(node);
     node.nodeValue = leading + translated + trailing;
     TRANSLATING_NODES.delete(node);
@@ -212,9 +215,10 @@ function translateAttribute(el: Element, attr: string): void {
 
   trackAttr(el, attr, original);
 
-  void translateText(original, langSnapshot).then((translated) => {
+  void translateText(original, langSnapshot).then(translated => {
     if (!translated || translated === original) return;
-    if (langGeneration !== genSnapshot || currentLang !== langSnapshot || currentLang === 'en') return;
+    if (langGeneration !== genSnapshot || currentLang !== langSnapshot || currentLang === 'en')
+      return;
     if (el.getAttribute(attr) !== original && el.getAttribute(attr) !== raw) return;
     markAttrWriting(el, attr, true);
     el.setAttribute(attr, translated);
@@ -238,23 +242,19 @@ function walkSubtree(root: Node): void {
     walkElementAttributes(el);
   }
 
-  const walker = document.createTreeWalker(
-    root,
-    NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
-    {
-      acceptNode(n) {
-        if (n.nodeType === Node.TEXT_NODE) {
-          const parent = (n as Text).parentElement;
-          if (shouldSkipElement(parent)) return NodeFilter.FILTER_REJECT;
-          if (shouldRejectTextInControl(parent)) return NodeFilter.FILTER_REJECT;
-          return NodeFilter.FILTER_ACCEPT;
-        }
-        const el = n as Element;
-        if (SKIP_TAGS.has(el.tagName)) return NodeFilter.FILTER_REJECT;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+    acceptNode(n) {
+      if (n.nodeType === Node.TEXT_NODE) {
+        const parent = (n as Text).parentElement;
+        if (shouldSkipElement(parent)) return NodeFilter.FILTER_REJECT;
+        if (shouldRejectTextInControl(parent)) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
-      },
-    }
-  );
+      }
+      const el = n as Element;
+      if (SKIP_TAGS.has(el.tagName)) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    },
+  });
 
   let n: Node | null = walker.nextNode();
   while (n) {
@@ -276,8 +276,10 @@ function doFullScan(): void {
 function scheduleFullScan(): void {
   if (scanQueued) return;
   scanQueued = true;
-  if (typeof (window as unknown as { requestIdleCallback?: unknown })
-    .requestIdleCallback === 'function') {
+  if (
+    typeof (window as unknown as { requestIdleCallback?: unknown }).requestIdleCallback ===
+    'function'
+  ) {
     (
       window as unknown as {
         requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => void;
@@ -330,7 +332,8 @@ function onMutations(mutations: MutationRecord[]): void {
     if (m.type === 'attributes') {
       const el = m.target as Element;
       const attr = m.attributeName;
-      if (!attr || !TRANSLATABLE_ATTRS.includes(attr as typeof TRANSLATABLE_ATTRS[number])) continue;
+      if (!attr || !TRANSLATABLE_ATTRS.includes(attr as (typeof TRANSLATABLE_ATTRS)[number]))
+        continue;
       if (ATTR_WRITING.get(el)?.has(attr)) continue;
       const prior = attrRegistry.get(el);
       if (prior) delete prior[attr];
@@ -431,10 +434,12 @@ function scheduleEnglishRestorePasses(): void {
   queueMicrotask(replay);
   requestAnimationFrame(replay);
   for (const delay of [50, 200, 600]) {
-    englishRestoreTimers.push(setTimeout(() => {
-      replay();
-      if (delay === 600) clearTranslationRegistry();
-    }, delay));
+    englishRestoreTimers.push(
+      setTimeout(() => {
+        replay();
+        if (delay === 600) clearTranslationRegistry();
+      }, delay)
+    );
   }
 }
 
@@ -447,7 +452,9 @@ export function finalizeEnglishRestore(): void {
 }
 
 function applyLanguage(lang: string): void {
-  const next = String(lang || 'en').split('-')[0].toLowerCase();
+  const next = String(lang || 'en')
+    .split('-')[0]
+    .toLowerCase();
   const prev = currentLang;
   langGeneration += 1;
   currentLang = next;

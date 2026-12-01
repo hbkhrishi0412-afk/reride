@@ -64,7 +64,7 @@ export const AdminFraudDashboard: React.FC = () => {
   const filteredSignals = useMemo(() => {
     if (!dashboard) return [];
     if (filter === 'all') return dashboard.signals;
-    return dashboard.signals.filter((s) => s.severity === filter);
+    return dashboard.signals.filter(s => s.severity === filter);
   }, [dashboard, filter]);
 
   const stats = dashboard?.stats;
@@ -74,40 +74,42 @@ export const AdminFraudDashboard: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-slate-900">Fraud & Risk Dashboard</h2>
-          <p className="text-sm text-slate-500">Aggregated signals from reports, deals, and user patterns</p>
+          <p className="text-sm text-slate-500">
+            Aggregated signals from reports, deals, and user patterns
+          </p>
         </div>
         <button
           type="button"
           onClick={() => void load()}
-          className="px-3 py-1.5 text-sm bg-slate-100 rounded-lg hover:bg-slate-200 font-semibold"
+          className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-semibold hover:bg-slate-200"
         >
           Refresh
         </button>
       </div>
 
       {stats && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             { label: 'High risk', value: stats.highRisk, color: 'text-red-600' },
             { label: 'Medium risk', value: stats.mediumRisk, color: 'text-amber-600' },
             { label: 'Reports', value: stats.pendingReports, color: 'text-blue-600' },
             { label: 'Cancelled deals', value: stats.cancelledDeals, color: 'text-slate-600' },
-          ].map((s) => (
+          ].map(s => (
             <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-4">
-              <p className="text-xs text-slate-500 font-medium">{s.label}</p>
-              <p className={`text-2xl font-bold mt-1 ${s.color}`}>{s.value}</p>
+              <p className="text-xs font-medium text-slate-500">{s.label}</p>
+              <p className={`mt-1 text-2xl font-bold ${s.color}`}>{s.value}</p>
             </div>
           ))}
         </div>
       )}
 
       <div className="flex flex-wrap gap-2">
-        {(['all', 'high', 'medium', 'low'] as const).map((f) => (
+        {(['all', 'high', 'medium', 'low'] as const).map(f => (
           <button
             key={f}
             type="button"
             onClick={() => setFilter(f)}
-            className={`px-3 py-1.5 text-xs font-bold rounded-lg capitalize ${
+            className={`rounded-lg px-3 py-1.5 text-xs font-bold capitalize ${
               filter === f ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'
             }`}
           >
@@ -117,25 +119,27 @@ export const AdminFraudDashboard: React.FC = () => {
       </div>
 
       {loading ? (
-        <p className="text-sm text-slate-500 p-8 text-center">Loading risk signals…</p>
+        <p className="p-8 text-center text-sm text-slate-500">Loading risk signals…</p>
       ) : filteredSignals.length === 0 ? (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-8 text-center">
           <p className="text-sm font-semibold text-emerald-800">No matching signals</p>
-          <p className="text-xs text-emerald-700 mt-1">The pipeline looks clean for this filter.</p>
+          <p className="mt-1 text-xs text-emerald-700">The pipeline looks clean for this filter.</p>
         </div>
       ) : (
         <div className="space-y-3">
-          {filteredSignals.map((signal) => (
+          {filteredSignals.map(signal => (
             <div
               key={signal.id}
               className={`rounded-xl border p-4 ${severityStyles(signal.severity)}`}
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${severityBadge(signal.severity)}`}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${severityBadge(signal.severity)}`}
+                  >
                     {signal.severity}
                   </span>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/80 text-slate-600 border border-slate-200">
+                  <span className="rounded-full border border-slate-200 bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
                     {typeLabel(signal.type)}
                   </span>
                   <h3 className="text-sm font-bold text-slate-900">{signal.title}</h3>
@@ -149,12 +153,16 @@ export const AdminFraudDashboard: React.FC = () => {
                   })}
                 </span>
               </div>
-              <p className="text-sm text-slate-700 mt-2">{signal.description}</p>
-              <div className="flex flex-wrap gap-3 mt-2 text-xs text-slate-500">
+              <p className="mt-2 text-sm text-slate-700">{signal.description}</p>
+              <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-500">
                 {signal.targetEmail && <span>User: {signal.targetEmail}</span>}
-                {signal.dealId && <span className="font-mono text-reride-orange">{signal.dealId}</span>}
+                {signal.dealId && (
+                  <span className="font-mono text-reride-orange">{signal.dealId}</span>
+                )}
                 {signal.targetType && signal.targetId && (
-                  <span>{signal.targetType}: {signal.targetId}</span>
+                  <span>
+                    {signal.targetType}: {signal.targetId}
+                  </span>
                 )}
               </div>
             </div>

@@ -50,7 +50,9 @@ function getRedis(): Redis | null {
   }
 }
 
-function windowLabel(windowMs: number): `${number} s` | `${number} m` | `${number} h` | `${number} d` {
+function windowLabel(
+  windowMs: number
+): `${number} s` | `${number} m` | `${number} h` | `${number} d` {
   if (windowMs % (24 * 60 * 60 * 1000) === 0) {
     return `${windowMs / (24 * 60 * 60 * 1000)} d`;
   }
@@ -92,7 +94,7 @@ function cleanupMemoryCache(now: number): void {
 
 async function checkMemoryRateLimit(
   cacheKey: string,
-  config: RateLimitConfig,
+  config: RateLimitConfig
 ): Promise<{ allowed: boolean; remaining: number }> {
   const now = Date.now();
   cleanupMemoryCache(now);
@@ -113,7 +115,7 @@ async function checkMemoryRateLimit(
 export async function resolveRateLimit(
   bucket: string,
   identifier: string,
-  config?: RateLimitConfigInput,
+  config?: RateLimitConfigInput
 ): Promise<{ allowed: boolean; remaining: number; configured: boolean }> {
   const normalized = normalizeRateLimitConfig(config);
   const defaults = getSecurityConfig().RATE_LIMIT;

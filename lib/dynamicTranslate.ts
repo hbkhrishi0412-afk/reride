@@ -61,7 +61,9 @@ function saveCacheDebounced(): void {
 }
 
 function normalizeLang(raw: string | undefined | null): string {
-  return String(raw || 'en').split('-')[0].toLowerCase();
+  return String(raw || 'en')
+    .split('-')[0]
+    .toLowerCase();
 }
 
 function extractPlaceholders(text: string): {
@@ -69,7 +71,7 @@ function extractPlaceholders(text: string): {
   placeholders: string[];
 } {
   const placeholders: string[] = [];
-  const preparedText = text.replace(PLACEHOLDER_RE, (match) => {
+  const preparedText = text.replace(PLACEHOLDER_RE, match => {
     placeholders.push(match);
     return `__PH${placeholders.length - 1}__`;
   });
@@ -77,15 +79,10 @@ function extractPlaceholders(text: string): {
 }
 
 function restorePlaceholders(translated: string, placeholders: string[]): string {
-  return translated.replace(/__PH(\d+)__/gi, (_, idx) =>
-    placeholders[Number(idx)] ?? ''
-  );
+  return translated.replace(/__PH(\d+)__/gi, (_, idx) => placeholders[Number(idx)] ?? '');
 }
 
-async function callTranslateApi(
-  texts: string[],
-  targetLang: string
-): Promise<string[]> {
+async function callTranslateApi(texts: string[], targetLang: string): Promise<string[]> {
   const joined = texts.join(JOINER);
   const encoded = encodeURIComponent(joined);
   if (encoded.length > 7500) {
@@ -104,9 +101,7 @@ async function callTranslateApi(
     throw new Error('translate: unexpected response shape');
   }
   const segments = (data as unknown[])[0] as unknown[];
-  const fullText = segments
-    .map((seg) => (Array.isArray(seg) ? String(seg[0] ?? '') : ''))
-    .join('');
+  const fullText = segments.map(seg => (Array.isArray(seg) ? String(seg[0] ?? '') : '')).join('');
 
   const parts = fullText.split(JOINER);
   if (parts.length !== texts.length) {
@@ -141,15 +136,13 @@ async function flushQueue(targetLang: string): Promise<void> {
   for (const batch of batches) {
     try {
       const translated = await callTranslateApi(
-        batch.map((b) => b.preparedText),
+        batch.map(b => b.preparedText),
         targetLang
       );
       translated.forEach((raw, i) => {
         const item = batch[i];
         if (!item) return;
-        const finalText = raw
-          ? restorePlaceholders(raw, item.placeholders).trim()
-          : '';
+        const finalText = raw ? restorePlaceholders(raw, item.placeholders).trim() : '';
         const value = finalText && finalText !== item.text ? finalText : item.text;
         if (finalText && finalText !== item.text) {
           langCache[item.text] = finalText;
@@ -172,9 +165,11 @@ function scheduleFlush(targetLang: string): void {
     flushTimers[targetLang] = null;
     const key = `${targetLang}:flush`;
     if (inflight.has(key)) return;
-    const p = flushQueue(targetLang).then(() => '').finally(() => {
-      inflight.delete(key);
-    });
+    const p = flushQueue(targetLang)
+      .then(() => '')
+      .finally(() => {
+        inflight.delete(key);
+      });
     inflight.set(key, p);
   }, BATCH_FLUSH_MS);
 }
@@ -184,10 +179,7 @@ function scheduleFlush(targetLang: string): void {
  * Returns the original text if the target is unsupported or on failure.
  * Synchronously resolved when cached.
  */
-export function translateText(
-  text: string,
-  targetLangRaw: string
-): Promise<string> {
+export function translateText(text: string, targetLangRaw: string): Promise<string> {
   if (!text) return Promise.resolve(text);
   const lang = normalizeLang(targetLangRaw);
   if (!SUPPORTED_TARGETS.has(lang)) return Promise.resolve(text);
@@ -201,7 +193,7 @@ export function translateText(
   if (existing) return existing;
 
   const { preparedText, placeholders } = extractPlaceholders(text);
-  const promise = new Promise<string>((resolve) => {
+  const promise = new Promise<string>(resolve => {
     const queue = queues[lang] || (queues[lang] = []);
     queue.push({ text, preparedText, placeholders, resolve });
     scheduleFlush(lang);
@@ -218,10 +210,7 @@ export function translateText(
  * otherwise undefined. Useful for rendering without an async flicker when
  * the cache is warm.
  */
-export function getCachedTranslation(
-  text: string,
-  targetLangRaw: string
-): string | undefined {
+export function getCachedTranslation(text: string, targetLangRaw: string): string | undefined {
   const lang = normalizeLang(targetLangRaw);
   if (!SUPPORTED_TARGETS.has(lang)) return undefined;
   return cache[lang]?.[text];
@@ -251,7 +240,7 @@ function flushMissingKeys(i18n: I18nInstance): void {
       if (!row.fallbackValue || typeof row.fallbackValue !== 'string') continue;
       const namespace = row.ns || 'translation';
 
-      void translateText(row.fallbackValue, lang).then((translated) => {
+      void translateText(row.fallbackValue, lang).then(translated => {
         if (translated && translated !== row.fallbackValue) {
           i18n.addResource(lang, namespace, row.key, translated);
         }

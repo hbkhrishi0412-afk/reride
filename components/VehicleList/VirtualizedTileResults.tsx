@@ -47,7 +47,7 @@ const TileRow = memo(({ index, style, data }: ListChildComponentProps<TileRowDat
         isCompareDisabled={isCompareDisabledForVehicle(
           vehicle,
           data.comparisonList,
-          data.comparisonCategory ?? null,
+          data.comparisonCategory ?? null
         )}
         onViewSellerProfile={data.onViewSellerProfile}
       />
@@ -87,7 +87,7 @@ const VirtualizedTileResults: React.FC<VirtualizedTileResultsProps> = ({
       comparisonCategory,
       wishlist,
       onViewSellerProfile,
-    ],
+    ]
   );
 
   const listHeight = Math.min(MAX_LIST_HEIGHT, vehicles.length * TILE_ROW_HEIGHT);

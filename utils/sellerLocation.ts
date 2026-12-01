@@ -5,7 +5,7 @@ import { CITY_COORDINATES } from '../constants/location.js';
 export type CompanyLocation = { lat: number; lng: number };
 
 function sleep(ms: number) {
-  return new Promise<void>((r) => setTimeout(r, ms));
+  return new Promise<void>(r => setTimeout(r, ms));
 }
 
 let lastNominatimMs = 0;
@@ -52,7 +52,9 @@ function extractCityHint(location: string | undefined): string {
   return city;
 }
 
-async function resolveCityCoordsFromLocation(location: string | undefined): Promise<CompanyLocation | null> {
+async function resolveCityCoordsFromLocation(
+  location: string | undefined
+): Promise<CompanyLocation | null> {
   const city = extractCityHint(location);
   const cityVariations: Record<string, string> = {
     delhi: 'New Delhi',
@@ -68,7 +70,9 @@ async function resolveCityCoordsFromLocation(location: string | undefined): Prom
     coords = CITY_COORDINATES[normalizedCity];
   } else if (city) {
     const cityKey = Object.keys(CITY_COORDINATES).find(
-      (key) => key.toLowerCase() === city.toLowerCase() || key.toLowerCase() === normalizedCity.toLowerCase()
+      key =>
+        key.toLowerCase() === city.toLowerCase() ||
+        key.toLowerCase() === normalizedCity.toLowerCase()
     );
     if (cityKey) coords = CITY_COORDINATES[cityKey];
     else {
@@ -89,7 +93,7 @@ async function geocodeNominatimCached(params: {
   const city = (params.cityHint || '').trim();
   if (!addr && !pc && !city) return null;
 
-  const parts = [addr, pc, city, 'India'].filter((p) => !!p);
+  const parts = [addr, pc, city, 'India'].filter(p => !!p);
   const cacheKey = parts.join(', ').toLowerCase();
   const cache = readGeocodeCache();
   if (cacheKey in cache) return cache[cacheKey];
@@ -168,7 +172,7 @@ function cityCentroidSync(cityHint: string, seed: string): CompanyLocation | nul
   let cityCoords: CompanyLocation | null = CITY_COORDINATES[cityHint] ?? null;
   if (!cityCoords && cityHint) {
     const cityKey = Object.keys(CITY_COORDINATES).find(
-      (key) => key.toLowerCase() === cityHint.toLowerCase(),
+      key => key.toLowerCase() === cityHint.toLowerCase()
     );
     if (cityKey) cityCoords = CITY_COORDINATES[cityKey];
   }
@@ -181,7 +185,7 @@ function cityCentroidSync(cityHint: string, seed: string): CompanyLocation | nul
  */
 export async function getSellerMapCoordinatesBatch(
   sellers: User[],
-  onPartial?: (coords: Map<string, CompanyLocation | null>) => void,
+  onPartial?: (coords: Map<string, CompanyLocation | null>) => void
 ): Promise<Map<string, CompanyLocation | null>> {
   const out = new Map<string, CompanyLocation | null>();
   const slow: User[] = [];

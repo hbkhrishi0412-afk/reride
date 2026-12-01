@@ -52,10 +52,7 @@ export function createErrorResponse(
 /**
  * Create a standardized success response
  */
-export function createSuccessResponse<T>(
-  data?: T,
-  message?: string
-): StandardSuccessResponse<T> {
+export function createSuccessResponse<T>(data?: T, message?: string): StandardSuccessResponse<T> {
   return {
     success: true,
     data,
@@ -80,4 +77,3 @@ export const ErrorReasons = {
   TOKEN_EXPIRED: 'Token expired',
   RATE_LIMIT_EXCEEDED: 'Rate limit exceeded',
 } as const;
-

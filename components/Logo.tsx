@@ -39,7 +39,7 @@ const Logo: React.FC<LogoProps> = ({
       // Brand lockup must stay Latin + identical in every locale (dom auto-translate skips this subtree)
       data-no-translate
       translate="no"
-      className={`flex flex-row items-center ${config.spacing} transition-all duration-300 hover:scale-105 notranslate ${className}`}
+      className={`flex flex-row items-center ${config.spacing} notranslate transition-all duration-300 hover:scale-105 ${className}`}
     >
       <div
         className={`relative shrink-0 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ${

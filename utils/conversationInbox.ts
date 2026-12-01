@@ -4,7 +4,7 @@ export type InboxViewerRole = 'customer' | 'seller';
 
 export function isConversationArchivedForViewer(
   conv: Conversation,
-  viewerRole: InboxViewerRole,
+  viewerRole: InboxViewerRole
 ): boolean {
   if (viewerRole === 'customer') {
     return Boolean(conv.customerArchivedAt);
@@ -15,9 +15,9 @@ export function isConversationArchivedForViewer(
 export function filterConversationsForInboxView(
   conversations: Conversation[],
   viewerRole: InboxViewerRole,
-  inboxView: 'active' | 'archived',
+  inboxView: 'active' | 'archived'
 ): Conversation[] {
-  return conversations.filter((conv) => {
+  return conversations.filter(conv => {
     const archived = isConversationArchivedForViewer(conv, viewerRole);
     return inboxView === 'archived' ? archived : !archived;
   });

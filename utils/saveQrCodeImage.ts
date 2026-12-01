@@ -1,10 +1,7 @@
 import { isCapacitorNative } from './apiConfig.js';
 import type { MediaPlugin } from '@capacitor-community/media';
 
-export type QrSaveToast = (
-  message: string,
-  type: 'success' | 'error' | 'info' | 'warning'
-) => void;
+export type QrSaveToast = (message: string, type: 'success' | 'error' | 'info' | 'warning') => void;
 
 const RERIDE_GALLERY_ALBUM = 'ReRide';
 
@@ -44,15 +41,13 @@ async function getAndroidReRideAlbumId(Media: MediaPlugin): Promise<string> {
   const { path: albumsPath } = await Media.getAlbumsPath();
 
   let album = albums.find(
-    (a) => a.name === RERIDE_GALLERY_ALBUM && a.identifier.startsWith(albumsPath)
+    a => a.name === RERIDE_GALLERY_ALBUM && a.identifier.startsWith(albumsPath)
   );
 
   if (!album) {
     await Media.createAlbum({ name: RERIDE_GALLERY_ALBUM });
     const { albums: next } = await Media.getAlbums();
-    album = next.find(
-      (a) => a.name === RERIDE_GALLERY_ALBUM && a.identifier.startsWith(albumsPath)
-    );
+    album = next.find(a => a.name === RERIDE_GALLERY_ALBUM && a.identifier.startsWith(albumsPath));
   }
 
   if (!album) {
@@ -157,7 +152,7 @@ export async function saveQrCodePngFromUrl(
       timedOut
         ? 'QR download timed out. Check your connection and try again.'
         : 'Failed to download QR code. Please try again.',
-      'error',
+      'error'
     );
     try {
       if (isCapacitorNative()) {

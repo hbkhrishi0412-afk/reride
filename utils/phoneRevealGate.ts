@@ -63,7 +63,11 @@ export function canRevealSellerPhone(params: {
     return { allowed: false, reason: 'daily_limit', remainingToday: 0 };
   }
   if (vehicleCount >= MAX_REVEALS_PER_VEHICLE) {
-    return { allowed: false, reason: 'vehicle_limit', remainingToday: MAX_REVEALS_PER_DAY - log.total };
+    return {
+      allowed: false,
+      reason: 'vehicle_limit',
+      remainingToday: MAX_REVEALS_PER_DAY - log.total,
+    };
   }
 
   return {

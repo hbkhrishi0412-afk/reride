@@ -8,7 +8,9 @@ describe('mergeServiceCatalogPackages', () => {
     ];
     const fromApi = [{ id: 'pkg-essential-service', name: 'Essential Service' }];
     const merged = mergeServiceCatalogPackages(prev, fromApi);
-    expect(merged.map((p) => p.id).sort()).toEqual(['pkg-essential-service', 'service-oil-change'].sort());
+    expect(merged.map(p => p.id).sort()).toEqual(
+      ['pkg-essential-service', 'service-oil-change'].sort()
+    );
   });
 });
 

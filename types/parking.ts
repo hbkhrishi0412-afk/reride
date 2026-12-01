@@ -6,7 +6,14 @@ export type ParkingSpotType = (typeof PARKING_SPOT_TYPES)[number];
 export const PARKING_VEHICLE_TYPES = ['car', 'bike'] as const;
 export type ParkingVehicleType = (typeof PARKING_VEHICLE_TYPES)[number];
 
-export const PARKING_AMENITIES = ['covered', 'cctv', 'gated', 'guard', 'ev_charger', 'open_24x7'] as const;
+export const PARKING_AMENITIES = [
+  'covered',
+  'cctv',
+  'gated',
+  'guard',
+  'ev_charger',
+  'open_24x7',
+] as const;
 export type ParkingAmenity = (typeof PARKING_AMENITIES)[number];
 
 export type ParkingSpotStatus = 'pending_review' | 'active' | 'paused' | 'rejected';

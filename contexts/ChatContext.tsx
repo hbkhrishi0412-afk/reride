@@ -11,9 +11,7 @@ export interface ChatContextType {
     React.SetStateAction<{ conversationId: string; userRole: 'customer' | 'seller' } | null>
   >;
   chatPeerOnlineByConversationId: Record<string, boolean>;
-  setChatPeerOnlineByConversationId: React.Dispatch<
-    React.SetStateAction<Record<string, boolean>>
-  >;
+  setChatPeerOnlineByConversationId: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
 }
 
 const ChatContext = createContext<ChatContextType | undefined>(undefined);
@@ -46,7 +44,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
       chatPeerOnlineByConversationId,
       setChatPeerOnlineByConversationId,
     }),
-    [conversations, activeChat, typingStatus, chatPeerOnlineByConversationId],
+    [conversations, activeChat, typingStatus, chatPeerOnlineByConversationId]
   );
 
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;

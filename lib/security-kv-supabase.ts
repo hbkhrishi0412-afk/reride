@@ -24,7 +24,11 @@ export function isSupabaseSecurityKvConfigured(): boolean {
   return getSupabaseSecurityKvClient() !== null;
 }
 
-export async function securityKvSet(key: string, value: string, ttlSeconds: number): Promise<boolean> {
+export async function securityKvSet(
+  key: string,
+  value: string,
+  ttlSeconds: number
+): Promise<boolean> {
   const client = getSupabaseSecurityKvClient();
   if (!client) return false;
   const { error } = await client.rpc('security_kv_set', {
@@ -72,7 +76,7 @@ export async function probeSupabaseSecurityKv(): Promise<boolean> {
 export async function checkSupabaseRateLimit(
   identifier: string,
   maxRequests: number,
-  windowSeconds: number,
+  windowSeconds: number
 ): Promise<{ allowed: boolean; remaining: number; configured: boolean }> {
   const bucket = Math.floor(Date.now() / (windowSeconds * 1000));
   const key = `ratelimit:${identifier}:${bucket}`;

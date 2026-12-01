@@ -67,7 +67,7 @@ export async function completeWebSupabaseOAuthCallbackIfNeeded(): Promise<void> 
                   error.message ||
                   'Sign-in could not be completed. Try again, or use email sign-in. If you use a private window, try a normal one.',
               },
-            }),
+            })
           );
         } catch {
           /* ignore */

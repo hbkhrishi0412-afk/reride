@@ -4,8 +4,7 @@ import { isCapacitorNativeApp } from '../utils/isCapacitorNative';
 
 const STORAGE_KEY = 'reride_rating_prompt_launches';
 const THRESHOLD = 5;
-const PLAY_STORE =
-  'https://play.google.com/store/apps/details?id=com.reride.app';
+const PLAY_STORE = 'https://play.google.com/store/apps/details?id=com.reride.app';
 /** Replace when the app is live on the App Store */
 const APP_STORE = 'https://apps.apple.com/app/id0000000000';
 

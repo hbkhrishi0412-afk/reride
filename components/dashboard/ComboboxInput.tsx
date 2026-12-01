@@ -14,7 +14,18 @@ export const ComboboxInput: React.FC<{
   required?: boolean;
   disabled?: boolean;
   tooltip?: string;
-}> = ({ label, name, value, onChange, options, placeholder, error, required = false, disabled = false, tooltip }) => {
+}> = ({
+  label,
+  name,
+  value,
+  onChange,
+  options,
+  placeholder,
+  error,
+  required = false,
+  disabled = false,
+  tooltip,
+}) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState(value || '');
@@ -35,8 +46,9 @@ export const ComboboxInput: React.FC<{
     if (!inputValue || inputValue.trim() === '') {
       setFilteredOptions(safeOptions);
     } else {
-      const filtered = safeOptions.filter(opt => 
-        opt && typeof opt === 'string' && opt.toLowerCase().includes(inputValue.toLowerCase())
+      const filtered = safeOptions.filter(
+        opt =>
+          opt && typeof opt === 'string' && opt.toLowerCase().includes(inputValue.toLowerCase())
       );
       setFilteredOptions(filtered);
     }
@@ -82,11 +94,11 @@ export const ComboboxInput: React.FC<{
       const syntheticEvent = {
         target: {
           name,
-          value: option
+          value: option,
         } as HTMLInputElement,
-        currentTarget: inputRef.current
+        currentTarget: inputRef.current,
       } as React.ChangeEvent<HTMLInputElement>;
-      
+
       onChange(syntheticEvent);
       inputRef.current?.focus();
     } catch (error) {
@@ -105,7 +117,13 @@ export const ComboboxInput: React.FC<{
         setIsOpen(true);
       } else if (e.key === 'Escape') {
         setIsOpen(false);
-      } else if (e.key === 'Enter' && isOpen && Array.isArray(filteredOptions) && filteredOptions.length > 0 && filteredOptions[0]) {
+      } else if (
+        e.key === 'Enter' &&
+        isOpen &&
+        Array.isArray(filteredOptions) &&
+        filteredOptions.length > 0 &&
+        filteredOptions[0]
+      ) {
         e.preventDefault();
         handleSelectOption(filteredOptions[0]);
       }
@@ -122,8 +140,12 @@ export const ComboboxInput: React.FC<{
 
   return (
     <div className="relative">
-      <label htmlFor={name} className="mb-1 flex items-center text-[13px] font-semibold text-stone-800">
-        {label}{required && <span className="ml-0.5 text-reride-orange">*</span>}
+      <label
+        htmlFor={name}
+        className="mb-1 flex items-center text-[13px] font-semibold text-stone-800"
+      >
+        {label}
+        {required && <span className="ml-0.5 text-reride-orange">*</span>}
         {tooltip && <HelpTooltip text={tooltip} />}
       </label>
       <div className="relative">
@@ -134,19 +156,26 @@ export const ComboboxInput: React.FC<{
           name={name}
           value={inputValue || ''}
           onChange={handleInputChange}
-          onFocus={(e) => {
+          onFocus={e => {
             handleInputFocus();
             if (!error) e.currentTarget.style.boxShadow = '0 0 0 3px rgba(255, 107, 53, 0.14)';
           }}
-          onBlur={(e) => { e.currentTarget.style.boxShadow = ''; }}
+          onBlur={e => {
+            e.currentTarget.style.boxShadow = '';
+          }}
           onKeyDown={handleInputKeyDown}
           disabled={disabled}
           placeholder={placeholder}
           required={required}
-          className={`block w-full rounded-lg border bg-white px-3 py-2.5 pr-10 text-sm text-stone-900 placeholder:text-stone-500 transition focus:outline-none disabled:cursor-not-allowed disabled:bg-stone-50 disabled:text-stone-500 ${error ? 'border-reride-orange' : 'border-stone-300 hover:border-stone-400'}`}
+          className={`block w-full rounded-lg border bg-white px-3 py-2.5 pr-10 text-sm text-stone-900 transition placeholder:text-stone-500 focus:outline-none disabled:cursor-not-allowed disabled:bg-stone-50 disabled:text-stone-500 ${error ? 'border-reride-orange' : 'border-stone-300 hover:border-stone-400'}`}
         />
         <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-          <svg className="h-4 w-4 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg
+            className="h-4 w-4 text-stone-500"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
           </svg>
         </div>

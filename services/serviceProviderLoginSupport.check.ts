@@ -1,7 +1,10 @@
 /**
  * Runnable check: node --import tsx services/serviceProviderLoginSupport.check.ts
  */
-import { providerFromLoginUser, userToServiceProviderProfile } from './serviceProviderLoginSupport.js';
+import {
+  providerFromLoginUser,
+  userToServiceProviderProfile,
+} from './serviceProviderLoginSupport.js';
 import type { User } from '../types.js';
 
 const user = {

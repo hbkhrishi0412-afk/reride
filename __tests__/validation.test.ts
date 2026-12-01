@@ -20,7 +20,12 @@ const baseVehicle: Partial<Vehicle> = {
   mileage: 25000,
   category: VehicleCategory.FOUR_WHEELER,
   sellerEmail: 'seller@test.com',
-  images: ['https://cdn.example.com/a.jpg', 'https://cdn.example.com/b.jpg', 'https://cdn.example.com/c.jpg', 'https://cdn.example.com/d.jpg'],
+  images: [
+    'https://cdn.example.com/a.jpg',
+    'https://cdn.example.com/b.jpg',
+    'https://cdn.example.com/c.jpg',
+    'https://cdn.example.com/d.jpg',
+  ],
 };
 
 describe('validateVehicleListing', () => {
@@ -33,15 +38,15 @@ describe('validateVehicleListing', () => {
   it('requires make, model, year, and price', () => {
     const result = validateVehicleListing({});
     expect(result.isValid).toBe(false);
-    expect(result.errors.map((e) => e.field)).toEqual(
-      expect.arrayContaining(['make', 'model', 'year', 'price']),
+    expect(result.errors.map(e => e.field)).toEqual(
+      expect.arrayContaining(['make', 'model', 'year', 'price'])
     );
   });
 
   it('rejects out-of-range year', () => {
     const result = validateVehicleListing({ ...baseVehicle, year: 1800 });
     expect(result.isValid).toBe(false);
-    expect(result.errors.some((e) => e.code === 'INVALID_YEAR')).toBe(true);
+    expect(result.errors.some(e => e.code === 'INVALID_YEAR')).toBe(true);
   });
 });
 
@@ -59,8 +64,8 @@ describe('validateUserData', () => {
   it('rejects invalid email and short name', () => {
     const result = validateUserData({ name: 'A', email: 'bad', role: 'customer' });
     expect(result.isValid).toBe(false);
-    expect(result.errors.some((e) => e.field === 'email')).toBe(true);
-    expect(result.errors.some((e) => e.field === 'name')).toBe(true);
+    expect(result.errors.some(e => e.field === 'email')).toBe(true);
+    expect(result.errors.some(e => e.field === 'name')).toBe(true);
   });
 });
 
@@ -75,7 +80,7 @@ describe('validateSearchFilters', () => {
 describe('sanitizeText', () => {
   it('escapes HTML special characters', () => {
     expect(sanitizeText('<script>"x"</script>')).toBe(
-      '&lt;script&gt;&quot;x&quot;&lt;&#x2F;script&gt;',
+      '&lt;script&gt;&quot;x&quot;&lt;&#x2F;script&gt;'
     );
   });
 });
@@ -83,7 +88,7 @@ describe('sanitizeText', () => {
 describe('validateImageUrl', () => {
   it('accepts supabase storage URLs', () => {
     expect(
-      validateImageUrl('https://abc.supabase.co/storage/v1/object/public/images/car.jpg').valid,
+      validateImageUrl('https://abc.supabase.co/storage/v1/object/public/images/car.jpg').valid
     ).toBe(true);
   });
 

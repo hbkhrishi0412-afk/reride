@@ -7,7 +7,7 @@ import WebsitePageShell from './WebsitePageShell';
 interface SupportPageProps {
   currentUser: User | null;
   onSubmitTicket: (
-    ticketData: Omit<SupportTicket, 'id' | 'createdAt' | 'updatedAt' | 'replies' | 'status'>,
+    ticketData: Omit<SupportTicket, 'id' | 'createdAt' | 'updatedAt' | 'replies' | 'status'>
   ) => void | Promise<boolean>;
 }
 
@@ -30,7 +30,7 @@ const SupportPage: React.FC<SupportPageProps> = ({ currentUser, onSubmitTicket }
   // Keep name/email aligned with session when auth loads after mount (avoids 403: ticket email ≠ JWT email).
   useEffect(() => {
     if (!currentUser?.email) return;
-    setFormData((prev) => ({
+    setFormData(prev => ({
       ...prev,
       name: currentUser.name || prev.name,
       email: currentUser.email,
@@ -43,7 +43,7 @@ const SupportPage: React.FC<SupportPageProps> = ({ currentUser, onSubmitTicket }
       const raw = localStorage.getItem('supportPrefill');
       if (raw) {
         const prefill = JSON.parse(raw);
-        setFormData((prev) => ({
+        setFormData(prev => ({
           ...prev,
           subject: prefill.subject || prev.subject,
           message: prefill.message || prev.message,
@@ -108,13 +108,13 @@ const SupportPage: React.FC<SupportPageProps> = ({ currentUser, onSubmitTicket }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
 
     setIsSubmitting(true);
-    setErrors((prev) => {
+    setErrors(prev => {
       const next = { ...prev };
       delete next.submit;
       return next;
@@ -128,7 +128,7 @@ const SupportPage: React.FC<SupportPageProps> = ({ currentUser, onSubmitTicket }
           userEmail: ticketEmail,
           subject: formData.subject,
           message: formData.message,
-        }),
+        })
       );
       if (ok === false) {
         setErrors({ submit: 'Failed to submit support ticket. Please try again.' });
@@ -156,78 +156,118 @@ const SupportPage: React.FC<SupportPageProps> = ({ currentUser, onSubmitTicket }
     }
   };
 
-const formInputClass = (hasError: boolean, isDisabled: boolean = false) => 
-  `block w-full px-4 py-3 border rounded-xl transition-all duration-200 text-sm shadow-sm ${
-      isDisabled 
-        ? 'bg-slate-50 text-slate-500 cursor-not-allowed border-slate-200' 
+  const formInputClass = (hasError: boolean, isDisabled: boolean = false) =>
+    `block w-full px-4 py-3 border rounded-xl transition-all duration-200 text-sm shadow-sm ${
+      isDisabled
+        ? 'bg-slate-50 text-slate-500 cursor-not-allowed border-slate-200'
         : hasError
-        ? 'border-red-300 bg-red-50 focus:border-red-400 focus:ring-2 focus:ring-red-200'
-        : 'border-slate-200 bg-white hover:border-indigo-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100'
+          ? 'border-red-300 bg-red-50 focus:border-red-400 focus:ring-2 focus:ring-red-200'
+          : 'border-slate-200 bg-white hover:border-indigo-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100'
     } focus:outline-none text-slate-900 placeholder-slate-400`;
 
   const messageLength = formData.message.length;
   const maxMessageLength = 2000;
 
   return (
-    <WebsitePageShell className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-indigo-50" noPadding>
+    <WebsitePageShell
+      className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-indigo-50"
+      noPadding
+    >
       <div className="relative py-10 md:py-14">
         <div className="absolute inset-0 -z-10">
-          <div className="absolute -top-10 -right-12 h-64 w-64 bg-indigo-200/40 blur-3xl rounded-full" />
-          <div className="absolute -bottom-16 -left-10 h-72 w-72 bg-sky-200/30 blur-3xl rounded-full" />
+          <div className="absolute -right-12 -top-10 h-64 w-64 rounded-full bg-indigo-200/40 blur-3xl" />
+          <div className="absolute -bottom-16 -left-10 h-72 w-72 rounded-full bg-sky-200/30 blur-3xl" />
         </div>
 
-        <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
+        <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">
-              <span className="h-2 w-2 rounded-full bg-indigo-500 animate-pulse" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold text-indigo-800">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-indigo-500" />
               <AutoT i18nKey="support.badge" />
             </div>
-            <h1 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
+            <h1 className="text-3xl font-black tracking-tight text-slate-900 md:text-4xl">
               <AutoT i18nKey="support.hero.title" />
             </h1>
-            <p className="text-slate-600 max-w-2xl text-base">
+            <p className="max-w-2xl text-base text-slate-600">
               <AutoT i18nKey="support.hero.subtitle" as="span" />
             </p>
             <div className="flex flex-wrap gap-3 text-sm">
-              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white shadow-sm border border-slate-200">
-                <svg className="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
+                <svg
+                  className="h-4 w-4 text-emerald-600"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
                 </svg>
-                <span className="font-semibold text-slate-800"><AutoT i18nKey="support.stat.response" /></span>
+                <span className="font-semibold text-slate-800">
+                  <AutoT i18nKey="support.stat.response" />
+                </span>
               </div>
-              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white shadow-sm border border-slate-200">
-                <svg className="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
+                <svg
+                  className="h-4 w-4 text-indigo-600"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M5 13l4 4L19 7"
+                  />
                 </svg>
-                <span className="font-semibold text-slate-800"><AutoT i18nKey="support.stat.satisfaction" /></span>
+                <span className="font-semibold text-slate-800">
+                  <AutoT i18nKey="support.stat.satisfaction" />
+                </span>
               </div>
             </div>
           </div>
 
-          <div className="hidden md:flex items-center gap-3 bg-white px-4 py-3 rounded-xl shadow-sm border border-slate-200">
-            <div className="h-10 w-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm">24/7</div>
+          <div className="hidden items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm md:flex">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-700">
+              24/7
+            </div>
             <div>
-              <div className="text-sm font-semibold text-slate-900"><AutoT i18nKey="support.urgent.title" /></div>
-              <div className="text-xs text-slate-600"><AutoT i18nKey="support.urgent.body" /></div>
+              <div className="text-sm font-semibold text-slate-900">
+                <AutoT i18nKey="support.urgent.title" />
+              </div>
+              <div className="text-xs text-slate-600">
+                <AutoT i18nKey="support.urgent.body" />
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-6">
+        <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
           {/* Info / shortcuts */}
           <div className="space-y-4">
-            <div className="bg-gradient-to-br from-indigo-600 via-indigo-500 to-blue-500 text-white rounded-2xl p-6 shadow-xl relative overflow-hidden">
-              <div className="absolute right-4 -top-6 h-24 w-24 bg-white/10 rounded-full blur-2xl" />
-              <div className="absolute -left-6 bottom-0 h-24 w-24 bg-white/10 rounded-full blur-2xl" />
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-blue-500 p-6 text-white shadow-xl">
+              <div className="absolute -top-6 right-4 h-24 w-24 rounded-full bg-white/10 blur-2xl" />
+              <div className="absolute -left-6 bottom-0 h-24 w-24 rounded-full bg-white/10 blur-2xl" />
               <div className="relative space-y-3">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wide">
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wide">
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
                   </svg>
                   <AutoT i18nKey="support.card.badge" />
                 </div>
-                <h2 className="text-xl font-black leading-tight"><AutoT i18nKey="support.card.title" /></h2>
-                <p className="text-indigo-100 text-sm leading-relaxed">
+                <h2 className="text-xl font-black leading-tight">
+                  <AutoT i18nKey="support.card.title" />
+                </h2>
+                <p className="text-sm leading-relaxed text-indigo-100">
                   <AutoT i18nKey="support.card.body" as="span" />
                 </p>
                 <div className="grid grid-cols-2 gap-3 text-sm">
@@ -236,41 +276,84 @@ const formInputClass = (hasError: boolean, isDisabled: boolean = false) =>
                     { labelKey: 'support.category.buySell', icon: '🚗' },
                     { labelKey: 'support.category.payments', icon: '💳' },
                     { labelKey: 'support.category.app', icon: '📱' },
-                  ].map((item) => (
-                    <div key={item.labelKey} className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 border border-white/10 backdrop-blur">
+                  ].map(item => (
+                    <div
+                      key={item.labelKey}
+                      className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/10 px-3 py-2 backdrop-blur"
+                    >
                       <span className="text-base">{item.icon}</span>
-                      <span><AutoT i18nKey={item.labelKey} /></span>
+                      <span>
+                        <AutoT i18nKey={item.labelKey} />
+                      </span>
                     </div>
                   ))}
                 </div>
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-              <div className="flex items-center justify-between mb-4">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="mb-4 flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-semibold text-indigo-600 uppercase tracking-wide"><AutoT i18nKey="support.quickReach.eyebrow" /></p>
-                  <h3 className="text-lg font-black text-slate-900"><AutoT i18nKey="support.quickReach.title" /></h3>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
+                    <AutoT i18nKey="support.quickReach.eyebrow" />
+                  </p>
+                  <h3 className="text-lg font-black text-slate-900">
+                    <AutoT i18nKey="support.quickReach.title" />
+                  </h3>
                 </div>
-                <div className="hidden sm:flex h-10 w-10 rounded-full bg-indigo-50 text-indigo-700 items-center justify-center">
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 10a9.004 9.004 0 00-7-8.73V3a2 2 0 11-4 0V1.27A9.004 9.004 0 003 10v1l-1 2v1a2 2 0 002 2h4a3 3 0 006 0h4a2 2 0 002-2v-1l-1-2v-1z" />
+                <div className="hidden h-10 w-10 items-center justify-center rounded-full bg-indigo-50 text-indigo-700 sm:flex">
+                  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M21 10a9.004 9.004 0 00-7-8.73V3a2 2 0 11-4 0V1.27A9.004 9.004 0 003 10v1l-1 2v1a2 2 0 002 2h4a3 3 0 006 0h4a2 2 0 002-2v-1l-1-2v-1z"
+                    />
                   </svg>
                 </div>
               </div>
-              <div className="grid sm:grid-cols-3 gap-3 text-sm">
+              <div className="grid gap-3 text-sm sm:grid-cols-3">
                 {[
-                  { titleKey: 'support.quickReach.call.title', descKey: 'support.quickReach.call.desc', action: '1-800-RERIDE' },
-                  { titleKey: 'support.quickReach.whatsapp.title', descKey: 'support.quickReach.whatsapp.desc', action: 'Chat now' },
-                  { titleKey: 'support.quickReach.email.title', descKey: 'support.quickReach.email.desc', actionKey: 'support.quickReach.openMail' },
-                ].map((item) => (
-                  <div key={item.titleKey} className="border border-slate-200 rounded-xl p-3 hover:-translate-y-0.5 hover:shadow-md transition-transform bg-slate-50/60">
-                    <div className="font-semibold text-slate-900"><AutoT i18nKey={item.titleKey} /></div>
-                    <div className="text-xs text-slate-600"><AutoT i18nKey={item.descKey} /></div>
+                  {
+                    titleKey: 'support.quickReach.call.title',
+                    descKey: 'support.quickReach.call.desc',
+                    action: '1-800-RERIDE',
+                  },
+                  {
+                    titleKey: 'support.quickReach.whatsapp.title',
+                    descKey: 'support.quickReach.whatsapp.desc',
+                    action: 'Chat now',
+                  },
+                  {
+                    titleKey: 'support.quickReach.email.title',
+                    descKey: 'support.quickReach.email.desc',
+                    actionKey: 'support.quickReach.openMail',
+                  },
+                ].map(item => (
+                  <div
+                    key={item.titleKey}
+                    className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 transition-transform hover:-translate-y-0.5 hover:shadow-md"
+                  >
+                    <div className="font-semibold text-slate-900">
+                      <AutoT i18nKey={item.titleKey} />
+                    </div>
+                    <div className="text-xs text-slate-600">
+                      <AutoT i18nKey={item.descKey} />
+                    </div>
                     <div className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-indigo-700">
                       {item.actionKey ? <AutoT i18nKey={item.actionKey} /> : item.action}
-                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      <svg
+                        className="h-3.5 w-3.5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M9 5l7 7-7 7"
+                        />
                       </svg>
                     </div>
                   </div>
@@ -280,26 +363,50 @@ const formInputClass = (hasError: boolean, isDisabled: boolean = false) =>
           </div>
 
           {/* Form */}
-          <div className="bg-white/90 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/60 p-6 lg:p-7">
+          <div className="rounded-2xl border border-white/60 bg-white/90 p-6 shadow-2xl backdrop-blur-xl lg:p-7">
             {isSuccess && (
-              <div className="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-start gap-2 animate-fade-in">
-                <svg className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <div className="animate-fade-in mb-4 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+                <svg
+                  className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
                 </svg>
                 <div className="flex-1">
-                  <h3 className="text-emerald-800 font-semibold text-sm mb-0.5"><AutoT i18nKey="support.success.title" /></h3>
-                  <p className="text-emerald-700 text-xs"><AutoT i18nKey="support.success.body" as="span" /></p>
+                  <h3 className="mb-0.5 text-sm font-semibold text-emerald-800">
+                    <AutoT i18nKey="support.success.title" />
+                  </h3>
+                  <p className="text-xs text-emerald-700">
+                    <AutoT i18nKey="support.success.body" as="span" />
+                  </p>
                 </div>
               </div>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="name" className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label htmlFor="name" className="mb-1 block text-xs font-semibold text-slate-700">
                     <div className="flex items-center gap-1.5">
-                      <svg className="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                      <svg
+                        className="h-3.5 w-3.5 text-slate-500"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                        />
                       </svg>
                       <AutoT i18nKey="support.form.name" />
                     </div>
@@ -316,9 +423,19 @@ const formInputClass = (hasError: boolean, isDisabled: boolean = false) =>
                     className={formInputClass(!!errors.name, !!currentUser)}
                   />
                   {errors.name && (
-                    <p className="mt-1 text-xs text-red-600 flex items-center gap-1">
-                      <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <p className="mt-1 flex items-center gap-1 text-xs text-red-600">
+                      <svg
+                        className="h-3 w-3"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                        />
                       </svg>
                       {errors.name}
                     </p>
@@ -326,10 +443,23 @@ const formInputClass = (hasError: boolean, isDisabled: boolean = false) =>
                 </div>
 
                 <div>
-                  <label htmlFor="email" className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label
+                    htmlFor="email"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
                     <div className="flex items-center gap-1.5">
-                      <svg className="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                      <svg
+                        className="h-3.5 w-3.5 text-slate-500"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                        />
                       </svg>
                       <AutoT i18nKey="support.form.email" />
                     </div>
@@ -346,9 +476,19 @@ const formInputClass = (hasError: boolean, isDisabled: boolean = false) =>
                     className={formInputClass(!!errors.email, !!currentUser)}
                   />
                   {errors.email && (
-                    <p className="mt-1 text-xs text-red-600 flex items-center gap-1">
-                      <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <p className="mt-1 flex items-center gap-1 text-xs text-red-600">
+                      <svg
+                        className="h-3 w-3"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                        />
                       </svg>
                       {errors.email}
                     </p>
@@ -357,10 +497,23 @@ const formInputClass = (hasError: boolean, isDisabled: boolean = false) =>
               </div>
 
               <div>
-                <label htmlFor="subject" className="block text-xs font-semibold text-slate-700 mb-1">
+                <label
+                  htmlFor="subject"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
                   <div className="flex items-center gap-1.5">
-                    <svg className="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 8h10M7 12h10m-7 4h7" />
+                    <svg
+                      className="h-3.5 w-3.5 text-slate-500"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M7 8h10M7 12h10m-7 4h7"
+                      />
                     </svg>
                     <AutoT i18nKey="support.form.subject" />
                   </div>
@@ -376,9 +529,14 @@ const formInputClass = (hasError: boolean, isDisabled: boolean = false) =>
                   className={formInputClass(!!errors.subject)}
                 />
                 {errors.subject && (
-                  <p className="mt-1 text-xs text-red-600 flex items-center gap-1">
-                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <p className="mt-1 flex items-center gap-1 text-xs text-red-600">
+                    <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
                     </svg>
                     {errors.subject}
                   </p>
@@ -386,10 +544,23 @@ const formInputClass = (hasError: boolean, isDisabled: boolean = false) =>
               </div>
 
               <div>
-                <label htmlFor="message" className="block text-xs font-semibold text-slate-700 mb-1">
+                <label
+                  htmlFor="message"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
                   <div className="flex items-center gap-1.5">
-                    <svg className="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    <svg
+                      className="h-3.5 w-3.5 text-slate-500"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                      />
                     </svg>
                     <AutoT i18nKey="support.form.message" />
                   </div>
@@ -402,52 +573,100 @@ const formInputClass = (hasError: boolean, isDisabled: boolean = false) =>
                   required
                   rows={5}
                   placeholder={messagePlaceholder}
-                  className={`${formInputClass(!!errors.message)} resize-y min-h-[100px]`}
+                  className={`${formInputClass(!!errors.message)} min-h-[100px] resize-y`}
                 />
-                <div className="flex items-center justify-between mt-1">
+                <div className="mt-1 flex items-center justify-between">
                   {errors.message && (
-                    <p className="text-xs text-red-600 flex items-center gap-1">
-                      <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <p className="flex items-center gap-1 text-xs text-red-600">
+                      <svg
+                        className="h-3 w-3"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                        />
                       </svg>
                       {errors.message}
                     </p>
                   )}
-                  <p className={`text-xs ml-auto ${messageLength > maxMessageLength * 0.9 ? 'text-orange-600' : 'text-slate-500'}`}>
+                  <p
+                    className={`ml-auto text-xs ${messageLength > maxMessageLength * 0.9 ? 'text-orange-600' : 'text-slate-500'}`}
+                  >
                     {messageLength} / {maxMessageLength} characters
                   </p>
                 </div>
               </div>
 
               {errors.submit && (
-                <div className="p-3 bg-red-50 border border-red-200 rounded-lg flex items-start gap-2">
-                  <svg className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3">
+                  <svg
+                    className="mt-0.5 h-4 w-4 flex-shrink-0 text-red-600"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
                   </svg>
-                  <p className="text-red-700 text-xs">{errors.submit}</p>
+                  <p className="text-xs text-red-700">{errors.submit}</p>
                 </div>
               )}
 
-              <div className="pt-2 flex flex-col gap-3">
+              <div className="flex flex-col gap-3 pt-2">
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className={`w-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold py-3 px-6 rounded-xl text-sm transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2 ${
+                  className={`flex w-full transform items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-3 text-sm font-bold text-white shadow-lg transition-all duration-200 hover:scale-[1.01] hover:from-indigo-700 hover:to-blue-700 hover:shadow-xl active:scale-[0.99] disabled:transform-none disabled:cursor-not-allowed disabled:opacity-50 ${
                     isSubmitting ? 'cursor-wait' : ''
                   }`}
                 >
                   {isSubmitting ? (
                     <>
-                      <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      <svg
+                        className="h-4 w-4 animate-spin text-white"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle
+                          className="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                        ></circle>
+                        <path
+                          className="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        ></path>
                       </svg>
                       <AutoT i18nKey="support.form.submitting" />
                     </>
                   ) : (
                     <>
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                      <svg
+                        className="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+                        />
                       </svg>
                       <AutoT i18nKey="support.form.submit" />
                     </>
@@ -461,12 +680,22 @@ const formInputClass = (hasError: boolean, isDisabled: boolean = false) =>
                   </div>
                   <button
                     type="button"
-                    className="inline-flex items-center gap-1 text-indigo-700 font-semibold hover:underline decoration-2 underline-offset-4"
+                    className="inline-flex items-center gap-1 font-semibold text-indigo-700 decoration-2 underline-offset-4 hover:underline"
                     onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                   >
                     Back to top
-                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+                    <svg
+                      className="h-3.5 w-3.5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M5 15l7-7 7 7"
+                      />
                     </svg>
                   </button>
                 </div>

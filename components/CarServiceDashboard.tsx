@@ -21,7 +21,10 @@ import {
 } from '../utils/serviceRequestStatusFlow';
 import { completeLineTotal } from '../utils/pricedServiceTotal.js';
 import { spApiFetch } from '../utils/spApiFetch';
-import { getServiceDashboardNextAction, isRealProfileValue } from '../utils/serviceDashboardOverview';
+import {
+  getServiceDashboardNextAction,
+  isRealProfileValue,
+} from '../utils/serviceDashboardOverview';
 import { EmptyState, SectionHeader, StatCard, StatCardGrid } from './dashboard/shared';
 import Logo from './Logo';
 import { useApp } from './AppProvider';
@@ -53,34 +56,69 @@ const PROFILE_INPUT_CLS =
   'w-full px-3.5 py-2.5 rounded-lg border border-gray-300 bg-white text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition';
 
 const PROFILE_USER_ICON = (
-  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+    />
   </svg>
 );
 const PROFILE_MAIL_ICON = (
-  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+    />
   </svg>
 );
 const PROFILE_PHONE_ICON = (
-  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+    />
   </svg>
 );
 const PROFILE_PIN_ICON = (
-  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+    />
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+    />
   </svg>
 );
 const PROFILE_MAP_ICON = (
-  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
+    />
   </svg>
 );
 const PROFILE_CLOCK_ICON = (
-  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+    />
   </svg>
 );
 
@@ -88,16 +126,23 @@ const ServiceCategoriesExplainerBox: React.FC<{ className?: string }> = ({ class
   <details className={`group rounded-lg border border-gray-200 bg-white text-left ${className}`}>
     <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 [&::-webkit-details-marker]:hidden">
       <span>What are service categories?</span>
-      <svg className="h-4 w-4 shrink-0 text-gray-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <svg
+        className="h-4 w-4 shrink-0 text-gray-400 transition-transform group-open:rotate-180"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
       </svg>
     </summary>
     <div className="border-t border-gray-100 px-3 pb-2.5 pt-2">
       <p className="mb-2 text-[11px] text-gray-500">
-        High-level groups. Each one unlocks a set of bookable service types in Services &amp; Pricing.
+        High-level groups. Each one unlocks a set of bookable service types in Services &amp;
+        Pricing.
       </p>
       <ul className="space-y-1.5 text-[11px] text-gray-600">
-        {SERVICE_CATEGORIES.map((cat) => (
+        {SERVICE_CATEGORIES.map(cat => (
           <li key={cat}>
             <span className="font-medium text-gray-800">{cat}</span>
             <span> — {SERVICE_CATEGORY_DESCRIPTIONS[cat]}</span>
@@ -126,13 +171,17 @@ const ServiceCategoryEditorPanel: React.FC<{
   className = 'mt-4',
 }) => (
   <div className={`rounded-lg border border-gray-200 bg-gray-50 p-3 ${className}`}>
-    <div className="flex items-center justify-between gap-2 mb-2">
+    <div className="mb-2 flex items-center justify-between gap-2">
       <div>
-        <label className="block text-xs font-semibold text-gray-700">Select the categories you offer</label>
-        <p className="text-[11px] text-gray-500 mt-0.5 max-w-prose">
-          Each category turns on a set of service types you can price under Services. You can select more than one.{' '}
-          <span className="text-gray-700 font-medium">
-            Click &quot;Save categories&quot; to apply—checking boxes alone does not update your profile.
+        <label className="block text-xs font-semibold text-gray-700">
+          Select the categories you offer
+        </label>
+        <p className="mt-0.5 max-w-prose text-[11px] text-gray-500">
+          Each category turns on a set of service types you can price under Services. You can select
+          more than one.{' '}
+          <span className="font-medium text-gray-700">
+            Click &quot;Save categories&quot; to apply—checking boxes alone does not update your
+            profile.
           </span>
         </p>
       </div>
@@ -140,20 +189,20 @@ const ServiceCategoryEditorPanel: React.FC<{
         <button
           type="button"
           onClick={() => setSelectedCategories(recommendedCategories)}
-          className="text-xs font-semibold text-blue-600 hover:text-blue-800 shrink-0"
+          className="shrink-0 text-xs font-semibold text-blue-600 hover:text-blue-800"
         >
           Auto-select suggested
         </button>
       )}
     </div>
     <div className="space-y-2">
-      {SERVICE_CATEGORIES.map((category) => {
+      {SERVICE_CATEGORIES.map(category => {
         const isSelected = selectedCategories.includes(category);
         const includes = (SERVICE_CATEGORY_MAP[category] || []).join(', ');
         return (
           <label
             key={category}
-            className={`block rounded-md border px-3 py-2.5 text-sm cursor-pointer ${
+            className={`block cursor-pointer rounded-md border px-3 py-2.5 text-sm ${
               isSelected
                 ? 'border-blue-500 bg-blue-50 text-blue-900'
                 : 'border-gray-200 bg-white text-gray-700 hover:border-blue-300'
@@ -163,22 +212,24 @@ const ServiceCategoryEditorPanel: React.FC<{
               <input
                 type="checkbox"
                 checked={isSelected}
-                onChange={(e) => {
+                onChange={e => {
                   const checked = e.target.checked;
-                  setSelectedCategories((prev) => {
+                  setSelectedCategories(prev => {
                     if (checked) {
                       if (prev.includes(category)) return prev;
                       return [...prev, category];
                     }
-                    return prev.filter((c) => c !== category);
+                    return prev.filter(c => c !== category);
                   });
                 }}
-                className="h-4 w-4 mt-0.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                className="mt-0.5 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
               />
               <div className="min-w-0 flex-1">
-                <span className="font-medium block">{category}</span>
-                <p className="text-xs text-gray-600 mt-0.5 leading-snug">{SERVICE_CATEGORY_DESCRIPTIONS[category]}</p>
-                <p className="text-[11px] text-gray-500 mt-1.5">
+                <span className="block font-medium">{category}</span>
+                <p className="mt-0.5 text-xs leading-snug text-gray-600">
+                  {SERVICE_CATEGORY_DESCRIPTIONS[category]}
+                </p>
+                <p className="mt-1.5 text-[11px] text-gray-500">
                   <span className="font-medium text-gray-600">Service types: </span>
                   {includes}
                 </p>
@@ -192,7 +243,7 @@ const ServiceCategoryEditorPanel: React.FC<{
       <button
         type="button"
         onClick={onCancel}
-        className="px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-200 rounded-md"
+        className="rounded-md px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-200"
       >
         Cancel
       </button>
@@ -202,7 +253,7 @@ const ServiceCategoryEditorPanel: React.FC<{
           void onSave();
         }}
         disabled={savingProfile}
-        className="px-3 py-1.5 text-xs font-semibold bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-60"
+        className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
       >
         {savingProfile ? 'Saving...' : 'Save categories'}
       </button>
@@ -219,26 +270,41 @@ const ProfileFieldView: React.FC<{
   helper?: string;
 }> = ({ label, icon, value, emptyHint, locked, helper }) => (
   <div>
-    <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">
+    <label className="mb-1.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
       <span className="text-gray-400">{icon}</span>
       {label}
       {locked && (
-        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-gray-400 normal-case tracking-normal">
-          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        <span className="inline-flex items-center gap-1 text-[10px] font-medium normal-case tracking-normal text-gray-400">
+          <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+            />
           </svg>
           Locked
         </span>
       )}
     </label>
     {value ? (
-      <div className="px-3.5 py-2.5 bg-white rounded-lg border border-gray-200 text-gray-900 font-medium text-sm">
+      <div className="rounded-lg border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900">
         {value}
       </div>
     ) : (
-      <div className="px-3.5 py-2.5 rounded-lg border border-dashed border-amber-300 bg-amber-50/60 text-amber-700 text-sm flex items-center gap-2">
-        <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      <div className="flex items-center gap-2 rounded-lg border border-dashed border-amber-300 bg-amber-50/60 px-3.5 py-2.5 text-sm text-amber-700">
+        <svg
+          className="h-4 w-4 flex-shrink-0"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
         </svg>
         {emptyHint || `Add your ${label.toLowerCase()}`}
       </div>
@@ -255,10 +321,10 @@ const ProfileFieldEdit: React.FC<{
   helper?: string;
 }> = ({ label, icon, required, children, helper }) => (
   <div>
-    <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-600 mb-1.5">
+    <label className="mb-1.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-600">
       <span className="text-gray-400">{icon}</span>
       {label}
-      {required && <span className="text-red-500 normal-case tracking-normal">*</span>}
+      {required && <span className="normal-case tracking-normal text-red-500">*</span>}
     </label>
     {children}
     {helper && <p className="mt-1 text-[11px] text-gray-400">{helper}</p>}
@@ -268,7 +334,13 @@ const ProfileFieldEdit: React.FC<{
 type RequestStatus = 'open' | 'accepted' | 'in_progress' | 'completed' | 'cancelled';
 
 type ServiceLineItem = { id: string; name: string; quantity?: number; price?: number };
-type IncludedServicePrice = { id: string; name: string; price?: number; etaMinutes?: number; active?: boolean };
+type IncludedServicePrice = {
+  id: string;
+  name: string;
+  price?: number;
+  etaMinutes?: number;
+  active?: boolean;
+};
 type ProviderServiceRow = {
   serviceType: string;
   price?: number;
@@ -312,18 +384,16 @@ function hasCustomerDetails(req: ServiceRequest): boolean {
 function ServiceRequestPackages({ services }: { services?: ServiceLineItem[]; total?: number }) {
   const lines = (services ?? []).filter(
     (s): s is ServiceLineItem =>
-      !!s &&
-      typeof s === 'object' &&
-      (typeof s.name === 'string' || typeof s.id === 'string'),
+      !!s && typeof s === 'object' && (typeof s.name === 'string' || typeof s.id === 'string')
   );
   const finalAmount = completeLineTotal(lines) ?? null;
 
   if (lines.length === 0) return null;
   return (
     <div className="rounded-lg border border-indigo-100 bg-indigo-50/40 p-3">
-      <p className="text-xs font-semibold text-indigo-800 uppercase tracking-wide mb-2">Packages</p>
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-indigo-800">Packages</p>
       <ul className="space-y-1.5">
-        {lines.map((line) => {
+        {lines.map(line => {
           const label = line.name?.trim() || line.id;
           const qty = line.quantity != null && line.quantity > 0 ? line.quantity : 1;
           const price =
@@ -334,7 +404,7 @@ function ServiceRequestPackages({ services }: { services?: ServiceLineItem[]; to
               className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-sm text-gray-800"
             >
               <span className="font-medium text-gray-900">{label}</span>
-              <span className="text-gray-600 tabular-nums shrink-0">
+              <span className="shrink-0 tabular-nums text-gray-600">
                 ×{qty}
                 {price != null ? ` · ₹${price.toLocaleString('en-IN')}` : ''}
                 {price != null ? ` = ₹${(price * qty).toLocaleString('en-IN')}` : ''}
@@ -345,7 +415,8 @@ function ServiceRequestPackages({ services }: { services?: ServiceLineItem[]; to
       </ul>
       <div className="mt-3 border-t border-indigo-200 pt-2 text-right">
         <span className="text-xs font-semibold text-indigo-700">
-          Amount: {finalAmount != null ? `₹${finalAmount.toLocaleString('en-IN')}` : 'Pending quote'}
+          Amount:{' '}
+          {finalAmount != null ? `₹${finalAmount.toLocaleString('en-IN')}` : 'Pending quote'}
         </span>
       </div>
     </div>
@@ -427,7 +498,10 @@ type IncludedServiceDraft = {
   active: boolean;
 };
 
-const draftFromIncluded = (item: IncludedServicePrice, fallbackIdx: number): IncludedServiceDraft => {
+const draftFromIncluded = (
+  item: IncludedServicePrice,
+  fallbackIdx: number
+): IncludedServiceDraft => {
   const unit = pickEtaUnit(item.etaMinutes);
   return {
     id:
@@ -465,11 +539,11 @@ const draftFromTemplate = (tmpl: SubServiceTemplate, fallbackIdx: number): Inclu
 
 const buildDraftsForServiceType = (
   serviceType: string,
-  existing?: IncludedServicePrice[],
+  existing?: IncludedServicePrice[]
 ): IncludedServiceDraft[] => {
   const canonical = getSubServicesFor(serviceType);
   const existingByKey = new Map<string, IncludedServicePrice>();
-  (existing || []).forEach((item) => {
+  (existing || []).forEach(item => {
     const key = subServiceIdFromName(item.name) || String(item.id || '').trim();
     if (key) existingByKey.set(key, item);
   });
@@ -536,7 +610,9 @@ const CarServiceDashboard: React.FC<CarServiceDashboardProps> = ({ provider, onL
   const [claimingId, setClaimingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [statusFilter, setStatusFilter] = useState<RequestStatus | 'all' | 'due_today' | 'overdue'>('all');
+  const [statusFilter, setStatusFilter] = useState<RequestStatus | 'all' | 'due_today' | 'overdue'>(
+    'all'
+  );
   const [overviewRange, setOverviewRange] = useState<'today' | '7d' | '30d'>('7d');
   const [openFilters, setOpenFilters] = useState({
     // Default to all cities so providers do not accidentally hide request pool.
@@ -568,7 +644,9 @@ const CarServiceDashboard: React.FC<CarServiceDashboardProps> = ({ provider, onL
     active: true,
   }));
   const [serviceSearch, setServiceSearch] = useState('');
-  const [serviceStatusFilter, setServiceStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
+  const [serviceStatusFilter, setServiceStatusFilter] = useState<'all' | 'active' | 'inactive'>(
+    'all'
+  );
   const [editingServiceType, setEditingServiceType] = useState<string | null>(null);
   const [serviceFormOpen, setServiceFormOpen] = useState(false);
   const [editingSkills, setEditingSkills] = useState(false);
@@ -576,17 +654,26 @@ const CarServiceDashboard: React.FC<CarServiceDashboardProps> = ({ provider, onL
   const [editingCategories, setEditingCategories] = useState(false);
   const [skillsInput, setSkillsInput] = useState('');
   const [workshopsInput, setWorkshopsInput] = useState('');
-  const [selectedCategories, setSelectedCategories] = useState<ServiceCategory[]>(provider?.serviceCategories || []);
+  const [selectedCategories, setSelectedCategories] = useState<ServiceCategory[]>(
+    provider?.serviceCategories || []
+  );
   const [savingProfile, setSavingProfile] = useState(false);
   const [localProvider, setLocalProvider] = useState<Provider | null>(provider);
-  const [activeTab, setActiveTab] = useState<'overview' | 'profile' | 'services' | 'open' | 'my-requests'>(() => {
+  const [activeTab, setActiveTab] = useState<
+    'overview' | 'profile' | 'services' | 'open' | 'my-requests'
+  >(() => {
     try {
       const savedTab = sessionStorage.getItem('serviceProviderActiveTab');
-      if (savedTab && ['overview', 'profile', 'services', 'open', 'my-requests'].includes(savedTab)) {
+      if (
+        savedTab &&
+        ['overview', 'profile', 'services', 'open', 'my-requests'].includes(savedTab)
+      ) {
         sessionStorage.removeItem('serviceProviderActiveTab');
         return savedTab as 'overview' | 'profile' | 'services' | 'open' | 'my-requests';
       }
-    } catch { /* storage unavailable */ }
+    } catch {
+      /* storage unavailable */
+    }
     // Check URL hash as fallback
     const hash = window.location.hash.slice(1);
     if (hash && ['overview', 'profile', 'services', 'open', 'my-requests'].includes(hash)) {
@@ -612,7 +699,7 @@ const CarServiceDashboard: React.FC<CarServiceDashboardProps> = ({ provider, onL
   useEffect(() => {
     const c = (provider?.city || '').trim();
     if (c.toLowerCase() === 'pending setup') {
-      setOpenFilters((prev) =>
+      setOpenFilters(prev =>
         prev.city.trim().toLowerCase() === 'pending setup' ? { ...prev, city: '' } : prev
       );
     }
@@ -634,7 +721,11 @@ const CarServiceDashboard: React.FC<CarServiceDashboardProps> = ({ provider, onL
     const dt = new Date(value);
     if (!Number.isFinite(dt.getTime())) return false;
     const now = new Date();
-    return dt.getDate() === now.getDate() && dt.getMonth() === now.getMonth() && dt.getFullYear() === now.getFullYear();
+    return (
+      dt.getDate() === now.getDate() &&
+      dt.getMonth() === now.getMonth() &&
+      dt.getFullYear() === now.getFullYear()
+    );
   };
 
   const isOverdueRequest = (req: ServiceRequest) => {
@@ -645,9 +736,10 @@ const CarServiceDashboard: React.FC<CarServiceDashboardProps> = ({ provider, onL
 
   const filteredRequests = useMemo(() => {
     if (statusFilter === 'all') return sortedRequests;
-    if (statusFilter === 'due_today') return sortedRequests.filter((req) => isScheduledToday(req.scheduledAt));
-    if (statusFilter === 'overdue') return sortedRequests.filter((req) => isOverdueRequest(req));
-    return sortedRequests.filter((req) => req.status === statusFilter);
+    if (statusFilter === 'due_today')
+      return sortedRequests.filter(req => isScheduledToday(req.scheduledAt));
+    if (statusFilter === 'overdue') return sortedRequests.filter(req => isOverdueRequest(req));
+    return sortedRequests.filter(req => req.status === statusFilter);
   }, [sortedRequests, statusFilter]);
 
   const myRequestStats = useMemo(() => {
@@ -662,14 +754,21 @@ const CarServiceDashboard: React.FC<CarServiceDashboardProps> = ({ provider, onL
     let overdue = 0;
     for (const req of requests) {
       switch (req.status) {
-        case 'accepted': accepted++; break;
-        case 'in_progress': inProgress++; break;
+        case 'accepted':
+          accepted++;
+          break;
+        case 'in_progress':
+          inProgress++;
+          break;
         case 'completed':
           completed++;
           if (isScheduledToday(req.scheduledAt)) completedToday++;
           break;
-        case 'cancelled': cancelled++; break;
-        default: break;
+        case 'cancelled':
+          cancelled++;
+          break;
+        default:
+          break;
       }
       if (isScheduledToday(req.scheduledAt)) dueToday++;
       if (isOverdueRequest(req)) overdue++;
@@ -690,9 +789,9 @@ const CarServiceDashboard: React.FC<CarServiceDashboardProps> = ({ provider, onL
     () => ({
       total: requests.length,
       open: openRequests.length,
-      accepted: requests.filter((r) => r.status === 'accepted').length,
-      inProgress: requests.filter((r) => r.status === 'in_progress').length,
-      completed: requests.filter((r) => r.status === 'completed').length,
+      accepted: requests.filter(r => r.status === 'accepted').length,
+      inProgress: requests.filter(r => r.status === 'in_progress').length,
+      completed: requests.filter(r => r.status === 'completed').length,
     }),
     [requests, openRequests]
   );
@@ -712,41 +811,43 @@ const CarServiceDashboard: React.FC<CarServiceDashboardProps> = ({ provider, onL
   };
 
   const overviewRequests = useMemo(
-    () => requests.filter((r) => isWithinOverviewRange(r.createdAt || r.updatedAt)),
-    [overviewRange, requests],
+    () => requests.filter(r => isWithinOverviewRange(r.createdAt || r.updatedAt)),
+    [overviewRange, requests]
   );
 
   const overviewOpenRequests = useMemo(
-    () => openRequests.filter((r) => isWithinOverviewRange(r.createdAt || r.updatedAt)),
-    [openRequests, overviewRange],
+    () => openRequests.filter(r => isWithinOverviewRange(r.createdAt || r.updatedAt)),
+    [openRequests, overviewRange]
   );
 
   const overviewStats = useMemo(
     () => ({
       total: overviewRequests.length,
       open: overviewOpenRequests.length,
-      accepted: overviewRequests.filter((r) => r.status === 'accepted').length,
-      inProgress: overviewRequests.filter((r) => r.status === 'in_progress').length,
-      completed: overviewRequests.filter((r) => r.status === 'completed').length,
-      cancelled: overviewRequests.filter((r) => r.status === 'cancelled').length,
+      accepted: overviewRequests.filter(r => r.status === 'accepted').length,
+      inProgress: overviewRequests.filter(r => r.status === 'in_progress').length,
+      completed: overviewRequests.filter(r => r.status === 'completed').length,
+      cancelled: overviewRequests.filter(r => r.status === 'cancelled').length,
     }),
     // Previously depended on `.length` which missed content changes; depending on
     // the full array keeps KPIs in sync when statuses flip without length changes.
-    [overviewOpenRequests, overviewRequests],
+    [overviewOpenRequests, overviewRequests]
   );
 
   const activeProviderServices = useMemo(
-    () => providerServices.filter((svc) => svc.active !== false),
-    [providerServices],
+    () => providerServices.filter(svc => svc.active !== false),
+    [providerServices]
   );
 
   const filteredProviderServices = useMemo(() => {
-    return providerServices.filter((svc) => {
+    return providerServices.filter(svc => {
       const statusOk =
         serviceStatusFilter === 'all' ||
         (serviceStatusFilter === 'active' ? svc.active !== false : svc.active === false);
       const searchOk = serviceSearch
-        ? String(svc.serviceType || '').toLowerCase().includes(serviceSearch.toLowerCase())
+        ? String(svc.serviceType || '')
+            .toLowerCase()
+            .includes(serviceSearch.toLowerCase())
         : true;
       return statusOk && searchOk;
     });
@@ -760,31 +861,42 @@ const CarServiceDashboard: React.FC<CarServiceDashboardProps> = ({ provider, onL
 
   const recommendedCategories = useMemo(() => {
     const activeNames = new Set(
-      activeProviderServices.map((svc) => String(svc.serviceType || '').trim().toLowerCase()).filter(Boolean),
+      activeProviderServices
+        .map(svc =>
+          String(svc.serviceType || '')
+            .trim()
+            .toLowerCase()
+        )
+        .filter(Boolean)
     );
-    return SERVICE_CATEGORIES.filter((category) =>
-      SERVICE_CATEGORY_MAP[category].some((service) => activeNames.has(service.toLowerCase())),
+    return SERVICE_CATEGORIES.filter(category =>
+      SERVICE_CATEGORY_MAP[category].some(service => activeNames.has(service.toLowerCase()))
     );
   }, [activeProviderServices]);
 
   const effectiveSelectedCategories = useMemo(
-    () => ((localProvider?.serviceCategories?.length ? localProvider.serviceCategories : selectedCategories) as ServiceCategory[]),
-    [localProvider?.serviceCategories, selectedCategories],
+    () =>
+      (localProvider?.serviceCategories?.length
+        ? localProvider.serviceCategories
+        : selectedCategories) as ServiceCategory[],
+    [localProvider?.serviceCategories, selectedCategories]
   );
 
   const suggestedServiceTemplateNames = useMemo(() => {
-    const names = effectiveSelectedCategories.flatMap((category) => SERVICE_CATEGORY_MAP[category] || []);
+    const names = effectiveSelectedCategories.flatMap(
+      category => SERVICE_CATEGORY_MAP[category] || []
+    );
     const deduped = Array.from(new Set(names));
     return deduped.length > 0 ? deduped : DEFAULT_SERVICE_TEMPLATE_NAMES;
   }, [effectiveSelectedCategories]);
 
   const suggestedServiceTemplates = useMemo(
     () =>
-      suggestedServiceTemplateNames.map((serviceType) => ({
+      suggestedServiceTemplateNames.map(serviceType => ({
         serviceType,
         ...SERVICE_TEMPLATE_PRESETS[serviceType],
       })),
-    [suggestedServiceTemplateNames],
+    [suggestedServiceTemplateNames]
   );
 
   const profileReadiness = useMemo(() => {
@@ -809,7 +921,7 @@ const CarServiceDashboard: React.FC<CarServiceDashboardProps> = ({ provider, onL
 
   const avgServicePrice = useMemo(() => {
     const priced = activeProviderServices
-      .map((s) => s.price)
+      .map(s => s.price)
       .filter((p): p is number => typeof p === 'number' && Number.isFinite(p) && p > 0);
     if (priced.length === 0) return null;
     return Math.round(priced.reduce((sum, p) => sum + p, 0) / priced.length);
@@ -824,12 +936,18 @@ const CarServiceDashboard: React.FC<CarServiceDashboardProps> = ({ provider, onL
   const priorityAlerts = useMemo(() => {
     const alerts: Array<{ level: 'warn' | 'critical'; message: string }> = [];
     if (!(localProvider?.availability || '').trim()) {
-      alerts.push({ level: 'warn', message: 'Availability is not set. You may miss matching opportunities.' });
+      alerts.push({
+        level: 'warn',
+        message: 'Availability is not set. You may miss matching opportunities.',
+      });
     }
     if (activeProviderServices.length === 0) {
-      alerts.push({ level: 'critical', message: 'No active services. You are unlikely to receive requests.' });
+      alerts.push({
+        level: 'critical',
+        message: 'No active services. You are unlikely to receive requests.',
+      });
     }
-    const staleOpen = openRequests.filter((req) => {
+    const staleOpen = openRequests.filter(req => {
       if (!req.createdAt) return false;
       const ts = new Date(req.createdAt).getTime();
       return Number.isFinite(ts) && Date.now() - ts > 2 * 60 * 60 * 1000;
@@ -848,7 +966,7 @@ const CarServiceDashboard: React.FC<CarServiceDashboardProps> = ({ provider, onL
         return bTs - aTs;
       })
       .slice(0, 5)
-      .map((req) => ({
+      .map(req => ({
         id: req.id,
         title: req.title,
         when: req.updatedAt || req.createdAt,
@@ -866,7 +984,7 @@ const CarServiceDashboard: React.FC<CarServiceDashboardProps> = ({ provider, onL
         activeServiceCount: activeProviderServices.length,
         categories: localProvider?.serviceCategories,
       }),
-    [activeProviderServices.length, localProvider],
+    [activeProviderServices.length, localProvider]
   );
 
   const runNextBestAction = () => {
@@ -897,11 +1015,17 @@ const CarServiceDashboard: React.FC<CarServiceDashboardProps> = ({ provider, onL
   const enrichedOpenRequests = useMemo(() => {
     const providerCity = (localProvider?.city || provider?.city || '').trim().toLowerCase();
     const activeServiceNames = new Set(
-      activeProviderServices.map((svc) => String(svc.serviceType || '').trim().toLowerCase()).filter(Boolean),
+      activeProviderServices
+        .map(svc =>
+          String(svc.serviceType || '')
+            .trim()
+            .toLowerCase()
+        )
+        .filter(Boolean)
     );
     const now = Date.now();
     return [...openRequests]
-      .map((req) => {
+      .map(req => {
         let score = 0;
         const reasons: MatchReason[] = [];
         const reqCity = (req.city || '').trim().toLowerCase();
@@ -909,7 +1033,9 @@ const CarServiceDashboard: React.FC<CarServiceDashboardProps> = ({ provider, onL
           score += 50;
           reasons.push('city_match');
         }
-        const reqService = String(req.serviceType || '').trim().toLowerCase();
+        const reqService = String(req.serviceType || '')
+          .trim()
+          .toLowerCase();
         if (reqService && activeServiceNames.has(reqService)) {
           score += 35;
           reasons.push('service_match');
@@ -931,9 +1057,13 @@ const CarServiceDashboard: React.FC<CarServiceDashboardProps> = ({ provider, onL
 
   const openRequestInsights = useMemo(() => {
     const total = enrichedOpenRequests.length;
-    const strongMatches = enrichedOpenRequests.filter((req) => req._matchScore >= 60).length;
-    const newPool = enrichedOpenRequests.filter((req) => req._matchReasons.includes('new_request')).length;
-    const cityMatched = enrichedOpenRequests.filter((req) => req._matchReasons.includes('city_match')).length;
+    const strongMatches = enrichedOpenRequests.filter(req => req._matchScore >= 60).length;
+    const newPool = enrichedOpenRequests.filter(req =>
+      req._matchReasons.includes('new_request')
+    ).length;
+    const cityMatched = enrichedOpenRequests.filter(req =>
+      req._matchReasons.includes('city_match')
+    ).length;
     return { total, strongMatches, newPool, cityMatched };
   }, [enrichedOpenRequests]);
 
@@ -955,13 +1085,20 @@ const CarServiceDashboard: React.FC<CarServiceDashboardProps> = ({ provider, onL
     const raw = vehicle as Record<string, unknown>;
     const makeModel = [raw.make, raw.model]
       .filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
-      .map((part) => part.trim())
+      .map(part => part.trim())
       .join(' ');
-    const year = typeof raw.year === 'number' || typeof raw.year === 'string' ? String(raw.year).trim() : '';
+    const year =
+      typeof raw.year === 'number' || typeof raw.year === 'string' ? String(raw.year).trim() : '';
     const reg = typeof raw.reg === 'string' ? raw.reg.trim() : '';
     const city = typeof raw.city === 'string' ? raw.city.trim() : '';
     const fuel = typeof raw.fuel === 'string' ? raw.fuel.trim() : '';
-    const label = [makeModel, year ? `(${year})` : '', fuel, reg ? `· ${reg}` : '', city ? `· ${city}` : '']
+    const label = [
+      makeModel,
+      year ? `(${year})` : '',
+      fuel,
+      reg ? `· ${reg}` : '',
+      city ? `· ${city}` : '',
+    ]
       .filter(Boolean)
       .join(' ')
       .replace(/\s+·/g, ' ·')
@@ -1102,7 +1239,7 @@ const CarServiceDashboard: React.FC<CarServiceDashboardProps> = ({ provider, onL
         includedServices: includedDraftsToPayload(serviceForm.includedServices),
         active: serviceForm.active,
       };
-            const resp = await spApiFetch('/api/provider-services', {
+      const resp = await spApiFetch('/api/provider-services', {
         method: 'PATCH',
         body: JSON.stringify(body),
       });
@@ -1112,16 +1249,18 @@ const CarServiceDashboard: React.FC<CarServiceDashboardProps> = ({ provider, onL
       }
       const data = await resp.json();
       setProviderServices(data);
-      
+
       // Reset form after successful save
       clearServiceForm();
       setServiceFormOpen(false);
-      
+
       // Dispatch event to notify admin panel of service update
-      window.dispatchEvent(new CustomEvent('serviceProviderServicesUpdated', {
-        detail: { providerId: provider?.email || provider?.name, services: data }
-      }));
-      
+      window.dispatchEvent(
+        new CustomEvent('serviceProviderServicesUpdated', {
+          detail: { providerId: provider?.email || provider?.name, services: data },
+        })
+      );
+
       // Also update localStorage to trigger cross-tab sync
       if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
         localStorage.setItem('serviceProviderServicesLastUpdate', Date.now().toString());
@@ -1139,8 +1278,8 @@ const CarServiceDashboard: React.FC<CarServiceDashboardProps> = ({ provider, onL
     setSavingService(true);
     setServicesError(null);
     try {
-const body = { serviceType, active };
-            const resp = await spApiFetch('/api/provider-services', {
+      const body = { serviceType, active };
+      const resp = await spApiFetch('/api/provider-services', {
         method: 'PATCH',
         body: JSON.stringify(body),
       });
@@ -1150,12 +1289,14 @@ const body = { serviceType, active };
       }
       const data = await resp.json();
       setProviderServices(data);
-      
+
       // Dispatch event to notify admin panel of service update
-      window.dispatchEvent(new CustomEvent('serviceProviderServicesUpdated', {
-        detail: { providerId: provider?.email || provider?.name, services: data }
-      }));
-      
+      window.dispatchEvent(
+        new CustomEvent('serviceProviderServicesUpdated', {
+          detail: { providerId: provider?.email || provider?.name, services: data },
+        })
+      );
+
       // Also update localStorage to trigger cross-tab sync
       if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
         localStorage.setItem('serviceProviderServicesLastUpdate', Date.now().toString());
@@ -1165,7 +1306,7 @@ const body = { serviceType, active };
       console.error('Error toggling service:', err);
       setServicesError(err instanceof Error ? err.message : 'Failed to update service');
       // Revert the checkbox state on error
-      const updatedServices = providerServices.map(svc => 
+      const updatedServices = providerServices.map(svc =>
         svc.serviceType === serviceType ? { ...svc, active: !active } : svc
       );
       setProviderServices(updatedServices);
@@ -1211,13 +1352,20 @@ const body = { serviceType, active };
     });
   };
 
-  const applyServiceTemplate = (template: { serviceType: string; price: string; etaMinutes: string; description: string }) => {
+  const applyServiceTemplate = (template: {
+    serviceType: string;
+    price: string;
+    etaMinutes: string;
+    description: string;
+  }) => {
     setEditingServiceType(null);
     setServiceFormOpen(true);
     // Template ETA values are provided in minutes; pick a natural unit for display.
     const etaMin = template.etaMinutes ? Number(template.etaMinutes) : NaN;
     const unit = Number.isFinite(etaMin) ? pickEtaUnit(etaMin) : 'min';
-    const etaText = Number.isFinite(etaMin) ? String(etaValueInUnit(etaMin, unit)) : template.etaMinutes;
+    const etaText = Number.isFinite(etaMin)
+      ? String(etaValueInUnit(etaMin, unit))
+      : template.etaMinutes;
     setServiceForm({
       serviceType: template.serviceType,
       price: template.price,
@@ -1235,13 +1383,13 @@ const body = { serviceType, active };
   // services. Prices/ETAs are preserved only for items whose names are present
   // in the new service type's canonical list.
   const changeServiceTypeInForm = (nextType: string) => {
-    setServiceForm((prev) => {
+    setServiceForm(prev => {
       const canonicalForNext = getSubServicesFor(nextType);
-      const canonicalKeys = new Set(canonicalForNext.map((t) => subServiceIdFromName(t.name)));
+      const canonicalKeys = new Set(canonicalForNext.map(t => subServiceIdFromName(t.name)));
 
       // Index previously-entered drafts by canonical slug for price/ETA preservation.
       const prevByKey = new Map<string, IncludedServiceDraft>();
-      prev.includedServices.forEach((d) => {
+      prev.includedServices.forEach(d => {
         const key = subServiceIdFromName(d.name);
         if (key && canonicalKeys.has(key)) prevByKey.set(key, d);
       });
@@ -1271,7 +1419,7 @@ const body = { serviceType, active };
   };
 
   const updateSubServiceDraft = (idx: number, patch: Partial<IncludedServiceDraft>) => {
-    setServiceForm((prev) => {
+    setServiceForm(prev => {
       const next = prev.includedServices.slice();
       next[idx] = { ...next[idx], ...patch };
       return { ...prev, includedServices: next };
@@ -1279,7 +1427,7 @@ const body = { serviceType, active };
   };
 
   const removeSubServiceDraft = (idx: number) => {
-    setServiceForm((prev) => {
+    setServiceForm(prev => {
       const next = prev.includedServices.slice();
       next.splice(idx, 1);
       return { ...prev, includedServices: next };
@@ -1287,7 +1435,7 @@ const body = { serviceType, active };
   };
 
   const addCustomSubServiceDraft = () => {
-    setServiceForm((prev) => ({
+    setServiceForm(prev => ({
       ...prev,
       includedServices: [
         ...prev.includedServices,
@@ -1304,15 +1452,15 @@ const body = { serviceType, active };
   };
 
   const toggleAllSubServiceDrafts = (active: boolean) => {
-    setServiceForm((prev) => ({
+    setServiceForm(prev => ({
       ...prev,
-      includedServices: prev.includedServices.map((d) => ({ ...d, active })),
+      includedServices: prev.includedServices.map(d => ({ ...d, active })),
     }));
   };
 
   const subServiceTotal = useMemo(() => {
     return serviceForm.includedServices
-      .filter((d) => d.active)
+      .filter(d => d.active)
       .reduce((sum, d) => {
         const n = Number(d.priceText);
         return Number.isFinite(n) && n > 0 ? sum + n : sum;
@@ -1321,35 +1469,38 @@ const body = { serviceType, active };
 
   const applySubServiceTotalAsBase = () => {
     if (subServiceTotal <= 0) return;
-    setServiceForm((prev) => ({ ...prev, price: String(subServiceTotal) }));
+    setServiceForm(prev => ({ ...prev, price: String(subServiceTotal) }));
   };
 
   const deleteService = async (serviceType: string) => {
     void runIfConfirmed(
       `Delete "${serviceType}" from your service list?`,
       async () => {
-    setSavingService(true);
-    setServicesError(null);
-    try {
-      const resp = await spApiFetch(`/api/provider-services?serviceType=${encodeURIComponent(serviceType)}`, {
-        method: 'DELETE',
-      });
-      if (!resp.ok) {
-        const data = await resp.json().catch(() => ({}));
-        throw new Error(data.error || 'Failed to delete service');
-      }
-      const data = await resp.json();
-      setProviderServices(Array.isArray(data) ? data : []);
-      if (editingServiceType === serviceType) {
-        clearServiceForm();
-      }
-    } catch (err) {
-      setServicesError(err instanceof Error ? err.message : 'Failed to delete service');
-    } finally {
-      setSavingService(false);
-    }
+        setSavingService(true);
+        setServicesError(null);
+        try {
+          const resp = await spApiFetch(
+            `/api/provider-services?serviceType=${encodeURIComponent(serviceType)}`,
+            {
+              method: 'DELETE',
+            }
+          );
+          if (!resp.ok) {
+            const data = await resp.json().catch(() => ({}));
+            throw new Error(data.error || 'Failed to delete service');
+          }
+          const data = await resp.json();
+          setProviderServices(Array.isArray(data) ? data : []);
+          if (editingServiceType === serviceType) {
+            clearServiceForm();
+          }
+        } catch (err) {
+          setServicesError(err instanceof Error ? err.message : 'Failed to delete service');
+        } finally {
+          setSavingService(false);
+        }
       },
-      { variant: 'danger' },
+      { variant: 'danger' }
     );
   };
 
@@ -1357,14 +1508,15 @@ const body = { serviceType, active };
     setLoading(true);
     setError(null);
     try {
-      const resp = await spApiFetch('/api/service-requests', {
-});
+      const resp = await spApiFetch('/api/service-requests', {});
       if (!resp.ok) {
         const data = await resp.json().catch(() => ({}));
         throw new Error(data.error || 'Failed to load requests');
       }
       const data = await resp.json();
-      const normalized = Array.isArray(data) ? data.map((req) => normalizeServiceRequest(req as ServiceRequest)) : [];
+      const normalized = Array.isArray(data)
+        ? data.map(req => normalizeServiceRequest(req as ServiceRequest))
+        : [];
       setRequests(normalized);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load requests');
@@ -1376,22 +1528,22 @@ const body = { serviceType, active };
   const fetchOpenRequests = async () => {
     setOpenLoading(true);
     try {
-const params = new URLSearchParams();
+      const params = new URLSearchParams();
       params.set('scope', 'open');
       const cityRaw = openFilters.city.trim();
-      const cityQuery =
-        cityRaw.toLowerCase() === 'pending setup' ? '' : cityRaw;
+      const cityQuery = cityRaw.toLowerCase() === 'pending setup' ? '' : cityRaw;
       if (cityQuery) params.set('city', cityQuery);
       if (openFilters.serviceType !== 'all') params.set('serviceType', openFilters.serviceType);
       if (openFilters.last24h) params.set('recentHours', '24');
-            const resp = await spApiFetch(`/api/service-requests?${params.toString()}`, {
-});
+      const resp = await spApiFetch(`/api/service-requests?${params.toString()}`, {});
       if (!resp.ok) {
         const data = await resp.json().catch(() => ({}));
         throw new Error(data.error || 'Failed to load open requests');
       }
       const data = await resp.json();
-      const normalized = Array.isArray(data) ? data.map((req) => normalizeServiceRequest(req as ServiceRequest)) : [];
+      const normalized = Array.isArray(data)
+        ? data.map(req => normalizeServiceRequest(req as ServiceRequest))
+        : [];
       setOpenRequests(normalized);
       setLastOpenRefreshAt(new Date().toISOString());
       setRefreshNotice(`Incoming orders (${normalized.length})`);
@@ -1434,14 +1586,10 @@ const params = new URLSearchParams();
 
       const requestsChannel = supabase
         .channel(`provider-requests-${providerKey}`)
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'service_requests' },
-          () => {
-            if (!active) return;
-            handleRefreshRef.current();
-          },
-        )
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'service_requests' }, () => {
+          if (!active) return;
+          handleRefreshRef.current();
+        })
         .subscribe();
 
       const providerEmail = (provider.email || '').toLowerCase().trim();
@@ -1460,7 +1608,7 @@ const params = new URLSearchParams();
             () => {
               if (!active) return;
               handleRefreshRef.current();
-            },
+            }
           )
           .subscribe();
       }
@@ -1471,7 +1619,9 @@ const params = new URLSearchParams();
         if (notifChannel) void supabase.removeChannel(notifChannel);
       };
     } catch {
-      return () => { active = false; };
+      return () => {
+        active = false;
+      };
     }
   }, [provider]);
 
@@ -1488,8 +1638,8 @@ const params = new URLSearchParams();
         throw new Error(data.error || 'Failed to accept order');
       }
       const updated = normalizeServiceRequest(await resp.json());
-      setRequests((prev) => [updated, ...prev.filter((r) => r.id !== id)]);
-      setOpenRequests((prev) => prev.filter((req) => req.id !== id));
+      setRequests(prev => [updated, ...prev.filter(r => r.id !== id)]);
+      setOpenRequests(prev => prev.filter(req => req.id !== id));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to accept order');
     } finally {
@@ -1509,7 +1659,7 @@ const params = new URLSearchParams();
         const data = await resp.json().catch(() => ({}));
         throw new Error(data.error || 'Failed to decline order');
       }
-      setOpenRequests((prev) => prev.filter((req) => req.id !== id));
+      setOpenRequests(prev => prev.filter(req => req.id !== id));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to decline order');
     } finally {
@@ -1519,27 +1669,27 @@ const params = new URLSearchParams();
 
   const updateStatus = async (id: string, status: RequestStatus) => {
     try {
-      const currentRequest = requests.find((req) => req.id === id);
+      const currentRequest = requests.find(req => req.id === id);
       if (currentRequest?.status === 'cancelled' || currentRequest?.status === 'completed') {
         setError('This request is locked and its status cannot be changed.');
         window.setTimeout(() => {
-          setError((prev) =>
-            prev === 'This request is locked and its status cannot be changed.' ? null : prev,
+          setError(prev =>
+            prev === 'This request is locked and its status cannot be changed.' ? null : prev
           );
         }, 2500);
         return;
       }
       const resp = await spApiFetch('/api/service-requests', {
         method: 'PATCH',
-body: JSON.stringify({ id, status }),
+        body: JSON.stringify({ id, status }),
       });
       if (!resp.ok) {
         const data = await resp.json().catch(() => ({}));
         throw new Error(data.error || 'Failed to update status');
       }
       const updated = normalizeServiceRequest(await resp.json());
-      setRequests((prev) =>
-        prev.map((r) => {
+      setRequests(prev =>
+        prev.map(r => {
           if (r.id !== id) return r;
           const merged: ServiceRequest = { ...r, ...updated };
           if (!merged.providerId && r.providerId) merged.providerId = r.providerId;
@@ -1550,7 +1700,7 @@ body: JSON.stringify({ id, status }),
             merged.carDetails = r.carDetails;
           }
           return merged;
-        }),
+        })
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update status');
@@ -1561,24 +1711,24 @@ body: JSON.stringify({ id, status }),
     void runIfConfirmed(
       'Delete this cancelled request permanently?',
       async () => {
-    setDeletingId(id);
-    setError(null);
-    try {
-      const resp = await spApiFetch(`/api/service-requests?id=${encodeURIComponent(id)}`, {
-        method: 'DELETE',
-});
-      if (!resp.ok) {
-        const data = await resp.json().catch(() => ({}));
-        throw new Error(data.error || 'Failed to delete request');
-      }
-      setRequests((prev) => prev.filter((req) => req.id !== id));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete request');
-    } finally {
-      setDeletingId(null);
-    }
+        setDeletingId(id);
+        setError(null);
+        try {
+          const resp = await spApiFetch(`/api/service-requests?id=${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+          });
+          if (!resp.ok) {
+            const data = await resp.json().catch(() => ({}));
+            throw new Error(data.error || 'Failed to delete request');
+          }
+          setRequests(prev => prev.filter(req => req.id !== id));
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'Failed to delete request');
+        } finally {
+          setDeletingId(null);
+        }
       },
-      { variant: 'danger' },
+      { variant: 'danger' }
     );
   };
 
@@ -1586,7 +1736,7 @@ body: JSON.stringify({ id, status }),
     if (provider) {
       setLocalProvider(provider);
       // Do not overwrite a draft while the categories panel is open.
-      setSelectedCategories((prev) => (editingCategories ? prev : (provider.serviceCategories || [])));
+      setSelectedCategories(prev => (editingCategories ? prev : provider.serviceCategories || []));
       setSkillsInput(provider.skills?.join(', ') || '');
       setWorkshopsInput(provider.workshops?.join(', ') || '');
       setProfileForm({
@@ -1609,8 +1759,7 @@ body: JSON.stringify({ id, status }),
     const handleProfileUpdate = async () => {
       // Refresh provider data when updated elsewhere
       try {
-        const resp = await spApiFetch('/api/service-providers', {
-  });
+        const resp = await spApiFetch('/api/service-providers', {});
         if (resp.ok) {
           const updated = await resp.json();
           setLocalProvider(updated);
@@ -1629,7 +1778,7 @@ body: JSON.stringify({ id, status }),
         console.warn('Failed to refresh provider data:', err);
       }
     };
-    
+
     window.addEventListener('serviceProviderProfileUpdated', handleProfileUpdate);
     const handleStorage = (e: StorageEvent) => {
       if (e.key === 'serviceProviderProfileLastUpdate') {
@@ -1637,7 +1786,7 @@ body: JSON.stringify({ id, status }),
       }
     };
     window.addEventListener('storage', handleStorage);
-    
+
     return () => {
       window.removeEventListener('serviceProviderProfileUpdated', handleProfileUpdate);
       window.removeEventListener('storage', handleStorage);
@@ -1649,13 +1798,18 @@ body: JSON.stringify({ id, status }),
     const checkTab = () => {
       try {
         const savedTab = sessionStorage.getItem('serviceProviderActiveTab');
-        if (savedTab && ['overview', 'profile', 'services', 'open', 'my-requests'].includes(savedTab)) {
+        if (
+          savedTab &&
+          ['overview', 'profile', 'services', 'open', 'my-requests'].includes(savedTab)
+        ) {
           setActiveTab(savedTab as 'overview' | 'profile' | 'services' | 'open' | 'my-requests');
           sessionStorage.removeItem('serviceProviderActiveTab');
         }
-      } catch { /* storage unavailable */ }
+      } catch {
+        /* storage unavailable */
+      }
     };
-    
+
     // Listen for custom event from header
     const handleTabChange = (e: CustomEvent) => {
       const tab = e.detail?.tab;
@@ -1663,13 +1817,13 @@ body: JSON.stringify({ id, status }),
         setActiveTab(tab as 'overview' | 'profile' | 'services' | 'open' | 'my-requests');
       }
     };
-    
+
     // Check on mount
     checkTab();
-    
+
     // Listen for custom event
     window.addEventListener('serviceProviderTabChange', handleTabChange as EventListener);
-    
+
     return () => {
       window.removeEventListener('serviceProviderTabChange', handleTabChange as EventListener);
     };
@@ -1682,7 +1836,7 @@ body: JSON.stringify({ id, status }),
     try {
       const resp = await spApiFetch('/api/service-providers', {
         method: 'PATCH',
-body: JSON.stringify({
+        body: JSON.stringify({
           email: localProvider.email,
           name: profileForm.name,
           phone: profileForm.phone,
@@ -1699,22 +1853,23 @@ body: JSON.stringify({
       const updated = await resp.json();
       setLocalProvider(updated);
       setEditingProfile(false);
-      
+
       // Dispatch event to notify admin panel and other components
-      window.dispatchEvent(new CustomEvent('serviceProviderProfileUpdated', {
-        detail: { providerId: updated?.email || updated?.name, profile: updated }
-      }));
-      
+      window.dispatchEvent(
+        new CustomEvent('serviceProviderProfileUpdated', {
+          detail: { providerId: updated?.email || updated?.name, profile: updated },
+        })
+      );
+
       // Update localStorage to trigger cross-tab sync
       if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
         localStorage.setItem('serviceProviderProfileLastUpdate', Date.now().toString());
         window.dispatchEvent(new Event('storage'));
       }
-      
+
       // Refresh provider data to ensure sync
       try {
-        const refreshResp = await spApiFetch('/api/service-providers', {
-  });
+        const refreshResp = await spApiFetch('/api/service-providers', {});
         if (refreshResp.ok) {
           const refreshed = await refreshResp.json();
           setLocalProvider(refreshed);
@@ -1734,10 +1889,13 @@ body: JSON.stringify({
     setSavingProfile(true);
     setError(null);
     try {
-      const skillsArray = skillsInput.split(',').map(s => s.trim()).filter(Boolean);
+      const skillsArray = skillsInput
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
       const resp = await spApiFetch('/api/service-providers', {
         method: 'PATCH',
-body: JSON.stringify({ email: localProvider.email, skills: skillsArray }),
+        body: JSON.stringify({ email: localProvider.email, skills: skillsArray }),
       });
       if (!resp.ok) {
         const data = await resp.json().catch(() => ({}));
@@ -1746,11 +1904,13 @@ body: JSON.stringify({ email: localProvider.email, skills: skillsArray }),
       const updated = await resp.json();
       setLocalProvider(updated);
       setEditingSkills(false);
-      
+
       // Notify admin panel of update
-      window.dispatchEvent(new CustomEvent('serviceProviderProfileUpdated', {
-        detail: { providerId: updated?.email || updated?.name, profile: updated }
-      }));
+      window.dispatchEvent(
+        new CustomEvent('serviceProviderProfileUpdated', {
+          detail: { providerId: updated?.email || updated?.name, profile: updated },
+        })
+      );
       localStorage.setItem('serviceProviderProfileLastUpdate', Date.now().toString());
       window.dispatchEvent(new Event('storage'));
     } catch (err) {
@@ -1765,10 +1925,13 @@ body: JSON.stringify({ email: localProvider.email, skills: skillsArray }),
     setSavingProfile(true);
     setError(null);
     try {
-      const workshopsArray = workshopsInput.split(',').map(w => w.trim()).filter(Boolean);
+      const workshopsArray = workshopsInput
+        .split(',')
+        .map(w => w.trim())
+        .filter(Boolean);
       const resp = await spApiFetch('/api/service-providers', {
         method: 'PATCH',
-body: JSON.stringify({ email: localProvider.email, workshops: workshopsArray }),
+        body: JSON.stringify({ email: localProvider.email, workshops: workshopsArray }),
       });
       if (!resp.ok) {
         const data = await resp.json().catch(() => ({}));
@@ -1777,11 +1940,13 @@ body: JSON.stringify({ email: localProvider.email, workshops: workshopsArray }),
       const updated = await resp.json();
       setLocalProvider(updated);
       setEditingWorkshops(false);
-      
+
       // Notify admin panel of update
-      window.dispatchEvent(new CustomEvent('serviceProviderProfileUpdated', {
-        detail: { providerId: updated?.email || updated?.name, profile: updated }
-      }));
+      window.dispatchEvent(
+        new CustomEvent('serviceProviderProfileUpdated', {
+          detail: { providerId: updated?.email || updated?.name, profile: updated },
+        })
+      );
       localStorage.setItem('serviceProviderProfileLastUpdate', Date.now().toString());
       window.dispatchEvent(new Event('storage'));
     } catch (err) {
@@ -1798,7 +1963,7 @@ body: JSON.stringify({ email: localProvider.email, workshops: workshopsArray }),
     try {
       const resp = await spApiFetch('/api/service-providers', {
         method: 'PATCH',
-body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCategories }),
+        body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCategories }),
       });
       if (!resp.ok) {
         const data = await resp.json().catch(() => ({}));
@@ -1807,11 +1972,13 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
       const updated = await resp.json();
       setLocalProvider(updated);
       setEditingCategories(false);
-      
+
       // Notify admin panel of update
-      window.dispatchEvent(new CustomEvent('serviceProviderProfileUpdated', {
-        detail: { providerId: updated?.email || updated?.name, profile: updated }
-      }));
+      window.dispatchEvent(
+        new CustomEvent('serviceProviderProfileUpdated', {
+          detail: { providerId: updated?.email || updated?.name, profile: updated },
+        })
+      );
       localStorage.setItem('serviceProviderProfileLastUpdate', Date.now().toString());
       window.dispatchEvent(new Event('storage'));
     } catch (err) {
@@ -1823,9 +1990,9 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
 
   if (!provider) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="bg-white p-6 rounded-xl shadow border border-gray-100">
-          <p className="text-gray-700 font-semibold">No provider data. Please log in again.</p>
+      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+        <div className="rounded-xl border border-gray-100 bg-white p-6 shadow">
+          <p className="font-semibold text-gray-700">No provider data. Please log in again.</p>
         </div>
       </div>
     );
@@ -1833,9 +2000,9 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+      <header className="sticky top-0 z-30 border-b border-gray-200 bg-white">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
             <Logo
               size="sm"
               showText
@@ -1843,20 +2010,36 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
               onClick={() => setActiveTab('overview')}
               aria-label="Service dashboard home"
             />
-            <div className="hidden sm:block h-6 w-px bg-gray-200 shrink-0" aria-hidden />
+            <div className="hidden h-6 w-px shrink-0 bg-gray-200 sm:block" aria-hidden />
             <div className="min-w-0">
-              <h1 className="text-sm font-semibold text-gray-900 truncate">Service Dashboard</h1>
+              <h1 className="truncate text-sm font-semibold text-gray-900">Service Dashboard</h1>
               {(() => {
                 const rawCity = (localProvider?.city || '').trim();
                 const hasRealCity = isRealProfileValue(rawCity);
                 const displayName = (localProvider?.name || '').trim();
                 return (
-                  <p className="text-xs text-gray-500 flex items-center gap-1.5 min-w-0">
+                  <p className="flex min-w-0 items-center gap-1.5 text-xs text-gray-500">
                     {displayName ? <span className="truncate">{displayName}</span> : null}
                     {displayName ? <span className="text-gray-300">·</span> : null}
-                    <svg className="w-3 h-3 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <svg
+                      className="h-3 w-3 shrink-0 text-gray-400"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      aria-hidden
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                      />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                      />
                     </svg>
                     {hasRealCity ? (
                       <span className="truncate">{rawCity}</span>
@@ -1867,7 +2050,7 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
                           setActiveTab('profile');
                           setEditingProfile(true);
                         }}
-                        className="text-reride-orange hover:underline font-medium"
+                        className="font-medium text-reride-orange hover:underline"
                       >
                         Add city
                       </button>
@@ -1877,24 +2060,35 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
               })()}
             </div>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
               onClick={handleRefresh}
               disabled={loading || openLoading}
               aria-label={loading || openLoading ? 'Refreshing' : 'Refresh'}
               title={loading || openLoading ? 'Refreshing…' : 'Refresh'}
-              className="p-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900 disabled:opacity-50 transition-colors"
+              className="rounded-lg p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 disabled:opacity-50"
             >
-              <svg className={`w-[18px] h-[18px] ${loading || openLoading ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              <svg
+                className={`h-[18px] w-[18px] ${loading || openLoading ? 'animate-spin' : ''}`}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                />
               </svg>
             </button>
             {onLogout && (
               <button
                 type="button"
                 onClick={onLogout}
-                className="px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors"
+                className="rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
               >
                 Log out
               </button>
@@ -1903,9 +2097,9 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <main className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
         {/* Enhanced Tab Navigation — semantic tablist with keyboard support */}
-        <div className="mb-6 bg-white rounded-xl shadow-sm border border-gray-200 p-1.5">
+        <div className="mb-6 rounded-xl border border-gray-200 bg-white p-1.5 shadow-sm">
           {(() => {
             const providerTabs: Array<{
               id: 'overview' | 'profile' | 'services' | 'open' | 'my-requests';
@@ -1918,8 +2112,19 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
                 id: 'overview',
                 label: 'Overview',
                 icon: (
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  <svg
+                    className="h-5 w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                    />
                   </svg>
                 ),
               },
@@ -1927,8 +2132,19 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
                 id: 'services',
                 label: 'Services & Pricing',
                 icon: (
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                  <svg
+                    className="h-5 w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"
+                    />
                   </svg>
                 ),
               },
@@ -1938,8 +2154,19 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
                 badge: stats.open,
                 badgeColor: 'bg-amber-500',
                 icon: (
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <svg
+                    className="h-5 w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
                   </svg>
                 ),
               },
@@ -1949,8 +2176,19 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
                 badge: stats.total,
                 badgeColor: 'bg-blue-500',
                 icon: (
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                  <svg
+                    className="h-5 w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                    />
                   </svg>
                 ),
               },
@@ -1958,8 +2196,19 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
                 id: 'profile',
                 label: 'Profile',
                 icon: (
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  <svg
+                    className="h-5 w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                    />
                   </svg>
                 ),
               },
@@ -1981,19 +2230,26 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
                       aria-selected={isActive}
                       aria-controls={`csd-panel-${tab.id}`}
                       tabIndex={isActive ? 0 : -1}
-                      onKeyDown={(e) => {
-                        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+                      onKeyDown={e => {
+                        if (
+                          e.key !== 'ArrowRight' &&
+                          e.key !== 'ArrowLeft' &&
+                          e.key !== 'Home' &&
+                          e.key !== 'End'
+                        )
+                          return;
                         e.preventDefault();
                         let nextIdx = i;
                         if (e.key === 'ArrowRight') nextIdx = (i + 1) % providerTabs.length;
-                        else if (e.key === 'ArrowLeft') nextIdx = (i - 1 + providerTabs.length) % providerTabs.length;
+                        else if (e.key === 'ArrowLeft')
+                          nextIdx = (i - 1 + providerTabs.length) % providerTabs.length;
                         else if (e.key === 'Home') nextIdx = 0;
                         else if (e.key === 'End') nextIdx = providerTabs.length - 1;
                         const next = providerTabs[nextIdx];
                         if (next) setActiveTab(next.id);
                       }}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-md transition-all whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500 ${
+                      className={`flex items-center gap-2 whitespace-nowrap rounded-md px-4 py-2 text-sm font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${
                         isActive
                           ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md'
                           : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
@@ -2004,8 +2260,10 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
                       {tab.badge !== undefined && tab.badge > 0 && (
                         <span
                           aria-label={`${tab.badge} items`}
-                          className={`ml-1 px-2 py-0.5 text-xs font-bold rounded-full ${
-                            isActive ? 'bg-white/20 text-white' : `${tab.badgeColor ?? 'bg-gray-500'} text-white`
+                          className={`ml-1 rounded-full px-2 py-0.5 text-xs font-bold ${
+                            isActive
+                              ? 'bg-white/20 text-white'
+                              : `${tab.badgeColor ?? 'bg-gray-500'} text-white`
                           }`}
                         >
                           {tab.badge}
@@ -2022,814 +2280,1081 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
         {/* Tab Content */}
         <div className="space-y-6">
           {/* Overview Tab */}
-          {activeTab === 'overview' && (() => {
-            const setupIncomplete = profileReadiness.percent < 100;
-            const setupItems = [
-              {
-                label: 'City',
-                done: profileReadiness.checks[0],
-                value: localProvider?.city,
-                action: () => {
-                  setActiveTab('profile');
-                  setEditingProfile(true);
+          {activeTab === 'overview' &&
+            (() => {
+              const setupIncomplete = profileReadiness.percent < 100;
+              const setupItems = [
+                {
+                  label: 'City',
+                  done: profileReadiness.checks[0],
+                  value: localProvider?.city,
+                  action: () => {
+                    setActiveTab('profile');
+                    setEditingProfile(true);
+                  },
+                  actionLabel: 'Set city',
                 },
-                actionLabel: 'Set city',
-              },
-              {
-                label: 'Availability',
-                done: profileReadiness.checks[1],
-                value: localProvider?.availability,
-                action: () => {
-                  setActiveTab('profile');
-                  setEditingProfile(true);
+                {
+                  label: 'Availability',
+                  done: profileReadiness.checks[1],
+                  value: localProvider?.availability,
+                  action: () => {
+                    setActiveTab('profile');
+                    setEditingProfile(true);
+                  },
+                  actionLabel: 'Set availability',
                 },
-                actionLabel: 'Set availability',
-              },
-              {
-                label: 'Skills',
-                done: profileReadiness.checks[2],
-                value: localProvider?.skills?.join(', '),
-                action: () => setEditingSkills(true),
-                actionLabel: 'Add skills',
-              },
-              {
-                label: 'Workshops',
-                done: profileReadiness.checks[3],
-                value: localProvider?.workshops?.join(', '),
-                action: () => setEditingWorkshops(true),
-                actionLabel: 'Add workshop',
-              },
-              {
-                label: 'Active services',
-                done: profileReadiness.checks[4],
-                value: activeProviderServices.length ? `${activeProviderServices.length} active` : undefined,
-                action: () => setActiveTab('services'),
-                actionLabel: 'Add services',
-              },
-              {
-                label: 'Service categories',
-                done: profileReadiness.checks[5],
-                value: (editingCategories
-                  ? selectedCategories
-                  : localProvider?.serviceCategories || []
-                ).join(', '),
-                action: () => {
-                  setSelectedCategories(localProvider?.serviceCategories || recommendedCategories);
-                  setEditingCategories(true);
+                {
+                  label: 'Skills',
+                  done: profileReadiness.checks[2],
+                  value: localProvider?.skills?.join(', '),
+                  action: () => setEditingSkills(true),
+                  actionLabel: 'Add skills',
                 },
-                actionLabel: 'Choose categories',
-                alwaysShowAction: true,
-              },
-            ];
-            const nextIncompleteIdx = setupItems.findIndex((item) => !item.done);
-            const nextStepCard = (
-              <div className="rounded-xl border border-gray-200 bg-white p-5 flex flex-col h-full">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-blue-600">Next step</p>
-                <h3 className="text-base font-semibold text-gray-900 mt-1">{nextBestAction.title}</h3>
-                <p className="text-sm text-gray-600 mt-1.5 flex-1">{nextBestAction.message}</p>
-                <button
-                  type="button"
-                  onClick={runNextBestAction}
-                  className="mt-4 w-full rounded-lg bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
-                >
-                  {nextBestAction.label}
-                </button>
-                {overviewStats.cancelled > 0 && (
-                  <p className="mt-4 pt-4 border-t border-gray-100 text-xs text-gray-500">
-                    Cancellation rate:{' '}
-                    <span className="font-semibold text-gray-800">
-                      {overviewStats.total ? Math.round((overviewStats.cancelled / overviewStats.total) * 100) : 0}%
-                    </span>
+                {
+                  label: 'Workshops',
+                  done: profileReadiness.checks[3],
+                  value: localProvider?.workshops?.join(', '),
+                  action: () => setEditingWorkshops(true),
+                  actionLabel: 'Add workshop',
+                },
+                {
+                  label: 'Active services',
+                  done: profileReadiness.checks[4],
+                  value: activeProviderServices.length
+                    ? `${activeProviderServices.length} active`
+                    : undefined,
+                  action: () => setActiveTab('services'),
+                  actionLabel: 'Add services',
+                },
+                {
+                  label: 'Service categories',
+                  done: profileReadiness.checks[5],
+                  value: (editingCategories
+                    ? selectedCategories
+                    : localProvider?.serviceCategories || []
+                  ).join(', '),
+                  action: () => {
+                    setSelectedCategories(
+                      localProvider?.serviceCategories || recommendedCategories
+                    );
+                    setEditingCategories(true);
+                  },
+                  actionLabel: 'Choose categories',
+                  alwaysShowAction: true,
+                },
+              ];
+              const nextIncompleteIdx = setupItems.findIndex(item => !item.done);
+              const nextStepCard = (
+                <div className="flex h-full flex-col rounded-xl border border-gray-200 bg-white p-5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-blue-600">
+                    Next step
                   </p>
-                )}
-              </div>
-            );
-            const setupEditors = (
-              <>
-                {editingSkills && (
-                  <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-3">
-                    <label className="block text-xs font-semibold text-gray-700 mb-2">Skills (comma-separated)</label>
-                    <input
-                      type="text"
-                      value={skillsInput}
-                      onChange={(e) => setSkillsInput(e.target.value)}
-                      placeholder="e.g. Engine repair, AC service, Detailing"
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    />
-                    <div className="mt-2 flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingSkills(false);
-                          setSkillsInput(localProvider?.skills?.join(', ') || '');
-                        }}
-                        className="px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-200 rounded-md"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="button"
-                        onClick={saveSkills}
-                        disabled={savingProfile}
-                        className="px-3 py-1.5 text-xs font-semibold bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-60"
-                      >
-                        {savingProfile ? 'Saving...' : 'Save skills'}
-                      </button>
-                    </div>
-                  </div>
-                )}
-                {editingWorkshops && (
-                  <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-3">
-                    <label className="block text-xs font-semibold text-gray-700 mb-2">Workshop locations (comma-separated)</label>
-                    <input
-                      type="text"
-                      value={workshopsInput}
-                      onChange={(e) => setWorkshopsInput(e.target.value)}
-                      placeholder="e.g. Koramangala, Indiranagar"
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    />
-                    <div className="mt-2 flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingWorkshops(false);
-                          setWorkshopsInput(localProvider?.workshops?.join(', ') || '');
-                        }}
-                        className="px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-200 rounded-md"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="button"
-                        onClick={saveWorkshops}
-                        disabled={savingProfile}
-                        className="px-3 py-1.5 text-xs font-semibold bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-60"
-                      >
-                        {savingProfile ? 'Saving...' : 'Save workshops'}
-                      </button>
-                    </div>
-                  </div>
-                )}
-                {editingCategories && (
-                  <ServiceCategoryEditorPanel
-                    className="mt-4"
-                    selectedCategories={selectedCategories}
-                    setSelectedCategories={setSelectedCategories}
-                    recommendedCategories={recommendedCategories}
-                    savingProfile={savingProfile}
-                    onSave={saveCategories}
-                    onCancel={() => {
-                      setEditingCategories(false);
-                      setSelectedCategories(localProvider?.serviceCategories || []);
-                    }}
-                  />
-                )}
-              </>
-            );
-            return (
-            <>
-              {priorityAlerts.some((a) => a.level === 'critical') && (
-                <section className="mb-6">
-                  {priorityAlerts
-                    .filter((a) => a.level === 'critical')
-                    .slice(0, 1)
-                    .map((alert, idx) => (
-                      <div
-                        key={`${alert.message}-${idx}`}
-                        className="flex items-center justify-between gap-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3"
-                      >
-                        <div className="flex items-center gap-3">
-                          <svg className="h-5 w-5 flex-shrink-0 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M5.07 19h13.86a2 2 0 001.74-3L13.74 4a2 2 0 00-3.48 0L3.33 16a2 2 0 001.74 3z" />
-                          </svg>
-                          <p className="text-sm font-medium text-red-800">{alert.message}</p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setActiveTab('services')}
-                          className="flex-shrink-0 rounded-md bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
-                        >
-                          Add services
-                        </button>
-                      </div>
-                    ))}
-                </section>
-              )}
-
-              {setupIncomplete && (
-                <section className="mb-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
-                  <div className="lg:col-span-2 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-                    <div className="flex items-start justify-between gap-4 mb-3">
-                      <div>
-                        <h2 className="text-base font-semibold text-gray-900">Finish setting up</h2>
-                        <p className="text-sm text-gray-500 mt-0.5">
-                          {profileReadiness.completed} of {profileReadiness.total} complete · helps you get more requests
-                        </p>
-                      </div>
-                      <span className="text-sm font-semibold text-gray-900 tabular-nums">{profileReadiness.percent}%</span>
-                    </div>
-                    <div className="h-1.5 w-full rounded-full bg-gray-100 overflow-hidden mb-4">
-                      <div
-                        className="h-full rounded-full bg-blue-600 transition-all duration-500"
-                        style={{ width: `${profileReadiness.percent}%` }}
-                      />
-                    </div>
-                    <ul className="grid sm:grid-cols-2 gap-2">
-                      {setupItems.map((item, idx) => {
-                        const isNext = idx === nextIncompleteIdx;
-                        const showCta = !item.done || item.alwaysShowAction;
-                        const ctaLabel = item.alwaysShowAction && item.done ? 'Change' : item.actionLabel;
-                        return (
-                          <li
-                            key={item.label}
-                            className={`flex items-center gap-3 rounded-lg border px-3 py-2.5 ${
-                              isNext
-                                ? 'border-blue-300 bg-blue-50'
-                                : item.done
-                                  ? 'border-gray-100 bg-gray-50/70'
-                                  : 'border-gray-200 bg-white'
-                            }`}
-                          >
-                            <span
-                              className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
-                                item.done ? 'bg-emerald-500 text-white' : isNext ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600'
-                              }`}
-                            >
-                              {item.done ? (
-                                <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                                </svg>
-                              ) : (
-                                idx + 1
-                              )}
-                            </span>
-                            <div className="flex-1 min-w-0">
-                              <p className={`text-sm font-medium ${item.done ? 'text-gray-500' : 'text-gray-900'}`}>{item.label}</p>
-                              {item.done && item.value ? (
-                                <p className="text-xs text-gray-500 truncate">{item.value}</p>
-                              ) : null}
-                            </div>
-                            {showCta && (
-                              <button
-                                type="button"
-                                onClick={item.action}
-                                className={`flex-shrink-0 text-xs font-semibold ${
-                                  isNext ? 'text-blue-800' : 'text-blue-600 hover:text-blue-800'
-                                }`}
-                              >
-                                {ctaLabel}
-                              </button>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    <ServiceCategoriesExplainerBox className="mt-3" />
-                    {setupEditors}
-                  </div>
-                  {nextStepCard}
-                </section>
-              )}
-
-              <section className="mb-6">
-                <SectionHeader
-                  title="At a glance"
-                  subtitle="Your activity and performance"
-                  action={
-                    <div className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white p-0.5">
-                      {(['today', '7d', '30d'] as const).map((range) => (
-                        <button
-                          key={range}
-                          type="button"
-                          onClick={() => setOverviewRange(range)}
-                          className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
-                            overviewRange === range
-                              ? 'bg-gray-900 text-white'
-                              : 'text-gray-600 hover:bg-gray-100'
-                          }`}
-                        >
-                          {range === 'today' ? 'Today' : range === '7d' ? '7 days' : '30 days'}
-                        </button>
-                      ))}
-                    </div>
-                  }
-                />
-                <StatCardGrid cols={4}>
-                  <StatCard
-                    label="Open jobs"
-                    value={overviewStats.open}
-                    sublabel="Available to claim"
-                    accent="amber"
-                    iconGradient="from-amber-500 to-orange-500"
-                    onClick={() => setActiveTab('open')}
-                    icon={
-                      <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                      </svg>
-                    }
-                  />
-                  <StatCard
-                    label="Accepted"
-                    value={overviewStats.accepted}
-                    sublabel={`${overviewStats.inProgress} in progress`}
-                    accent="blue"
-                    iconGradient="from-blue-500 to-indigo-600"
-                    onClick={() => {
-                      setActiveTab('my-requests');
-                      setStatusFilter('accepted');
-                    }}
-                    icon={
-                      <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    }
-                  />
-                  <StatCard
-                    label="Completed"
-                    value={overviewStats.completed}
-                    sublabel={`${acceptanceRate}% completion rate`}
-                    accent="emerald"
-                    iconGradient="from-emerald-500 to-teal-600"
-                    onClick={() => {
-                      setActiveTab('my-requests');
-                      setStatusFilter('completed');
-                    }}
-                    icon={
-                      <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
-                    }
-                  />
-                  <StatCard
-                    label="Est. revenue"
-                    value={`₹${((avgServicePrice || 0) * overviewStats.completed).toLocaleString('en-IN')}`}
-                    sublabel={`Avg job: ${avgServicePrice ? `₹${avgServicePrice.toLocaleString('en-IN')}` : 'NA'}`}
-                    accent="purple"
-                    iconGradient="from-violet-500 to-purple-600"
-                    icon={
-                      <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    }
-                  />
-                </StatCardGrid>
-              </section>
-
-              <section className={`mb-6 grid grid-cols-1 gap-4 ${setupIncomplete ? '' : 'lg:grid-cols-3'}`}>
-                <div className={`rounded-xl border border-gray-200 bg-white ${setupIncomplete ? '' : 'lg:col-span-2'}`}>
-                  <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-                    <h3 className="text-sm font-semibold text-gray-900">Recent activity</h3>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('my-requests')}
-                      className="text-xs font-semibold text-blue-600 hover:text-blue-800"
-                    >
-                      View all
-                    </button>
-                  </div>
-                  {recentActivity.length === 0 ? (
-                    <EmptyState
-                      dense
-                      className="m-4 border-0 bg-transparent"
-                      title="No activity yet"
-                      description="New requests will appear here."
-                      action={{ label: 'View incoming', onClick: () => setActiveTab('open') }}
-                    />
-                  ) : (
-                    <ul className="divide-y divide-gray-100">
-                      {recentActivity.map((item) => {
-                        const statusStyles: Record<string, string> = {
-                          open: 'bg-amber-50 text-amber-700',
-                          accepted: 'bg-blue-50 text-blue-700',
-                          in_progress: 'bg-violet-50 text-violet-700',
-                          completed: 'bg-emerald-50 text-emerald-700',
-                          cancelled: 'bg-gray-100 text-gray-600',
-                        };
-                        return (
-                          <li key={item.id} className="flex items-center justify-between gap-3 px-5 py-3">
-                            <div className="min-w-0 flex-1">
-                              <p className="text-sm font-medium text-gray-900 truncate">{item.title}</p>
-                              <p className="text-xs text-gray-500 mt-0.5">{formatRelative(item.when)}</p>
-                            </div>
-                            <span
-                              className={`flex-shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold capitalize ${
-                                statusStyles[item.status] || 'bg-gray-100 text-gray-600'
-                              }`}
-                            >
-                              {item.status.replace('_', ' ')}
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ul>
+                  <h3 className="mt-1 text-base font-semibold text-gray-900">
+                    {nextBestAction.title}
+                  </h3>
+                  <p className="mt-1.5 flex-1 text-sm text-gray-600">{nextBestAction.message}</p>
+                  <button
+                    type="button"
+                    onClick={runNextBestAction}
+                    className="mt-4 w-full rounded-lg bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+                  >
+                    {nextBestAction.label}
+                  </button>
+                  {overviewStats.cancelled > 0 && (
+                    <p className="mt-4 border-t border-gray-100 pt-4 text-xs text-gray-500">
+                      Cancellation rate:{' '}
+                      <span className="font-semibold text-gray-800">
+                        {overviewStats.total
+                          ? Math.round((overviewStats.cancelled / overviewStats.total) * 100)
+                          : 0}
+                        %
+                      </span>
+                    </p>
                   )}
                 </div>
-                {!setupIncomplete && nextStepCard}
-              </section>
-
-              {!setupIncomplete && (
-                <section className="mb-6 rounded-xl border border-gray-200 bg-white px-5 py-4">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="min-w-0">
-                      <p className="text-xs font-medium text-gray-500">Service categories</p>
-                      <div className="mt-1.5 flex flex-wrap gap-1.5">
-                        {(localProvider?.serviceCategories || []).length ? (
-                          (localProvider?.serviceCategories || []).map((cat) => (
-                            <span key={cat} className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-800">
-                              {cat}
-                            </span>
-                          ))
-                        ) : (
-                          <span className="text-sm text-gray-500">None selected</span>
-                        )}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedCategories(localProvider?.serviceCategories || recommendedCategories);
-                        setEditingCategories(true);
-                      }}
-                      className="flex-shrink-0 self-start text-xs font-semibold text-blue-600 hover:text-blue-800"
-                    >
-                      {editingCategories ? 'Editing…' : 'Change'}
-                    </button>
-                  </div>
-                  <ServiceCategoriesExplainerBox className="mt-3" />
-                  {setupEditors}
-                </section>
-              )}
-            </>
-            );
-          })()}
-
-          {/* Profile Tab */}
-          {activeTab === 'profile' && (() => {
-            // Normalize placeholder values so "Pending setup" and "0000000000" are
-            // treated as missing rather than real data.
-            const cleanValue = (raw?: string): string =>
-              isRealProfileValue(raw) ? (raw || '').trim() : '';
-            const cName = cleanValue(localProvider?.name);
-            const cEmail = cleanValue(localProvider?.email);
-            const cPhone = cleanValue(localProvider?.phone);
-            const cCity = cleanValue(localProvider?.city);
-            const cState = cleanValue(localProvider?.state);
-            const cDistrict = cleanValue(localProvider?.district);
-            const cAvailability = cleanValue(localProvider?.availability);
-
-            const profileFields = [
-              { key: 'name', filled: !!cName },
-              { key: 'phone', filled: !!cPhone },
-              { key: 'city', filled: !!cCity },
-              { key: 'state', filled: !!cState },
-              { key: 'district', filled: !!cDistrict },
-              { key: 'availability', filled: !!cAvailability },
-            ];
-            const filledCount = profileFields.filter((f) => f.filled).length;
-            const completion = Math.round((filledCount / profileFields.length) * 100);
-            const isComplete = completion === 100;
-            const initial = (cName || cEmail || 'P').trim().charAt(0).toUpperCase();
-
-            const availabilityOptions = [
-              { value: '', label: 'Select availability' },
-              { value: 'weekdays', label: 'Weekdays (Mon–Fri)' },
-              { value: 'weekends', label: 'Weekends (Sat–Sun)' },
-              { value: 'daily', label: 'All week (Mon–Sun)' },
-              { value: '24x7', label: '24 × 7' },
-            ];
-            const availabilityLabel = (val: string) => {
-              const match = availabilityOptions.find((o) => o.value === val.toLowerCase());
-              return match ? match.label : val;
-            };
-
-            // FieldView / FieldEdit and the icon constants are intentionally
-            // declared at module scope (see top of file) so the <input>
-            // elements keep their identity across renders and don't lose
-            // focus on every keystroke.
-            const FieldView = ProfileFieldView;
-            const FieldEdit = ProfileFieldEdit;
-            const userIcon = PROFILE_USER_ICON;
-            const mailIcon = PROFILE_MAIL_ICON;
-            const phoneIcon = PROFILE_PHONE_ICON;
-            const pinIcon = PROFILE_PIN_ICON;
-            const mapIcon = PROFILE_MAP_ICON;
-            const clockIcon = PROFILE_CLOCK_ICON;
-            const inputCls = PROFILE_INPUT_CLS;
-
-            return (
-              <section className="space-y-5">
-                {/* Hero / Summary card */}
-                <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-                  <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500" />
-                  <div className="relative px-5 sm:px-8 pt-6 pb-5">
-                    <div className="flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-5">
-                      <div className="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl bg-white shadow-lg ring-4 ring-white flex items-center justify-center">
-                        <div className="h-full w-full rounded-[14px] bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600 text-white flex items-center justify-center text-3xl font-bold">
-                          {initial}
-                        </div>
-                      </div>
-                      <div className="flex-1 min-w-0 sm:pb-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 truncate">
-                            {cName || 'Service Provider'}
-                          </h2>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 text-blue-700 px-2.5 py-0.5 text-[11px] font-semibold">
-                            <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                              <path d="M10 2L3 5v6c0 4.5 3 8.5 7 9 4-0.5 7-4.5 7-9V5l-7-3z" />
-                            </svg>
-                            Service Provider
-                          </span>
-                          {isComplete && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-700 px-2.5 py-0.5 text-[11px] font-semibold">
-                              <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                              </svg>
-                              Complete
-                            </span>
-                          )}
-                        </div>
-                        <div className="mt-1 text-sm text-gray-500 flex items-center gap-2 flex-wrap">
-                          <span className="inline-flex items-center gap-1">{mailIcon}{cEmail || 'No email'}</span>
-                          {cCity && (
-                            <>
-                              <span className="text-gray-300">•</span>
-                              <span className="inline-flex items-center gap-1">{pinIcon}{cCity}</span>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                      <div className="flex gap-2 sm:pb-1">
-                        {!editingProfile ? (
-                          <button
-                            onClick={() => setEditingProfile(true)}
-                            className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 shadow-sm transition flex items-center gap-2"
-                          >
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                            </svg>
-                            Edit Profile
-                          </button>
-                        ) : (
-                          <span className="px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold inline-flex items-center gap-1.5">
-                            <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
-                            Editing
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Completion progress */}
-                    <div className="mt-5">
-                      <div className="flex items-center justify-between text-xs text-gray-600 mb-1.5">
-                        <span className="font-medium">Profile completion</span>
-                        <span className="font-semibold text-gray-900">
-                          {filledCount} / {profileFields.length} fields · {completion}%
-                        </span>
-                      </div>
-                      <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all duration-500 ${
-                            isComplete
-                              ? 'bg-gradient-to-r from-emerald-500 to-emerald-600'
-                              : completion >= 50
-                              ? 'bg-gradient-to-r from-blue-500 to-purple-500'
-                              : 'bg-gradient-to-r from-amber-400 to-amber-500'
-                          }`}
-                          style={{ width: `${Math.max(completion, 4)}%` }}
-                        />
-                      </div>
-                      {!isComplete && (
-                        <p className="mt-2 text-[11px] text-gray-500">
-                          Complete your profile so customers can find and trust you.
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {error && (
-                  <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700 flex items-center gap-2">
-                    <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    {error}
-                  </div>
-                )}
-
-                {/* Personal information */}
-                <div className="rounded-2xl border border-gray-200 bg-white shadow-sm">
-                  <div className="flex items-center gap-3 px-5 sm:px-6 py-4 border-b border-gray-100">
-                    <div className="h-9 w-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                      </svg>
-                    </div>
-                    <div>
-                      <h3 className="text-base font-semibold text-gray-900">Personal information</h3>
-                      <p className="text-xs text-gray-500">Your contact details shown to customers.</p>
-                    </div>
-                  </div>
-                  <div className="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
-                    {editingProfile ? (
-                      <>
-                        <FieldEdit label="Full name" icon={userIcon} required>
-                          <input
-                            type="text"
-                            value={profileForm.name}
-                            onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
-                            className={inputCls}
-                            placeholder="e.g., Rahul Kumar"
-                          />
-                        </FieldEdit>
-                        <FieldEdit label="Email" icon={mailIcon} helper="Email is used for sign-in and cannot be changed.">
-                          <div className="px-3.5 py-2.5 bg-gray-50 rounded-lg border border-gray-200 text-gray-500 text-sm flex items-center justify-between gap-2">
-                            <span className="truncate">{cEmail || '—'}</span>
-                            <svg className="w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                            </svg>
-                          </div>
-                        </FieldEdit>
-                        <FieldEdit label="Phone" icon={phoneIcon} required helper="Used for booking confirmations.">
-                          <input
-                            type="tel"
-                            value={profileForm.phone}
-                            onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
-                            className={inputCls}
-                            placeholder="e.g., 9876543210"
-                          />
-                        </FieldEdit>
-                      </>
-                    ) : (
-                      <>
-                        <FieldView label="Full name" icon={userIcon} value={cName} emptyHint="Add your full name" />
-                        <FieldView label="Email" icon={mailIcon} value={cEmail} locked />
-                        <FieldView label="Phone" icon={phoneIcon} value={cPhone} emptyHint="Add a contact number" />
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                {/* Service location */}
-                <div className="rounded-2xl border border-gray-200 bg-white shadow-sm">
-                  <div className="flex items-center gap-3 px-5 sm:px-6 py-4 border-b border-gray-100">
-                    <div className="h-9 w-9 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                      </svg>
-                    </div>
-                    <div>
-                      <h3 className="text-base font-semibold text-gray-900">Service location</h3>
-                      <p className="text-xs text-gray-500">Where you offer services. Used to match nearby customers.</p>
-                    </div>
-                  </div>
-                  <div className="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-3 gap-5">
-                    {editingProfile ? (
-                      <>
-                        <FieldEdit label="City" icon={pinIcon} required>
-                          <input
-                            type="text"
-                            value={profileForm.city}
-                            onChange={(e) => setProfileForm({ ...profileForm, city: e.target.value })}
-                            className={inputCls}
-                            placeholder="e.g., Mumbai"
-                          />
-                        </FieldEdit>
-                        <FieldEdit label="State" icon={mapIcon}>
-                          <input
-                            type="text"
-                            value={profileForm.state}
-                            onChange={(e) => setProfileForm({ ...profileForm, state: e.target.value })}
-                            className={inputCls}
-                            placeholder="e.g., Maharashtra"
-                          />
-                        </FieldEdit>
-                        <FieldEdit label="District" icon={mapIcon}>
-                          <input
-                            type="text"
-                            value={profileForm.district}
-                            onChange={(e) => setProfileForm({ ...profileForm, district: e.target.value })}
-                            className={inputCls}
-                            placeholder="e.g., Mumbai Suburban"
-                          />
-                        </FieldEdit>
-                      </>
-                    ) : (
-                      <>
-                        <FieldView label="City" icon={pinIcon} value={cCity} emptyHint="Add your city" />
-                        <FieldView label="State" icon={mapIcon} value={cState} emptyHint="Add your state" />
-                        <FieldView label="District" icon={mapIcon} value={cDistrict} emptyHint="Add your district" />
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                {/* Availability */}
-                <div className="rounded-2xl border border-gray-200 bg-white shadow-sm">
-                  <div className="flex items-center gap-3 px-5 sm:px-6 py-4 border-b border-gray-100">
-                    <div className="h-9 w-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    </div>
-                    <div>
-                      <h3 className="text-base font-semibold text-gray-900">Working availability</h3>
-                      <p className="text-xs text-gray-500">When you're available to take service bookings.</p>
-                    </div>
-                  </div>
-                  <div className="p-5 sm:p-6">
-                    {editingProfile ? (
-                      <FieldEdit label="Availability" icon={clockIcon}>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                          {availabilityOptions
-                            .filter((o) => o.value !== '')
-                            .map((opt) => {
-                              const selected =
-                                (profileForm.availability || '').toLowerCase() === opt.value;
-                              return (
-                                <button
-                                  key={opt.value}
-                                  type="button"
-                                  onClick={() =>
-                                    setProfileForm({ ...profileForm, availability: opt.value })
-                                  }
-                                  className={`px-3 py-2.5 rounded-lg border text-sm font-medium transition ${
-                                    selected
-                                      ? 'border-blue-500 bg-blue-50 text-blue-700'
-                                      : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50'
-                                  }`}
-                                >
-                                  {opt.label}
-                                </button>
-                              );
-                            })}
-                        </div>
-                      </FieldEdit>
-                    ) : (
-                      <FieldView
-                        label="Availability"
-                        icon={clockIcon}
-                        value={cAvailability ? availabilityLabel(cAvailability) : ''}
-                        emptyHint="Set your working days"
+              );
+              const setupEditors = (
+                <>
+                  {editingSkills && (
+                    <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-3">
+                      <label className="mb-2 block text-xs font-semibold text-gray-700">
+                        Skills (comma-separated)
+                      </label>
+                      <input
+                        type="text"
+                        value={skillsInput}
+                        onChange={e => setSkillsInput(e.target.value)}
+                        placeholder="e.g. Engine repair, AC service, Detailing"
+                        className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
-                    )}
-                  </div>
-                </div>
-
-                {/* Sticky action bar when editing */}
-                {editingProfile && (
-                  <div className="sticky bottom-4 z-10">
-                    <div className="rounded-xl border border-gray-200 bg-white/95 backdrop-blur shadow-lg px-4 py-3 flex items-center justify-between gap-3">
-                      <div className="text-xs text-gray-500 hidden sm:block">
-                        Review your changes, then save to update your public profile.
-                      </div>
-                      <div className="flex gap-2 ml-auto">
+                      <div className="mt-2 flex justify-end gap-2">
                         <button
+                          type="button"
                           onClick={() => {
-                            setEditingProfile(false);
-                            setProfileForm({
-                              name: cName,
-                              email: cEmail,
-                              phone: cPhone,
-                              city: cCity,
-                              state: cState,
-                              district: cDistrict,
-                              availability: cAvailability,
-                            });
+                            setEditingSkills(false);
+                            setSkillsInput(localProvider?.skills?.join(', ') || '');
                           }}
-                          className="px-5 py-2 rounded-lg bg-gray-100 text-gray-700 text-sm font-semibold hover:bg-gray-200 transition"
+                          className="rounded-md px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-200"
                         >
                           Cancel
                         </button>
                         <button
-                          onClick={saveProfile}
+                          type="button"
+                          onClick={saveSkills}
                           disabled={savingProfile}
-                          className="px-5 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-60 shadow-sm transition flex items-center gap-2"
+                          className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
                         >
-                          {savingProfile ? (
-                            <>
-                              <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
-                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                              </svg>
-                              Saving...
-                            </>
-                          ) : (
-                            <>
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                              </svg>
-                              Save changes
-                            </>
-                          )}
+                          {savingProfile ? 'Saving...' : 'Save skills'}
                         </button>
                       </div>
                     </div>
+                  )}
+                  {editingWorkshops && (
+                    <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-3">
+                      <label className="mb-2 block text-xs font-semibold text-gray-700">
+                        Workshop locations (comma-separated)
+                      </label>
+                      <input
+                        type="text"
+                        value={workshopsInput}
+                        onChange={e => setWorkshopsInput(e.target.value)}
+                        placeholder="e.g. Koramangala, Indiranagar"
+                        className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                      <div className="mt-2 flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingWorkshops(false);
+                            setWorkshopsInput(localProvider?.workshops?.join(', ') || '');
+                          }}
+                          className="rounded-md px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-200"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={saveWorkshops}
+                          disabled={savingProfile}
+                          className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                        >
+                          {savingProfile ? 'Saving...' : 'Save workshops'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  {editingCategories && (
+                    <ServiceCategoryEditorPanel
+                      className="mt-4"
+                      selectedCategories={selectedCategories}
+                      setSelectedCategories={setSelectedCategories}
+                      recommendedCategories={recommendedCategories}
+                      savingProfile={savingProfile}
+                      onSave={saveCategories}
+                      onCancel={() => {
+                        setEditingCategories(false);
+                        setSelectedCategories(localProvider?.serviceCategories || []);
+                      }}
+                    />
+                  )}
+                </>
+              );
+              return (
+                <>
+                  {priorityAlerts.some(a => a.level === 'critical') && (
+                    <section className="mb-6">
+                      {priorityAlerts
+                        .filter(a => a.level === 'critical')
+                        .slice(0, 1)
+                        .map((alert, idx) => (
+                          <div
+                            key={`${alert.message}-${idx}`}
+                            className="flex items-center justify-between gap-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3"
+                          >
+                            <div className="flex items-center gap-3">
+                              <svg
+                                className="h-5 w-5 flex-shrink-0 text-red-600"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M12 9v2m0 4h.01M5.07 19h13.86a2 2 0 001.74-3L13.74 4a2 2 0 00-3.48 0L3.33 16a2 2 0 001.74 3z"
+                                />
+                              </svg>
+                              <p className="text-sm font-medium text-red-800">{alert.message}</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setActiveTab('services')}
+                              className="flex-shrink-0 rounded-md bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
+                            >
+                              Add services
+                            </button>
+                          </div>
+                        ))}
+                    </section>
+                  )}
+
+                  {setupIncomplete && (
+                    <section className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+                      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm lg:col-span-2">
+                        <div className="mb-3 flex items-start justify-between gap-4">
+                          <div>
+                            <h2 className="text-base font-semibold text-gray-900">
+                              Finish setting up
+                            </h2>
+                            <p className="mt-0.5 text-sm text-gray-500">
+                              {profileReadiness.completed} of {profileReadiness.total} complete ·
+                              helps you get more requests
+                            </p>
+                          </div>
+                          <span className="text-sm font-semibold tabular-nums text-gray-900">
+                            {profileReadiness.percent}%
+                          </span>
+                        </div>
+                        <div className="mb-4 h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
+                          <div
+                            className="h-full rounded-full bg-blue-600 transition-all duration-500"
+                            style={{ width: `${profileReadiness.percent}%` }}
+                          />
+                        </div>
+                        <ul className="grid gap-2 sm:grid-cols-2">
+                          {setupItems.map((item, idx) => {
+                            const isNext = idx === nextIncompleteIdx;
+                            const showCta = !item.done || item.alwaysShowAction;
+                            const ctaLabel =
+                              item.alwaysShowAction && item.done ? 'Change' : item.actionLabel;
+                            return (
+                              <li
+                                key={item.label}
+                                className={`flex items-center gap-3 rounded-lg border px-3 py-2.5 ${
+                                  isNext
+                                    ? 'border-blue-300 bg-blue-50'
+                                    : item.done
+                                      ? 'border-gray-100 bg-gray-50/70'
+                                      : 'border-gray-200 bg-white'
+                                }`}
+                              >
+                                <span
+                                  className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                                    item.done
+                                      ? 'bg-emerald-500 text-white'
+                                      : isNext
+                                        ? 'bg-blue-600 text-white'
+                                        : 'bg-gray-200 text-gray-600'
+                                  }`}
+                                >
+                                  {item.done ? (
+                                    <svg
+                                      className="h-3 w-3"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      viewBox="0 0 24 24"
+                                    >
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={3}
+                                        d="M5 13l4 4L19 7"
+                                      />
+                                    </svg>
+                                  ) : (
+                                    idx + 1
+                                  )}
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                  <p
+                                    className={`text-sm font-medium ${item.done ? 'text-gray-500' : 'text-gray-900'}`}
+                                  >
+                                    {item.label}
+                                  </p>
+                                  {item.done && item.value ? (
+                                    <p className="truncate text-xs text-gray-500">{item.value}</p>
+                                  ) : null}
+                                </div>
+                                {showCta && (
+                                  <button
+                                    type="button"
+                                    onClick={item.action}
+                                    className={`flex-shrink-0 text-xs font-semibold ${
+                                      isNext ? 'text-blue-800' : 'text-blue-600 hover:text-blue-800'
+                                    }`}
+                                  >
+                                    {ctaLabel}
+                                  </button>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                        <ServiceCategoriesExplainerBox className="mt-3" />
+                        {setupEditors}
+                      </div>
+                      {nextStepCard}
+                    </section>
+                  )}
+
+                  <section className="mb-6">
+                    <SectionHeader
+                      title="At a glance"
+                      subtitle="Your activity and performance"
+                      action={
+                        <div className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white p-0.5">
+                          {(['today', '7d', '30d'] as const).map(range => (
+                            <button
+                              key={range}
+                              type="button"
+                              onClick={() => setOverviewRange(range)}
+                              className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                                overviewRange === range
+                                  ? 'bg-gray-900 text-white'
+                                  : 'text-gray-600 hover:bg-gray-100'
+                              }`}
+                            >
+                              {range === 'today' ? 'Today' : range === '7d' ? '7 days' : '30 days'}
+                            </button>
+                          ))}
+                        </div>
+                      }
+                    />
+                    <StatCardGrid cols={4}>
+                      <StatCard
+                        label="Open jobs"
+                        value={overviewStats.open}
+                        sublabel="Available to claim"
+                        accent="amber"
+                        iconGradient="from-amber-500 to-orange-500"
+                        onClick={() => setActiveTab('open')}
+                        icon={
+                          <svg
+                            className="h-5 w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M13 10V3L4 14h7v7l9-11h-7z"
+                            />
+                          </svg>
+                        }
+                      />
+                      <StatCard
+                        label="Accepted"
+                        value={overviewStats.accepted}
+                        sublabel={`${overviewStats.inProgress} in progress`}
+                        accent="blue"
+                        iconGradient="from-blue-500 to-indigo-600"
+                        onClick={() => {
+                          setActiveTab('my-requests');
+                          setStatusFilter('accepted');
+                        }}
+                        icon={
+                          <svg
+                            className="h-5 w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                            />
+                          </svg>
+                        }
+                      />
+                      <StatCard
+                        label="Completed"
+                        value={overviewStats.completed}
+                        sublabel={`${acceptanceRate}% completion rate`}
+                        accent="emerald"
+                        iconGradient="from-emerald-500 to-teal-600"
+                        onClick={() => {
+                          setActiveTab('my-requests');
+                          setStatusFilter('completed');
+                        }}
+                        icon={
+                          <svg
+                            className="h-5 w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M5 13l4 4L19 7"
+                            />
+                          </svg>
+                        }
+                      />
+                      <StatCard
+                        label="Est. revenue"
+                        value={`₹${((avgServicePrice || 0) * overviewStats.completed).toLocaleString('en-IN')}`}
+                        sublabel={`Avg job: ${avgServicePrice ? `₹${avgServicePrice.toLocaleString('en-IN')}` : 'NA'}`}
+                        accent="purple"
+                        iconGradient="from-violet-500 to-purple-600"
+                        icon={
+                          <svg
+                            className="h-5 w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                            />
+                          </svg>
+                        }
+                      />
+                    </StatCardGrid>
+                  </section>
+
+                  <section
+                    className={`mb-6 grid grid-cols-1 gap-4 ${setupIncomplete ? '' : 'lg:grid-cols-3'}`}
+                  >
+                    <div
+                      className={`rounded-xl border border-gray-200 bg-white ${setupIncomplete ? '' : 'lg:col-span-2'}`}
+                    >
+                      <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+                        <h3 className="text-sm font-semibold text-gray-900">Recent activity</h3>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('my-requests')}
+                          className="text-xs font-semibold text-blue-600 hover:text-blue-800"
+                        >
+                          View all
+                        </button>
+                      </div>
+                      {recentActivity.length === 0 ? (
+                        <EmptyState
+                          dense
+                          className="m-4 border-0 bg-transparent"
+                          title="No activity yet"
+                          description="New requests will appear here."
+                          action={{ label: 'View incoming', onClick: () => setActiveTab('open') }}
+                        />
+                      ) : (
+                        <ul className="divide-y divide-gray-100">
+                          {recentActivity.map(item => {
+                            const statusStyles: Record<string, string> = {
+                              open: 'bg-amber-50 text-amber-700',
+                              accepted: 'bg-blue-50 text-blue-700',
+                              in_progress: 'bg-violet-50 text-violet-700',
+                              completed: 'bg-emerald-50 text-emerald-700',
+                              cancelled: 'bg-gray-100 text-gray-600',
+                            };
+                            return (
+                              <li
+                                key={item.id}
+                                className="flex items-center justify-between gap-3 px-5 py-3"
+                              >
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate text-sm font-medium text-gray-900">
+                                    {item.title}
+                                  </p>
+                                  <p className="mt-0.5 text-xs text-gray-500">
+                                    {formatRelative(item.when)}
+                                  </p>
+                                </div>
+                                <span
+                                  className={`flex-shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${
+                                    statusStyles[item.status] || 'bg-gray-100 text-gray-600'
+                                  }`}
+                                >
+                                  {item.status.replace('_', ' ')}
+                                </span>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </div>
+                    {!setupIncomplete && nextStepCard}
+                  </section>
+
+                  {!setupIncomplete && (
+                    <section className="mb-6 rounded-xl border border-gray-200 bg-white px-5 py-4">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="min-w-0">
+                          <p className="text-xs font-medium text-gray-500">Service categories</p>
+                          <div className="mt-1.5 flex flex-wrap gap-1.5">
+                            {(localProvider?.serviceCategories || []).length ? (
+                              (localProvider?.serviceCategories || []).map(cat => (
+                                <span
+                                  key={cat}
+                                  className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-800"
+                                >
+                                  {cat}
+                                </span>
+                              ))
+                            ) : (
+                              <span className="text-sm text-gray-500">None selected</span>
+                            )}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedCategories(
+                              localProvider?.serviceCategories || recommendedCategories
+                            );
+                            setEditingCategories(true);
+                          }}
+                          className="flex-shrink-0 self-start text-xs font-semibold text-blue-600 hover:text-blue-800"
+                        >
+                          {editingCategories ? 'Editing…' : 'Change'}
+                        </button>
+                      </div>
+                      <ServiceCategoriesExplainerBox className="mt-3" />
+                      {setupEditors}
+                    </section>
+                  )}
+                </>
+              );
+            })()}
+
+          {/* Profile Tab */}
+          {activeTab === 'profile' &&
+            (() => {
+              // Normalize placeholder values so "Pending setup" and "0000000000" are
+              // treated as missing rather than real data.
+              const cleanValue = (raw?: string): string =>
+                isRealProfileValue(raw) ? (raw || '').trim() : '';
+              const cName = cleanValue(localProvider?.name);
+              const cEmail = cleanValue(localProvider?.email);
+              const cPhone = cleanValue(localProvider?.phone);
+              const cCity = cleanValue(localProvider?.city);
+              const cState = cleanValue(localProvider?.state);
+              const cDistrict = cleanValue(localProvider?.district);
+              const cAvailability = cleanValue(localProvider?.availability);
+
+              const profileFields = [
+                { key: 'name', filled: !!cName },
+                { key: 'phone', filled: !!cPhone },
+                { key: 'city', filled: !!cCity },
+                { key: 'state', filled: !!cState },
+                { key: 'district', filled: !!cDistrict },
+                { key: 'availability', filled: !!cAvailability },
+              ];
+              const filledCount = profileFields.filter(f => f.filled).length;
+              const completion = Math.round((filledCount / profileFields.length) * 100);
+              const isComplete = completion === 100;
+              const initial = (cName || cEmail || 'P').trim().charAt(0).toUpperCase();
+
+              const availabilityOptions = [
+                { value: '', label: 'Select availability' },
+                { value: 'weekdays', label: 'Weekdays (Mon–Fri)' },
+                { value: 'weekends', label: 'Weekends (Sat–Sun)' },
+                { value: 'daily', label: 'All week (Mon–Sun)' },
+                { value: '24x7', label: '24 × 7' },
+              ];
+              const availabilityLabel = (val: string) => {
+                const match = availabilityOptions.find(o => o.value === val.toLowerCase());
+                return match ? match.label : val;
+              };
+
+              // FieldView / FieldEdit and the icon constants are intentionally
+              // declared at module scope (see top of file) so the <input>
+              // elements keep their identity across renders and don't lose
+              // focus on every keystroke.
+              const FieldView = ProfileFieldView;
+              const FieldEdit = ProfileFieldEdit;
+              const userIcon = PROFILE_USER_ICON;
+              const mailIcon = PROFILE_MAIL_ICON;
+              const phoneIcon = PROFILE_PHONE_ICON;
+              const pinIcon = PROFILE_PIN_ICON;
+              const mapIcon = PROFILE_MAP_ICON;
+              const clockIcon = PROFILE_CLOCK_ICON;
+              const inputCls = PROFILE_INPUT_CLS;
+
+              return (
+                <section className="space-y-5">
+                  {/* Hero / Summary card */}
+                  <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+                    <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500" />
+                    <div className="relative px-5 pb-5 pt-6 sm:px-8">
+                      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-5">
+                        <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-white shadow-lg ring-4 ring-white sm:h-24 sm:w-24">
+                          <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600 text-3xl font-bold text-white">
+                            {initial}
+                          </div>
+                        </div>
+                        <div className="min-w-0 flex-1 sm:pb-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h2 className="truncate text-xl font-bold text-gray-900 sm:text-2xl">
+                              {cName || 'Service Provider'}
+                            </h2>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
+                              <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 2L3 5v6c0 4.5 3 8.5 7 9 4-0.5 7-4.5 7-9V5l-7-3z" />
+                              </svg>
+                              Service Provider
+                            </span>
+                            {isComplete && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                                <svg
+                                  className="h-3 w-3"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth={3}
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M5 13l4 4L19 7"
+                                  />
+                                </svg>
+                                Complete
+                              </span>
+                            )}
+                          </div>
+                          <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-500">
+                            <span className="inline-flex items-center gap-1">
+                              {mailIcon}
+                              {cEmail || 'No email'}
+                            </span>
+                            {cCity && (
+                              <>
+                                <span className="text-gray-300">•</span>
+                                <span className="inline-flex items-center gap-1">
+                                  {pinIcon}
+                                  {cCity}
+                                </span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex gap-2 sm:pb-1">
+                          {!editingProfile ? (
+                            <button
+                              onClick={() => setEditingProfile(true)}
+                              className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+                            >
+                              <svg
+                                className="h-4 w-4"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                                />
+                              </svg>
+                              Edit Profile
+                            </button>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700">
+                              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" />
+                              Editing
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Completion progress */}
+                      <div className="mt-5">
+                        <div className="mb-1.5 flex items-center justify-between text-xs text-gray-600">
+                          <span className="font-medium">Profile completion</span>
+                          <span className="font-semibold text-gray-900">
+                            {filledCount} / {profileFields.length} fields · {completion}%
+                          </span>
+                        </div>
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-gray-100">
+                          <div
+                            className={`h-full rounded-full transition-all duration-500 ${
+                              isComplete
+                                ? 'bg-gradient-to-r from-emerald-500 to-emerald-600'
+                                : completion >= 50
+                                  ? 'bg-gradient-to-r from-blue-500 to-purple-500'
+                                  : 'bg-gradient-to-r from-amber-400 to-amber-500'
+                            }`}
+                            style={{ width: `${Math.max(completion, 4)}%` }}
+                          />
+                        </div>
+                        {!isComplete && (
+                          <p className="mt-2 text-[11px] text-gray-500">
+                            Complete your profile so customers can find and trust you.
+                          </p>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                )}
-              </section>
-            );
-          })()}
+
+                  {error && (
+                    <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                      <svg
+                        className="h-5 w-5 flex-shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                        />
+                      </svg>
+                      {error}
+                    </div>
+                  )}
+
+                  {/* Personal information */}
+                  <div className="rounded-2xl border border-gray-200 bg-white shadow-sm">
+                    <div className="flex items-center gap-3 border-b border-gray-100 px-5 py-4 sm:px-6">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                        <svg
+                          className="h-5 w-5"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                          />
+                        </svg>
+                      </div>
+                      <div>
+                        <h3 className="text-base font-semibold text-gray-900">
+                          Personal information
+                        </h3>
+                        <p className="text-xs text-gray-500">
+                          Your contact details shown to customers.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 gap-5 p-5 sm:p-6 md:grid-cols-2">
+                      {editingProfile ? (
+                        <>
+                          <FieldEdit label="Full name" icon={userIcon} required>
+                            <input
+                              type="text"
+                              value={profileForm.name}
+                              onChange={e =>
+                                setProfileForm({ ...profileForm, name: e.target.value })
+                              }
+                              className={inputCls}
+                              placeholder="e.g., Rahul Kumar"
+                            />
+                          </FieldEdit>
+                          <FieldEdit
+                            label="Email"
+                            icon={mailIcon}
+                            helper="Email is used for sign-in and cannot be changed."
+                          >
+                            <div className="flex items-center justify-between gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-500">
+                              <span className="truncate">{cEmail || '—'}</span>
+                              <svg
+                                className="h-4 w-4 flex-shrink-0 text-gray-400"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                                />
+                              </svg>
+                            </div>
+                          </FieldEdit>
+                          <FieldEdit
+                            label="Phone"
+                            icon={phoneIcon}
+                            required
+                            helper="Used for booking confirmations."
+                          >
+                            <input
+                              type="tel"
+                              value={profileForm.phone}
+                              onChange={e =>
+                                setProfileForm({ ...profileForm, phone: e.target.value })
+                              }
+                              className={inputCls}
+                              placeholder="e.g., 9876543210"
+                            />
+                          </FieldEdit>
+                        </>
+                      ) : (
+                        <>
+                          <FieldView
+                            label="Full name"
+                            icon={userIcon}
+                            value={cName}
+                            emptyHint="Add your full name"
+                          />
+                          <FieldView label="Email" icon={mailIcon} value={cEmail} locked />
+                          <FieldView
+                            label="Phone"
+                            icon={phoneIcon}
+                            value={cPhone}
+                            emptyHint="Add a contact number"
+                          />
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Service location */}
+                  <div className="rounded-2xl border border-gray-200 bg-white shadow-sm">
+                    <div className="flex items-center gap-3 border-b border-gray-100 px-5 py-4 sm:px-6">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
+                        <svg
+                          className="h-5 w-5"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                          />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                          />
+                        </svg>
+                      </div>
+                      <div>
+                        <h3 className="text-base font-semibold text-gray-900">Service location</h3>
+                        <p className="text-xs text-gray-500">
+                          Where you offer services. Used to match nearby customers.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 gap-5 p-5 sm:p-6 md:grid-cols-3">
+                      {editingProfile ? (
+                        <>
+                          <FieldEdit label="City" icon={pinIcon} required>
+                            <input
+                              type="text"
+                              value={profileForm.city}
+                              onChange={e =>
+                                setProfileForm({ ...profileForm, city: e.target.value })
+                              }
+                              className={inputCls}
+                              placeholder="e.g., Mumbai"
+                            />
+                          </FieldEdit>
+                          <FieldEdit label="State" icon={mapIcon}>
+                            <input
+                              type="text"
+                              value={profileForm.state}
+                              onChange={e =>
+                                setProfileForm({ ...profileForm, state: e.target.value })
+                              }
+                              className={inputCls}
+                              placeholder="e.g., Maharashtra"
+                            />
+                          </FieldEdit>
+                          <FieldEdit label="District" icon={mapIcon}>
+                            <input
+                              type="text"
+                              value={profileForm.district}
+                              onChange={e =>
+                                setProfileForm({ ...profileForm, district: e.target.value })
+                              }
+                              className={inputCls}
+                              placeholder="e.g., Mumbai Suburban"
+                            />
+                          </FieldEdit>
+                        </>
+                      ) : (
+                        <>
+                          <FieldView
+                            label="City"
+                            icon={pinIcon}
+                            value={cCity}
+                            emptyHint="Add your city"
+                          />
+                          <FieldView
+                            label="State"
+                            icon={mapIcon}
+                            value={cState}
+                            emptyHint="Add your state"
+                          />
+                          <FieldView
+                            label="District"
+                            icon={mapIcon}
+                            value={cDistrict}
+                            emptyHint="Add your district"
+                          />
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Availability */}
+                  <div className="rounded-2xl border border-gray-200 bg-white shadow-sm">
+                    <div className="flex items-center gap-3 border-b border-gray-100 px-5 py-4 sm:px-6">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                        <svg
+                          className="h-5 w-5"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                          />
+                        </svg>
+                      </div>
+                      <div>
+                        <h3 className="text-base font-semibold text-gray-900">
+                          Working availability
+                        </h3>
+                        <p className="text-xs text-gray-500">
+                          When you're available to take service bookings.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="p-5 sm:p-6">
+                      {editingProfile ? (
+                        <FieldEdit label="Availability" icon={clockIcon}>
+                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                            {availabilityOptions
+                              .filter(o => o.value !== '')
+                              .map(opt => {
+                                const selected =
+                                  (profileForm.availability || '').toLowerCase() === opt.value;
+                                return (
+                                  <button
+                                    key={opt.value}
+                                    type="button"
+                                    onClick={() =>
+                                      setProfileForm({ ...profileForm, availability: opt.value })
+                                    }
+                                    className={`rounded-lg border px-3 py-2.5 text-sm font-medium transition ${
+                                      selected
+                                        ? 'border-blue-500 bg-blue-50 text-blue-700'
+                                        : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50'
+                                    }`}
+                                  >
+                                    {opt.label}
+                                  </button>
+                                );
+                              })}
+                          </div>
+                        </FieldEdit>
+                      ) : (
+                        <FieldView
+                          label="Availability"
+                          icon={clockIcon}
+                          value={cAvailability ? availabilityLabel(cAvailability) : ''}
+                          emptyHint="Set your working days"
+                        />
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Sticky action bar when editing */}
+                  {editingProfile && (
+                    <div className="sticky bottom-4 z-10">
+                      <div className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
+                        <div className="hidden text-xs text-gray-500 sm:block">
+                          Review your changes, then save to update your public profile.
+                        </div>
+                        <div className="ml-auto flex gap-2">
+                          <button
+                            onClick={() => {
+                              setEditingProfile(false);
+                              setProfileForm({
+                                name: cName,
+                                email: cEmail,
+                                phone: cPhone,
+                                city: cCity,
+                                state: cState,
+                                district: cDistrict,
+                                availability: cAvailability,
+                              });
+                            }}
+                            className="rounded-lg bg-gray-100 px-5 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-200"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            onClick={saveProfile}
+                            disabled={savingProfile}
+                            className="flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
+                          >
+                            {savingProfile ? (
+                              <>
+                                <svg
+                                  className="h-4 w-4 animate-spin"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <circle
+                                    className="opacity-25"
+                                    cx="12"
+                                    cy="12"
+                                    r="10"
+                                    stroke="currentColor"
+                                    strokeWidth="4"
+                                  ></circle>
+                                  <path
+                                    className="opacity-75"
+                                    fill="currentColor"
+                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                                  ></path>
+                                </svg>
+                                Saving...
+                              </>
+                            ) : (
+                              <>
+                                <svg
+                                  className="h-4 w-4"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M5 13l4 4L19 7"
+                                  />
+                                </svg>
+                                Save changes
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </section>
+              );
+            })()}
 
           {/* Services & Pricing Tab */}
           {activeTab === 'services' && (
@@ -2837,8 +3362,10 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
               {!(serviceFormOpen || editingServiceType) && (
                 <div className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-5 py-3.5">
                   <div>
-                    <h2 className="text-base font-semibold text-gray-900">Services &amp; pricing</h2>
-                    <p className="text-xs text-gray-500 mt-0.5">
+                    <h2 className="text-base font-semibold text-gray-900">
+                      Services &amp; pricing
+                    </h2>
+                    <p className="mt-0.5 text-xs text-gray-500">
                       {activeProviderServices.length} active · customers see these when matching
                     </p>
                   </div>
@@ -2852,301 +3379,346 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
                 </div>
               )}
               {(serviceFormOpen || editingServiceType) && (
-              <div className="bg-white rounded-xl border border-gray-200 p-5">
-                <div className="flex items-start justify-between gap-3 mb-1">
-                  <div>
-                    <h2 className="text-base font-semibold text-gray-900">
-                      {editingServiceType ? `Edit ${editingServiceType}` : 'Add a service'}
-                    </h2>
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      Set price, ETA and what's included. Customers see this when matching.
-                    </p>
-                  </div>
-                  <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-gray-50 px-3 py-1 text-xs font-medium text-gray-700">
-                    <span className={`h-1.5 w-1.5 rounded-full ${activeProviderServices.length > 0 ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-                    {activeProviderServices.length} active
-                  </span>
-                </div>
-                {suggestedServiceTemplates.length > 0 && (
-                  <div className="mt-4 flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs text-gray-500 mr-1">Suggested:</span>
-                    {suggestedServiceTemplates.slice(0, 6).map((template) => (
-                      <button
-                        key={template.serviceType}
-                        type="button"
-                        onClick={() => applyServiceTemplate(template)}
-                        className="rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-medium text-gray-700 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 transition-colors"
-                      >
-                        + {template.serviceType}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {servicesError && (
-                  <div className="mt-4 p-3 rounded-md bg-red-50 border border-red-200 text-sm text-red-700">
-                    {servicesError}
-                  </div>
-                )}
-                <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3">
-                  <div className="md:col-span-1">
-                    <label className="block text-xs font-medium text-gray-600 mb-1.5">Service</label>
-                    <select
-                      value={serviceForm.serviceType}
-                      onChange={(e) => changeServiceTypeInForm(e.target.value)}
-                      className="w-full px-3 py-2 rounded-md border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    >
-                      {serviceOptions.map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-gray-600 mb-1.5">Full service price (₹)</label>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="number"
-                        value={serviceForm.price}
-                        onChange={(e) => setServiceForm({ ...serviceForm, price: e.target.value })}
-                        className="w-full px-3 py-2 rounded-md border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                        placeholder="1999"
-                      />
-                      {subServiceTotal > 0 && (
-                        <button
-                          type="button"
-                          onClick={applySubServiceTotalAsBase}
-                          title="Use the sum of active sub-service prices as the full service price"
-                          className="whitespace-nowrap text-[11px] font-semibold text-blue-700 hover:text-blue-800"
-                        >
-                          Use ₹{subServiceTotal.toLocaleString('en-IN')}
-                        </button>
-                      )}
-                    </div>
-                    <p className="mt-1 text-[11px] text-gray-500">
-                      Charged when a customer books the entire service bundle.
-                    </p>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-gray-600 mb-1.5">ETA</label>
-                    <div className="flex gap-2">
-                      <input
-                        type="number"
-                        min="0"
-                        step="any"
-                        value={serviceForm.etaMinutes}
-                        onChange={(e) => setServiceForm({ ...serviceForm, etaMinutes: e.target.value })}
-                        className="flex-1 min-w-0 px-3 py-2 rounded-md border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                        placeholder={
-                          serviceForm.etaUnit === 'day' ? '1' : serviceForm.etaUnit === 'hr' ? '2' : '120'
-                        }
-                      />
-                      <select
-                        value={serviceForm.etaUnit}
-                        onChange={(e) =>
-                          setServiceForm({ ...serviceForm, etaUnit: e.target.value as EtaUnit })
-                        }
-                        className="px-3 py-2 rounded-md border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                        aria-label="ETA unit"
-                      >
-                        <option value="min">minutes</option>
-                        <option value="hr">hours</option>
-                        <option value="day">days</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-4">
-                  <label className="block text-xs font-medium text-gray-600 mb-1.5">Description</label>
-                  <textarea
-                    value={serviceForm.description}
-                    onChange={(e) => setServiceForm({ ...serviceForm, description: e.target.value })}
-                    className="w-full px-3 py-2 rounded-md border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
-                    placeholder="Optional details or inclusions"
-                    rows={2}
-                  />
-                </div>
-                <div className="mt-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div className="rounded-xl border border-gray-200 bg-white p-5">
+                  <div className="mb-1 flex items-start justify-between gap-3">
                     <div>
-                      <label className="block text-xs font-medium text-gray-700">
-                        Sub-services &amp; per-item pricing
-                      </label>
-                      <p className="text-[11px] text-gray-500 mt-0.5">
-                        Set a price for each sub-service. Customers can book the full service or only the sub-services they need.
+                      <h2 className="text-base font-semibold text-gray-900">
+                        {editingServiceType ? `Edit ${editingServiceType}` : 'Add a service'}
+                      </h2>
+                      <p className="mt-0.5 text-xs text-gray-500">
+                        Set price, ETA and what's included. Customers see this when matching.
                       </p>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => toggleAllSubServiceDrafts(true)}
-                        className="rounded-md border border-gray-200 bg-white px-2 py-1 text-[11px] font-medium text-gray-700 hover:bg-gray-50"
+                    <span className="hidden items-center gap-1.5 rounded-full bg-gray-50 px-3 py-1 text-xs font-medium text-gray-700 sm:inline-flex">
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${activeProviderServices.length > 0 ? 'bg-emerald-500' : 'bg-amber-500'}`}
+                      />
+                      {activeProviderServices.length} active
+                    </span>
+                  </div>
+                  {suggestedServiceTemplates.length > 0 && (
+                    <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                      <span className="mr-1 text-xs text-gray-500">Suggested:</span>
+                      {suggestedServiceTemplates.slice(0, 6).map(template => (
+                        <button
+                          key={template.serviceType}
+                          type="button"
+                          onClick={() => applyServiceTemplate(template)}
+                          className="rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-medium text-gray-700 transition-colors hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700"
+                        >
+                          + {template.serviceType}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {servicesError && (
+                    <div className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                      {servicesError}
+                    </div>
+                  )}
+                  <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+                    <div className="md:col-span-1">
+                      <label className="mb-1.5 block text-xs font-medium text-gray-600">
+                        Service
+                      </label>
+                      <select
+                        value={serviceForm.serviceType}
+                        onChange={e => changeServiceTypeInForm(e.target.value)}
+                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       >
-                        Enable all
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => toggleAllSubServiceDrafts(false)}
-                        className="rounded-md border border-gray-200 bg-white px-2 py-1 text-[11px] font-medium text-gray-700 hover:bg-gray-50"
-                      >
-                        Disable all
-                      </button>
-                      <button
-                        type="button"
-                        onClick={addCustomSubServiceDraft}
-                        className="rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-[11px] font-semibold text-blue-700 hover:bg-blue-100"
-                      >
-                        + Add custom
-                      </button>
+                        {serviceOptions.map(opt => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-gray-600">
+                        Full service price (₹)
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="number"
+                          value={serviceForm.price}
+                          onChange={e => setServiceForm({ ...serviceForm, price: e.target.value })}
+                          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          placeholder="1999"
+                        />
+                        {subServiceTotal > 0 && (
+                          <button
+                            type="button"
+                            onClick={applySubServiceTotalAsBase}
+                            title="Use the sum of active sub-service prices as the full service price"
+                            className="whitespace-nowrap text-[11px] font-semibold text-blue-700 hover:text-blue-800"
+                          >
+                            Use ₹{subServiceTotal.toLocaleString('en-IN')}
+                          </button>
+                        )}
+                      </div>
+                      <p className="mt-1 text-[11px] text-gray-500">
+                        Charged when a customer books the entire service bundle.
+                      </p>
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-gray-600">ETA</label>
+                      <div className="flex gap-2">
+                        <input
+                          type="number"
+                          min="0"
+                          step="any"
+                          value={serviceForm.etaMinutes}
+                          onChange={e =>
+                            setServiceForm({ ...serviceForm, etaMinutes: e.target.value })
+                          }
+                          className="min-w-0 flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          placeholder={
+                            serviceForm.etaUnit === 'day'
+                              ? '1'
+                              : serviceForm.etaUnit === 'hr'
+                                ? '2'
+                                : '120'
+                          }
+                        />
+                        <select
+                          value={serviceForm.etaUnit}
+                          onChange={e =>
+                            setServiceForm({ ...serviceForm, etaUnit: e.target.value as EtaUnit })
+                          }
+                          className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          aria-label="ETA unit"
+                        >
+                          <option value="min">minutes</option>
+                          <option value="hr">hours</option>
+                          <option value="day">days</option>
+                        </select>
+                      </div>
                     </div>
                   </div>
-
-                  {serviceForm.includedServices.length === 0 ? (
-                    <div className="rounded-md border border-dashed border-gray-300 bg-gray-50 px-3 py-4 text-center text-xs text-gray-600">
-                      No sub-services defined yet. Click "+ Add custom" to add one.
-                    </div>
-                  ) : (
-                    <div className="rounded-lg border border-gray-200 divide-y divide-gray-100">
-                      {serviceForm.includedServices.map((draft, idx) => (
-                        <div
-                          key={draft.id || `row-${idx}`}
-                          className={`grid grid-cols-1 sm:grid-cols-[24px_1fr_88px_128px_32px] gap-2 px-3 py-2 items-center ${
-                            draft.active ? '' : 'opacity-50'
-                          }`}
+                  <div className="mt-4">
+                    <label className="mb-1.5 block text-xs font-medium text-gray-600">
+                      Description
+                    </label>
+                    <textarea
+                      value={serviceForm.description}
+                      onChange={e =>
+                        setServiceForm({ ...serviceForm, description: e.target.value })
+                      }
+                      className="w-full resize-none rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="Optional details or inclusions"
+                      rows={2}
+                    />
+                  </div>
+                  <div className="mt-4">
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700">
+                          Sub-services &amp; per-item pricing
+                        </label>
+                        <p className="mt-0.5 text-[11px] text-gray-500">
+                          Set a price for each sub-service. Customers can book the full service or
+                          only the sub-services they need.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => toggleAllSubServiceDrafts(true)}
+                          className="rounded-md border border-gray-200 bg-white px-2 py-1 text-[11px] font-medium text-gray-700 hover:bg-gray-50"
                         >
-                          <div className="flex items-center">
+                          Enable all
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleAllSubServiceDrafts(false)}
+                          className="rounded-md border border-gray-200 bg-white px-2 py-1 text-[11px] font-medium text-gray-700 hover:bg-gray-50"
+                        >
+                          Disable all
+                        </button>
+                        <button
+                          type="button"
+                          onClick={addCustomSubServiceDraft}
+                          className="rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-[11px] font-semibold text-blue-700 hover:bg-blue-100"
+                        >
+                          + Add custom
+                        </button>
+                      </div>
+                    </div>
+
+                    {serviceForm.includedServices.length === 0 ? (
+                      <div className="rounded-md border border-dashed border-gray-300 bg-gray-50 px-3 py-4 text-center text-xs text-gray-600">
+                        No sub-services defined yet. Click "+ Add custom" to add one.
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-gray-100 rounded-lg border border-gray-200">
+                        {serviceForm.includedServices.map((draft, idx) => (
+                          <div
+                            key={draft.id || `row-${idx}`}
+                            className={`grid grid-cols-1 items-center gap-2 px-3 py-2 sm:grid-cols-[24px_1fr_88px_128px_32px] ${
+                              draft.active ? '' : 'opacity-50'
+                            }`}
+                          >
+                            <div className="flex items-center">
+                              <input
+                                type="checkbox"
+                                checked={draft.active}
+                                onChange={e =>
+                                  updateSubServiceDraft(idx, { active: e.target.checked })
+                                }
+                                title={
+                                  draft.active
+                                    ? 'Active – visible to customers'
+                                    : 'Inactive – hidden from customers'
+                                }
+                                className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                              />
+                            </div>
                             <input
-                              type="checkbox"
-                              checked={draft.active}
-                              onChange={(e) => updateSubServiceDraft(idx, { active: e.target.checked })}
-                              title={draft.active ? 'Active – visible to customers' : 'Inactive – hidden from customers'}
-                              className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                              type="text"
+                              value={draft.name}
+                              onChange={e => updateSubServiceDraft(idx, { name: e.target.value })}
+                              placeholder="Sub-service name"
+                              className="w-full rounded-md border border-gray-200 px-2.5 py-1.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                             />
-                          </div>
-                          <input
-                            type="text"
-                            value={draft.name}
-                            onChange={(e) => updateSubServiceDraft(idx, { name: e.target.value })}
-                            placeholder="Sub-service name"
-                            className="w-full px-2.5 py-1.5 rounded-md border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                          />
-                          <input
-                            type="number"
-                            min="0"
-                            value={draft.priceText}
-                            onChange={(e) => updateSubServiceDraft(idx, { priceText: e.target.value })}
-                            placeholder="₹"
-                            aria-label="Price"
-                            className="w-full px-2.5 py-1.5 rounded-md border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 tabular-nums"
-                          />
-                          <div className="flex gap-1">
                             <input
                               type="number"
                               min="0"
-                              step="any"
-                              value={draft.etaText}
-                              onChange={(e) => updateSubServiceDraft(idx, { etaText: e.target.value })}
-                              placeholder={draft.etaUnit === 'day' ? '1' : draft.etaUnit === 'hr' ? '2' : '30'}
-                              aria-label="ETA"
-                              className="w-full min-w-0 px-2 py-1.5 rounded-md border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 tabular-nums"
-                            />
-                            <select
-                              value={draft.etaUnit || 'min'}
-                              onChange={(e) =>
-                                updateSubServiceDraft(idx, { etaUnit: e.target.value as EtaUnit })
+                              value={draft.priceText}
+                              onChange={e =>
+                                updateSubServiceDraft(idx, { priceText: e.target.value })
                               }
-                              className="px-1.5 py-1.5 rounded-md border border-gray-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                              aria-label="ETA unit"
+                              placeholder="₹"
+                              aria-label="Price"
+                              className="w-full rounded-md border border-gray-200 px-2.5 py-1.5 text-sm tabular-nums focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            />
+                            <div className="flex gap-1">
+                              <input
+                                type="number"
+                                min="0"
+                                step="any"
+                                value={draft.etaText}
+                                onChange={e =>
+                                  updateSubServiceDraft(idx, { etaText: e.target.value })
+                                }
+                                placeholder={
+                                  draft.etaUnit === 'day'
+                                    ? '1'
+                                    : draft.etaUnit === 'hr'
+                                      ? '2'
+                                      : '30'
+                                }
+                                aria-label="ETA"
+                                className="w-full min-w-0 rounded-md border border-gray-200 px-2 py-1.5 text-sm tabular-nums focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              />
+                              <select
+                                value={draft.etaUnit || 'min'}
+                                onChange={e =>
+                                  updateSubServiceDraft(idx, { etaUnit: e.target.value as EtaUnit })
+                                }
+                                className="rounded-md border border-gray-200 bg-white px-1.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                aria-label="ETA unit"
+                              >
+                                <option value="min">min</option>
+                                <option value="hr">hr</option>
+                                <option value="day">day</option>
+                              </select>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => removeSubServiceDraft(idx)}
+                              className="rounded-md p-1 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                              title="Remove this sub-service"
+                              aria-label="Remove sub-service"
                             >
-                              <option value="min">min</option>
-                              <option value="hr">hr</option>
-                              <option value="day">day</option>
-                            </select>
+                              <svg
+                                className="h-4 w-4"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M6 18L18 6M6 6l12 12"
+                                />
+                              </svg>
+                            </button>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => removeSubServiceDraft(idx)}
-                            className="rounded-md p-1 text-gray-400 hover:bg-red-50 hover:text-red-600"
-                            title="Remove this sub-service"
-                            aria-label="Remove sub-service"
-                          >
-                            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                          </button>
-                        </div>
-                      ))}
-                      {subServiceTotal > 0 && (
-                        <div className="flex items-center justify-between px-3 py-2 bg-gray-50 text-xs text-gray-600">
-                          <span>Active sub-services total</span>
-                          <span className="font-semibold tabular-nums text-gray-900">
-                            ₹{subServiceTotal.toLocaleString('en-IN')}
-                          </span>
-                        </div>
-                      )}
+                        ))}
+                        {subServiceTotal > 0 && (
+                          <div className="flex items-center justify-between bg-gray-50 px-3 py-2 text-xs text-gray-600">
+                            <span>Active sub-services total</span>
+                            <span className="font-semibold tabular-nums text-gray-900">
+                              ₹{subServiceTotal.toLocaleString('en-IN')}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <div className="mt-4 flex items-center justify-between gap-2">
+                    <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+                      <input
+                        type="checkbox"
+                        checked={serviceForm.active}
+                        onChange={e => setServiceForm({ ...serviceForm, active: e.target.checked })}
+                        className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                      />
+                      Active (visible to customers)
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          clearServiceForm();
+                          setServiceFormOpen(false);
+                        }}
+                        className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={upsertService}
+                        disabled={savingService}
+                        className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-60"
+                      >
+                        {savingService
+                          ? 'Saving…'
+                          : editingServiceType
+                            ? 'Update service'
+                            : 'Save service'}
+                      </button>
                     </div>
-                  )}
-                </div>
-                <div className="mt-4 flex items-center justify-between gap-2">
-                  <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={serviceForm.active}
-                      onChange={(e) => setServiceForm({ ...serviceForm, active: e.target.checked })}
-                      className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                    />
-                    Active (visible to customers)
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        clearServiceForm();
-                        setServiceFormOpen(false);
-                      }}
-                      className="px-3 py-2 rounded-md border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      onClick={upsertService}
-                      disabled={savingService}
-                      className="px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-60 transition-colors"
-                    >
-                      {savingService
-                        ? 'Saving…'
-                        : editingServiceType
-                        ? 'Update service'
-                        : 'Save service'}
-                    </button>
                   </div>
                 </div>
-              </div>
               )}
 
-              <div className="bg-white rounded-xl border border-gray-200">
-                <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-gray-100">
+              <div className="rounded-xl border border-gray-200 bg-white">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 p-4">
                   <h3 className="text-sm font-semibold text-gray-900">
                     Your services
                     <span className="ml-2 text-xs font-normal text-gray-500">
                       ({filteredProviderServices.length})
                     </span>
                   </h3>
-                  <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <div className="flex w-full items-center gap-2 sm:w-auto">
                     <input
                       type="text"
                       value={serviceSearch}
-                      onChange={(e) => setServiceSearch(e.target.value)}
+                      onChange={e => setServiceSearch(e.target.value)}
                       placeholder="Search…"
                       aria-label="Search services"
-                      className="px-3 py-1.5 rounded-md border border-gray-300 text-sm w-full sm:w-40 min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                      className="w-full min-w-0 rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:w-40"
                     />
                     <select
                       value={serviceStatusFilter}
-                      onChange={(e) => setServiceStatusFilter(e.target.value as 'all' | 'active' | 'inactive')}
+                      onChange={e =>
+                        setServiceStatusFilter(e.target.value as 'all' | 'active' | 'inactive')
+                      }
                       aria-label="Filter services by status"
-                      className="px-3 py-1.5 rounded-md border border-gray-300 text-sm bg-white flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                      className="flex-shrink-0 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                     >
                       <option value="all">All</option>
                       <option value="active">Active</option>
@@ -3155,12 +3727,18 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
                   </div>
                 </div>
                 {servicesLoading ? (
-                  <div className="px-4 py-10 text-center text-sm text-gray-500">Loading services…</div>
+                  <div className="px-4 py-10 text-center text-sm text-gray-500">
+                    Loading services…
+                  </div>
                 ) : filteredProviderServices.length === 0 ? (
                   <EmptyState
                     dense
                     className="m-4"
-                    title={serviceSearch || serviceStatusFilter !== 'all' ? 'No matching services' : 'No services yet'}
+                    title={
+                      serviceSearch || serviceStatusFilter !== 'all'
+                        ? 'No matching services'
+                        : 'No services yet'
+                    }
                     description={
                       serviceSearch || serviceStatusFilter !== 'all'
                         ? 'Try a different search or filter.'
@@ -3173,39 +3751,61 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
                     }
                   />
                 ) : (
-                  <ul className="grid sm:grid-cols-2 gap-3 p-4">
-                    {filteredProviderServices.map((svc) => {
-                      const actives = (svc.includedServices || []).filter((line) => line.active !== false);
+                  <ul className="grid gap-3 p-4 sm:grid-cols-2">
+                    {filteredProviderServices.map(svc => {
+                      const actives = (svc.includedServices || []).filter(
+                        line => line.active !== false
+                      );
                       return (
-                        <li key={svc.serviceType} className="rounded-xl border border-gray-200 p-4 hover:border-gray-300">
+                        <li
+                          key={svc.serviceType}
+                          className="rounded-xl border border-gray-200 p-4 hover:border-gray-300"
+                        >
                           <div className="flex items-start justify-between gap-2">
-                            <h4 className="text-sm font-semibold text-gray-900">{svc.serviceType}</h4>
+                            <h4 className="text-sm font-semibold text-gray-900">
+                              {svc.serviceType}
+                            </h4>
                             <button
                               type="button"
-                              onClick={() => toggleServiceActive(svc.serviceType, !(svc.active !== false))}
+                              onClick={() =>
+                                toggleServiceActive(svc.serviceType, !(svc.active !== false))
+                              }
                               className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                                svc.active !== false ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-600'
+                                svc.active !== false
+                                  ? 'bg-emerald-50 text-emerald-700'
+                                  : 'bg-gray-100 text-gray-600'
                               }`}
                             >
-                              <span className={`h-1.5 w-1.5 rounded-full ${svc.active !== false ? 'bg-emerald-500' : 'bg-gray-400'}`} />
+                              <span
+                                className={`h-1.5 w-1.5 rounded-full ${svc.active !== false ? 'bg-emerald-500' : 'bg-gray-400'}`}
+                              />
                               {svc.active !== false ? 'Active' : 'Inactive'}
                             </button>
                           </div>
                           <p className="mt-1 text-sm text-gray-800">
                             {svc.price != null ? (
-                              <span className="font-semibold tabular-nums">₹{svc.price.toLocaleString('en-IN')}</span>
+                              <span className="font-semibold tabular-nums">
+                                ₹{svc.price.toLocaleString('en-IN')}
+                              </span>
                             ) : (
                               <span className="text-gray-400">No price</span>
                             )}
                             {svc.etaMinutes ? (
-                              <span className="text-gray-500"> · {formatEtaReadable(svc.etaMinutes)}</span>
+                              <span className="text-gray-500">
+                                {' '}
+                                · {formatEtaReadable(svc.etaMinutes)}
+                              </span>
                             ) : null}
                           </p>
                           {svc.description?.trim() ? (
-                            <p className="mt-1 text-xs text-gray-500 line-clamp-2">{svc.description}</p>
+                            <p className="mt-1 line-clamp-2 text-xs text-gray-500">
+                              {svc.description}
+                            </p>
                           ) : null}
                           {actives.length > 0 ? (
-                            <p className="mt-1 text-xs text-gray-500">{actives.length} sub-service{actives.length === 1 ? '' : 's'}</p>
+                            <p className="mt-1 text-xs text-gray-500">
+                              {actives.length} sub-service{actives.length === 1 ? '' : 's'}
+                            </p>
                           ) : null}
                           <div className="mt-3 flex items-center gap-2">
                             <button
@@ -3228,21 +3828,31 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
                     })}
                   </ul>
                 )}
-        </div>
-        </section>
+              </div>
+            </section>
           )}
 
           {/* Open Requests Tab */}
           {activeTab === 'open' && (
-            <section className="bg-white rounded-xl border border-gray-200 p-5">
-              <div className="flex flex-col gap-1 mb-4">
+            <section className="rounded-xl border border-gray-200 bg-white p-5">
+              <div className="mb-4 flex flex-col gap-1">
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="text-base font-semibold text-gray-900">Incoming orders</h2>
                   <div className="flex items-center gap-3 text-xs text-gray-500">
                     <span className="hidden sm:inline">
-                      <span className="font-semibold text-gray-900">{openRequestInsights.total}</span> total
+                      <span className="font-semibold text-gray-900">
+                        {openRequestInsights.total}
+                      </span>{' '}
+                      total
                       {openRequestInsights.strongMatches > 0 && (
-                        <> · <span className="font-semibold text-emerald-700">{openRequestInsights.strongMatches}</span> strong match{openRequestInsights.strongMatches === 1 ? '' : 'es'}</>
+                        <>
+                          {' '}
+                          ·{' '}
+                          <span className="font-semibold text-emerald-700">
+                            {openRequestInsights.strongMatches}
+                          </span>{' '}
+                          strong match{openRequestInsights.strongMatches === 1 ? '' : 'es'}
+                        </>
                       )}
                     </span>
                     <button
@@ -3250,16 +3860,29 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
                       onClick={fetchOpenRequests}
                       className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
                     >
-                      <svg className={`h-3.5 w-3.5 ${openLoading ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                      <svg
+                        className={`h-3.5 w-3.5 ${openLoading ? 'animate-spin' : ''}`}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                        />
                       </svg>
                       Refresh
                     </button>
                   </div>
                 </div>
                 <p className="text-xs text-gray-500">
-                  Orders waiting for you to accept · last refreshed {lastOpenRefreshAt ? formatRelative(lastOpenRefreshAt) : 'not yet'}
-                  {refreshNotice && <span className="ml-2 text-emerald-700 font-medium">· {refreshNotice}</span>}
+                  Orders waiting for you to accept · last refreshed{' '}
+                  {lastOpenRefreshAt ? formatRelative(lastOpenRefreshAt) : 'not yet'}
+                  {refreshNotice && (
+                    <span className="ml-2 font-medium text-emerald-700">· {refreshNotice}</span>
+                  )}
                 </p>
               </div>
 
@@ -3277,11 +3900,11 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
                   citySuggestions.push(trimmed);
                 };
                 pushCity(localProvider?.city);
-                openRequests.forEach((req) => pushCity(req.city));
+                openRequests.forEach(req => pushCity(req.city));
                 citySuggestions.sort((a, b) => a.localeCompare(b));
 
                 const applyFilterChange = (patch: Partial<typeof openFilters>) => {
-                  setOpenFilters((prev) => ({ ...prev, ...patch }));
+                  setOpenFilters(prev => ({ ...prev, ...patch }));
                 };
                 // Auto-refresh on discrete filter changes (select / checkbox).
                 // The city text input debounces via the Apply button below.
@@ -3304,84 +3927,100 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
                 return (
                   <div className="mb-4 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
-                    <div className="relative flex-1 min-w-[200px]">
-                      <svg className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                      </svg>
-                      <input
-                        type="text"
-                        list="open-city-suggestions"
-                        value={openFilters.city}
-                        onChange={(e) => applyFilterChange({ city: e.target.value })}
-                        onBlur={fetchOpenRequests}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            fetchOpenRequests();
-                          }
-                        }}
-                        placeholder="Any city"
-                        className="w-full pl-8 pr-3 py-2 rounded-lg border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                      />
-                      <datalist id="open-city-suggestions">
-                        {citySuggestions.map((c) => (
-                          <option key={c} value={c} />
+                      <div className="relative min-w-[200px] flex-1">
+                        <svg
+                          className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                          />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                          />
+                        </svg>
+                        <input
+                          type="text"
+                          list="open-city-suggestions"
+                          value={openFilters.city}
+                          onChange={e => applyFilterChange({ city: e.target.value })}
+                          onBlur={fetchOpenRequests}
+                          onKeyDown={e => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              fetchOpenRequests();
+                            }
+                          }}
+                          placeholder="Any city"
+                          className="w-full rounded-lg border border-gray-200 bg-white py-2 pl-8 pr-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                        <datalist id="open-city-suggestions">
+                          {citySuggestions.map(c => (
+                            <option key={c} value={c} />
+                          ))}
+                        </datalist>
+                      </div>
+                      <select
+                        value={openFilters.serviceType}
+                        onChange={e => onServiceTypeChange(e.target.value)}
+                        className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      >
+                        <option value="all">All services</option>
+                        {serviceOptions.map(opt => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
                         ))}
-                      </datalist>
-                    </div>
-                    <select
-                      value={openFilters.serviceType}
-                      onChange={(e) => onServiceTypeChange(e.target.value)}
-                      className="px-3 py-2 rounded-lg border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    >
-                      <option value="all">All services</option>
-                      {serviceOptions.map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </select>
-                    <label className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={openFilters.last24h}
-                        onChange={(e) => onLast24hChange(e.target.checked)}
-                        className="h-3.5 w-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                      />
-                      Last 24h
-                    </label>
-                    {hasAnyFilter && (
+                      </select>
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700">
+                        <input
+                          type="checkbox"
+                          checked={openFilters.last24h}
+                          onChange={e => onLast24hChange(e.target.checked)}
+                          className="h-3.5 w-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        />
+                        Last 24h
+                      </label>
+                      {hasAnyFilter && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenFilters({ city: '', serviceType: 'all', last24h: false });
+                            window.setTimeout(fetchOpenRequests, 0);
+                          }}
+                          className="rounded-lg px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-100"
+                        >
+                          Clear
+                        </button>
+                      )}
                       <button
                         type="button"
-                        onClick={() => {
-                          setOpenFilters({ city: '', serviceType: 'all', last24h: false });
-                          window.setTimeout(fetchOpenRequests, 0);
-                        }}
-                        className="px-3 py-2 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100"
+                        onClick={fetchOpenRequests}
+                        className="ml-auto rounded-lg bg-gray-900 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-800"
                       >
-                        Clear
+                        {openLoading ? 'Applying…' : 'Apply'}
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={fetchOpenRequests}
-                      className="ml-auto px-3 py-2 rounded-lg bg-gray-900 text-white text-sm font-semibold hover:bg-gray-800"
-                    >
-                      {openLoading ? 'Applying…' : 'Apply'}
-                    </button>
                     </div>
                     {citySuggestions.length > 0 && (
-                      <div className="flex items-center gap-1.5 flex-wrap">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span className="text-[11px] text-gray-400">Quick</span>
-                        {citySuggestions.slice(0, 4).map((c) => {
-                          const selected = openFilters.city.trim().toLowerCase() === c.toLowerCase();
+                        {citySuggestions.slice(0, 4).map(c => {
+                          const selected =
+                            openFilters.city.trim().toLowerCase() === c.toLowerCase();
                           return (
                             <button
                               key={c}
                               type="button"
                               onClick={() => onCitySelect(selected ? '' : c)}
-                              className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${
+                              className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                                 selected
                                   ? 'bg-blue-600 text-white'
                                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -3399,137 +4038,198 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
 
               {!providerSetupReady && (
                 <div className="mb-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-                  <svg className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <svg
+                    className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-600"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
                   </svg>
-                  <span>Add your city and at least one active service to receive better matches.</span>
+                  <span>
+                    Add your city and at least one active service to receive better matches.
+                  </span>
                 </div>
               )}
-          {error && (
-            <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700 flex items-center gap-2">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              {error}
-            </div>
-          )}
-          <div className="space-y-4">
-            {openLoading ? (
-              <div className="text-center py-12">
-                <div className="flex items-center justify-center gap-3 text-gray-600">
-                  <svg className="animate-spin h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              {error && (
+                <div className="mb-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
                   </svg>
-                  <span className="font-medium">Loading open requests...</span>
+                  {error}
                 </div>
-              </div>
-            ) : enrichedOpenRequests.length === 0 ? (
-              <EmptyState
-                dense
-                title="No incoming orders"
-                description="New customer bookings for your workshop will show up here."
-                action={{
-                  label: 'Clear filters',
-                  onClick: () => {
-                    setOpenFilters({ city: '', serviceType: 'all', last24h: false });
-                    window.setTimeout(fetchOpenRequests, 0);
-                  },
-                }}
-                secondaryAction={
-                  import.meta.env.DEV
-                    ? { label: 'Load sample requests', onClick: loadSampleOpenRequests }
-                    : undefined
-                }
-              />
-            ) : (
-              enrichedOpenRequests.map((req) => {
-                const vehicle = vehicleDisplay(req);
-                const showServiceChip = req.serviceType && req.serviceType !== req.title;
-                const extra = Boolean(req.services?.length || req.notes || hasCustomerDetails(req));
-                return (
-                <div
-                  key={req.id}
-                  className="rounded-xl border border-gray-200 bg-white p-4 hover:border-blue-300 transition-colors"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="truncate text-sm font-semibold text-gray-900">{req.title}</h3>
-                        <span className={statusBadge(req.status)}>
-                          {statusOptions.find((s) => s.value === req.status)?.label || req.status}
-                        </span>
-                        {req._matchReasons.includes('city_match') && (
-                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800">City match</span>
-                        )}
-                        {req._matchReasons.includes('new_request') && (
-                          <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">New</span>
-                        )}
-                      </div>
-                      <p className="mt-1 text-xs text-gray-500">
-                        {formatRelative(req.createdAt)}
-                        {showServiceChip ? ` · ${req.serviceType}` : ''}
-                        {req.city ? ` · ${req.city}` : ''}
-                        {vehicle ? ` · ${vehicle}` : ''}
-                        {formatSlaRemaining(req.createdAt) ? ` · ${formatSlaRemaining(req.createdAt)}` : ''}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => claimRequest(req.id)}
-                      disabled={claimingId === req.id}
-                      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
-                    >
-                      {claimingId === req.id ? 'Updating…' : 'Accept'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => declineRequest(req.id)}
-                      disabled={claimingId === req.id}
-                      className="inline-flex items-center whitespace-nowrap rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-sm font-semibold text-red-700 hover:bg-red-100 disabled:opacity-60"
-                    >
-                      Decline
-                    </button>
+              )}
+              <div className="space-y-4">
+                {openLoading ? (
+                  <div className="py-12 text-center">
+                    <div className="flex items-center justify-center gap-3 text-gray-600">
+                      <svg
+                        className="h-6 w-6 animate-spin text-blue-600"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle
+                          className="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                        ></circle>
+                        <path
+                          className="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        ></path>
+                      </svg>
+                      <span className="font-medium">Loading open requests...</span>
                     </div>
                   </div>
-                  {extra && (
-                    <div className="mt-3 space-y-2">
-                      <ServiceRequestPackages services={req.services} />
-                      {req.notes && (
-                        <p className="text-xs text-amber-800">Notes: {req.notes}</p>
-                      )}
-                      {hasCustomerDetails(req) && (
-                        <p className="text-xs text-gray-600">
-                          {[req.customerName, req.customerPhone, req.addressLine].filter(Boolean).join(' · ')}
-                        </p>
-                      )}
-                    </div>
-                  )}
-                </div>
-                );
-              })
-            )}
-          </div>
-        </section>
+                ) : enrichedOpenRequests.length === 0 ? (
+                  <EmptyState
+                    dense
+                    title="No incoming orders"
+                    description="New customer bookings for your workshop will show up here."
+                    action={{
+                      label: 'Clear filters',
+                      onClick: () => {
+                        setOpenFilters({ city: '', serviceType: 'all', last24h: false });
+                        window.setTimeout(fetchOpenRequests, 0);
+                      },
+                    }}
+                    secondaryAction={
+                      import.meta.env.DEV
+                        ? { label: 'Load sample requests', onClick: loadSampleOpenRequests }
+                        : undefined
+                    }
+                  />
+                ) : (
+                  enrichedOpenRequests.map(req => {
+                    const vehicle = vehicleDisplay(req);
+                    const showServiceChip = req.serviceType && req.serviceType !== req.title;
+                    const extra = Boolean(
+                      req.services?.length || req.notes || hasCustomerDetails(req)
+                    );
+                    return (
+                      <div
+                        key={req.id}
+                        className="rounded-xl border border-gray-200 bg-white p-4 transition-colors hover:border-blue-300"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="truncate text-sm font-semibold text-gray-900">
+                                {req.title}
+                              </h3>
+                              <span className={statusBadge(req.status)}>
+                                {statusOptions.find(s => s.value === req.status)?.label ||
+                                  req.status}
+                              </span>
+                              {req._matchReasons.includes('city_match') && (
+                                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800">
+                                  City match
+                                </span>
+                              )}
+                              {req._matchReasons.includes('new_request') && (
+                                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                                  New
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-1 text-xs text-gray-500">
+                              {formatRelative(req.createdAt)}
+                              {showServiceChip ? ` · ${req.serviceType}` : ''}
+                              {req.city ? ` · ${req.city}` : ''}
+                              {vehicle ? ` · ${vehicle}` : ''}
+                              {formatSlaRemaining(req.createdAt)
+                                ? ` · ${formatSlaRemaining(req.createdAt)}`
+                                : ''}
+                            </p>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => claimRequest(req.id)}
+                              disabled={claimingId === req.id}
+                              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                            >
+                              {claimingId === req.id ? 'Updating…' : 'Accept'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => declineRequest(req.id)}
+                              disabled={claimingId === req.id}
+                              className="inline-flex items-center whitespace-nowrap rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-sm font-semibold text-red-700 hover:bg-red-100 disabled:opacity-60"
+                            >
+                              Decline
+                            </button>
+                          </div>
+                        </div>
+                        {extra && (
+                          <div className="mt-3 space-y-2">
+                            <ServiceRequestPackages services={req.services} />
+                            {req.notes && (
+                              <p className="text-xs text-amber-800">Notes: {req.notes}</p>
+                            )}
+                            {hasCustomerDetails(req) && (
+                              <p className="text-xs text-gray-600">
+                                {[req.customerName, req.customerPhone, req.addressLine]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </section>
           )}
 
           {/* My Requests Tab */}
           {activeTab === 'my-requests' && (
-            <section className="bg-white rounded-xl border border-gray-200 p-5">
-              <div className="flex items-center justify-between gap-3 mb-4">
+            <section className="rounded-xl border border-gray-200 bg-white p-5">
+              <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
                   <h2 className="text-base font-semibold text-gray-900">My requests</h2>
-                  <p className="text-xs text-gray-500 mt-0.5">
+                  <p className="mt-0.5 text-xs text-gray-500">
                     {myRequestStats.total} total
-                    {myRequestStats.inProgress > 0 && <> · <span className="text-amber-700 font-medium">{myRequestStats.inProgress} in progress</span></>}
-                    {myRequestStats.overdue > 0 && <> · <span className="text-red-700 font-medium">{myRequestStats.overdue} overdue</span></>}
+                    {myRequestStats.inProgress > 0 && (
+                      <>
+                        {' '}
+                        ·{' '}
+                        <span className="font-medium text-amber-700">
+                          {myRequestStats.inProgress} in progress
+                        </span>
+                      </>
+                    )}
+                    {myRequestStats.overdue > 0 && (
+                      <>
+                        {' '}
+                        ·{' '}
+                        <span className="font-medium text-red-700">
+                          {myRequestStats.overdue} overdue
+                        </span>
+                      </>
+                    )}
                   </p>
                 </div>
               </div>
 
-              <div className="sticky top-16 z-10 mb-5 -mx-5 px-5 py-3 bg-white border-b border-gray-100">
-                <div className="flex gap-1.5 flex-wrap">
+              <div className="sticky top-16 z-10 -mx-5 mb-5 border-b border-gray-100 bg-white px-5 py-3">
+                <div className="flex flex-wrap gap-1.5">
                   {[
                     { key: 'all', label: 'All', count: myRequestStats.total },
                     { key: 'accepted', label: 'Accepted', count: myRequestStats.accepted },
@@ -3538,13 +4238,17 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
                     { key: 'cancelled', label: 'Cancelled', count: myRequestStats.cancelled },
                     { key: 'due_today', label: 'Due today', count: myRequestStats.dueToday },
                     { key: 'overdue', label: 'Overdue', count: myRequestStats.overdue },
-                  ].map((status) => {
+                  ].map(status => {
                     const isActive = statusFilter === status.key;
                     return (
                       <button
                         key={status.key}
                         type="button"
-                        onClick={() => setStatusFilter(status.key as RequestStatus | 'all' | 'due_today' | 'overdue')}
+                        onClick={() =>
+                          setStatusFilter(
+                            status.key as RequestStatus | 'all' | 'due_today' | 'overdue'
+                          )
+                        }
                         className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                           isActive
                             ? 'bg-gray-900 text-white'
@@ -3553,9 +4257,7 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
                       >
                         {status.label}
                         <span
-                          className={`tabular-nums ${
-                            isActive ? 'text-white/80' : 'text-gray-500'
-                          }`}
+                          className={`tabular-nums ${isActive ? 'text-white/80' : 'text-gray-500'}`}
                         >
                           {status.count}
                         </span>
@@ -3564,136 +4266,174 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
                   })}
                 </div>
               </div>
-          {error && (
-            <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700 flex items-center gap-2">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              {error}
-            </div>
-          )}
-          <div className="space-y-4">
-            {loading ? (
-              <div className="text-center py-12">
-                <div className="flex items-center justify-center gap-3 text-gray-600">
-                  <svg className="animate-spin h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              {error && (
+                <div className="mb-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
                   </svg>
-                  <span className="font-medium">Loading requests...</span>
+                  {error}
                 </div>
-              </div>
-            ) : filteredRequests.length === 0 ? (
-              <EmptyState
-                dense
-                title={
-                  statusFilter === 'all'
-                    ? 'No requests yet'
-                    : statusFilter === 'due_today'
-                      ? 'No requests due today'
-                      : statusFilter === 'overdue'
-                        ? 'No overdue requests'
-                        : `No ${String(statusFilter).replace('_', ' ')} requests`
-                }
-                description={
-                  statusFilter === 'all'
-                    ? 'Incoming orders will show here when a customer books your workshop.'
-                    : 'Try another filter or view all requests.'
-                }
-                action={
-                  statusFilter === 'all'
-                    ? { label: 'View incoming', onClick: () => setActiveTab('open') }
-                    : { label: 'View all', onClick: () => setStatusFilter('all') }
-                }
-                secondaryAction={
-                  import.meta.env.DEV
-                    ? { label: 'Load samples', onClick: loadSampleMyRequests }
-                    : undefined
-                }
-              />
-            ) : (
-              filteredRequests.map((req) => {
-                const vehicle = vehicleDisplay(req);
-                const extra = Boolean(req.services?.length || req.notes || hasCustomerDetails(req));
-                return (
-                <div key={req.id} className="rounded-xl border border-gray-200 bg-white p-4 hover:border-gray-300">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="truncate text-sm font-semibold text-gray-900">{req.title}</h3>
-                        <span className={statusBadge(req.status)}>
-                          {statusOptions.find((s) => s.value === req.status)?.label || req.status}
-                        </span>
-                        {isOverdueRequest(req) && (
-                          <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700">
-                            Overdue
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-1 text-xs text-gray-500">
-                        {formatRelative(req.createdAt)}
-                        {req.city ? ` · ${req.city}` : ''}
-                        {vehicle ? ` · ${vehicle}` : ''}
-                        {req.scheduledAt ? ` · ${formatDateTime(req.scheduledAt)}` : ''}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {req.status !== 'cancelled' && req.status !== 'completed' && nextPrimaryStatus(req.status) && (
-                        <button
-                          type="button"
-                          onClick={() => updateStatus(req.id, nextPrimaryStatus(req.status)!)}
-                          className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
-                        >
-                          {primaryAdvanceButtonLabel(req.status)}
-                        </button>
-                      )}
-                      {req.status === 'cancelled' && (
-                        <button
-                          type="button"
-                          onClick={() => deleteCancelledRequest(req.id)}
-                          disabled={deletingId === req.id}
-                          className="rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-60"
-                        >
-                          {deletingId === req.id ? 'Deleting…' : 'Delete'}
-                        </button>
-                      )}
-                      {req.status !== 'completed' && req.status !== 'cancelled' && (
-                        <select
-                          value={req.status}
-                          onChange={(e) => updateStatus(req.id, e.target.value as RequestStatus)}
-                          disabled={deletingId === req.id}
-                          className="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs font-medium text-gray-700 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-gray-100"
-                          aria-label="Set request status"
-                        >
-                          {allowedManualStatusOptions(req.status).map((value) => {
-                            const opt = statusOptions.find((o) => o.value === value);
-                            return (
-                              <option key={value} value={value}>
-                                {opt?.label ?? value}
-                              </option>
-                            );
-                          })}
-                        </select>
-                      )}
+              )}
+              <div className="space-y-4">
+                {loading ? (
+                  <div className="py-12 text-center">
+                    <div className="flex items-center justify-center gap-3 text-gray-600">
+                      <svg
+                        className="h-6 w-6 animate-spin text-blue-600"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle
+                          className="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                        ></circle>
+                        <path
+                          className="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        ></path>
+                      </svg>
+                      <span className="font-medium">Loading requests...</span>
                     </div>
                   </div>
-                  {extra && (
-                    <div className="mt-3 space-y-2">
-                      <ServiceRequestPackages services={req.services} />
-                      {req.notes && <p className="text-xs text-amber-800">Notes: {req.notes}</p>}
-                      {hasCustomerDetails(req) && (
-                        <p className="text-xs text-gray-600">
-                          {[req.customerName, req.customerPhone, req.addressLine].filter(Boolean).join(' · ')}
-                        </p>
-                      )}
-                    </div>
-                  )}
-                </div>
-                );
-              })
-            )}
-          </div>
-        </section>
+                ) : filteredRequests.length === 0 ? (
+                  <EmptyState
+                    dense
+                    title={
+                      statusFilter === 'all'
+                        ? 'No requests yet'
+                        : statusFilter === 'due_today'
+                          ? 'No requests due today'
+                          : statusFilter === 'overdue'
+                            ? 'No overdue requests'
+                            : `No ${String(statusFilter).replace('_', ' ')} requests`
+                    }
+                    description={
+                      statusFilter === 'all'
+                        ? 'Incoming orders will show here when a customer books your workshop.'
+                        : 'Try another filter or view all requests.'
+                    }
+                    action={
+                      statusFilter === 'all'
+                        ? { label: 'View incoming', onClick: () => setActiveTab('open') }
+                        : { label: 'View all', onClick: () => setStatusFilter('all') }
+                    }
+                    secondaryAction={
+                      import.meta.env.DEV
+                        ? { label: 'Load samples', onClick: loadSampleMyRequests }
+                        : undefined
+                    }
+                  />
+                ) : (
+                  filteredRequests.map(req => {
+                    const vehicle = vehicleDisplay(req);
+                    const extra = Boolean(
+                      req.services?.length || req.notes || hasCustomerDetails(req)
+                    );
+                    return (
+                      <div
+                        key={req.id}
+                        className="rounded-xl border border-gray-200 bg-white p-4 hover:border-gray-300"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="truncate text-sm font-semibold text-gray-900">
+                                {req.title}
+                              </h3>
+                              <span className={statusBadge(req.status)}>
+                                {statusOptions.find(s => s.value === req.status)?.label ||
+                                  req.status}
+                              </span>
+                              {isOverdueRequest(req) && (
+                                <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700">
+                                  Overdue
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-1 text-xs text-gray-500">
+                              {formatRelative(req.createdAt)}
+                              {req.city ? ` · ${req.city}` : ''}
+                              {vehicle ? ` · ${vehicle}` : ''}
+                              {req.scheduledAt ? ` · ${formatDateTime(req.scheduledAt)}` : ''}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            {req.status !== 'cancelled' &&
+                              req.status !== 'completed' &&
+                              nextPrimaryStatus(req.status) && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateStatus(req.id, nextPrimaryStatus(req.status)!)
+                                  }
+                                  className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+                                >
+                                  {primaryAdvanceButtonLabel(req.status)}
+                                </button>
+                              )}
+                            {req.status === 'cancelled' && (
+                              <button
+                                type="button"
+                                onClick={() => deleteCancelledRequest(req.id)}
+                                disabled={deletingId === req.id}
+                                className="rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-60"
+                              >
+                                {deletingId === req.id ? 'Deleting…' : 'Delete'}
+                              </button>
+                            )}
+                            {req.status !== 'completed' && req.status !== 'cancelled' && (
+                              <select
+                                value={req.status}
+                                onChange={e =>
+                                  updateStatus(req.id, e.target.value as RequestStatus)
+                                }
+                                disabled={deletingId === req.id}
+                                className="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs font-medium text-gray-700 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-gray-100"
+                                aria-label="Set request status"
+                              >
+                                {allowedManualStatusOptions(req.status).map(value => {
+                                  const opt = statusOptions.find(o => o.value === value);
+                                  return (
+                                    <option key={value} value={value}>
+                                      {opt?.label ?? value}
+                                    </option>
+                                  );
+                                })}
+                              </select>
+                            )}
+                          </div>
+                        </div>
+                        {extra && (
+                          <div className="mt-3 space-y-2">
+                            <ServiceRequestPackages services={req.services} />
+                            {req.notes && (
+                              <p className="text-xs text-amber-800">Notes: {req.notes}</p>
+                            )}
+                            {hasCustomerDetails(req) && (
+                              <p className="text-xs text-gray-600">
+                                {[req.customerName, req.customerPhone, req.addressLine]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </section>
           )}
         </div>
       </main>
@@ -3702,5 +4442,3 @@ body: JSON.stringify({ email: localProvider.email, serviceCategories: selectedCa
 };
 
 export default CarServiceDashboard;
-
-

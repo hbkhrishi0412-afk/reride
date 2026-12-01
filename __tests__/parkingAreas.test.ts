@@ -2,8 +2,12 @@ import { areasFor, serviceCityFor } from '../utils/parkingAreas';
 
 describe('parking area list', () => {
   it('covers Hyderabad and Secunderabad, ignoring case and spaces', () => {
-    expect(areasFor(' hyderabad ')).toEqual(expect.arrayContaining(['Banjara Hills', 'Panjagutta', 'Gachibowli']));
-    expect(areasFor('SECUNDERABAD')).toEqual(expect.arrayContaining(['Paradise Circle', 'Secunderabad Cantonment']));
+    expect(areasFor(' hyderabad ')).toEqual(
+      expect.arrayContaining(['Banjara Hills', 'Panjagutta', 'Gachibowli'])
+    );
+    expect(areasFor('SECUNDERABAD')).toEqual(
+      expect.arrayContaining(['Paradise Circle', 'Secunderabad Cantonment'])
+    );
   });
 
   it('normalizes Greater Hyderabad metro districts to Hyderabad', () => {

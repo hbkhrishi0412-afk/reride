@@ -50,7 +50,7 @@ export function normalizeToastDedupeKey(message: string, type: ToastKind): strin
 /** Skip inbound message toasts when the user is already in that thread. */
 export function shouldShowInboundMessageToast(
   conversationId: string,
-  activeChatId?: string | null,
+  activeChatId?: string | null
 ): boolean {
   if (!conversationId) return false;
   if (activeChatId && String(activeChatId) === String(conversationId)) {

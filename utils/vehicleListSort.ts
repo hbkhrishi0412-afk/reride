@@ -37,11 +37,7 @@ function userSort(a: Vehicle, b: Vehicle, sortOrder: string): number {
  * Featured listings always lead; the selected sort applies within featured
  * and again within the remaining (non-featured) pool.
  */
-export function compareVehiclesForListingSort(
-  a: Vehicle,
-  b: Vehicle,
-  sortOrder: string,
-): number {
+export function compareVehiclesForListingSort(a: Vehicle, b: Vehicle, sortOrder: string): number {
   const aFeatured = isEffectivelyFeatured(a);
   const bFeatured = isEffectivelyFeatured(b);
   if (aFeatured && !bFeatured) return -1;

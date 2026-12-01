@@ -5,6 +5,7 @@ This guide explains how to set up the complete database schema for your ReRide w
 ## 📋 Overview
 
 The `complete-supabase-schema.sql` file contains all the SQL code needed to create:
+
 - ✅ All 8 database tables
 - ✅ All required columns with proper data types
 - ✅ Indexes for optimal query performance
@@ -57,47 +58,55 @@ The `complete-supabase-schema.sql` file contains all the SQL code needed to crea
 ## 🔍 What the Script Does
 
 ### Safe Operations
+
 - ✅ Uses `IF NOT EXISTS` for tables (won't break if tables already exist)
 - ✅ Uses `ADD COLUMN IF NOT EXISTS` for columns (won't break if columns already exist)
 - ✅ Checks before altering constraints (won't break existing data)
 - ✅ Adds missing columns to existing tables
 
 ### Performance Optimizations
+
 - ✅ Creates indexes on frequently queried columns
 - ✅ Composite indexes for common query patterns
 - ✅ Indexes on foreign key columns
 
 ### Data Integrity
+
 - ✅ CHECK constraints for valid values (e.g., role must be 'customer', 'seller', or 'admin')
 - ✅ NOT NULL constraints where required
 - ✅ UNIQUE constraints for email addresses
 - ✅ Default values for common fields
 
 ### Automation
+
 - ✅ Auto-updates `updated_at` timestamp on row updates
 - ✅ Sets `created_at` timestamp on row creation
 
 ## 📊 Table Details
 
 ### Users Table
+
 - Stores user accounts with authentication info
 - Supports email/password and OAuth (Google, Phone)
 - Tracks subscription plans, credits, and verification status
 - **Key columns**: `id`, `email`, `password`, `role`, `subscription_plan`
 
 ### Vehicles Table
+
 - Stores vehicle listings
 - Supports multiple categories (cars, bikes, commercial, etc.)
 - Tracks views, inquiries, and featured status
 - **Key columns**: `id`, `make`, `model`, `seller_email`, `status`, `is_featured`
 
 ### Conversations Table
+
 - Stores chat conversations between customers and sellers
 - Messages stored in `metadata` JSONB column
 - Tracks read status for both parties
 - **Key columns**: `id`, `customer_id`, `seller_id`, `vehicle_id`, `metadata`
 
 ### Notifications Table
+
 - Stores user notifications
 - Supports different notification types
 - Tracks read/unread status
@@ -108,16 +117,19 @@ The `complete-supabase-schema.sql` file contains all the SQL code needed to crea
 RLS is **enabled** on all tables but **policies are commented out** by default.
 
 ### Why?
+
 - RLS policies depend on your authentication setup
 - You may want to customize policies based on your needs
 - Some applications use service role key (bypasses RLS)
 
 ### To Enable RLS Policies:
+
 1. Uncomment the policy sections in the SQL file
 2. Adjust policies based on your authentication setup
 3. Test thoroughly before deploying to production
 
 ### Example Policy:
+
 ```sql
 -- Allow users to read their own data
 CREATE POLICY "Users can read own data" ON users
@@ -127,18 +139,23 @@ CREATE POLICY "Users can read own data" ON users
 ## 🛠️ Troubleshooting
 
 ### Issue: "Column already exists"
+
 **Solution**: This is safe - the script uses `IF NOT EXISTS`, so it won't create duplicates.
 
 ### Issue: "Table already exists"
+
 **Solution**: This is safe - the script uses `IF NOT EXISTS`, so it won't recreate tables.
 
 ### Issue: "Permission denied"
+
 **Solution**: Make sure you're running the script in the correct Supabase project with proper permissions.
 
 ### Issue: "Constraint violation"
+
 **Solution**: Check if you have existing data that violates the new constraints. You may need to clean up data first.
 
 ### Issue: "Function already exists"
+
 **Solution**: The `update_updated_at_column()` function is created with `CREATE OR REPLACE`, so this shouldn't happen.
 
 ## ✅ Verification
@@ -151,11 +168,12 @@ After running the script, verify:
 4. **Triggers created**: Go to Database → Triggers (or check via SQL)
 
 ### Quick Verification Query:
+
 ```sql
 -- Check all tables exist
-SELECT table_name 
-FROM information_schema.tables 
-WHERE table_schema = 'public' 
+SELECT table_name
+FROM information_schema.tables
+WHERE table_schema = 'public'
 AND table_name IN (
   'users', 'vehicles', 'conversations', 'notifications',
   'new_cars', 'plans', 'service_providers', 'service_requests'
@@ -199,6 +217,7 @@ After running the schema:
 ## 📞 Support
 
 If you encounter issues:
+
 1. Check the Supabase logs in Dashboard → Logs
 2. Review error messages in SQL Editor
 3. Check Supabase documentation: https://supabase.com/docs
@@ -207,19 +226,3 @@ If you encounter issues:
 
 **Last Updated**: $(Get-Date -Format "yyyy-MM-dd")
 **Schema Version**: 1.0.0
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

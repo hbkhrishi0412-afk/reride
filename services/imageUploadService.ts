@@ -63,7 +63,11 @@ function isHeicFile(file: File): boolean {
  * @param userEmail - Optional email of the user uploading the image (for ownership tracking)
  * @returns Promise with upload result containing the image URL and path
  */
-export const uploadImage = async (file: File, folder: string = 'vehicles', userEmail?: string): Promise<UploadResult> => {
+export const uploadImage = async (
+  file: File,
+  folder: string = 'vehicles',
+  userEmail?: string
+): Promise<UploadResult> => {
   try {
     const typeValidation = validateImageMimeType(file);
     if (!typeValidation.valid) {
@@ -78,7 +82,7 @@ export const uploadImage = async (file: File, folder: string = 'vehicles', userE
     console.error('❌ Image upload error:', error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to upload image'
+      error: error instanceof Error ? error.message : 'Failed to upload image',
     };
   }
 };
@@ -90,7 +94,11 @@ export const uploadImage = async (file: File, folder: string = 'vehicles', userE
  * @param userEmail - Optional email of the user uploading the images (for ownership tracking)
  * @returns Promise with array of upload results
  */
-export const uploadImages = async (files: File[], folder: string = 'vehicles', userEmail?: string): Promise<UploadResult[]> => {
+export const uploadImages = async (
+  files: File[],
+  folder: string = 'vehicles',
+  userEmail?: string
+): Promise<UploadResult[]> => {
   const results: UploadResult[] = [];
   for (const file of files) {
     results.push(await uploadImage(file, folder, userEmail));
@@ -116,7 +124,7 @@ function blobToBase64Payload(blob: Blob): Promise<string> {
 export async function uploadChatAudio(
   blob: Blob,
   fileName: string,
-  mimeType: string,
+  mimeType: string
 ): Promise<UploadResult> {
   try {
     const fileBase64 = await blobToBase64Payload(blob);
@@ -172,7 +180,7 @@ async function uploadViaApi(file: File, folder: string): Promise<UploadResult> {
     const shouldRetryCompressed =
       !!primaryResult.error &&
       /(413|payload|entity too large|request too large|upload failed \(500\)|internal server error)/i.test(
-        primaryResult.error,
+        primaryResult.error
       );
     if (!shouldRetryCompressed) {
       return primaryResult;
@@ -195,7 +203,8 @@ async function postApiUpload(file: File, folder: string, attempt = 0): Promise<U
   const dataUrl = await convertFileToBase64(file);
   const fileBase64 = dataUrl.replace(/^data:[^;]+;base64,/, '');
   const { authenticatedFetch } = await import('../utils/authenticatedFetch');
-  const { parseRetryAfterSeconds, retryDelayMs, sleepMs } = await import('../utils/rateLimitClient.js');
+  const { parseRetryAfterSeconds, retryDelayMs, sleepMs } =
+    await import('../utils/rateLimitClient.js');
   const res = await authenticatedFetch('/api/upload-image', {
     method: 'POST',
     body: JSON.stringify({
@@ -218,7 +227,8 @@ async function postApiUpload(file: File, folder: string, attempt = 0): Promise<U
     if (res.status === 401) {
       return {
         success: false,
-        error: 'Your session may have expired. Please log out and log back in, then try uploading again.',
+        error:
+          'Your session may have expired. Please log out and log back in, then try uploading again.',
       };
     }
     return { success: false, error: reason };
@@ -233,13 +243,16 @@ async function postApiUpload(file: File, folder: string, attempt = 0): Promise<U
 }
 
 async function resolveSupabaseAuthUser(
-  supabase: Awaited<ReturnType<typeof import('../lib/supabase.js').getSupabaseClient>>,
+  supabase: Awaited<ReturnType<typeof import('../lib/supabase.js').getSupabaseClient>>
 ): Promise<{ email?: string | null } | null> {
   const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
   let session = sessionData.session;
 
   if (!session && !sessionError) {
-    const { data: { session: refreshedSession }, error: refreshError } = await supabase.auth.refreshSession();
+    const {
+      data: { session: refreshedSession },
+      error: refreshError,
+    } = await supabase.auth.refreshSession();
     if (!refreshError && refreshedSession) {
       session = refreshedSession;
     }
@@ -247,7 +260,10 @@ async function resolveSupabaseAuthUser(
 
   let user = session?.user ?? null;
   if (!user) {
-    const { data: { user: getUserResult }, error: getUserError } = await supabase.auth.getUser();
+    const {
+      data: { user: getUserResult },
+      error: getUserError,
+    } = await supabase.auth.getUser();
     if (!getUserError && getUserResult) {
       user = getUserResult;
     }
@@ -263,13 +279,21 @@ async function resolveSupabaseAuthUser(
  * @param folder - Folder path in storage bucket (e.g., 'vehicles', 'users')
  * @param userEmail - Optional email of the user uploading the image (for ownership tracking)
  */
-async function uploadToSupabaseStorage(file: File, folder: string, _userEmail?: string): Promise<UploadResult> {
+async function uploadToSupabaseStorage(
+  file: File,
+  folder: string,
+  _userEmail?: string
+): Promise<UploadResult> {
   try {
-    logInfo(`📤 Uploading image to Supabase Storage: ${file.name} (${(file.size / 1024).toFixed(2)} KB)`);
+    logInfo(
+      `📤 Uploading image to Supabase Storage: ${file.name} (${(file.size / 1024).toFixed(2)} KB)`
+    );
 
     if (shouldPreferServerUploadApi()) {
       if (process.env.NODE_ENV === 'development') {
-        logInfo('📤 Upload via /api/upload-image (mobile/hybrid auth — skipping Supabase JS client).');
+        logInfo(
+          '📤 Upload via /api/upload-image (mobile/hybrid auth — skipping Supabase JS client).'
+        );
       }
       return await uploadViaApi(file, folder);
     }
@@ -280,7 +304,7 @@ async function uploadToSupabaseStorage(file: File, folder: string, _userEmail?: 
     let user = await withTimeout(
       resolveSupabaseAuthUser(supabase),
       SUPABASE_AUTH_TIMEOUT_MS,
-      'Supabase authentication timed out',
+      'Supabase authentication timed out'
     ).catch(() => null);
 
     if (!user) {
@@ -301,85 +325,90 @@ async function uploadToSupabaseStorage(file: File, folder: string, _userEmail?: 
     const resizedFile = await withTimeout(
       resizeImage(file, 1200, 800, 0.85),
       RESIZE_TIMEOUT_MS,
-      'Image processing timed out. Try a smaller photo or save as JPEG/PNG.',
+      'Image processing timed out. Try a smaller photo or save as JPEG/PNG.'
     );
-    logInfo(`✅ Image resized: ${(resizedFile.size / 1024).toFixed(2)} KB (original: ${(file.size / 1024).toFixed(2)} KB)`);
-    
+    logInfo(
+      `✅ Image resized: ${(resizedFile.size / 1024).toFixed(2)} KB (original: ${(file.size / 1024).toFixed(2)} KB)`
+    );
+
     // Generate unique file name
     const timestamp = Date.now();
     const randomStr = randomAlphanumeric(10);
     const fileExt = resizedFile.name.split('.').pop() || 'jpg';
     const fileName = `${timestamp}_${randomStr}.${fileExt}`;
     const filePath = `${folder}/${fileName}`;
-    
+
     // Upload to Supabase Storage
     logInfo(`💾 Uploading to Supabase Storage: ${filePath}`);
     const { error } = await supabase.storage
       .from('Images') // Bucket name - must match exact case in Supabase (Images with capital I)
       .upload(filePath, resizedFile, {
         cacheControl: '3600',
-        upsert: false
+        upsert: false,
       });
-    
+
     if (error) {
       console.error('❌ Supabase Storage upload error:', error);
-      
+
       // Check if bucket doesn't exist
       if (error.message.includes('Bucket not found') || error.message.includes('not found')) {
         return {
           success: false,
-          error: 'Storage bucket not found. Please create an "Images" bucket in Supabase Storage.'
+          error: 'Storage bucket not found. Please create an "Images" bucket in Supabase Storage.',
         };
       }
-      
+
       // Check for RLS policy errors
-      if (error.message.includes('row-level security') || error.message.includes('violates row-level security policy') || error.message.includes('RLS')) {
+      if (
+        error.message.includes('row-level security') ||
+        error.message.includes('violates row-level security policy') ||
+        error.message.includes('RLS')
+      ) {
         console.error('❌ RLS Policy Error Details:', {
           message: error.message,
           statusCode: (error as { statusCode?: number }).statusCode,
           user: user?.email,
-          bucket: 'Images'
+          bucket: 'Images',
         });
         return {
           success: false,
-          error: `Storage RLS policy error. You are authenticated (${user?.email}), but the upload was blocked by RLS policies. Please check: 1) The "Authenticated users can upload images" policy exists in Supabase, 2) The policy allows INSERT operations, 3) The bucket name matches exactly: "Images". See scripts/fix-storage-rls-policies.sql for the fix.`
+          error: `Storage RLS policy error. You are authenticated (${user?.email}), but the upload was blocked by RLS policies. Please check: 1) The "Authenticated users can upload images" policy exists in Supabase, 2) The policy allows INSERT operations, 3) The bucket name matches exactly: "Images". See scripts/fix-storage-rls-policies.sql for the fix.`,
         };
       }
-      
+
       // Check for permission errors
       if (error.message.includes('permission') || error.message.includes('denied')) {
         return {
           success: false,
-          error: 'Permission denied. Please check Supabase Storage policies. Run scripts/fix-storage-rls-policies.sql to fix this.'
+          error:
+            'Permission denied. Please check Supabase Storage policies. Run scripts/fix-storage-rls-policies.sql to fix this.',
         };
       }
-      
+
       return {
         success: false,
-        error: `Failed to upload image: ${error.message}`
+        error: `Failed to upload image: ${error.message}`,
       };
     }
-    
+
     // Get public URL for the uploaded image
-    const { data: urlData } = supabase.storage
-      .from('Images')
-      .getPublicUrl(filePath);
-    
+    const { data: urlData } = supabase.storage.from('Images').getPublicUrl(filePath);
+
     const publicUrl = urlData.publicUrl;
     logInfo(`✅ Image uploaded successfully: ${publicUrl}`);
-    
+
     return {
       success: true,
       url: publicUrl,
-      imageId: filePath
+      imageId: filePath,
     };
   } catch (error) {
     console.error('❌ Supabase Storage upload error:', error);
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    
+
     return {
       success: false,
-      error: `Failed to upload image: ${errorMessage}`
+      error: `Failed to upload image: ${errorMessage}`,
     };
   }
 }
@@ -399,7 +428,7 @@ function normalizeMimeType(mimeType: string): string {
     'image/webp': 'image/webp',
     'image/gif': 'image/gif',
   };
-  
+
   const normalized = mimeType.toLowerCase().trim();
   return mimeTypeMap[normalized] || mimeType;
 }
@@ -420,7 +449,7 @@ async function resizeImage(
 ): Promise<File> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = e => {
       const img = new Image();
       img.onload = () => {
         // Calculate new dimensions while maintaining aspect ratio
@@ -454,7 +483,7 @@ async function resizeImage(
 
         // Convert canvas to blob
         canvas.toBlob(
-          (blob) => {
+          blob => {
             if (!blob) {
               reject(new Error('Failed to create blob from canvas'));
               return;
@@ -472,7 +501,7 @@ async function resizeImage(
         );
       };
       img.onerror = () => reject(new Error('Failed to load image'));
-      
+
       const result = e.target?.result;
       if (typeof result === 'string') {
         img.src = result;
@@ -487,7 +516,7 @@ async function resizeImage(
 
 async function prepareImageForApiUpload(
   file: File,
-  options: { maxWidth: number; maxHeight: number; quality: number },
+  options: { maxWidth: number; maxHeight: number; quality: number }
 ): Promise<File> {
   const normalized = normalizeMimeType(file.type || 'image/jpeg');
   // PNG payloads can be very large in base64 JSON requests; force JPEG for API uploads.
@@ -495,7 +524,7 @@ async function prepareImageForApiUpload(
   const resized = await withTimeout(
     resizeImage(file, options.maxWidth, options.maxHeight, options.quality),
     RESIZE_TIMEOUT_MS,
-    'Image processing timed out. Try a smaller photo or save as JPEG/PNG.',
+    'Image processing timed out. Try a smaller photo or save as JPEG/PNG.'
   );
 
   if (!forceJpeg) {
@@ -505,14 +534,18 @@ async function prepareImageForApiUpload(
   return await withTimeout(
     convertImageFileType(resized, 'image/jpeg', options.quality),
     RESIZE_TIMEOUT_MS,
-    'Image processing timed out. Try a smaller photo or save as JPEG/PNG.',
+    'Image processing timed out. Try a smaller photo or save as JPEG/PNG.'
   );
 }
 
-async function convertImageFileType(file: File, targetMimeType: string, quality: number): Promise<File> {
+async function convertImageFileType(
+  file: File,
+  targetMimeType: string,
+  quality: number
+): Promise<File> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = e => {
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement('canvas');
@@ -525,7 +558,7 @@ async function convertImageFileType(file: File, targetMimeType: string, quality:
         }
         ctx.drawImage(img, 0, 0);
         canvas.toBlob(
-          (blob) => {
+          blob => {
             if (!blob) {
               reject(new Error('Failed to convert image format'));
               return;
@@ -535,11 +568,11 @@ async function convertImageFileType(file: File, targetMimeType: string, quality:
               new File([blob], `${safeName}.jpg`, {
                 type: targetMimeType,
                 lastModified: Date.now(),
-              }),
+              })
             );
           },
           targetMimeType,
-          quality,
+          quality
         );
       };
       img.onerror = () => reject(new Error('Failed to load image'));
@@ -599,7 +632,8 @@ function validateImageMimeType(file: File): { valid: boolean; error?: string } {
   if (isHeicFile(file)) {
     return {
       valid: false,
-      error: 'HEIC photos are not supported. Please choose a JPEG or PNG image, or take a new photo.',
+      error:
+        'HEIC photos are not supported. Please choose a JPEG or PNG image, or take a new photo.',
     };
   }
 
@@ -634,24 +668,24 @@ export function dataUrlToFile(dataUrl: string, fileName: string): File {
  * @param folder - The folder where the image is stored (e.g., 'vehicles', 'users')
  * @returns Promise with the image URL or null if not found
  */
-export const getImageFromDatabase = async (imageId: string, folder: string = 'vehicles'): Promise<string | null> => {
+export const getImageFromDatabase = async (
+  imageId: string,
+  folder: string = 'vehicles'
+): Promise<string | null> => {
   try {
     const { getSupabaseClient } = await import('../lib/supabase.js');
     const supabase = getSupabaseClient();
-    
+
     // If imageId is already a full path, use it directly
     // Otherwise, construct path from folder and imageId
     const filePath = imageId.includes('/') ? imageId : `${folder}/${imageId}`;
-    
+
     // Get public URL
-    const { data } = supabase.storage
-      .from('Images')
-      .getPublicUrl(filePath);
-    
+    const { data } = supabase.storage.from('Images').getPublicUrl(filePath);
+
     return data.publicUrl || null;
   } catch (error) {
     console.error('Error retrieving image from Supabase Storage:', error);
     return null;
   }
 };
-

@@ -29,7 +29,10 @@ export function generateCsrfToken(): string {
  * Validate that the token from the request header matches the cookie.
  * Cookie is set by the server when sending the token endpoint response.
  */
-export function validateCsrfToken(headerToken: string | undefined, cookieToken: string | undefined): boolean {
+export function validateCsrfToken(
+  headerToken: string | undefined,
+  cookieToken: string | undefined
+): boolean {
   if (!headerToken || !cookieToken) return false;
   const expectedLen = CSRF_TOKEN_BYTES * 2;
   if (headerToken.length !== expectedLen || cookieToken.length !== expectedLen) return false;

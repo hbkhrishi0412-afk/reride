@@ -37,7 +37,9 @@ test.describe('Capacitor shell (WebView proxy)', () => {
   test('buy tab loads vehicle results region', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('domcontentloaded');
-    await page.locator('[data-testid="mobile-bottom-nav"] button:has-text("Buy")').click({ force: true });
+    await page
+      .locator('[data-testid="mobile-bottom-nav"] button:has-text("Buy")')
+      .click({ force: true });
     await expect(page.locator('[data-testid="vehicle-results"]')).toBeVisible({ timeout: 30_000 });
   });
 });

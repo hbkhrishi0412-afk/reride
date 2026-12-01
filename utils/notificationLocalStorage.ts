@@ -91,35 +91,29 @@ function parseIsRead(o: Record<string, unknown>): boolean {
   return false;
 }
 
-function parseDealFields(o: Record<string, unknown>): Pick<
-  SessionStoredNotification,
-  'dealLeadId' | 'dealAction' | 'conversationId'
-> {
+function parseDealFields(
+  o: Record<string, unknown>
+): Pick<SessionStoredNotification, 'dealLeadId' | 'dealAction' | 'conversationId'> {
   const meta = isPlainObject(o.metadata) ? o.metadata : {};
-  const dealLeadId =
-    asNonEmptyString(o.dealLeadId)
-    || asNonEmptyString(meta.leadId)
-    || undefined;
+  const dealLeadId = asNonEmptyString(o.dealLeadId) || asNonEmptyString(meta.leadId) || undefined;
   const rawAction = asNonEmptyString(o.dealAction) || asNonEmptyString(meta.action);
   const dealAction =
-    rawAction === 'accept_chat'
-    || rawAction === 'open_deal'
-    || rawAction === 'view_complaint'
-    || rawAction === 'view_assistance'
+    rawAction === 'accept_chat' ||
+    rawAction === 'open_deal' ||
+    rawAction === 'view_complaint' ||
+    rawAction === 'view_assistance'
       ? rawAction
       : undefined;
   const conversationId =
-    asNonEmptyString(o.conversationId)
-    || asNonEmptyString(meta.conversationId)
-    || undefined;
+    asNonEmptyString(o.conversationId) || asNonEmptyString(meta.conversationId) || undefined;
   return { dealLeadId, dealAction, conversationId };
 }
 
 function parseRecipientKey(o: Record<string, unknown>): string {
   const raw =
-    asNonEmptyString(o.recipientEmail)
-    || asNonEmptyString(o.recipient_email)
-    || asNonEmptyString(o.user_id);
+    asNonEmptyString(o.recipientEmail) ||
+    asNonEmptyString(o.recipient_email) ||
+    asNonEmptyString(o.user_id);
   return raw ? emailToKey(raw) : '';
 }
 
@@ -135,7 +129,7 @@ function parseTimestamp(o: Record<string, unknown>): string {
 /** Generic copy only — no user email or free-text body. */
 function safePersistedMessage(
   type: string | undefined,
-  targetType: Notification['targetType'],
+  targetType: Notification['targetType']
 ): string {
   if (type === 'service_request_status') {
     return 'Service request update';

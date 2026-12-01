@@ -130,14 +130,14 @@ body {
  */
 export const injectCriticalCSS = (): void => {
   if (typeof document === 'undefined') return;
-  
+
   // Check if already injected
   if (document.getElementById('critical-css')) return;
-  
+
   const style = document.createElement('style');
   style.id = 'critical-css';
   style.textContent = CRITICAL_CSS;
-  
+
   // Insert at the beginning of <head> for highest priority
   const head = document.head || document.getElementsByTagName('head')[0];
   if (head.firstChild) {
@@ -153,7 +153,7 @@ export const injectCriticalCSS = (): void => {
  */
 export const preloadNonCriticalCSS = (cssFile: string): void => {
   if (typeof document === 'undefined') return;
-  
+
   const link = document.createElement('link');
   link.rel = 'preload';
   link.as = 'style';
@@ -163,18 +163,3 @@ export const preloadNonCriticalCSS = (cssFile: string): void => {
   };
   document.head.appendChild(link);
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

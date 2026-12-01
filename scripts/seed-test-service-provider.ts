@@ -35,7 +35,10 @@ const TEST = {
 } as const;
 
 function emailToKey(email: string): string {
-  return email.toLowerCase().trim().replace(/[.#$[\]]/g, '_');
+  return email
+    .toLowerCase()
+    .trim()
+    .replace(/[.#$[\]]/g, '_');
 }
 
 async function cleanupStaleUserRecord(supabase: SupabaseClient, email: string): Promise<void> {
@@ -52,7 +55,7 @@ async function cleanupStaleUserRecord(supabase: SupabaseClient, email: string): 
 
 async function findAuthUserByEmail(
   supabase: SupabaseClient,
-  email: string,
+  email: string
 ): Promise<{ id: string; email?: string } | null> {
   const normalized = email.toLowerCase().trim();
   let page = 1;
@@ -61,7 +64,7 @@ async function findAuthUserByEmail(
     const { data, error } = await supabase.auth.admin.listUsers({ page, perPage });
     if (error) throw new Error(`auth.admin.listUsers: ${error.message}`);
     const users = data?.users || [];
-    const hit = users.find((u) => (u.email || '').toLowerCase().trim() === normalized);
+    const hit = users.find(u => (u.email || '').toLowerCase().trim() === normalized);
     if (hit?.id) return { id: hit.id, email: hit.email };
     if (users.length < perPage) break;
     page += 1;
@@ -117,7 +120,7 @@ async function main(): Promise<void> {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
   if (!url || !key || String(key).includes('your_')) {
     console.error(
-      'Missing Supabase admin config. Set SUPABASE_URL (or VITE_SUPABASE_URL) and SUPABASE_SERVICE_ROLE_KEY.',
+      'Missing Supabase admin config. Set SUPABASE_URL (or VITE_SUPABASE_URL) and SUPABASE_SERVICE_ROLE_KEY.'
     );
     process.exit(1);
   }
@@ -127,12 +130,16 @@ async function main(): Promise<void> {
   });
 
   const email = TEST.email;
-  const { data: sp } = await supabase.from('service_providers').select('id,email').eq('email', email).maybeSingle();
+  const { data: sp } = await supabase
+    .from('service_providers')
+    .select('id,email')
+    .eq('email', email)
+    .maybeSingle();
   const authUser = await findAuthUserByEmail(supabase, email);
 
   if (sp && authUser && sp.id !== authUser.id) {
     console.error(
-      'Inconsistent state: service_providers row id does not match Auth user id. Fix manually in Supabase.',
+      'Inconsistent state: service_providers row id does not match Auth user id. Fix manually in Supabase.'
     );
     process.exit(1);
   }
@@ -142,7 +149,9 @@ async function main(): Promise<void> {
     await supabase.from('service_providers').delete().eq('email', email);
   }
 
-  const spAfter = (await supabase.from('service_providers').select('id').eq('email', email).maybeSingle()).data;
+  const spAfter = (
+    await supabase.from('service_providers').select('id').eq('email', email).maybeSingle()
+  ).data;
   const authAfter = await findAuthUserByEmail(supabase, email);
 
   if (spAfter && authAfter && spAfter.id === authAfter.id) {
@@ -155,7 +164,9 @@ async function main(): Promise<void> {
   if (!spAfter && authAfter) {
     await insertServiceProviderRow(supabase, authAfter.id);
     await upsertUsersRow(supabase, authAfter.id);
-    console.log(`OK — created service_providers + synced users for existing Auth user ${authAfter.id}`);
+    console.log(
+      `OK — created service_providers + synced users for existing Auth user ${authAfter.id}`
+    );
     console.log(`Login: ${email} / (existing password or reset in Dashboard)`);
     return;
   }
@@ -194,7 +205,7 @@ async function main(): Promise<void> {
   console.log(`Login: ${email} / ${TEST.password}`);
 }
 
-main().catch((e) => {
+main().catch(e => {
   console.error(e);
   process.exit(1);
 });

@@ -1,14 +1,11 @@
 export function complaintCategoryLabel(
   categories: readonly { value: string; label: string }[],
-  cat: string,
+  cat: string
 ): string {
-  return categories.find((c) => c.value === cat)?.label ?? cat.replace(/_/g, ' ');
+  return categories.find(c => c.value === cat)?.label ?? cat.replace(/_/g, ' ');
 }
 
-export function complaintStatusColor(
-  status: string,
-  colors: Record<string, string>,
-): string {
+export function complaintStatusColor(status: string, colors: Record<string, string>): string {
   return colors[status] ?? 'bg-slate-100 text-slate-600';
 }
 

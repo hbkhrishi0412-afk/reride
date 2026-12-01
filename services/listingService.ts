@@ -8,7 +8,7 @@ export const LISTING_WARNING_DAYS = 7; // Warn 7 days before expiry
 // Calculate days until expiry
 export const getDaysUntilExpiry = (vehicle: Vehicle): number => {
   if (!vehicle.createdAt) return LISTING_EXPIRY_DAYS;
-  
+
   const created = new Date(vehicle.createdAt);
   const now = new Date();
   const daysActive = Math.floor((now.getTime() - created.getTime()) / (1000 * 60 * 60 * 24));
@@ -47,7 +47,9 @@ export const renewListing = (vehicle: Vehicle): Vehicle => {
   return {
     ...vehicle,
     createdAt: new Date().toISOString(),
-    listingExpiresAt: new Date(Date.now() + LISTING_EXPIRY_DAYS * 24 * 60 * 60 * 1000).toISOString(),
+    listingExpiresAt: new Date(
+      Date.now() + LISTING_EXPIRY_DAYS * 24 * 60 * 60 * 1000
+    ).toISOString(),
     listingLastRefreshed: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
     listingStatus: 'active',
@@ -72,7 +74,7 @@ export const autoExpireListings = (vehicles: Vehicle[]): Vehicle[] => {
 export const getDaysActive = (vehicle: Vehicle): number => {
   if (vehicle.daysActive !== undefined) return vehicle.daysActive;
   if (!vehicle.createdAt) return 0;
-  
+
   const created = new Date(vehicle.createdAt);
   const now = new Date();
   return Math.floor((now.getTime() - created.getTime()) / (1000 * 60 * 60 * 24));
@@ -81,7 +83,7 @@ export const getDaysActive = (vehicle: Vehicle): number => {
 // Format listing age
 export const formatListingAge = (vehicle: Vehicle): string => {
   const days = getDaysActive(vehicle);
-  
+
   if (days === 0) return 'Posted today';
   if (days === 1) return 'Posted yesterday';
   if (days < 7) return `Posted ${days} days ago`;
@@ -115,7 +117,10 @@ export const getPhoneViews = (vehicleId: number): number => {
 };
 
 // Track vehicle share
-export const trackShare = (vehicleId: number, platform: 'whatsapp' | 'facebook' | 'twitter' | 'copy'): void => {
+export const trackShare = (
+  vehicleId: number,
+  platform: 'whatsapp' | 'facebook' | 'twitter' | 'copy'
+): void => {
   try {
     const key = `shares_${vehicleId}`;
     const sharesJson = localStorage.getItem(key);
@@ -144,12 +149,13 @@ export const getShareCount = (vehicleId: number): number => {
 // Calculate best price indicator
 export const calculateBestPrice = (vehicle: Vehicle, allVehicles: Vehicle[]): boolean => {
   // Find similar vehicles (same make, model, similar year)
-  const similarVehicles = allVehicles.filter(v => 
-    v.id !== vehicle.id &&
-    v.make === vehicle.make &&
-    v.model === vehicle.model &&
-    Math.abs(v.year - vehicle.year) <= 2 &&
-    v.status === 'published'
+  const similarVehicles = allVehicles.filter(
+    v =>
+      v.id !== vehicle.id &&
+      v.make === vehicle.make &&
+      v.model === vehicle.model &&
+      Math.abs(v.year - vehicle.year) <= 2 &&
+      v.status === 'published'
   );
 
   if (similarVehicles.length === 0) return false;
@@ -215,12 +221,12 @@ export const getListingQualityLevel = (score: number): 'low' | 'medium' | 'high'
 // Listing stats aggregation — uses server counters + optional live conversations.
 export const aggregateListingStats = (
   vehicle: Vehicle,
-  conversations: Conversation[] = [],
+  conversations: Conversation[] = []
 ): ListingStats => {
   const vehicleId = vehicle.id;
   const today = new Date().toISOString().split('T')[0];
-  const chatFromConversations = conversations.filter((c) =>
-    conversationMatchesVehicle(c, vehicle),
+  const chatFromConversations = conversations.filter(c =>
+    conversationMatchesVehicle(c, vehicle)
   ).length;
   const chatStarts =
     chatFromConversations > 0 ? chatFromConversations : (vehicle.inquiriesCount ?? 0);
@@ -287,7 +293,9 @@ export const BUDGET_PRESETS = [
   { label: 'Above ₹20 Lakh', min: 2000000, max: Infinity },
 ];
 
-export const filterByBudget = (vehicles: Vehicle[], budgetRange: { min: number; max: number }): Vehicle[] => {
+export const filterByBudget = (
+  vehicles: Vehicle[],
+  budgetRange: { min: number; max: number }
+): Vehicle[] => {
   return vehicles.filter(v => v.price >= budgetRange.min && v.price <= budgetRange.max);
 };
-

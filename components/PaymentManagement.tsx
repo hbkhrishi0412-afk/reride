@@ -1,13 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import type { PaymentRequest, User } from '../types';
-import { getPaymentRequests, approvePaymentRequest, rejectPaymentRequest } from '../services/paymentService';
+import {
+  getPaymentRequests,
+  approvePaymentRequest,
+  rejectPaymentRequest,
+} from '../services/paymentService';
 import { useApp } from './AppProvider';
 import {
-    AdminPageIntro,
-    AdminSegmentedTabs,
-    AdminDataTableFrame,
-    AdminEmptyState,
-    adminTableHeadClass,
+  AdminPageIntro,
+  AdminSegmentedTabs,
+  AdminDataTableFrame,
+  AdminEmptyState,
+  adminTableHeadClass,
 } from './admin/AdminPrimitives';
 
 interface PaymentManagementProps {
@@ -29,7 +33,10 @@ const PaymentManagement: React.FC<PaymentManagementProps> = ({ currentUser }) =>
   const loadPaymentRequests = async () => {
     try {
       setLoading(true);
-      const requests = await getPaymentRequests(currentUser.email, filter === 'all' ? undefined : filter);
+      const requests = await getPaymentRequests(
+        currentUser.email,
+        filter === 'all' ? undefined : filter
+      );
       setPaymentRequests(requests);
     } catch (error) {
       console.error('Error loading payment requests:', error);
@@ -88,7 +95,7 @@ const PaymentManagement: React.FC<PaymentManagementProps> = ({ currentUser }) =>
   };
 
   const getStatusBadge = (status: string) => {
-    const baseClasses = "px-2 py-1 rounded-full text-xs font-medium";
+    const baseClasses = 'px-2 py-1 rounded-full text-xs font-medium';
     switch (status) {
       case 'pending':
         return `${baseClasses} bg-yellow-100 text-yellow-800`;
@@ -107,7 +114,7 @@ const PaymentManagement: React.FC<PaymentManagementProps> = ({ currentUser }) =>
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
   };
 
@@ -119,7 +126,7 @@ const PaymentManagement: React.FC<PaymentManagementProps> = ({ currentUser }) =>
     );
   }
 
-  const filterTabs = (['all', 'pending', 'approved', 'rejected'] as const).map((status) => ({
+  const filterTabs = (['all', 'pending', 'approved', 'rejected'] as const).map(status => ({
     id: status,
     label: status.charAt(0).toUpperCase() + status.slice(1),
   }));
@@ -134,7 +141,7 @@ const PaymentManagement: React.FC<PaymentManagementProps> = ({ currentUser }) =>
       <AdminSegmentedTabs
         aria-label="Payment request status"
         value={filter}
-        onChange={(id) => setFilter(id)}
+        onChange={id => setFilter(id)}
         items={filterTabs}
       />
 
@@ -160,7 +167,7 @@ const PaymentManagement: React.FC<PaymentManagementProps> = ({ currentUser }) =>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 bg-white">
-                {paymentRequests.map((request) => (
+                {paymentRequests.map(request => (
                   <tr key={request.id} className="transition-colors hover:bg-violet-50/[0.35]">
                     <td className="whitespace-nowrap px-4 py-3">
                       <div>
@@ -181,7 +188,9 @@ const PaymentManagement: React.FC<PaymentManagementProps> = ({ currentUser }) =>
                       </span>
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-600">
-                      {request.paymentMethod ? request.paymentMethod.replace('_', ' ').toUpperCase() : 'N/A'}
+                      {request.paymentMethod
+                        ? request.paymentMethod.replace('_', ' ').toUpperCase()
+                        : 'N/A'}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-500">
                       {request.transactionId || 'N/A'}
@@ -244,7 +253,7 @@ const PaymentManagement: React.FC<PaymentManagementProps> = ({ currentUser }) =>
             </p>
             <textarea
               value={rejectReason}
-              onChange={(e) => setRejectReason(e.target.value)}
+              onChange={e => setRejectReason(e.target.value)}
               rows={4}
               className="mt-4 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-200"
               placeholder="Reason for rejection"

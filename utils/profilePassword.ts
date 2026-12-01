@@ -19,7 +19,7 @@ export async function updateProfilePassword(
     updateUser: (email: string, updates: Partial<User>) => Promise<void>;
     addToast: (message: string, type: 'success' | 'error' | 'info' | 'warning') => void;
     logError: (...args: unknown[]) => void;
-  },
+  }
 ): Promise<boolean> {
   const needsSetup = userNeedsPasswordSetup(currentUser);
 
@@ -52,9 +52,15 @@ export async function updateProfilePassword(
     if (errorMessage.includes('Server error') || errorMessage.includes('500')) {
       deps.addToast('Could not update password. Please try again later.', 'error');
     } else if (errorMessage.includes('Authentication') || errorMessage.includes('401')) {
-      deps.addToast('Your session has expired. Please log in again to update your password.', 'error');
+      deps.addToast(
+        'Your session has expired. Please log in again to update your password.',
+        'error'
+      );
     } else {
-      deps.addToast('Could not update password. Please check your connection and try again.', 'error');
+      deps.addToast(
+        'Could not update password. Please check your connection and try again.',
+        'error'
+      );
     }
     return false;
   }

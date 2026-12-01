@@ -73,10 +73,14 @@ export interface AppContextType {
   setCurrentUser: (user: User | null) => void;
   setComparisonList: (list: number[] | ((prev: number[]) => number[])) => void;
   setWishlist: (list: number[] | ((prev: number[]) => number[])) => void;
-  setConversations: (conversations: Conversation[] | ((prev: Conversation[]) => Conversation[])) => void;
+  setConversations: (
+    conversations: Conversation[] | ((prev: Conversation[]) => Conversation[])
+  ) => void;
   setToasts: (toasts: ToastType[]) => void;
   setForgotPasswordRole: (role: 'customer' | 'seller' | null) => void;
-  setTypingStatus: (status: { conversationId: string; userRole: 'customer' | 'seller' } | null) => void;
+  setTypingStatus: (
+    status: { conversationId: string; userRole: 'customer' | 'seller' } | null
+  ) => void;
   setSelectedCategory: (category: VehicleCategory | 'ALL') => void;
   setPublicSellerProfile: (profile: User | null) => void;
   setActiveChat: (chat: Conversation | null) => void;
@@ -94,7 +98,9 @@ export interface AppContextType {
   setNotifications: React.Dispatch<React.SetStateAction<Notification[]>>;
   setRatings: (ratings: { [key: string]: number[] }) => void;
   setSellerRatings: (
-    ratings: { [key: string]: number[] } | ((prev: { [key: string]: number[] }) => { [key: string]: number[] }),
+    ratings:
+      | { [key: string]: number[] }
+      | ((prev: { [key: string]: number[] }) => { [key: string]: number[] })
   ) => void;
 
   addToast: (message: string, type: ToastType['type']) => void;
@@ -103,7 +109,7 @@ export interface AppContextType {
   runIfConfirmed: (
     message: string,
     action: () => void | Promise<void>,
-    opts?: { title?: string; variant?: 'danger' },
+    opts?: { title?: string; variant?: 'danger' }
   ) => Promise<void>;
   handleLogout: () => void;
   handleLogin: (user: User) => void;
@@ -117,7 +123,7 @@ export interface AppContextType {
       detailVehicle?: Vehicle;
       dealId?: string | null;
       unblockPopstateSync?: boolean;
-    },
+    }
   ) => void;
   goBack: (fallbackView?: View) => void;
   refreshVehicles: (options?: { userInitiated?: boolean }) => Promise<void>;
@@ -135,7 +141,9 @@ export interface AppContextType {
   onExportUsers: () => void;
   onImportUsers: (users: Omit<User, 'id'>[]) => Promise<void>;
   onExportVehicles: () => void;
-  onImportVehicles: (vehicles: Omit<Vehicle, 'id' | 'averageRating' | 'ratingCount'>[]) => Promise<void>;
+  onImportVehicles: (
+    vehicles: Omit<Vehicle, 'id' | 'averageRating' | 'ratingCount'>[]
+  ) => Promise<void>;
   onExportSales: () => void;
   onUpdateVehicleData: (newData: VehicleData) => void;
   onToggleVerifiedStatus: (email: string) => void;
@@ -152,13 +160,17 @@ export interface AppContextType {
     conversationId: string,
     messageText: string,
     type?: ChatMessage['type'],
-    payload?: ChatMessage['payload'],
+    payload?: ChatMessage['payload']
   ) => Promise<boolean>;
   markAsRead: (
     conversationId: string,
-    options?: { readerRole?: 'customer' | 'seller'; forceReadState?: boolean },
+    options?: { readerRole?: 'customer' | 'seller'; forceReadState?: boolean }
   ) => void;
-  setConversationReadState: (conversationId: string, readerRole: 'customer' | 'seller', isRead: boolean) => void;
+  setConversationReadState: (
+    conversationId: string,
+    readerRole: 'customer' | 'seller',
+    isRead: boolean
+  ) => void;
   clearConversationMessages: (conversationId: string) => Promise<void>;
   deleteConversation: (conversationId: string) => Promise<void>;
   archiveConversation: (conversationId: string, archived?: boolean) => Promise<void>;
@@ -166,7 +178,11 @@ export interface AppContextType {
   flagContent: (type: 'vehicle' | 'conversation', id: number | string, reason?: string) => void;
   updateUser: (email: string, updates: Partial<User>, options?: UserUpdateOptions) => Promise<void>;
   deleteUser: (email: string) => Promise<void>;
-  updateVehicle: (id: number, updates: Partial<Vehicle>, options?: VehicleUpdateOptions) => Promise<void>;
+  updateVehicle: (
+    id: number,
+    updates: Partial<Vehicle>,
+    options?: VehicleUpdateOptions
+  ) => Promise<void>;
   syncVehicleFromServer: (vehicle: Vehicle) => void;
   deleteVehicle: (id: number) => void;
   selectVehicle: (vehicle: Vehicle) => void;

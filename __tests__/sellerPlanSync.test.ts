@@ -1,7 +1,4 @@
-import {
-  mergeSellerPlanFields,
-  sellerPlanFieldsChanged,
-} from '../utils/sellerPlanSync';
+import { mergeSellerPlanFields, sellerPlanFieldsChanged } from '../utils/sellerPlanSync';
 import type { User } from '../types';
 
 const baseSeller = {
@@ -19,13 +16,13 @@ describe('sellerPlanSync', () => {
       sellerPlanFieldsChanged(baseSeller, {
         ...baseSeller,
         subscriptionPlan: 'pro',
-      }),
+      })
     ).toBe(true);
     expect(
       sellerPlanFieldsChanged(baseSeller, {
         ...baseSeller,
         planExpiryDate: '2026-12-01T00:00:00.000Z',
-      }),
+      })
     ).toBe(true);
     expect(sellerPlanFieldsChanged(baseSeller, { ...baseSeller })).toBe(false);
   });

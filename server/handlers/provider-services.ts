@@ -50,7 +50,9 @@ function normalizeProviderService(serviceType: string, payload: ProviderService)
     payload.price != null && Number.isFinite(payload.price)
       ? payload.price
       : includedServices
-          .filter((line) => line.active !== false && line.price != null && Number.isFinite(line.price))
+          .filter(
+            line => line.active !== false && line.price != null && Number.isFinite(line.price)
+          )
           .reduce((sum, line) => sum + (line.price || 0), 0) || undefined;
   return {
     ...payload,
@@ -79,10 +81,16 @@ async function resolveProviderId(req: VercelRequest): Promise<string> {
   const auth = await authenticateRequestDual(req);
   if (auth.isValid && auth.user) {
     const uid = auth.user.userId;
-    const email = String(auth.user.email || '').toLowerCase().trim();
+    const email = String(auth.user.email || '')
+      .toLowerCase()
+      .trim();
     if (uid) {
       const supabase = getSupabaseAdminClient();
-      const { data: byId } = await supabase.from('service_providers').select('id').eq('id', uid).maybeSingle();
+      const { data: byId } = await supabase
+        .from('service_providers')
+        .select('id')
+        .eq('id', uid)
+        .maybeSingle();
       if (byId?.id) return String(byId.id);
       if (email) {
         const { data: byEmail } = await supabase
@@ -129,22 +137,24 @@ export async function handleProviderServices(req: VercelRequest, res: VercelResp
 
     if (req.method === 'GET') {
       const supabase = getSupabaseAdminClient();
-      
+
       if (scope === 'mine') {
         if (!uid) return res.status(401).json({ error: 'Not authenticated' });
-        
+
         const { data: provider, error } = await supabase
           .from('service_providers')
           .select('*')
           .eq('id', uid)
           .single();
-        
+
         if (error || !provider) {
           return res.status(200).json([]);
         }
-        
+
         const services = (provider.metadata?.services as Record<string, ProviderService>) || {};
-        const list = Object.entries(services).map(([serviceType, payload]) => toPublicProviderService(serviceType, payload));
+        const list = Object.entries(services).map(([serviceType, payload]) =>
+          toPublicProviderService(serviceType, payload)
+        );
         return res.status(200).json(list);
       }
 
@@ -152,14 +162,16 @@ export async function handleProviderServices(req: VercelRequest, res: VercelResp
       const { data: allProviders, error } = await supabase
         .from('service_providers')
         .select('id, metadata');
-      
+
       if (error || !allProviders) {
         return res.status(200).json([]);
       }
-      
-      const result = allProviders.flatMap((provider) => {
+
+      const result = allProviders.flatMap(provider => {
         const services = (provider.metadata?.services as Record<string, ProviderService>) || {};
-        const activeEntries = Object.entries(services).filter(([, payload]) => payload && payload.active !== false);
+        const activeEntries = Object.entries(services).filter(
+          ([, payload]) => payload && payload.active !== false
+        );
         if (activeEntries.length === 0) return [];
         return activeEntries.map(([serviceType, payload]) => {
           return {
@@ -174,10 +186,22 @@ export async function handleProviderServices(req: VercelRequest, res: VercelResp
     if (req.method === 'POST' || req.method === 'PATCH') {
       if (!uid) return res.status(401).json({ error: 'Not authenticated' });
       const auth = await authenticateRequestDual(req);
-      if (auth.isValid && auth.user?.role && auth.user.role !== 'service_provider' && auth.user.role !== 'admin') {
+      if (
+        auth.isValid &&
+        auth.user?.role &&
+        auth.user.role !== 'service_provider' &&
+        auth.user.role !== 'admin'
+      ) {
         return res.status(403).json({ error: 'Service provider sign-in only for this resource.' });
       }
-      const { serviceType, price, description, etaMinutes, active = true, includedServices } = req.body as Partial<ProviderService> & {
+      const {
+        serviceType,
+        price,
+        description,
+        etaMinutes,
+        active = true,
+        includedServices,
+      } = req.body as Partial<ProviderService> & {
         serviceType?: string;
       };
       if (!serviceType) {
@@ -199,21 +223,21 @@ export async function handleProviderServices(req: VercelRequest, res: VercelResp
         }
       }
       const supabase = getSupabaseAdminClient();
-      
+
       // Get existing provider to merge services
       const { data: existing, error: fetchError } = await supabase
         .from('service_providers')
         .select('metadata, updated_at')
         .eq('id', uid)
         .single();
-      
+
       if (fetchError && fetchError.code !== 'PGRST116') {
         throw new Error(`Failed to fetch provider: ${fetchError.message}`);
       }
       if (!existing) {
         return res.status(404).json({ error: 'Service provider profile not found' });
       }
-      
+
       const currentMetadata = existing?.metadata || {};
       const currentServices = (currentMetadata.services as Record<string, ProviderService>) || {};
       const existingService = (currentServices[serviceType] || {}) as ProviderService;
@@ -225,7 +249,8 @@ export async function handleProviderServices(req: VercelRequest, res: VercelResp
         ...existingService,
         serviceType: serviceType.trim(),
         price: price !== undefined ? parsedPrice.price : existingService.price,
-        description: description !== undefined ? String(description || '') : existingService.description || '',
+        description:
+          description !== undefined ? String(description || '') : existingService.description || '',
         etaMinutes: etaMinutes !== undefined ? Number(etaMinutes) : existingService.etaMinutes,
         active,
         updatedAt: new Date().toISOString(),
@@ -235,7 +260,7 @@ export async function handleProviderServices(req: VercelRequest, res: VercelResp
         ...currentServices,
         [serviceType]: payload,
       };
-      
+
       // Update provider with new services in metadata
       const previousUpdatedAt = typeof existing?.updated_at === 'string' ? existing.updated_at : '';
       let serviceUpdate = supabase
@@ -249,17 +274,23 @@ export async function handleProviderServices(req: VercelRequest, res: VercelResp
         })
         .eq('id', uid);
       if (previousUpdatedAt) serviceUpdate = serviceUpdate.eq('updated_at', previousUpdatedAt);
-      const { data: savedServices, error: updateError } = await serviceUpdate.select('id').maybeSingle();
+      const { data: savedServices, error: updateError } = await serviceUpdate
+        .select('id')
+        .maybeSingle();
 
       if (updateError) {
         throw new Error(`Failed to update provider services: ${updateError.message}`);
       }
       if (!savedServices) {
-        return res.status(409).json({ error: 'Services were updated by someone else. Refresh and try again.' });
+        return res
+          .status(409)
+          .json({ error: 'Services were updated by someone else. Refresh and try again.' });
       }
-      
+
       // Return updated list
-      const list = Object.entries(updatedServices).map(([st, val]) => toPublicProviderService(st, val as ProviderService));
+      const list = Object.entries(updatedServices).map(([st, val]) =>
+        toPublicProviderService(st, val as ProviderService)
+      );
       return res.status(200).json(list);
     }
 
@@ -287,7 +318,9 @@ export async function handleProviderServices(req: VercelRequest, res: VercelResp
       const currentMetadata = existing?.metadata || {};
       const currentServices = (currentMetadata.services as Record<string, ProviderService>) || {};
       if (!(serviceType in currentServices)) {
-        const list = Object.entries(currentServices).map(([st, val]) => toPublicProviderService(st, val as ProviderService));
+        const list = Object.entries(currentServices).map(([st, val]) =>
+          toPublicProviderService(st, val as ProviderService)
+        );
         return res.status(200).json(list);
       }
 
@@ -304,16 +337,22 @@ export async function handleProviderServices(req: VercelRequest, res: VercelResp
         })
         .eq('id', uid);
       if (previousUpdatedAt) serviceUpdate = serviceUpdate.eq('updated_at', previousUpdatedAt);
-      const { data: savedServices, error: updateError } = await serviceUpdate.select('id').maybeSingle();
+      const { data: savedServices, error: updateError } = await serviceUpdate
+        .select('id')
+        .maybeSingle();
 
       if (updateError) {
         throw new Error(`Failed to delete provider service: ${updateError.message}`);
       }
       if (!savedServices) {
-        return res.status(409).json({ error: 'Services were updated by someone else. Refresh and try again.' });
+        return res
+          .status(409)
+          .json({ error: 'Services were updated by someone else. Refresh and try again.' });
       }
 
-      const list = Object.entries(restServices).map(([st, val]) => toPublicProviderService(st, val as ProviderService));
+      const list = Object.entries(restServices).map(([st, val]) =>
+        toPublicProviderService(st, val as ProviderService)
+      );
       return res.status(200).json(list);
     }
 
@@ -327,5 +366,3 @@ export async function handleProviderServices(req: VercelRequest, res: VercelResp
     return res.status(500).json({ error: 'Something went wrong. Please try again.' });
   }
 }
-
-

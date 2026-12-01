@@ -15,7 +15,8 @@ jest.mock('../services/conversationService.js', () => ({
 }));
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { openOrCreateVehicleConversation } = require('../utils/vehicleConversationFlow') as typeof import('../utils/vehicleConversationFlow');
+const { openOrCreateVehicleConversation } =
+  require('../utils/vehicleConversationFlow') as typeof import('../utils/vehicleConversationFlow');
 
 const baseVehicle = {
   id: 42,
@@ -103,7 +104,7 @@ describe('openOrCreateVehicleConversation', () => {
       expect.objectContaining({
         customerId: 'buyer@example.com',
         vehicleId: 42,
-      }),
+      })
     );
     expect(mockSaveConversationWithSync).not.toHaveBeenCalled();
   });
@@ -119,7 +120,7 @@ describe('openOrCreateVehicleConversation', () => {
 
     expect(result).not.toBeNull();
     expect(mockSaveConversationWithSync).toHaveBeenCalledWith(
-      expect.objectContaining({ id: result!.id }),
+      expect.objectContaining({ id: result!.id })
     );
   });
 

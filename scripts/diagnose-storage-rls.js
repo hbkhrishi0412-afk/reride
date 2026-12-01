@@ -26,23 +26,23 @@ if (!supabaseUrl || !supabaseAnonKey) {
 }
 
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
-const supabaseAdmin = supabaseServiceRoleKey 
+const supabaseAdmin = supabaseServiceRoleKey
   ? createClient(supabaseUrl, supabaseServiceRoleKey)
   : null;
 
 async function diagnoseStorageRLS() {
   console.log('🔍 Diagnosing Supabase Storage RLS Policies...\n');
-  
+
   try {
     // 1. Check if bucket exists
     console.log('1. Checking if "Images" bucket exists...');
     const { data: buckets, error: listError } = await supabase.storage.listBuckets();
-    
+
     if (listError) {
       console.error('❌ Error listing buckets:', listError.message);
       return;
     }
-    
+
     const imagesBucket = buckets.find(b => b.name === 'Images' || b.name === 'images');
     if (!imagesBucket) {
       console.error('❌ "Images" bucket not found!');
@@ -51,19 +51,19 @@ async function diagnoseStorageRLS() {
       console.log('   Make sure the bucket name is exactly "Images" (capital I)');
       return;
     }
-    
+
     console.log(`✅ "${imagesBucket.name}" bucket found`);
     console.log('   - Public:', imagesBucket.public ? 'Yes' : 'No');
     console.log('   - Created:', imagesBucket.created_at);
-    
+
     if (!imagesBucket.public) {
       console.warn('\n⚠️  WARNING: Bucket is not public!');
       console.warn('   Images may not be accessible via public URLs.');
     }
-    
+
     // 2. Check RLS policies using SQL query
     console.log('\n2. Checking RLS policies for storage.objects...');
-    
+
     if (!supabaseAdmin) {
       console.warn('⚠️  Service role key not found. Cannot query RLS policies directly.');
       console.warn('   To check policies, you need to:');
@@ -75,58 +75,66 @@ async function diagnoseStorageRLS() {
       console.log('   scripts/check-storage-policies.sql');
       console.log('   (Copy and paste into Supabase Dashboard → SQL Editor)');
     }
-    
+
     // 3. Test upload permission (if authenticated)
     console.log('\n3. Testing upload permissions...');
-    const { data: { user } } = await supabase.auth.getUser();
-    
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
     if (!user) {
       console.warn('⚠️  Not authenticated. Cannot test upload permissions.');
       console.warn('   Please authenticate first to test uploads.');
     } else {
       console.log(`✅ Authenticated as: ${user.email}`);
-      
+
       // Try to list files (tests SELECT permission)
       const { data: files, error: listFilesError } = await supabase.storage
         .from(imagesBucket.name)
         .list('', { limit: 1 });
-      
+
       if (listFilesError) {
         console.error('❌ Error listing files:', listFilesError.message);
-        if (listFilesError.message.includes('row-level security') || 
-            listFilesError.message.includes('RLS') ||
-            listFilesError.message.includes('policy')) {
+        if (
+          listFilesError.message.includes('row-level security') ||
+          listFilesError.message.includes('RLS') ||
+          listFilesError.message.includes('policy')
+        ) {
           console.error('   → This indicates missing SELECT policy!');
         }
       } else {
         console.log('✅ SELECT permission: OK (can list files)');
       }
-      
+
       // Test upload with a small dummy file
       console.log('\n   Testing INSERT permission...');
       const testFileName = `test-upload-${Date.now()}.txt`;
       const testContent = new Blob(['test'], { type: 'text/plain' });
-      
+
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from(imagesBucket.name)
         .upload(`test/${testFileName}`, testContent, {
-          upsert: false
+          upsert: false,
         });
-      
+
       if (uploadError) {
         console.error('❌ Upload test failed:', uploadError.message);
-        
-        if (uploadError.message.includes('row-level security') || 
-            uploadError.message.includes('violates row-level security policy') ||
-            uploadError.message.includes('RLS')) {
+
+        if (
+          uploadError.message.includes('row-level security') ||
+          uploadError.message.includes('violates row-level security policy') ||
+          uploadError.message.includes('RLS')
+        ) {
           console.error('\n   🔴 ROOT CAUSE IDENTIFIED: Missing INSERT policy!');
           console.error('   → The RLS policy for INSERT operations is missing or incorrect.');
           console.error('\n   💡 Solution:');
           console.error('   1. Go to Supabase Dashboard → SQL Editor');
           console.error('   2. Run the SQL script: scripts/fix-storage-rls-policies.sql');
           console.error('   3. Or manually create an INSERT policy in Storage → Policies');
-        } else if (uploadError.message.includes('permission') || 
-                   uploadError.message.includes('denied')) {
+        } else if (
+          uploadError.message.includes('permission') ||
+          uploadError.message.includes('denied')
+        ) {
           console.error('   → Permission denied. Check your RLS policies.');
         } else {
           console.error('   → Other error:', uploadError.message);
@@ -134,12 +142,12 @@ async function diagnoseStorageRLS() {
       } else {
         console.log('✅ INSERT permission: OK (can upload files)');
         console.log(`   Test file uploaded: ${uploadData.path}`);
-        
+
         // Clean up test file
         const { error: deleteError } = await supabase.storage
           .from(imagesBucket.name)
           .remove([uploadData.path]);
-        
+
         if (deleteError) {
           console.warn('   ⚠️  Could not delete test file:', deleteError.message);
         } else {
@@ -147,38 +155,37 @@ async function diagnoseStorageRLS() {
         }
       }
     }
-    
+
     // 4. Summary and recommendations
     console.log('\n' + '='.repeat(60));
     console.log('📋 SUMMARY & RECOMMENDATIONS');
     console.log('='.repeat(60));
-    
+
     console.log('\n✅ Required RLS Policies for Images bucket:');
     console.log('\n   1. SELECT (Read) - Public access:');
-    console.log('      Policy: bucket_id = \'Images\'');
+    console.log("      Policy: bucket_id = 'Images'");
     console.log('      Roles: anon, authenticated');
-    
+
     console.log('\n   2. INSERT (Upload) - Authenticated users:');
-    console.log('      Policy: bucket_id = \'Images\' AND auth.role() = \'authenticated\'');
+    console.log("      Policy: bucket_id = 'Images' AND auth.role() = 'authenticated'");
     console.log('      Roles: authenticated');
-    
+
     console.log('\n   3. UPDATE (Optional) - Users can update their own files:');
-    console.log('      Policy: bucket_id = \'Images\' AND auth.role() = \'authenticated\'');
+    console.log("      Policy: bucket_id = 'Images' AND auth.role() = 'authenticated'");
     console.log('      Roles: authenticated');
-    
+
     console.log('\n   4. DELETE (Optional) - Users can delete their own files:');
-    console.log('      Policy: bucket_id = \'Images\' AND auth.role() = \'authenticated\'');
+    console.log("      Policy: bucket_id = 'Images' AND auth.role() = 'authenticated'");
     console.log('      Roles: authenticated');
-    
+
     console.log('\n💡 To fix the issue:');
     console.log('   1. Go to Supabase Dashboard → SQL Editor');
     console.log('   2. Open: scripts/fix-storage-rls-policies.sql');
     console.log('   3. Copy and paste the SQL into the editor');
     console.log('   4. Run the script');
     console.log('   5. Verify policies were created in Storage → Policies');
-    
+
     console.log('\n✅ Diagnosis completed!');
-    
   } catch (error) {
     console.error('❌ Unexpected error:', error);
     console.error('Stack:', error.stack);
@@ -187,4 +194,3 @@ async function diagnoseStorageRLS() {
 
 // Run the diagnosis
 diagnoseStorageRLS().catch(console.error);
-

@@ -26,7 +26,7 @@ function userIdFromBucketKey(key: string): string {
   const b = key.slice(BUCKET_PREFIX.length);
   try {
     const binary = atob(b);
-    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
     return new TextDecoder().decode(bytes);
   } catch {
     return '';
@@ -34,7 +34,7 @@ function userIdFromBucketKey(key: string): string {
 }
 
 function rehydrate(rows: StoredSearchRow[], userId: string): SavedSearch[] {
-  return rows.map((r) => ({ ...r, userId }));
+  return rows.map(r => ({ ...r, userId }));
 }
 
 function dehydrate(list: SavedSearch[]): StoredSearchRow[] {
@@ -104,7 +104,7 @@ export function importSavedSearchIfNewForUser(userId: string, search: SavedSearc
   }
   migrateSavedSearchesFromLegacy();
   const cur = getSavedSearches(userId);
-  if (cur.some((x) => x.id === search.id)) {
+  if (cur.some(x => x.id === search.id)) {
     return;
   }
   writeUserBucket(userId, [...cur, { ...search, userId }]);
@@ -116,7 +116,12 @@ const isLocalStorageAvailable = (): boolean => {
 };
 
 // Save a search
-export function saveSearch(userId: string, name: string, filters: SearchFilters, emailAlerts: boolean = true): SavedSearch {
+export function saveSearch(
+  userId: string,
+  name: string,
+  filters: SearchFilters,
+  emailAlerts: boolean = true
+): SavedSearch {
   if (!isLocalStorageAvailable()) {
     // Return a minimal search object if localStorage is not available
     return {
@@ -192,8 +197,8 @@ export function deleteSavedSearch(searchId: string): void {
       const uid = userIdFromBucketKey(k);
       if (!uid) continue;
       const rows: StoredSearchRow[] = JSON.parse(raw);
-      if (!rows.some((r) => r.id === searchId)) continue;
-      const list = rehydrate(rows, uid).filter((s) => s.id !== searchId);
+      if (!rows.some(r => r.id === searchId)) continue;
+      const list = rehydrate(rows, uid).filter(s => s.id !== searchId);
       writeUserBucket(uid, list);
       return;
     }
@@ -220,7 +225,7 @@ export function updateSavedSearch(searchId: string, updates: Partial<SavedSearch
       const userIdB = userIdFromBucketKey(k);
       if (!userIdB) continue;
       const rows: StoredSearchRow[] = JSON.parse(raw);
-      const index = rows.findIndex((r) => r.id === searchId);
+      const index = rows.findIndex(r => r.id === searchId);
       if (index === -1) continue;
       const list = rehydrate(rows, userIdB);
       list[index] = { ...list[index], ...updates, id: searchId, userId: userIdB };
@@ -242,7 +247,7 @@ export function matchesSavedSearch(vehicle: Vehicle, search: SavedSearch): boole
 
 // Find new matches for saved searches
 export function findNewMatches(vehicles: Vehicle[], search: SavedSearch): Vehicle[] {
-  return vehicles.filter((v) => {
+  return vehicles.filter(v => {
     if (v.status !== 'published') return false;
     return matchesSavedSearch(v, search);
   });
@@ -262,22 +267,24 @@ export function trackPriceChange(vehicleId: number, oldPrice: number, newPrice: 
       return;
     }
     const stored = localStorage.getItem(VEHICLE_PRICE_HISTORY_KEY);
-    const history: Record<string, Array<{ price: number; date: string }>> = stored ? JSON.parse(stored) : {};
-    
+    const history: Record<string, Array<{ price: number; date: string }>> = stored
+      ? JSON.parse(stored)
+      : {};
+
     if (!history[vehicleId]) {
       history[vehicleId] = [];
     }
-    
+
     history[vehicleId].push({
       price: newPrice,
       date: new Date().toISOString(),
     });
-    
+
     // Keep only last 50 price changes per vehicle
     if (history[vehicleId].length > 50) {
       history[vehicleId] = history[vehicleId].slice(-50);
     }
-    
+
     localStorage.setItem(VEHICLE_PRICE_HISTORY_KEY, JSON.stringify(history));
   } catch (error) {
     if (process.env.NODE_ENV !== 'production') {
@@ -299,9 +306,9 @@ export function createPriceDropAlert(
     }
     const stored = localStorage.getItem(PRICE_DROP_ALERTS_KEY);
     const alerts: PriceDropAlert[] = stored ? JSON.parse(stored) : [];
-    
+
     const percentageDropped = Math.round(((originalPrice - currentPrice) / originalPrice) * 100);
-    
+
     const newAlert: PriceDropAlert = {
       id: `alert_${Date.now()}`,
       userId,
@@ -312,10 +319,10 @@ export function createPriceDropAlert(
       notified: false,
       createdAt: new Date().toISOString(),
     };
-    
+
     alerts.push(newAlert);
     localStorage.setItem(PRICE_DROP_ALERTS_KEY, JSON.stringify(alerts));
-    
+
     return newAlert;
   } catch (error) {
     if (process.env.NODE_ENV !== 'production') {
@@ -326,21 +333,24 @@ export function createPriceDropAlert(
 }
 
 // Get price drop alerts for user
-export function getPriceDropAlerts(userId: string, onlyUnnotified: boolean = false): PriceDropAlert[] {
+export function getPriceDropAlerts(
+  userId: string,
+  onlyUnnotified: boolean = false
+): PriceDropAlert[] {
   try {
     if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
       return [];
     }
     const stored = localStorage.getItem(PRICE_DROP_ALERTS_KEY);
     if (!stored) return [];
-    
+
     const alerts: PriceDropAlert[] = JSON.parse(stored);
     const userAlerts = alerts.filter(a => a.userId === userId);
-    
+
     if (onlyUnnotified) {
       return userAlerts.filter(a => !a.notified);
     }
-    
+
     return userAlerts;
   } catch (error) {
     if (process.env.NODE_ENV !== 'production') {
@@ -358,10 +368,10 @@ export function markAlertNotified(alertId: string): void {
     }
     const stored = localStorage.getItem(PRICE_DROP_ALERTS_KEY);
     if (!stored) return;
-    
+
     const alerts: PriceDropAlert[] = JSON.parse(stored);
     const index = alerts.findIndex(a => a.id === alertId);
-    
+
     if (index !== -1) {
       alerts[index].notified = true;
       localStorage.setItem(PRICE_DROP_ALERTS_KEY, JSON.stringify(alerts));
@@ -374,31 +384,37 @@ export function markAlertNotified(alertId: string): void {
 }
 
 // Check for price drops in wishlist
-export function checkWishlistPriceDrops(wishlist: number[], vehicles: Vehicle[], userId: string): PriceDropAlert[] {
+export function checkWishlistPriceDrops(
+  wishlist: number[],
+  vehicles: Vehicle[],
+  userId: string
+): PriceDropAlert[] {
   const alerts: PriceDropAlert[] = [];
-  
+
   try {
     if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
       return alerts;
     }
     const priceHistory = localStorage.getItem(VEHICLE_PRICE_HISTORY_KEY);
     if (!priceHistory) return alerts;
-    
-    const history: Record<string, Array<{ price: number; date: string }>> = JSON.parse(priceHistory);
-    
+
+    const history: Record<string, Array<{ price: number; date: string }>> = JSON.parse(
+      priceHistory
+    );
+
     wishlist.forEach(vehicleId => {
       const vehicle = vehicles.find(v => v.id === vehicleId);
       if (!vehicle) return;
-      
+
       const vehicleHistory = history[vehicleId];
       if (!vehicleHistory || vehicleHistory.length < 2) return;
-      
+
       const previousPrice = vehicleHistory[vehicleHistory.length - 2].price;
       const currentPrice = vehicle.price;
-      
+
       if (currentPrice < previousPrice) {
         const percentDrop = ((previousPrice - currentPrice) / previousPrice) * 100;
-        
+
         // Only alert if drop is at least 5%
         if (percentDrop >= 5) {
           const alert = createPriceDropAlert(userId, vehicleId, previousPrice, currentPrice);
@@ -406,7 +422,7 @@ export function checkWishlistPriceDrops(wishlist: number[], vehicles: Vehicle[],
         }
       }
     });
-    
+
     return alerts;
   } catch (error) {
     if (process.env.NODE_ENV !== 'production') {
@@ -423,20 +439,24 @@ export function checkWishlistPriceDrops(wishlist: number[], vehicles: Vehicle[],
 const FOLLOWED_SELLERS_KEY = 'reride_followed_sellers';
 
 // Follow a seller
-export function followSeller(userId: string, sellerEmail: string, notifyOnNewListing: boolean = true): FollowedSeller {
+export function followSeller(
+  userId: string,
+  sellerEmail: string,
+  notifyOnNewListing: boolean = true
+): FollowedSeller {
   try {
     if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
       throw new Error('localStorage is not available');
     }
     const stored = localStorage.getItem(FOLLOWED_SELLERS_KEY);
     const follows: FollowedSeller[] = stored ? JSON.parse(stored) : [];
-    
+
     // Check if already following
     const existing = follows.find(f => f.userId === userId && f.sellerEmail === sellerEmail);
     if (existing) {
       return existing;
     }
-    
+
     const newFollow: FollowedSeller = {
       id: `follow_${Date.now()}`,
       userId,
@@ -444,10 +464,10 @@ export function followSeller(userId: string, sellerEmail: string, notifyOnNewLis
       followedAt: new Date().toISOString(),
       notifyOnNewListing,
     };
-    
+
     follows.push(newFollow);
     localStorage.setItem(FOLLOWED_SELLERS_KEY, JSON.stringify(follows));
-    
+
     return newFollow;
   } catch (error) {
     if (process.env.NODE_ENV !== 'production') {
@@ -465,10 +485,10 @@ export function unfollowSeller(userId: string, sellerEmail: string): void {
     }
     const stored = localStorage.getItem(FOLLOWED_SELLERS_KEY);
     if (!stored) return;
-    
+
     const follows: FollowedSeller[] = JSON.parse(stored);
     const filtered = follows.filter(f => !(f.userId === userId && f.sellerEmail === sellerEmail));
-    
+
     localStorage.setItem(FOLLOWED_SELLERS_KEY, JSON.stringify(filtered));
   } catch (error) {
     if (process.env.NODE_ENV !== 'production') {
@@ -486,7 +506,7 @@ export function getFollowedSellers(userId: string): FollowedSeller[] {
     }
     const stored = localStorage.getItem(FOLLOWED_SELLERS_KEY);
     if (!stored) return [];
-    
+
     const follows: FollowedSeller[] = JSON.parse(stored);
     return follows.filter(f => f.userId === userId);
   } catch (error) {
@@ -534,7 +554,7 @@ export function isFollowingSeller(userId: string, sellerEmail: string): boolean 
     }
     const stored = localStorage.getItem(FOLLOWED_SELLERS_KEY);
     if (!stored) return false;
-    
+
     const follows: FollowedSeller[] = JSON.parse(stored);
     return follows.some(f => f.userId === userId && f.sellerEmail === sellerEmail);
   } catch (error) {
@@ -554,16 +574,16 @@ export function getNewListingsFromFollowedSellers(
   try {
     const followedSellers = getFollowedSellers(userId);
     const sellerEmails = followedSellers.map(f => f.sellerEmail);
-    
+
     return vehicles.filter(v => {
       if (v.status !== 'published') return false;
       if (!sellerEmails.includes(v.sellerEmail)) return false;
-      
+
       // If since date provided, only return vehicles created after that date
       if (since && v.createdAt) {
         return new Date(v.createdAt) > new Date(since);
       }
-      
+
       return true;
     });
   } catch (error) {
@@ -584,4 +604,3 @@ export function getUserEngagementSummary(userId: string) {
     priceDropAlerts: getPriceDropAlerts(userId, true).length,
   };
 }
-

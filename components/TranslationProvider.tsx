@@ -42,15 +42,17 @@ const TranslationProvider: React.FC<TranslationProviderProps> = ({ children }) =
   const { i18n } = useTranslation();
   const location = useLocation();
   const [epoch, setEpoch] = useState(0);
-  const [lang, setLang] = useState(
-    () => (i18n.resolvedLanguage || i18n.language || 'en').split('-')[0].toLowerCase()
+  const [lang, setLang] = useState(() =>
+    (i18n.resolvedLanguage || i18n.language || 'en').split('-')[0].toLowerCase()
   );
   const prevPathRef = useRef(location.pathname);
 
   const onLanguageChanged = useCallback((lng: string) => {
-    const newLang = String(lng || 'en').split('-')[0].toLowerCase();
+    const newLang = String(lng || 'en')
+      .split('-')[0]
+      .toLowerCase();
     setLang(newLang);
-    setEpoch((e) => e + 1);
+    setEpoch(e => e + 1);
     if (newLang === 'en') {
       queueMicrotask(finalizeEnglishRestore);
       requestAnimationFrame(finalizeEnglishRestore);
@@ -65,7 +67,9 @@ const TranslationProvider: React.FC<TranslationProviderProps> = ({ children }) =
       setTimeout(forceRescan, 900);
     };
     i18n.on('languageChanged', handler);
-    return () => { i18n.off('languageChanged', handler); };
+    return () => {
+      i18n.off('languageChanged', handler);
+    };
   }, [i18n, onLanguageChanged]);
 
   useEffect(() => {
@@ -74,7 +78,11 @@ const TranslationProvider: React.FC<TranslationProviderProps> = ({ children }) =
       const t1 = setTimeout(forceRescan, 150);
       const t2 = setTimeout(forceRescan, 600);
       const t3 = setTimeout(forceRescan, 1500);
-      return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
+      return () => {
+        clearTimeout(t1);
+        clearTimeout(t2);
+        clearTimeout(t3);
+      };
     }
   }, [location.pathname]);
 
@@ -83,11 +91,7 @@ const TranslationProvider: React.FC<TranslationProviderProps> = ({ children }) =
     [epoch, lang]
   );
 
-  return (
-    <TranslationContext.Provider value={contextValue}>
-      {children}
-    </TranslationContext.Provider>
-  );
+  return <TranslationContext.Provider value={contextValue}>{children}</TranslationContext.Provider>;
 };
 
 export default TranslationProvider;

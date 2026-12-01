@@ -66,7 +66,7 @@ export async function advanceDealStage(
   leadId: string,
   stage: DealStage,
   payload?: Record<string, unknown>,
-  label?: string,
+  label?: string
 ): Promise<DealLead> {
   const response = await authenticatedFetch(`${BASE}?action=advance-stage`, {
     method: 'POST',
@@ -79,7 +79,7 @@ export async function advanceDealStage(
 export async function respondToDealOffer(
   leadId: string,
   response: 'accepted' | 'rejected' | 'countered',
-  counterAmount?: number,
+  counterAmount?: number
 ): Promise<DealLead> {
   const res = await authenticatedFetch(`${BASE}?action=respond-offer`, {
     method: 'POST',
@@ -108,7 +108,7 @@ export async function getDealLead(params: {
 /** Resolve deal lead for a chat thread (conversation id, then vehicle fallback, with optional retries). */
 export async function resolveDealLeadForConversation(
   conversation: { id: string; vehicleId?: number },
-  options?: { retryCount?: number; retryMs?: number },
+  options?: { retryCount?: number; retryMs?: number }
 ): Promise<DealLead | null> {
   const load = async (): Promise<DealLead | null> => {
     const byConversation = await getDealLead({ conversationId: conversation.id });
@@ -125,7 +125,7 @@ export async function resolveDealLeadForConversation(
   const retryCount = options?.retryCount ?? 4;
   const retryMs = options?.retryMs ?? 400;
   for (let attempt = 0; attempt < retryCount; attempt += 1) {
-    await new Promise((resolve) => setTimeout(resolve, retryMs));
+    await new Promise(resolve => setTimeout(resolve, retryMs));
     lead = await load().catch(() => null);
     if (lead) return lead;
   }
@@ -155,7 +155,7 @@ export async function confirmDealAssistancePayment(params: {
   await authenticatedFetch(`${BASE}?action=confirm-assistance-payment`, {
     method: 'POST',
     body: JSON.stringify(params),
-  }).then(async (res) => {
+  }).then(async res => {
     if (!res.ok) {
       const data = await res.json();
       throw new Error((data as { reason?: string }).reason || 'Payment confirmation failed');
@@ -166,7 +166,7 @@ export async function confirmDealAssistancePayment(params: {
 export async function submitDealSurvey(
   surveyId: string,
   response: 'yes' | 'no' | 'negotiating',
-  servicesInterested?: string[],
+  servicesInterested?: string[]
 ): Promise<void> {
   await authenticatedFetch(`${BASE}?action=submit-survey`, {
     method: 'POST',
@@ -178,7 +178,10 @@ export async function fetchPendingDealSurveys(): Promise<
   Array<{ id: string; lead_id: string; due_at: string; deal_leads: DealLead }>
 > {
   const response = await authenticatedFetch(`${BASE}?action=pending-surveys`);
-  const data = await parseJson<{ success: boolean; surveys: Array<{ id: string; lead_id: string; due_at: string; deal_leads: DealLead }> }>(response);
+  const data = await parseJson<{
+    success: boolean;
+    surveys: Array<{ id: string; lead_id: string; due_at: string; deal_leads: DealLead }>;
+  }>(response);
   return data.surveys || [];
 }
 
@@ -278,7 +281,7 @@ export async function fetchAdminKanban(): Promise<AdminKanbanBoard> {
 export async function updateDealKanbanStatus(
   leadId: string,
   kanbanStatus: DealKanbanStatus,
-  assignedAdminEmail?: string,
+  assignedAdminEmail?: string
 ): Promise<DealLead> {
   const response = await authenticatedFetch(`${BASE}?action=update-kanban`, {
     method: 'POST',
@@ -309,8 +312,8 @@ export function fetchSellerDealCalendar(): Promise<SellerDealCalendar> {
     return sellerCalendarCache.promise;
   }
   const promise = authenticatedFetch(`${BASE}?action=seller-calendar`)
-    .then((response) => parseJson<{ success: boolean; calendar: SellerDealCalendar }>(response))
-    .then((data) => data.calendar);
+    .then(response => parseJson<{ success: boolean; calendar: SellerDealCalendar }>(response))
+    .then(data => data.calendar);
   promise.catch(() => {
     if (sellerCalendarCache?.promise === promise) sellerCalendarCache = null;
   });
@@ -380,7 +383,11 @@ export async function bookDealInspection(params: {
     method: 'POST',
     body: JSON.stringify(params),
   });
-  const data = await parseJson<{ success: boolean; booking: DealInspectionBooking; lead: DealLead }>(response);
+  const data = await parseJson<{
+    success: boolean;
+    booking: DealInspectionBooking;
+    lead: DealLead;
+  }>(response);
   return { booking: data.booking, lead: data.lead };
 }
 
@@ -443,7 +450,7 @@ export async function requestDealReturn(leadId: string, reason?: string): Promis
 
 export async function resolveDealReturn(
   leadId: string,
-  action: 'relist' | 'archive',
+  action: 'relist' | 'archive'
 ): Promise<DealLead> {
   const response = await authenticatedFetch(`${BASE}?action=resolve-return`, {
     method: 'POST',

@@ -46,10 +46,10 @@ function main() {
   assert.equal(parsed.title, '2020 Hyundai Creta SX');
   assert.equal(parsed.sections.length, 3);
   assert.equal(parsed.sections[0].heading, 'OVERVIEW');
-  assert.ok(parsed.sections[0].bullets.some((b) => b.startsWith('Make year:')));
+  assert.ok(parsed.sections[0].bullets.some(b => b.startsWith('Make year:')));
   assert.equal(parsed.sections[1].heading, 'SPECIFICATIONS');
   assert.equal(parsed.sections[2].heading, 'KEY FEATURES');
-  assert.ok(parsed.paragraphs.some((p) => /Professionally listed/.test(p)));
+  assert.ok(parsed.paragraphs.some(p => /Professionally listed/.test(p)));
 
   // Flattened auto copy (no newlines) must still organise for display
   const flat =
@@ -58,8 +58,8 @@ function main() {
   assert.match(repaired, /\n/);
   const flatParsed = parseVehicleDescription(flat);
   assert.equal(flatParsed.title, '2024 Mahindra XUV300 W4');
-  assert.ok(flatParsed.sections.some((s) => s.heading === 'OVERVIEW'));
-  assert.ok(flatParsed.sections.some((s) => s.heading === 'SPECIFICATIONS'));
+  assert.ok(flatParsed.sections.some(s => s.heading === 'OVERVIEW'));
+  assert.ok(flatParsed.sections.some(s => s.heading === 'SPECIFICATIONS'));
 
   const sparse = buildVehicleDescription({
     make: 'Honda',

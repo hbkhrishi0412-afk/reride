@@ -38,22 +38,24 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLogin, onNavigate }) => {
     }
 
     try {
-        const result = await login({ email, password, role: 'admin' });
+      const result = await login({ email, password, role: 'admin' });
 
-        if (result.success && result.user) {
-            onLogin(result.user);
-        } else {
-            setError(adminLoginErrorMessage(result.code, result.reason || 'Invalid admin credentials.'));
-        }
+      if (result.success && result.user) {
+        onLogin(result.user);
+      } else {
+        setError(
+          adminLoginErrorMessage(result.code, result.reason || 'Invalid admin credentials.')
+        );
+      }
     } catch (err) {
-        const code =
-          err && typeof err === 'object' && 'code' in err
-            ? Number((err as { code?: unknown }).code)
-            : undefined;
-        const reason = err instanceof Error ? err.message : undefined;
-        setError(adminLoginErrorMessage(Number.isFinite(code) ? code : undefined, reason));
+      const code =
+        err && typeof err === 'object' && 'code' in err
+          ? Number((err as { code?: unknown }).code)
+          : undefined;
+      const reason = err instanceof Error ? err.message : undefined;
+      setError(adminLoginErrorMessage(Number.isFinite(code) ? code : undefined, reason));
     } finally {
-        setIsLoading(false);
+      setIsLoading(false);
     }
   };
 
@@ -68,18 +70,36 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLogin, onNavigate }) => {
       <form className="space-y-6" onSubmit={handleSubmit}>
         <div className="space-y-4">
           <div>
-            <label htmlFor="email-address" className="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
-            <input id="email-address" name="email" type="email" autoComplete="email" required className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-2 focus:outline-offset-2 focus:outline-red-500 focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all duration-300 bg-white/50 backdrop-blur-sm" placeholder="Enter your email address" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email address" />
+            <label
+              htmlFor="email-address"
+              className="mb-2 block text-sm font-semibold text-gray-700"
+            >
+              Email Address
+            </label>
+            <input
+              id="email-address"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              className="w-full rounded-xl border border-gray-200 bg-white/50 px-4 py-3 backdrop-blur-sm transition-all duration-300 focus:border-transparent focus:outline-2 focus:outline-offset-2 focus:outline-red-500 focus:ring-2 focus:ring-red-500"
+              placeholder="Enter your email address"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              aria-label="Email address"
+            />
           </div>
           <div>
-            <label htmlFor="password" className="block text-sm font-semibold text-gray-700 mb-2">Password</label>
+            <label htmlFor="password" className="mb-2 block text-sm font-semibold text-gray-700">
+              Password
+            </label>
             <PasswordInput
               id="password"
               name="password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={e => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all duration-300 bg-white/50 backdrop-blur-sm"
+              className="w-full rounded-xl border border-gray-200 bg-white/50 px-4 py-3 backdrop-blur-sm transition-all duration-300 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-red-500"
               autoComplete="current-password"
               required
               showLabel={false}
@@ -90,20 +110,32 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLogin, onNavigate }) => {
             <button
               type="button"
               onClick={() => onNavigate(View.FORGOT_PASSWORD)}
-              className="text-sm font-medium text-red-600 hover:text-orange-600 transition-colors duration-300"
+              className="text-sm font-medium text-red-600 transition-colors duration-300 hover:text-orange-600"
             >
               Forgot your password?
             </button>
           </div>
         </div>
 
-        {error && <p className="text-red-500 text-sm text-center bg-red-50 p-3 rounded-xl" role="alert" aria-live="polite">{error}</p>}
+        {error && (
+          <p
+            className="rounded-xl bg-red-50 p-3 text-center text-sm text-red-500"
+            role="alert"
+            aria-live="polite"
+          >
+            {error}
+          </p>
+        )}
 
         <div>
-          <button type="submit" disabled={isLoading} className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-bold rounded-xl text-white bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-all duration-300 transform hover:scale-105 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="group relative flex w-full transform justify-center rounded-xl border border-transparent bg-gradient-to-r from-red-600 to-orange-600 px-4 py-3 text-sm font-bold text-white transition-all duration-300 hover:scale-105 hover:from-red-700 hover:to-orange-700 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          >
             {isLoading ? (
               <div className="flex items-center gap-2">
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
                 <span>Signing in...</span>
               </div>
             ) : (
@@ -114,9 +146,17 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLogin, onNavigate }) => {
       </form>
 
       <div className="text-center">
-        <button onClick={() => onNavigate(View.USED_CARS)} className="font-medium text-gray-600 hover:text-gray-800 transition-colors duration-300 flex items-center gap-2 mx-auto">
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        <button
+          onClick={() => onNavigate(View.USED_CARS)}
+          className="mx-auto flex items-center gap-2 font-medium text-gray-600 transition-colors duration-300 hover:text-gray-800"
+        >
+          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M10 19l-7-7m0 0l7-7m-7 7h18"
+            />
           </svg>
           Or go back to Listings
         </button>

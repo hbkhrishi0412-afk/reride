@@ -35,10 +35,10 @@ export interface ListingDocumentLike {
 }
 
 export function extractChecklistGalleryUrls(
-  checklist: UniversalSellerChecklist | null | undefined,
+  checklist: UniversalSellerChecklist | null | undefined
 ): string[] {
   if (!checklist?.items?.length) return [];
-  const byId = new Map(checklist.items.map((i) => [i.id, i.photoUrl?.trim()]));
+  const byId = new Map(checklist.items.map(i => [i.id, i.photoUrl?.trim()]));
   const ordered: string[] = [];
   const seen = new Set<string>();
 
@@ -62,10 +62,10 @@ export function extractChecklistGalleryUrls(
 
 export function getExtraGalleryImages(
   checklist: UniversalSellerChecklist | null | undefined,
-  allImages: string[],
+  allImages: string[]
 ): string[] {
   const checklistUrls = new Set(extractChecklistGalleryUrls(checklist));
-  return allImages.filter((url) => !checklistUrls.has(url));
+  return allImages.filter(url => !checklistUrls.has(url));
 }
 
 /** Checklist §1.3 alone can fill ~10 slots; extras need headroom beyond that. */
@@ -74,7 +74,7 @@ export const MAX_LISTING_IMAGES = 20;
 export function mergeListingImages(
   checklistUrls: string[],
   extraImages: string[],
-  maxImages = MAX_LISTING_IMAGES,
+  maxImages = MAX_LISTING_IMAGES
 ): string[] {
   const merged: string[] = [];
   const seen = new Set<string>();
@@ -89,11 +89,11 @@ export function mergeListingImages(
 
 export function clearChecklistPhotoByUrl(
   checklist: UniversalSellerChecklist | null | undefined,
-  urlToRemove: string,
+  urlToRemove: string
 ): UniversalSellerChecklist | undefined {
   if (!checklist?.items?.length) return checklist ?? undefined;
   let changed = false;
-  const items = checklist.items.map((item) => {
+  const items = checklist.items.map(item => {
     if (item.photoUrl === urlToRemove) {
       changed = true;
       const { photoUrl: _removed, ...rest } = item;
@@ -104,24 +104,24 @@ export function clearChecklistPhotoByUrl(
   return changed ? { ...checklist, items } : checklist;
 }
 
-export function countAiReadyPhotos(
-  checklist: UniversalSellerChecklist | null | undefined,
-): number {
+export function countAiReadyPhotos(checklist: UniversalSellerChecklist | null | undefined): number {
   if (!checklist?.items?.length) return 0;
-  const byId = new Map(checklist.items.map((i) => [i.id, i.photoUrl?.trim()]));
-  return AI_READY_PHOTO_ITEM_IDS.filter((id) => Boolean(byId.get(id))).length;
+  const byId = new Map(checklist.items.map(i => [i.id, i.photoUrl?.trim()]));
+  return AI_READY_PHOTO_ITEM_IDS.filter(id => Boolean(byId.get(id))).length;
 }
 
 export function syncDocumentsFromChecklist<T extends ListingDocumentLike>(
   checklist: UniversalSellerChecklist | null | undefined,
-  existingDocs: T[],
+  existingDocs: T[]
 ): T[] {
-  const checklistDocNames = new Set(CHECKLIST_DOCUMENT_ITEMS.map((d) => d.docName));
-  const kept = existingDocs.filter((d) => !checklistDocNames.has(d.name as typeof CHECKLIST_DOCUMENT_ITEMS[number]['docName']));
+  const checklistDocNames = new Set(CHECKLIST_DOCUMENT_ITEMS.map(d => d.docName));
+  const kept = existingDocs.filter(
+    d => !checklistDocNames.has(d.name as (typeof CHECKLIST_DOCUMENT_ITEMS)[number]['docName'])
+  );
   const fromChecklist: T[] = [];
 
   for (const { itemId, docName } of CHECKLIST_DOCUMENT_ITEMS) {
-    const url = checklist?.items?.find((i) => i.id === itemId)?.photoUrl?.trim();
+    const url = checklist?.items?.find(i => i.id === itemId)?.photoUrl?.trim();
     if (url) {
       fromChecklist.push({
         name: docName,

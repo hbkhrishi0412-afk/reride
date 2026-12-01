@@ -3,7 +3,10 @@
  * Override via Vite env in production (see .env.example).
  */
 
-const env = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env : ({} as Record<string, string | undefined>);
+const env =
+  typeof import.meta !== 'undefined' && import.meta.env
+    ? import.meta.env
+    : ({} as Record<string, string | undefined>);
 
 export const legalEntityName = (env.VITE_LEGAL_ENTITY_NAME || 'ReRide').trim();
 

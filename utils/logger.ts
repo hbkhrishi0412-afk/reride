@@ -2,7 +2,7 @@
  * Centralized Logging Utility
  * Provides environment-aware logging that is automatically removed in production builds
  * SECURITY: All logs are sanitized to prevent secret exposure
- * 
+ *
  * PERFORMANCE: This logger is tree-shakeable - unused log calls are removed by bundlers
  * in production builds. The conditional checks ensure console methods are never called
  * in production, allowing Terser to eliminate the entire function body.
@@ -104,7 +104,7 @@ export function logError(...args: unknown[]): void {
   const sanitized = sanitizeLogArgs(args);
   // eslint-disable-next-line no-console
   console.error(...sanitized);
-  
+
   // In production, send to error tracking service (e.g., Sentry, LogRocket)
   if (process.env.NODE_ENV === 'production') {
     // Send first argument (usually the error) to error tracking service
@@ -140,7 +140,7 @@ export function logSecurity(...args: unknown[]): void {
   const sanitized = sanitizeLogArgs(args);
   // eslint-disable-next-line no-console
   console.warn('[SECURITY]', ...sanitized);
-  
+
   // In production, send to security monitoring service
   if (process.env.NODE_ENV === 'production') {
     // Send security events to error tracker with security tag

@@ -24,11 +24,11 @@ const PWAInstallPrompt: React.FC = () => {
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       const promptEvent = e as BeforeInstallPromptEvent;
-      
+
       // Verify the prompt method exists before storing
       if (promptEvent && typeof promptEvent.prompt === 'function') {
         setDeferredPrompt(promptEvent);
-        
+
         // Show prompt after a delay (don't annoy users immediately)
         setTimeout(() => {
           const dismissed = localStorage.getItem('pwa-install-dismissed');
@@ -88,42 +88,51 @@ const PWAInstallPrompt: React.FC = () => {
   }
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:max-w-md z-50 animate-slide-up" data-testid="pwa-install-prompt">
-      <div className="bg-white rounded-lg shadow-2xl border border-gray-200 p-4">
+    <div
+      className="animate-slide-up fixed bottom-4 left-4 right-4 z-50 md:left-auto md:right-4 md:max-w-md"
+      data-testid="pwa-install-prompt"
+    >
+      <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-2xl">
         <div className="flex items-start gap-4">
           {/* Icon */}
-          <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg flex items-center justify-center">
-            <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <rect x="5" y="2" width="14" height="20" rx="2" ry="2" strokeWidth="2"/>
-              <line x1="12" y1="18" x2="12.01" y2="18" strokeWidth="2" strokeLinecap="round"/>
+          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-orange-500 to-orange-600">
+            <svg
+              className="h-6 w-6 text-white"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2" strokeWidth="2" />
+              <line x1="12" y1="18" x2="12.01" y2="18" strokeWidth="2" strokeLinecap="round" />
             </svg>
           </div>
 
           {/* Content */}
-          <div className="flex-1 min-w-0">
-            <h3 className="text-lg font-bold text-gray-900 mb-1">
-              {t('pwa.installTitle')}
-            </h3>
-            <p className="text-sm text-gray-600 mb-3">
-              {t('pwa.installBody')}
-            </p>
+          <div className="min-w-0 flex-1">
+            <h3 className="mb-1 text-lg font-bold text-gray-900">{t('pwa.installTitle')}</h3>
+            <p className="mb-3 text-sm text-gray-600">{t('pwa.installBody')}</p>
 
             {/* Actions */}
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={handleInstallClick}
-                className="flex items-center gap-2 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg font-semibold text-sm transition-colors"
+                className="flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-orange-600"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                  />
                 </svg>
                 {t('pwa.install')}
               </button>
               <button
                 type="button"
                 onClick={handleDismiss}
-                className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold text-sm transition-colors"
+                className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-200"
               >
                 {t('pwa.notNow')}
               </button>
@@ -134,11 +143,21 @@ const PWAInstallPrompt: React.FC = () => {
           <button
             type="button"
             onClick={handleDismiss}
-            className="flex-shrink-0 p-1 hover:bg-gray-100 rounded-full transition-colors"
+            className="flex-shrink-0 rounded-full p-1 transition-colors hover:bg-gray-100"
             aria-label={t('common.close')}
           >
-            <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            <svg
+              className="h-5 w-5 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
         </div>
@@ -148,4 +167,3 @@ const PWAInstallPrompt: React.FC = () => {
 };
 
 export default PWAInstallPrompt;
-

@@ -99,11 +99,10 @@ export const useIsMobileApp = () => {
   }, []);
 
   return {
-    isMobileApp,     // True if should show mobile UI (PWA or mobile browser)
-    isMobile,        // True if mobile device
-    isWebsite: !isMobileApp && !isMobile // Desktop browser
+    isMobileApp, // True if should show mobile UI (PWA or mobile browser)
+    isMobile, // True if mobile device
+    isWebsite: !isMobileApp && !isMobile, // Desktop browser
   };
 };
 
 export default useIsMobileApp;
-

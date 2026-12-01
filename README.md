@@ -49,20 +49,24 @@ Before you begin, ensure you have the following installed:
 ## Installation
 
 1. **Clone the repository**
+
    ```bash
    git clone <repository-url>
    cd reride
    ```
 
 2. **Install dependencies**
+
    ```bash
    npm install
    ```
 
 3. **Set up environment variables**
+
    ```bash
    cp .env.example .env.local
    ```
+
    Then edit `.env.local` with your configuration (see [Environment Setup](#environment-setup))
 
 4. **Set up the database**
@@ -133,6 +137,7 @@ npm run dev        # Frontend on port 5173
 ```
 
 The application will be available at:
+
 - **Frontend**: http://localhost:5173
 - **API**: http://localhost:3001
 
@@ -294,11 +299,13 @@ See [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) for complete API documentatio
 **Base URL**: `/api`
 
 **Authentication**: Bearer token in `Authorization` header
+
 ```
 Authorization: Bearer <jwt_token>
 ```
 
 **Main Endpoints**:
+
 - `GET /api/vehicles` - List vehicles
 - `GET /api/vehicles/:id` - Get vehicle details
 - `POST /api/vehicles` - Create vehicle listing
@@ -350,7 +357,8 @@ npm run db:diagnose
 # Error: Port 5173 is already in use
 ```
 
-**Solution**: 
+**Solution**:
+
 - Kill the process using the port
 - Or change the port in `vite.config.ts`
 
@@ -381,6 +389,7 @@ npm test -- --verbose
 ## Technology Stack
 
 ### Frontend
+
 - **React 19.2** - UI library
 - **TypeScript 5.4** - Type safety
 - **Vite 5.3** - Build tool
@@ -389,18 +398,21 @@ npm test -- --verbose
 - **React Router** - Routing (view-based)
 
 ### Backend
+
 - **Vercel Serverless Functions** - API routes
 - **Supabase** - Database and authentication
 - **Express.js** - API middleware
 - **Socket.io** - Real-time communication
 
 ### Testing
+
 - **Jest** - Unit testing
 - **React Testing Library** - Component testing
 - **Playwright** - E2E testing
 - **axe-core** - Accessibility testing
 
 ### DevOps
+
 - **GitHub Actions** - CI/CD
 - **Vercel** - Hosting and deployment
 - **Sentry** - Error tracking (optional)
@@ -419,6 +431,7 @@ The application is optimized for performance:
 ### Performance Metrics
 
 Target metrics:
+
 - **First Contentful Paint (FCP)**: < 1.8s
 - **Largest Contentful Paint (LCP)**: < 2.5s
 - **Time to Interactive (TTI)**: < 3.5s
@@ -445,6 +458,7 @@ This project is private and proprietary.
 ## Support
 
 For support, please:
+
 1. Check the [Troubleshooting](#troubleshooting) section
 2. Review existing documentation
 3. Open an issue on GitHub (if applicable)
@@ -452,7 +466,3 @@ For support, please:
 ---
 
 **Built with ❤️ by the ReRide Team**
-
-
-
-

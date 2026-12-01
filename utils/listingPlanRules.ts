@@ -28,7 +28,7 @@ export function isSellerPlanExpired(seller: SellerPlanContext, now: Date = new D
  */
 export function effectiveSellerPlanForListings(
   seller: SellerPlanContext,
-  now: Date = new Date(),
+  now: Date = new Date()
 ): SellerPlanContext {
   if (!isSellerPlanExpired(seller, now)) return seller;
   return { subscriptionPlan: 'free', planExpiryDate: undefined };
@@ -60,7 +60,7 @@ export function computeListingExpiresAtForSeller(seller: SellerPlanContext): str
 
 export function planDetailsForSeller(
   seller: SellerPlanContext,
-  override?: PlanDetails | null,
+  override?: PlanDetails | null
 ): PlanDetails {
   if (override) return override;
   const effective = effectiveSellerPlanForListings(seller);
@@ -74,13 +74,13 @@ export function getSellerPlanDetails(seller: SellerPlanContext) {
 }
 
 export function countPublishedListings(vehicles: Vehicle[]): number {
-  return vehicles.filter((v) => v && v.status === 'published').length;
+  return vehicles.filter(v => v && v.status === 'published').length;
 }
 
 export function isListingLimitReached(
   seller: SellerPlanContext,
   sellerVehicles: Vehicle[],
-  planDetailsOverride?: PlanDetails | null,
+  planDetailsOverride?: PlanDetails | null
 ): boolean {
   const planDetails = planDetailsForSeller(seller, planDetailsOverride);
   if (planDetails.listingLimit === 'unlimited') return false;
@@ -92,7 +92,7 @@ function validatePublishSlot(
   seller: SellerPlanContext,
   sellerVehicles: Vehicle[],
   planDetails: PlanDetails,
-  excludeVehicleId?: number,
+  excludeVehicleId?: number
 ): ListingRenewalValidation {
   // Lapsed paid plans fall back to free-tier limits (handled via planDetailsForSeller).
   // Keep planExpired in the payload so the UI can nudge upgrade, but do not hard-block.
@@ -101,7 +101,7 @@ function validatePublishSlot(
   if (listingLimit !== 'unlimited') {
     const numericLimit = Number(listingLimit) || 0;
     const publishedExcluding = sellerVehicles.filter(
-      (v) => v && v.status === 'published' && (excludeVehicleId == null || v.id !== excludeVehicleId),
+      v => v && v.status === 'published' && (excludeVehicleId == null || v.id !== excludeVehicleId)
     ).length;
     const activeAfterPublish = publishedExcluding + 1;
 
@@ -122,16 +122,14 @@ function validatePublishSlot(
 
   return {
     allowed: true,
-    ...(planExpired
-      ? { planExpired: true, expiredOn: seller.planExpiryDate }
-      : {}),
+    ...(planExpired ? { planExpired: true, expiredOn: seller.planExpiryDate } : {}),
   };
 }
 
 export function validateNewListingCreation(
   seller: SellerPlanContext,
   sellerVehicles: Vehicle[],
-  planDetailsOverride?: PlanDetails | null,
+  planDetailsOverride?: PlanDetails | null
 ): ListingRenewalValidation {
   const planDetails = planDetailsForSeller(seller, planDetailsOverride);
   return validatePublishSlot(seller, sellerVehicles, planDetails);
@@ -141,7 +139,7 @@ export function validateListingRenewal(
   seller: SellerPlanContext,
   vehicle: Vehicle,
   sellerVehicles: Vehicle[],
-  planDetailsOverride?: PlanDetails | null,
+  planDetailsOverride?: PlanDetails | null
 ): ListingRenewalValidation {
   const planDetails = planDetailsForSeller(seller, planDetailsOverride);
   return validatePublishSlot(seller, sellerVehicles, planDetails, vehicle.id);
@@ -149,7 +147,7 @@ export function validateListingRenewal(
 
 export function buildListingRenewalUpdates(
   seller: SellerPlanContext,
-  vehicle: Vehicle,
+  vehicle: Vehicle
 ): Partial<Vehicle> {
   return {
     listingExpiresAt: computeListingExpiresAtForSeller(seller),

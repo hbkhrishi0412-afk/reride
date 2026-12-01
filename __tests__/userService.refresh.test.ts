@@ -34,7 +34,8 @@ describe('userService.refreshAccessToken', () => {
 
   it('delegates to refreshAuthToken (native Keychain + cookie + legacy paths)', async () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { refreshAccessToken } = require('../services/userService') as typeof import('../services/userService');
+    const { refreshAccessToken } =
+      require('../services/userService') as typeof import('../services/userService');
 
     const result = await refreshAccessToken();
 
@@ -45,7 +46,8 @@ describe('userService.refreshAccessToken', () => {
   it('returns failure when refreshAuthToken yields no token', async () => {
     mockRefreshAuthToken.mockResolvedValue(null);
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { refreshAccessToken } = require('../services/userService') as typeof import('../services/userService');
+    const { refreshAccessToken } =
+      require('../services/userService') as typeof import('../services/userService');
 
     const result = await refreshAccessToken();
 

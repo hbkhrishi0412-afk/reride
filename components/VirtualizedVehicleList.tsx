@@ -41,7 +41,7 @@ const VehicleRow = memo<VehicleRowProps>(({ index, style, data }) => {
     comparisonList,
     comparisonCategory = null,
     wishlist,
-    onViewSellerProfile
+    onViewSellerProfile,
   } = data;
 
   const vehicle = vehicles[index];
@@ -61,7 +61,11 @@ const VehicleRow = memo<VehicleRowProps>(({ index, style, data }) => {
         onToggleWishlist={() => onToggleWishlist(vehicle.id)}
         isSelectedForCompare={comparisonList.includes(vehicle.id)}
         isInWishlist={wishlist.includes(vehicle.id)}
-        isCompareDisabled={isCompareDisabledForVehicle(vehicle, comparisonList, data.comparisonCategory ?? null)}
+        isCompareDisabled={isCompareDisabledForVehicle(
+          vehicle,
+          comparisonList,
+          data.comparisonCategory ?? null
+        )}
         onViewSellerProfile={onViewSellerProfile}
       />
     </div>
@@ -80,7 +84,7 @@ const VirtualizedVehicleList: React.FC<VirtualizedVehicleListProps> = ({
   wishlist,
   onViewSellerProfile,
   height = 600,
-  itemHeight = 280
+  itemHeight = 280,
 }) => {
   const itemData = {
     vehicles,
@@ -90,12 +94,12 @@ const VirtualizedVehicleList: React.FC<VirtualizedVehicleListProps> = ({
     comparisonList,
     comparisonCategory,
     wishlist,
-    onViewSellerProfile
+    onViewSellerProfile,
   };
 
   if (vehicles.length === 0) {
     return (
-      <div className="flex items-center justify-center h-64 text-gray-500">
+      <div className="flex h-64 items-center justify-center text-gray-500">
         <p>No vehicles found</p>
       </div>
     );

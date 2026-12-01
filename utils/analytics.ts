@@ -3,7 +3,8 @@
  * Set VITE_GA_MEASUREMENT_ID for Google Analytics 4.
  */
 
-const GA_ID = typeof import.meta !== 'undefined' ? import.meta.env?.VITE_GA_MEASUREMENT_ID : undefined;
+const GA_ID =
+  typeof import.meta !== 'undefined' ? import.meta.env?.VITE_GA_MEASUREMENT_ID : undefined;
 
 export function initAnalytics(): void {
   if (typeof window === 'undefined' || !GA_ID) return;
@@ -13,7 +14,7 @@ export function initAnalytics(): void {
   document.head.appendChild(script);
   (window as any).dataLayer = (window as any).dataLayer || [];
   const gtag = function (...args: any[]) {
-    ((window as any).dataLayer).push(args);
+    (window as any).dataLayer.push(args);
   };
   (window as any).gtag = gtag;
   gtag('js', new Date());
@@ -30,7 +31,10 @@ export function trackPageView(path: string, title?: string): void {
   }
 }
 
-export function trackEvent(eventName: string, params?: Record<string, string | number | boolean>): void {
+export function trackEvent(
+  eventName: string,
+  params?: Record<string, string | number | boolean>
+): void {
   if (typeof window === 'undefined') return;
   if ((window as any).gtag) {
     (window as any).gtag('event', eventName, params);

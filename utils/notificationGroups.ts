@@ -24,7 +24,7 @@ function resolveGroupTitle(
   }
   if (key.startsWith('conv:')) {
     const cid = key.slice('conv:'.length);
-    const c = conversations?.find((x) => String(x.id) === cid);
+    const c = conversations?.find(x => String(x.id) === cid);
     if (c?.vehicleName) return c.vehicleName;
     return 'Conversation';
   }
@@ -61,14 +61,13 @@ export function buildNotificationGroups(
     );
     const latest = sorted[0];
     const title = resolveGroupTitle(key, latest, vehiclesById, conversations);
-    const subtitle =
-      sorted.length > 1 ? `${sorted.length} updates` : undefined;
+    const subtitle = sorted.length > 1 ? `${sorted.length} updates` : undefined;
     groups.push({ key, title, subtitle, items: sorted });
   }
 
   groups.sort((a, b) => {
-    const ta = Math.max(...a.items.map((i) => new Date(i.timestamp).getTime()));
-    const tb = Math.max(...b.items.map((i) => new Date(i.timestamp).getTime()));
+    const ta = Math.max(...a.items.map(i => new Date(i.timestamp).getTime()));
+    const tb = Math.max(...b.items.map(i => new Date(i.timestamp).getTime()));
     return tb - ta;
   });
 

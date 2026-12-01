@@ -17,7 +17,7 @@ export async function assertNoHorizontalOverflow(page: Page) {
 export async function assertPrimaryControlInViewport(
   page: Page,
   selector: string,
-  minHeight = 36,
+  minHeight = 36
 ): Promise<void> {
   const { expect } = await import('@playwright/test');
   const locator = page.locator(selector).first();

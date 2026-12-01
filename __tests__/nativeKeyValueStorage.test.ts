@@ -3,7 +3,7 @@
  */
 
 const mockMakeProxyThrowingOnThen = (
-  impl: Record<string, (...args: unknown[]) => Promise<unknown>>,
+  impl: Record<string, (...args: unknown[]) => Promise<unknown>>
 ) =>
   new Proxy(impl, {
     get(target, prop) {

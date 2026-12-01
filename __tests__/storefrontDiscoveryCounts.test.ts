@@ -18,7 +18,9 @@ describe('storefrontDiscoveryCounts', () => {
   it('detects storefront discovery vehicles', () => {
     expect(isStorefrontDiscoveryVehicle(vehicle)).toBe(true);
     expect(isStorefrontDiscoveryVehicle({ ...vehicle, status: 'draft' } as Vehicle)).toBe(false);
-    expect(isStorefrontDiscoveryVehicle({ ...vehicle, listingType: 'rental' } as Vehicle)).toBe(false);
+    expect(isStorefrontDiscoveryVehicle({ ...vehicle, listingType: 'rental' } as Vehicle)).toBe(
+      false
+    );
   });
 
   it('counts vehicles in a display city', () => {

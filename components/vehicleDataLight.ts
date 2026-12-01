@@ -23,79 +23,79 @@ export const getPlaceholderImage = (_make?: string, _model?: string): string => 
 export const VEHICLE_DATA_LIGHT: Record<string, VehicleCategoryData> = {
   [VehicleCategory.FOUR_WHEELER]: [
     {
-      name: "Maruti Suzuki",
+      name: 'Maruti Suzuki',
       models: [
-        { name: "Swift", variants: ["LXi", "VXi", "ZXi"] },
-        { name: "Baleno", variants: ["Sigma", "Delta", "Zeta"] },
-        { name: "Brezza", variants: ["LXi", "VXi", "ZXi"] },
+        { name: 'Swift', variants: ['LXi', 'VXi', 'ZXi'] },
+        { name: 'Baleno', variants: ['Sigma', 'Delta', 'Zeta'] },
+        { name: 'Brezza', variants: ['LXi', 'VXi', 'ZXi'] },
       ],
     },
     {
-      name: "Hyundai",
+      name: 'Hyundai',
       models: [
-        { name: "Creta", variants: ["E", "S", "SX"] },
-        { name: "Venue", variants: ["E", "S", "SX"] },
-        { name: "i20", variants: ["Magna", "Sportz", "Asta"] },
+        { name: 'Creta', variants: ['E', 'S', 'SX'] },
+        { name: 'Venue', variants: ['E', 'S', 'SX'] },
+        { name: 'i20', variants: ['Magna', 'Sportz', 'Asta'] },
       ],
     },
     {
-      name: "Tata",
+      name: 'Tata',
       models: [
-        { name: "Nexon", variants: ["XE", "XM", "XZ+"] },
-        { name: "Punch", variants: ["Pure", "Adventure", "Accomplished"] },
-        { name: "Harrier", variants: ["Smart", "Pure", "Adventure"] },
+        { name: 'Nexon', variants: ['XE', 'XM', 'XZ+'] },
+        { name: 'Punch', variants: ['Pure', 'Adventure', 'Accomplished'] },
+        { name: 'Harrier', variants: ['Smart', 'Pure', 'Adventure'] },
       ],
     },
     {
-      name: "Mahindra",
+      name: 'Mahindra',
       models: [
-        { name: "XUV700", variants: ["MX", "AX3", "AX5"] },
-        { name: "Scorpio-N", variants: ["Z2", "Z4", "Z6"] },
-        { name: "Thar", variants: ["AX (O)", "LX"] },
+        { name: 'XUV700', variants: ['MX', 'AX3', 'AX5'] },
+        { name: 'Scorpio-N', variants: ['Z2', 'Z4', 'Z6'] },
+        { name: 'Thar', variants: ['AX (O)', 'LX'] },
       ],
     },
     {
-      name: "Kia",
+      name: 'Kia',
       models: [
-        { name: "Seltos", variants: ["HTE", "HTK", "HTX"] },
-        { name: "Sonet", variants: ["HTE", "HTK", "HTX"] },
+        { name: 'Seltos', variants: ['HTE', 'HTK', 'HTX'] },
+        { name: 'Sonet', variants: ['HTE', 'HTK', 'HTX'] },
       ],
     },
     {
-      name: "Honda",
+      name: 'Honda',
       models: [
-        { name: "City", variants: ["SV", "V", "VX"] },
-        { name: "Amaze", variants: ["E", "S", "VX"] },
+        { name: 'City', variants: ['SV', 'V', 'VX'] },
+        { name: 'Amaze', variants: ['E', 'S', 'VX'] },
       ],
     },
     {
-      name: "Toyota",
+      name: 'Toyota',
       models: [
-        { name: "Fortuner", variants: ["4x2 MT", "4x2 AT", "4x4 MT"] },
-        { name: "Innova Crysta", variants: ["GX", "VX", "ZX"] },
+        { name: 'Fortuner', variants: ['4x2 MT', '4x2 AT', '4x4 MT'] },
+        { name: 'Innova Crysta', variants: ['GX', 'VX', 'ZX'] },
       ],
     },
   ],
   [VehicleCategory.TWO_WHEELER]: [
     {
-      name: "Honda",
+      name: 'Honda',
       models: [
-        { name: "Activa 6G", variants: ["Standard", "DLX"] },
-        { name: "Shine", variants: ["Drum", "Disc"] },
+        { name: 'Activa 6G', variants: ['Standard', 'DLX'] },
+        { name: 'Shine', variants: ['Drum', 'Disc'] },
       ],
     },
     {
-      name: "Bajaj",
+      name: 'Bajaj',
       models: [
-        { name: "Pulsar", variants: ["150", "180", "220"] },
-        { name: "Dominar", variants: ["250", "400"] },
+        { name: 'Pulsar', variants: ['150', '180', '220'] },
+        { name: 'Dominar', variants: ['250', '400'] },
       ],
     },
     {
-      name: "TVS",
+      name: 'TVS',
       models: [
-        { name: "Apache", variants: ["160", "180", "200"] },
-        { name: "Jupiter", variants: ["Standard", "ZX"] },
+        { name: 'Apache', variants: ['160', '180', '200'] },
+        { name: 'Jupiter', variants: ['Standard', 'ZX'] },
       ],
     },
   ],

@@ -42,7 +42,7 @@ const results = { valid: [], invalid: [], missing: [] };
 
 requiredVars.forEach(varName => {
   const value = env[varName];
-  
+
   if (!value) {
     results.missing.push(varName);
     console.log(`❌ ${varName}: MISSING`);
@@ -57,13 +57,13 @@ requiredVars.forEach(varName => {
       'your_anon_key',
       'your_service_role',
     ];
-    
+
     const hasPlaceholder = placeholders.some(p => value.includes(p));
-    
+
     // Validate URL format
     let isValid = true;
     let reason = '';
-    
+
     if (varName.includes('URL')) {
       if (!value.startsWith('https://')) {
         isValid = false;
@@ -73,7 +73,7 @@ requiredVars.forEach(varName => {
         reason = 'INVALID_SUPABASE_URL';
       }
     }
-    
+
     // Validate key length
     if (varName.includes('KEY')) {
       if (value.length < 50) {
@@ -81,25 +81,27 @@ requiredVars.forEach(varName => {
         reason = 'KEY_TOO_SHORT';
       }
     }
-    
+
     if (hasPlaceholder) {
       isValid = false;
       reason = 'PLACEHOLDER';
     }
-    
+
     if (!isValid) {
       results.invalid.push({ var: varName, reason });
-      const masked = varName.includes('KEY') || varName.includes('SECRET')
-        ? `${value.substring(0, 15)}...${value.substring(value.length - 10)}`
-        : value;
+      const masked =
+        varName.includes('KEY') || varName.includes('SECRET')
+          ? `${value.substring(0, 15)}...${value.substring(value.length - 10)}`
+          : value;
       console.log(`⚠️  ${varName}: INVALID (${reason})`);
       console.log(`   Value: ${masked}`);
       allValid = false;
     } else {
       results.valid.push(varName);
-      const masked = varName.includes('KEY') || varName.includes('SECRET')
-        ? `${value.substring(0, 15)}...${value.substring(value.length - 10)}`
-        : value;
+      const masked =
+        varName.includes('KEY') || varName.includes('SECRET')
+          ? `${value.substring(0, 15)}...${value.substring(value.length - 10)}`
+          : value;
       console.log(`✅ ${varName}: VALID`);
       console.log(`   Value: ${masked}`);
     }
@@ -146,4 +148,3 @@ if (allValid) {
   console.log('\n❌ Please fix the issues above before using Supabase features.');
   process.exit(1);
 }
-

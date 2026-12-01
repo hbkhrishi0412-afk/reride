@@ -3,8 +3,9 @@
 ## Current Status
 
 Based on your Supabase policies table, you have all 4 required policies:
+
 1. ✅ **SELECT** - "Public can view images"
-2. ✅ **INSERT** - "Authenticated users can upload images" 
+2. ✅ **INSERT** - "Authenticated users can upload images"
 3. ✅ **UPDATE** - "Authenticated users can update images"
 4. ✅ **DELETE** - "Authenticated users can delete images" (admin only)
 
@@ -36,11 +37,13 @@ Even though the INSERT policy exists, you're still getting the RLS error. This s
 ### Step 1: Verify Authentication
 
 Run this test script:
+
 ```bash
 node scripts/test-storage-upload-auth.js
 ```
 
 This will:
+
 - Check if you're authenticated
 - Test SELECT permission
 - Test INSERT permission
@@ -59,6 +62,7 @@ This will:
 ### Step 3: Check Browser Console
 
 When you try to upload an image:
+
 1. Open browser DevTools (F12)
 2. Go to **Console** tab
 3. Look for detailed error messages
@@ -69,6 +73,7 @@ When you try to upload an image:
 ### Step 4: Verify Policy Details
 
 In Supabase Dashboard:
+
 1. Go to **Storage** → **Policies**
 2. Click on the `Images` bucket
 3. Find the "Authenticated users can upload images" policy
@@ -119,7 +124,7 @@ WITH CHECK (bucket_id = 'Images');
 Run this to see if there are multiple INSERT policies:
 
 ```sql
-SELECT 
+SELECT
   policyname,
   cmd as operation,
   roles,
@@ -216,4 +221,3 @@ If none of the above works:
 - `"permission denied"` → Policy exists but condition not met
 - `"Bucket not found"` → Bucket doesn't exist or wrong name
 - `"JWT expired"` → Authentication session expired, need to re-login
-

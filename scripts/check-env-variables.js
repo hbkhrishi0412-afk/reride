@@ -35,21 +35,11 @@ const requiredVars = {
     'FIREBASE_DATABASE_URL',
   ],
   // Supabase - Client-side
-  supabaseClient: [
-    'VITE_SUPABASE_URL',
-    'VITE_SUPABASE_ANON_KEY',
-  ],
+  supabaseClient: ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY'],
   // Supabase - Server-side
-  supabaseServer: [
-    'SUPABASE_URL',
-    'SUPABASE_ANON_KEY',
-    'SUPABASE_SERVICE_ROLE_KEY',
-  ],
+  supabaseServer: ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY'],
   // Optional but recommended
-  optional: [
-    'GEMINI_API_KEY',
-    'JWT_SECRET',
-  ],
+  optional: ['GEMINI_API_KEY', 'JWT_SECRET'],
 };
 
 // Load .env.local file
@@ -94,13 +84,13 @@ function checkEnvVars() {
   // Check required variables
   allVars.forEach(varName => {
     const value = process.env[varName] || envFile[varName];
-    
+
     if (!value) {
       missing.push(varName);
       console.log(`❌ ${varName}: MISSING`);
     } else if (
-      value.includes('your-') || 
-      value.includes('YOUR_') || 
+      value.includes('your-') ||
+      value.includes('YOUR_') ||
       value.includes('your-project-ref') ||
       value.includes('your_supabase') ||
       value === 'your_gemini_api_key_here' ||
@@ -111,9 +101,10 @@ function checkEnvVars() {
     } else {
       found.push(varName);
       // Mask sensitive values
-      const masked = varName.includes('KEY') || varName.includes('SECRET')
-        ? `${value.substring(0, 10)}...${value.substring(value.length - 4)}`
-        : value;
+      const masked =
+        varName.includes('KEY') || varName.includes('SECRET')
+          ? `${value.substring(0, 10)}...${value.substring(value.length - 4)}`
+          : value;
       console.log(`✅ ${varName}: ${masked}`);
     }
   });
@@ -161,7 +152,7 @@ function checkEnvVars() {
   // Specific Supabase check
   const supabaseMissing = missing.filter(v => v.includes('SUPABASE'));
   const supabaseInvalid = invalid.filter(v => v.includes('SUPABASE'));
-  
+
   if (supabaseMissing.length > 0 || supabaseInvalid.length > 0) {
     console.log(`\n🔴 SUPABASE CONFIGURATION ISSUE:`);
     console.log(`   The app uses Supabase for database operations.`);
@@ -177,7 +168,7 @@ function checkEnvVars() {
   // Firebase check
   const firebaseMissing = missing.filter(v => v.includes('FIREBASE'));
   const firebaseInvalid = invalid.filter(v => v.includes('FIREBASE'));
-  
+
   if (firebaseMissing.length > 0 || firebaseInvalid.length > 0) {
     console.log(`\n🟡 FIREBASE CONFIGURATION ISSUE:`);
     console.log(`   Some Firebase variables are missing or invalid.`);
@@ -198,4 +189,3 @@ function checkEnvVars() {
 // Run the check
 const success = checkEnvVars();
 process.exit(success ? 0 : 1);
-

@@ -74,9 +74,11 @@ describe('vehicleListFilters', () => {
   });
 
   it('filters by make and features', () => {
-    expect(matchesVehicleFilters(vehicle, { ...defaultSnap, makeFilter: 'Hyundai' }, '')).toBe(true);
+    expect(matchesVehicleFilters(vehicle, { ...defaultSnap, makeFilter: 'Hyundai' }, '')).toBe(
+      true
+    );
     expect(
-      matchesVehicleFilters(vehicle, { ...defaultSnap, selectedFeatures: ['Sunroof', 'ABS'] }, ''),
+      matchesVehicleFilters(vehicle, { ...defaultSnap, selectedFeatures: ['Sunroof', 'ABS'] }, '')
     ).toBe(false);
   });
 

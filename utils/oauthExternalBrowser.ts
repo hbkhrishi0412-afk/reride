@@ -8,6 +8,5 @@ export interface OAuthExternalBrowserPlugin {
   openUrl(options: { url: string }): Promise<void>;
 }
 
-export const OAuthExternalBrowser = registerPlugin<OAuthExternalBrowserPlugin>(
-  'OAuthExternalBrowser',
-);
+export const OAuthExternalBrowser =
+  registerPlugin<OAuthExternalBrowserPlugin>('OAuthExternalBrowser');

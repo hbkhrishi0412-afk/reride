@@ -3,4 +3,8 @@
  * Today AppProvider still calls useNotificationRuntime directly; child trees can
  * use NotificationProvider + useNotifications() where a smaller boundary helps.
  */
-export { NotificationProvider, NotificationContextBridge, useNotifications } from '../../contexts/NotificationContext';
+export {
+  NotificationProvider,
+  NotificationContextBridge,
+  useNotifications,
+} from '../../contexts/NotificationContext';

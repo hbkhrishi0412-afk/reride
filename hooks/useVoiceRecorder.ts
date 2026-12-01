@@ -29,11 +29,9 @@ export function useVoiceRecorder() {
         if (MediaRecorder.isTypeSupported('audio/webm')) mime = 'audio/webm';
         else if (MediaRecorder.isTypeSupported('audio/mp4')) mime = 'audio/mp4';
       }
-      const mr = mime
-        ? new MediaRecorder(stream, { mimeType: mime })
-        : new MediaRecorder(stream);
+      const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
       chunksRef.current = [];
-      mr.ondataavailable = (e) => {
+      mr.ondataavailable = e => {
         if (e.data.size > 0) chunksRef.current.push(e.data);
       };
       mr.start();
@@ -46,7 +44,7 @@ export function useVoiceRecorder() {
   }, []);
 
   const stopRecording = useCallback((): Promise<VoiceRecordingResult | null> => {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       const mr = mediaRecorderRef.current;
       if (!mr || mr.state === 'inactive') {
         setIsRecording(false);
@@ -57,7 +55,7 @@ export function useVoiceRecorder() {
         const mimeType = mr.mimeType || 'audio/webm';
         const blob = new Blob(chunksRef.current, { type: mimeType });
         chunksRef.current = [];
-        mr.stream.getTracks().forEach((t) => t.stop());
+        mr.stream.getTracks().forEach(t => t.stop());
         mediaRecorderRef.current = null;
         setIsRecording(false);
         const elapsedSec = Math.max(1, Math.round((Date.now() - startedAtRef.current) / 1000));
@@ -75,7 +73,7 @@ export function useVoiceRecorder() {
     }
     mr.onstop = () => {
       chunksRef.current = [];
-      mr.stream.getTracks().forEach((t) => t.stop());
+      mr.stream.getTracks().forEach(t => t.stop());
       mediaRecorderRef.current = null;
       setIsRecording(false);
     };

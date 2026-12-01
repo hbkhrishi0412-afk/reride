@@ -45,10 +45,10 @@ function shortLabel(label: string): string {
 
 function checklistAnswersKey(
   category: VehicleCategory,
-  checklist?: UniversalSellerChecklist | null,
+  checklist?: UniversalSellerChecklist | null
 ): string {
   return `${category}:${(checklist?.items ?? [])
-    .map((i) => `${i.id}:${i.status}:${i.notes ?? ''}:${i.photoUrl ?? ''}`)
+    .map(i => `${i.id}:${i.status}:${i.notes ?? ''}:${i.photoUrl ?? ''}`)
     .join('|')}`;
 }
 
@@ -66,7 +66,7 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
 }) => {
   const { addToast } = useApp();
   const [items, setItems] = useState<ChecklistItemResponse[]>(() =>
-    mergeSellerResponses(category, value),
+    mergeSellerResponses(category, value)
   );
   const valueKey = checklistAnswersKey(category, value);
   // Sync when parent checklist answers change (load/edit), without fighting local clicks.
@@ -81,40 +81,45 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
   const steps = useMemo(() => groupSellerFormSteps(category), [category]);
   const defsById = useMemo(() => {
     const m = new Map<string, UniversalChecklistItemDef>();
-    getSellerDefinitions(category).forEach((d) => m.set(d.id, d));
+    getSellerDefinitions(category).forEach(d => m.set(d.id, d));
     return m;
   }, [category]);
 
   const stepProgress = useMemo(
     () =>
-      steps.map((step) => {
-        const done = step.items.filter((def) => {
-          const it = items.find((i) => i.id === def.id);
+      steps.map(step => {
+        const done = step.items.filter(def => {
+          const it = items.find(i => i.id === def.id);
           return isSellerItemComplete(def, it);
         }).length;
-        return { id: step.id, done, total: step.items.length, complete: done === step.items.length };
+        return {
+          id: step.id,
+          done,
+          total: step.items.length,
+          complete: done === step.items.length,
+        };
       }),
-    [steps, items],
+    [steps, items]
   );
 
-  const firstIncomplete = stepProgress.find((s) => !s.complete)?.id ?? steps[0]?.id ?? 'docs';
+  const firstIncomplete = stepProgress.find(s => !s.complete)?.id ?? steps[0]?.id ?? 'docs';
   const [activeStep, setActiveStep] = useState<string | null>(null);
   const openStepId = activeStep ?? firstIncomplete;
 
   const updateItem = useCallback(
     (id: string, patch: Partial<ChecklistItemResponse>) => {
       // Pin the open step so completing the last answer doesn't jump the UI away.
-      setActiveStep((s) => s ?? openStepId);
+      setActiveStep(s => s ?? openStepId);
       const base = mergeSellerResponses(category, {
         version: '1.0',
         category,
         items,
       });
-      const next = base.map((i) => (i.id === id ? { ...i, ...patch } : i));
+      const next = base.map(i => (i.id === id ? { ...i, ...patch } : i));
       setItems(next);
       onChange(finalizeSellerChecklist(category, next));
     },
-    [category, items, onChange, openStepId],
+    [category, items, onChange, openStepId]
   );
 
   const handleNotesChange = (id: string, notes: string) => {
@@ -161,7 +166,7 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
     }
   };
 
-  const completed = items.filter((i) => {
+  const completed = items.filter(i => {
     const def = defsById.get(i.id);
     return def ? isSellerItemComplete(def, i) : false;
   }).length;
@@ -170,7 +175,7 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
   const tier = finalizeSellerChecklist(category, items).listingTier;
 
   const renderItem = (def: UniversalChecklistItemDef, photoTile = false) => {
-    const item = items.find((i) => i.id === def.id) ?? {
+    const item = items.find(i => i.id === def.id) ?? {
       id: def.id,
       status: '' as const,
       notes: '',
@@ -189,10 +194,12 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
             done ? 'border-emerald-300 bg-emerald-50/40' : 'border-stone-200 bg-white'
           }`}
         >
-          <p className="text-[11px] font-semibold leading-snug text-stone-800">{shortLabel(def.label)}</p>
+          <p className="text-[11px] font-semibold leading-snug text-stone-800">
+            {shortLabel(def.label)}
+          </p>
           {isNa ? (
             <div className="mt-auto flex items-center justify-between gap-1">
-              <span className="text-[10px] text-gray-500 italic">N/A</span>
+              <span className="text-[10px] italic text-gray-500">N/A</span>
               <button
                 type="button"
                 onClick={() => updateItem(def.id, { status: '', notes: '', photoUrl: '' })}
@@ -202,12 +209,16 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
               </button>
             </div>
           ) : item.photoUrl ? (
-            <div className="mt-auto relative">
-              <img src={item.photoUrl} alt="" className="w-full h-16 rounded-lg object-cover border" />
+            <div className="relative mt-auto">
+              <img
+                src={item.photoUrl}
+                alt=""
+                className="h-16 w-full rounded-lg border object-cover"
+              />
               <button
                 type="button"
                 onClick={() => handleClearPhoto(def.id)}
-                className="absolute top-1 right-1 text-[10px] font-semibold bg-white/90 px-1.5 py-0.5 rounded text-red-600"
+                className="absolute right-1 top-1 rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-red-600"
               >
                 Remove
               </button>
@@ -220,7 +231,7 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
                   accept="image/*"
                   className="hidden"
                   disabled={uploadingId === def.id}
-                  onChange={(e) => {
+                  onChange={e => {
                     const f = e.target.files?.[0];
                     if (f) void handlePhotoUpload(def.id, f);
                     e.target.value = '';
@@ -248,11 +259,11 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
         key={def.id}
         className={`rounded-lg border p-2.5 ${done ? 'border-emerald-200 bg-emerald-50/30' : 'border-gray-100 bg-white'}`}
       >
-        <p className="text-xs font-medium text-gray-900 mb-2 leading-snug">{def.label}</p>
+        <p className="mb-2 text-xs font-medium leading-snug text-gray-900">{def.label}</p>
 
         {isNa ? (
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-gray-500 italic">Marked as not applicable</span>
+            <span className="text-xs italic text-gray-500">Marked as not applicable</span>
             <button
               type="button"
               onClick={() => updateItem(def.id, { status: '', notes: '', photoUrl: '' })}
@@ -264,13 +275,13 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
         ) : (
           <>
             {needsPhoto && (
-              <div className="flex flex-wrap items-center gap-2 mb-2">
+              <div className="mb-2 flex flex-wrap items-center gap-2">
                 {item.photoUrl ? (
                   <>
                     <img
                       src={item.photoUrl}
                       alt=""
-                      className="w-14 h-14 rounded-lg object-cover border"
+                      className="h-14 w-14 rounded-lg border object-cover"
                     />
                     <button
                       type="button"
@@ -287,7 +298,7 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
                       accept="image/*"
                       className="hidden"
                       disabled={uploadingId === def.id}
-                      onChange={(e) => {
+                      onChange={e => {
                         const f = e.target.files?.[0];
                         if (f) void handlePhotoUpload(def.id, f);
                         e.target.value = '';
@@ -312,30 +323,30 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
               <div className="flex items-center gap-2" role="group" aria-label={def.label}>
                 <button
                   type="button"
-                  onClick={(e) => {
+                  onClick={e => {
                     e.preventDefault();
                     e.stopPropagation();
                     handleYesNo(def.id, true);
                   }}
-                  className={`min-w-[4.5rem] px-3 py-2 rounded-lg text-xs font-semibold border transition-colors ${
+                  className={`min-w-[4.5rem] rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
                     item.status === 'pass'
-                      ? 'bg-emerald-600 text-white border-emerald-600'
-                      : 'bg-white text-gray-700 border-gray-200 hover:border-emerald-400'
+                      ? 'border-emerald-600 bg-emerald-600 text-white'
+                      : 'border-gray-200 bg-white text-gray-700 hover:border-emerald-400'
                   }`}
                 >
                   Yes
                 </button>
                 <button
                   type="button"
-                  onClick={(e) => {
+                  onClick={e => {
                     e.preventDefault();
                     e.stopPropagation();
                     handleYesNo(def.id, false);
                   }}
-                  className={`min-w-[4.5rem] px-3 py-2 rounded-lg text-xs font-semibold border transition-colors ${
+                  className={`min-w-[4.5rem] rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
                     item.status === 'fail'
-                      ? 'bg-emerald-600 text-white border-emerald-600'
-                      : 'bg-white text-gray-700 border-gray-200 hover:border-emerald-400'
+                      ? 'border-emerald-600 bg-emerald-600 text-white'
+                      : 'border-gray-200 bg-white text-gray-700 hover:border-emerald-400'
                   }`}
                 >
                   No
@@ -347,9 +358,9 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
               <input
                 type="text"
                 value={item.notes || ''}
-                onChange={(e) => handleNotesChange(def.id, e.target.value)}
+                onChange={e => handleNotesChange(def.id, e.target.value)}
                 placeholder="Type a short answer"
-                className="w-full px-2.5 py-2 text-xs border rounded-md"
+                className="w-full rounded-md border px-2.5 py-2 text-xs"
               />
             )}
           </>
@@ -359,27 +370,30 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
   };
 
   return (
-    <div className={`rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 ${compact ? 'p-3' : 'p-4'}`}>
+    <div
+      className={`rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 ${compact ? 'p-3' : 'p-4'}`}
+    >
       <div className="mb-2.5">
         {!hideTitle && (
-          <h3 className="font-bold text-gray-900 text-base">Inspection & trust checklist</h3>
+          <h3 className="text-base font-bold text-gray-900">Inspection & trust checklist</h3>
         )}
         <p className={`text-xs font-medium text-stone-700 ${hideTitle ? '' : 'mt-0.5'}`}>
-          Three short steps. Upload where you can, answer where you must — then Save to store progress.
+          Three short steps. Upload where you can, answer where you must — then Save to store
+          progress.
         </p>
 
         <div className="mt-2 flex items-center gap-2.5">
-          <div className="flex-1 h-1.5 rounded-full bg-white/80 border border-emerald-100 overflow-hidden">
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full border border-emerald-100 bg-white/80">
             <div
               className="h-full rounded-full bg-emerald-500 transition-all"
               style={{ width: `${pct}%` }}
             />
           </div>
-          <span className="text-xs font-bold text-emerald-900 tabular-nums shrink-0">
+          <span className="shrink-0 text-xs font-bold tabular-nums text-emerald-900">
             {completed}/{total}
           </span>
           <span
-            className={`text-[10px] font-bold shrink-0 px-2 py-0.5 rounded-full ${
+            className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
               tier === 'verified'
                 ? 'bg-emerald-100 text-emerald-900'
                 : 'bg-amber-100 text-amber-900'
@@ -391,20 +405,20 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
       </div>
 
       {onVerifyVahan && (
-        <div className="mb-2.5 p-2.5 bg-white rounded-xl border border-emerald-100">
-          <label className="text-xs font-semibold text-stone-800 block mb-1">
+        <div className="mb-2.5 rounded-xl border border-emerald-100 bg-white p-2.5">
+          <label className="mb-1 block text-xs font-semibold text-stone-800">
             Quick start — verify RC on VAHAN
           </label>
-          <p className="text-[11px] font-medium text-stone-600 mb-1.5">
+          <p className="mb-1.5 text-[11px] font-medium text-stone-600">
             Optional. Fills make, owners, insurance dates from govt records.
           </p>
           <div className="flex gap-2">
             <input
               type="text"
               value={regInput}
-              onChange={(e) => setRegInput(e.target.value.toUpperCase())}
+              onChange={e => setRegInput(e.target.value.toUpperCase())}
               placeholder="MH12AB1234"
-              className="flex-1 px-3 py-2 text-sm border rounded-lg uppercase"
+              className="flex-1 rounded-lg border px-3 py-2 text-sm uppercase"
             />
             <button
               type="button"
@@ -420,14 +434,14 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
                   setVerifying(false);
                 }
               }}
-              className="px-3 py-2 text-sm font-semibold rounded-lg bg-emerald-700 text-white disabled:opacity-50"
+              className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
             >
               {verifying ? '…' : vahanVerified ? 'Re-verify' : 'Verify'}
             </button>
           </div>
           {verifyFeedback && (
             <p
-              className={`text-xs mt-2 ${
+              className={`mt-2 text-xs ${
                 verifyFeedback.verified ? 'text-emerald-700' : 'text-amber-700'
               }`}
             >
@@ -436,14 +450,14 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
           )}
           {vahanSnapshot && (
             <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50/60 p-3">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-xs font-bold text-emerald-900 uppercase tracking-wide">
+              <div className="mb-2 flex items-center gap-2">
+                <span className="text-xs font-bold uppercase tracking-wide text-emerald-900">
                   {vahanVerified && vahanSnapshot.source === 'surepass'
                     ? '✓ Vahan Verified'
                     : 'RC Details (not verified)'}
                 </span>
                 {vahanSnapshot.source === 'surepass' && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium">
+                  <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-800">
                     Govt. records
                   </span>
                 )}
@@ -452,7 +466,9 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
                 {vahanSnapshot.registrationNumber && (
                   <div>
                     <dt className="text-gray-500">Registration</dt>
-                    <dd className="font-semibold text-gray-900 uppercase">{vahanSnapshot.registrationNumber}</dd>
+                    <dd className="font-semibold uppercase text-gray-900">
+                      {vahanSnapshot.registrationNumber}
+                    </dd>
                   </div>
                 )}
                 {vahanSnapshot.ownerName && (
@@ -482,13 +498,17 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
                 {vahanSnapshot.engineNumber && (
                   <div>
                     <dt className="text-gray-500">Engine No.</dt>
-                    <dd className="font-semibold text-gray-900 font-mono">{vahanSnapshot.engineNumber}</dd>
+                    <dd className="font-mono font-semibold text-gray-900">
+                      {vahanSnapshot.engineNumber}
+                    </dd>
                   </div>
                 )}
                 {vahanSnapshot.chassisNumber && (
                   <div>
                     <dt className="text-gray-500">Chassis No.</dt>
-                    <dd className="font-semibold text-gray-900 font-mono">{vahanSnapshot.chassisNumber}</dd>
+                    <dd className="font-mono font-semibold text-gray-900">
+                      {vahanSnapshot.chassisNumber}
+                    </dd>
                   </div>
                 )}
                 {vahanSnapshot.ownerCount != null && (
@@ -500,7 +520,9 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
                 {vahanSnapshot.registrationDate && (
                   <div>
                     <dt className="text-gray-500">Reg. Date</dt>
-                    <dd className="font-semibold text-gray-900">{vahanSnapshot.registrationDate}</dd>
+                    <dd className="font-semibold text-gray-900">
+                      {vahanSnapshot.registrationDate}
+                    </dd>
                   </div>
                 )}
                 {vahanSnapshot.fitnessUpto && (
@@ -538,25 +560,27 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
       {/* Step picker — 3 clear buckets instead of 7 numbered rows */}
       <div className="mb-2.5 grid grid-cols-3 gap-1.5">
         {steps.map((step, idx) => {
-          const prog = stepProgress.find((p) => p.id === step.id)!;
+          const prog = stepProgress.find(p => p.id === step.id)!;
           const isOpen = openStepId === step.id;
           return (
             <button
               key={step.id}
               type="button"
               onClick={() => setActiveStep(step.id)}
-              className={`rounded-lg px-2 py-1.5 text-left border transition-colors ${
+              className={`rounded-lg border px-2 py-1.5 text-left transition-colors ${
                 isOpen
-                  ? 'bg-white border-emerald-400 shadow-sm'
-                  : 'bg-white/60 border-transparent hover:border-emerald-200'
+                  ? 'border-emerald-400 bg-white shadow-sm'
+                  : 'border-transparent bg-white/60 hover:border-emerald-200'
               }`}
             >
-              <span className="text-[10px] font-bold text-emerald-800 block">
+              <span className="block text-[10px] font-bold text-emerald-800">
                 Step {idx + 1}
                 {prog.complete ? ' · ✓' : ''}
               </span>
-              <span className="text-xs font-semibold text-stone-900 block leading-tight">{step.title}</span>
-              <span className="text-[10px] font-semibold text-stone-600 tabular-nums">
+              <span className="block text-xs font-semibold leading-tight text-stone-900">
+                {step.title}
+              </span>
+              <span className="text-[10px] font-semibold tabular-nums text-stone-600">
                 {prog.done}/{prog.total}
               </span>
             </button>
@@ -565,14 +589,18 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
       </div>
 
       <div className="max-h-[min(70vh,560px)] overflow-y-auto pr-1">
-        {steps.map((step) => {
+        {steps.map(step => {
           if (openStepId !== step.id) return null;
-          const photoItems = step.items.filter((d) => sellerItemNeedsPhotoUpload(d));
-          const textItems = step.items.filter((d) => !sellerItemNeedsPhotoUpload(d));
-          const usePhotoGrid = step.id === 'photos' || (step.id === 'docs' && photoItems.length >= 3);
+          const photoItems = step.items.filter(d => sellerItemNeedsPhotoUpload(d));
+          const textItems = step.items.filter(d => !sellerItemNeedsPhotoUpload(d));
+          const usePhotoGrid =
+            step.id === 'photos' || (step.id === 'docs' && photoItems.length >= 3);
 
           return (
-            <div key={step.id} className="overflow-hidden rounded-xl border border-stone-200 bg-white">
+            <div
+              key={step.id}
+              className="overflow-hidden rounded-xl border border-stone-200 bg-white"
+            >
               <div className="border-b border-stone-100 bg-stone-50 px-3 py-2">
                 <p className="text-sm font-semibold text-stone-900">{step.title}</p>
                 <p className="mt-0.5 text-[11px] font-medium text-stone-600">{step.subtitle}</p>
@@ -584,15 +612,13 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
                       Upload
                     </p>
                     <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-                      {photoItems.map((def) => renderItem(def, true))}
+                      {photoItems.map(def => renderItem(def, true))}
                     </div>
                   </div>
                 )}
 
                 {!usePhotoGrid && photoItems.length > 0 && (
-                  <div className="space-y-1.5">
-                    {photoItems.map((def) => renderItem(def, false))}
-                  </div>
+                  <div className="space-y-1.5">{photoItems.map(def => renderItem(def, false))}</div>
                 )}
 
                 {textItems.length > 0 && (
@@ -603,21 +629,21 @@ export const SellerDisclosureForm: React.FC<SellerDisclosureFormProps> = ({
                       </p>
                     )}
                     <div className="space-y-1.5">
-                      {textItems.map((def) => renderItem(def, false))}
+                      {textItems.map(def => renderItem(def, false))}
                     </div>
                   </div>
                 )}
 
-                {stepProgress.findIndex((p) => p.id === step.id) < steps.length - 1 && (
+                {stepProgress.findIndex(p => p.id === step.id) < steps.length - 1 && (
                   <button
                     type="button"
                     onClick={() => {
-                      const next = steps[steps.findIndex((s) => s.id === step.id) + 1];
+                      const next = steps[steps.findIndex(s => s.id === step.id) + 1];
                       if (next) setActiveStep(next.id);
                     }}
                     className="mt-0.5 w-full rounded-lg bg-emerald-700 py-2 text-sm font-semibold text-white"
                   >
-                    Continue to {steps[steps.findIndex((s) => s.id === step.id) + 1]?.title}
+                    Continue to {steps[steps.findIndex(s => s.id === step.id) + 1]?.title}
                   </button>
                 )}
               </div>

@@ -71,8 +71,12 @@ jest.mock('../services/dataService', () => {
     addVehicle: jest.fn(() => Promise.resolve({ id: 1, make: 'Test', model: 'Car' })),
     updateVehicle: jest.fn(() => Promise.resolve({ id: 1, make: 'Updated', model: 'Car' })),
     deleteVehicle: jest.fn(() => Promise.resolve({ success: true })),
-    login: jest.fn(() => Promise.resolve({ success: true, user: { id: 1, email: 'test@test.com' } })),
-    register: jest.fn(() => Promise.resolve({ success: true, user: { id: 1, email: 'test@test.com' } })),
+    login: jest.fn(() =>
+      Promise.resolve({ success: true, user: { id: 1, email: 'test@test.com' } })
+    ),
+    register: jest.fn(() =>
+      Promise.resolve({ success: true, user: { id: 1, email: 'test@test.com' } })
+    ),
   };
   return {
     dataService,
@@ -88,7 +92,7 @@ jest.mock('../utils/loadingManager', () => ({
     stopLoading: jest.fn(),
   },
   LOADING_OPERATIONS: {},
-  withLoadingTimeout: jest.fn((fn) => fn),
+  withLoadingTimeout: jest.fn(fn => fn),
 }));
 
 jest.mock('../hooks/useCleanup', () => ({
@@ -105,21 +109,15 @@ const TestComponent: React.FC = () => {
   // Toast state lives in the dedicated ToastContext (AppProvider re-exposes only a
   // stable empty stub for `toasts` to avoid re-rendering the whole app tree).
   const { toasts } = useToast();
-  
+
   return (
     <div>
       <div data-testid="current-view">{currentView}</div>
-      <div data-testid="toast-messages">{toasts.map((t) => t.message).join(' | ')}</div>
-      <button 
-        data-testid="add-toast" 
-        onClick={() => addToast('Test message', 'success')}
-      >
+      <div data-testid="toast-messages">{toasts.map(t => t.message).join(' | ')}</div>
+      <button data-testid="add-toast" onClick={() => addToast('Test message', 'success')}>
         Add Toast
       </button>
-      <button 
-        data-testid="navigate-home" 
-        onClick={() => navigate(View.HOME)}
-      >
+      <button data-testid="navigate-home" onClick={() => navigate(View.HOME)}>
         Navigate Home
       </button>
     </div>
@@ -131,7 +129,7 @@ describe('AppProvider', () => {
     // Clear localStorage and sessionStorage before each test
     localStorage.clear();
     sessionStorage.clear();
-    
+
     // Reset all mocks
     jest.clearAllMocks();
   });
@@ -165,7 +163,7 @@ describe('AppProvider', () => {
     );
 
     fireEvent.click(screen.getByTestId('add-toast'));
-    
+
     await waitFor(() => {
       expect(screen.getByTestId('toast-messages')).toHaveTextContent('Test message');
     });
@@ -184,14 +182,11 @@ describe('AppProvider', () => {
 
     const LoginTestComponent: React.FC = () => {
       const { handleLogin, currentUser } = useApp();
-      
+
       return (
         <div>
           <div data-testid="user-email">{currentUser?.email || 'No user'}</div>
-          <button 
-            data-testid="login-button" 
-            onClick={() => handleLogin(mockUser)}
-          >
+          <button data-testid="login-button" onClick={() => handleLogin(mockUser)}>
             Login
           </button>
         </div>
@@ -205,9 +200,9 @@ describe('AppProvider', () => {
     );
 
     expect(screen.getByTestId('user-email')).toHaveTextContent('No user');
-    
+
     fireEvent.click(screen.getByTestId('login-button'));
-    
+
     await waitFor(() => {
       expect(screen.getByTestId('user-email')).toHaveTextContent('test@test.com');
     });

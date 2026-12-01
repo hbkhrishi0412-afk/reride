@@ -25,15 +25,12 @@ function originsMatchForCors(a: string, b: string): boolean {
   }
 }
 
-function isOriginInAllowlist(
-  origin: string | undefined,
-  allowedList: readonly string[],
-): boolean {
+function isOriginInAllowlist(origin: string | undefined, allowedList: readonly string[]): boolean {
   if (!origin) return false;
   const normalized = normalizeRequestOrigin(origin) || origin;
   if (allowedList.includes(origin) || allowedList.includes(normalized)) return true;
   return allowedList.some(
-    (entry) => originsMatchForCors(origin, entry) || originsMatchForCors(normalized, entry),
+    entry => originsMatchForCors(origin, entry) || originsMatchForCors(normalized, entry)
   );
 }
 
@@ -52,19 +49,12 @@ function sanitizeAdditionalHeaderName(name: string): string | null {
 function applyMinimalCorsForTrustedShells(req: VercelRequest, res: VercelResponse): void {
   const rawOrigin = req.headers?.origin;
   const origin =
-    typeof rawOrigin === 'string'
-      ? rawOrigin
-      : Array.isArray(rawOrigin)
-        ? rawOrigin[0]
-        : undefined;
+    typeof rawOrigin === 'string' ? rawOrigin : Array.isArray(rawOrigin) ? rawOrigin[0] : undefined;
   const normalized = normalizeRequestOrigin(origin);
   if (!normalized) return;
   if (!isAndroidWebViewAssetLoaderOrigin(origin) && !isCapacitorShellOrigin(origin)) return;
   res.setHeader('Access-Control-Allow-Origin', normalized);
-  res.setHeader(
-    'Access-Control-Allow-Methods',
-    'GET, POST, PUT, DELETE, OPTIONS, HEAD',
-  );
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS, HEAD');
   res.setHeader(
     'Access-Control-Allow-Headers',
     [
@@ -76,7 +66,7 @@ function applyMinimalCorsForTrustedShells(req: VercelRequest, res: VercelRespons
       'Accept',
       'Accept-Language',
       'If-None-Match',
-    ].join(', '),
+    ].join(', ')
   );
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Max-Age', '86400');
@@ -99,9 +89,7 @@ export function attachApiCors(req: VercelRequest, res: VercelResponse): void {
 function attachApiCorsInner(req: VercelRequest, res: VercelResponse): void {
   const config = getSecurityConfig();
   const primaryOrigin =
-    process.env.PRIMARY_ORIGIN ||
-    process.env.ALLOWED_ORIGIN ||
-    'https://www.reride.co.in';
+    process.env.PRIMARY_ORIGIN || process.env.ALLOWED_ORIGIN || 'https://www.reride.co.in';
 
   const securityHeaders = getSecurityHeaders();
   for (const [key, value] of Object.entries(securityHeaders)) {
@@ -110,19 +98,13 @@ function attachApiCorsInner(req: VercelRequest, res: VercelResponse): void {
 
   const rawOrigin = req.headers?.origin;
   const origin =
-    typeof rawOrigin === 'string'
-      ? rawOrigin
-      : Array.isArray(rawOrigin)
-        ? rawOrigin[0]
-        : undefined;
+    typeof rawOrigin === 'string' ? rawOrigin : Array.isArray(rawOrigin) ? rawOrigin[0] : undefined;
   const normalizedOrigin = normalizeRequestOrigin(origin);
 
   const isProduction = process.env.NODE_ENV === 'production';
   const isLocalhost =
     !!origin &&
-    (origin.includes('localhost') ||
-      origin.includes('127.0.0.1') ||
-      origin.includes('::1'));
+    (origin.includes('localhost') || origin.includes('127.0.0.1') || origin.includes('::1'));
 
   const isPackagedAndroidWebView = isAndroidWebViewAssetLoaderOrigin(origin);
   const isCapacitorApp =
@@ -158,10 +140,9 @@ function attachApiCorsInner(req: VercelRequest, res: VercelResponse): void {
   res.setHeader('Access-Control-Allow-Methods', config.CORS.ALLOWED_METHODS.join(', '));
 
   const allowHeadersList = [...config.CORS.ALLOWED_HEADERS];
-  const seenLower = new Set(allowHeadersList.map((h) => h.toLowerCase()));
-  const acrhRaw =
-    (req.headers?.['access-control-request-headers'] ||
-      req.headers?.['Access-Control-Request-Headers']) as string | undefined;
+  const seenLower = new Set(allowHeadersList.map(h => h.toLowerCase()));
+  const acrhRaw = (req.headers?.['access-control-request-headers'] ||
+    req.headers?.['Access-Control-Request-Headers']) as string | undefined;
   if (typeof acrhRaw === 'string' && acrhRaw.trim()) {
     for (const part of acrhRaw.split(',')) {
       const safe = sanitizeAdditionalHeaderName(part);
@@ -181,14 +162,17 @@ function attachApiCorsInner(req: VercelRequest, res: VercelResponse): void {
   const prevVary = res.getHeader('Vary');
   const varyParts: string[] =
     typeof prevVary === 'string'
-      ? prevVary.split(',').map((s) => s.trim()).filter(Boolean)
+      ? prevVary
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean)
       : Array.isArray(prevVary)
         ? prevVary
-            .flatMap((v) => String(v).split(','))
-            .map((s) => s.trim())
+            .flatMap(v => String(v).split(','))
+            .map(s => s.trim())
             .filter(Boolean)
         : [];
-  if (!varyParts.some((p) => p.toLowerCase() === 'origin')) {
+  if (!varyParts.some(p => p.toLowerCase() === 'origin')) {
     varyParts.push('Origin');
   }
   res.setHeader('Vary', varyParts.join(', '));

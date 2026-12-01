@@ -111,7 +111,7 @@ export async function rehydrateApiCredentials(): Promise<boolean> {
           session.user as unknown as Record<string, unknown>,
           role,
           authProvider,
-          session.access_token,
+          session.access_token
         );
         if (result.success && hasUsableApiToken()) {
           return true;

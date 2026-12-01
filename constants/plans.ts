@@ -9,11 +9,7 @@ export const PLAN_DETAILS: Record<SubscriptionPlan, PlanDetails> = {
     listingLimit: 1,
     featuredCredits: 0,
     freeCertifications: 0,
-    features: [
-      '1 Active Listing',
-      '30 Day Listing Duration',
-      'Basic Support',
-    ],
+    features: ['1 Active Listing', '30 Day Listing Duration', 'Basic Support'],
   },
   pro: {
     id: 'pro',

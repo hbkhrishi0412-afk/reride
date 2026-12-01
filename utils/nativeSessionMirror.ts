@@ -27,7 +27,7 @@ function createReadyGate(alreadyReady: boolean): ReadyGate {
     return { promise: Promise.resolve(), resolve: () => {} };
   }
   let resolve!: () => void;
-  const promise = new Promise<void>((r) => {
+  const promise = new Promise<void>(r => {
     resolve = r;
   });
   return { promise, resolve };
@@ -47,7 +47,7 @@ export function whenNativeSessionReady(): Promise<void> {
   if (!isCapacitorNative()) return Promise.resolve();
   return Promise.race([
     readyGate.promise,
-    new Promise<void>((resolve) => {
+    new Promise<void>(resolve => {
       setTimeout(resolve, 2_000);
     }),
   ]);
@@ -110,7 +110,7 @@ export function startNativeSessionHydrate(): Promise<void> {
 
 export async function mirrorSessionKeyToNative(
   key: SessionMirrorKey,
-  value: string | null,
+  value: string | null
 ): Promise<void> {
   if (!isCapacitorNative()) return;
   try {

@@ -13,7 +13,7 @@ const TrustBadgeDisplay: React.FC<TrustBadgeDisplayProps> = ({ user, showDetails
     // Calculate trust score if not available
     if (user.trustScore === undefined) {
       let score = 0;
-      
+
       // Verification
       const verificationStatus = user.verificationStatus;
       if (verificationStatus) {
@@ -21,28 +21,30 @@ const TrustBadgeDisplay: React.FC<TrustBadgeDisplayProps> = ({ user, showDetails
         if (verificationStatus.emailVerified) score += 10;
         if (verificationStatus.govtIdVerified) score += 10;
       }
-      
+
       // Response rate
       if (user.responseRate) {
         score += (user.responseRate / 100) * 25;
       }
-      
+
       // Ratings
       if (user.averageRating && user.ratingCount) {
         score += (user.averageRating / 5) * 20;
       }
-      
+
       // Account age
       if (user.createdAt) {
-        const days = Math.floor((Date.now() - new Date(user.createdAt).getTime()) / (1000 * 60 * 60 * 24));
-        score += Math.min((days / 30), 15);
+        const days = Math.floor(
+          (Date.now() - new Date(user.createdAt).getTime()) / (1000 * 60 * 60 * 24)
+        );
+        score += Math.min(days / 30, 15);
       }
-      
+
       // Sold listings
       if (user.soldListings) {
         score += Math.min(user.soldListings, 10);
       }
-      
+
       setTrustScore(Math.min(Math.round(score), 100));
     }
   }, [user]);
@@ -69,16 +71,15 @@ const TrustBadgeDisplay: React.FC<TrustBadgeDisplayProps> = ({ user, showDetails
   return (
     <div className="inline-block">
       <div
-        className="flex items-center gap-2 px-3 py-1.5 rounded-full"
+        className="flex items-center gap-2 rounded-full px-3 py-1.5"
         style={{ backgroundColor: badge.bgColor, color: badge.color }}
       >
         <span className="text-sm font-semibold">{badge.icon}</span>
         <span className="text-sm font-semibold">{badge.label}</span>
-        <span className="text-xs font-medium ml-1">({trustScore})</span>
+        <span className="ml-1 text-xs font-medium">({trustScore})</span>
       </div>
     </div>
   );
 };
 
 export default TrustBadgeDisplay;
-

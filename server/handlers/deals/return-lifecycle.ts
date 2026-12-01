@@ -1,4 +1,8 @@
-import { getSupabaseAdminClient, supabaseUserService, supabaseVehicleService } from '../../handler-shared.js';
+import {
+  getSupabaseAdminClient,
+  supabaseUserService,
+  supabaseVehicleService,
+} from '../../handler-shared.js';
 import { validateSellerCanPublishListing } from '../../sellerPlanLimits.js';
 import { parseBody, type DealActionHandler } from './context.js';
 import {
@@ -13,7 +17,7 @@ import {
 const VALID_RETURN_RESOLUTIONS = new Set(['relist', 'archive']);
 
 /** Post-completion return: request → seller review → relist or archive. */
-export const handleReturnLifecycle: DealActionHandler = async (ctx) => {
+export const handleReturnLifecycle: DealActionHandler = async ctx => {
   const { req, res, subPath, method } = ctx;
 
   if (method === 'POST' && subPath === 'request-return') {
@@ -48,22 +52,29 @@ export const handleReturnLifecycle: DealActionHandler = async (ctx) => {
     }
 
     if (row.status !== 'completed' || row.current_stage !== 'deal_completed') {
-      res.status(400).json({ success: false, reason: 'Return can only be requested on completed deals' });
+      res
+        .status(400)
+        .json({ success: false, reason: 'Return can only be requested on completed deals' });
       return true;
     }
 
     if (row.return_status) {
-      res.status(400).json({ success: false, reason: 'A return has already been recorded for this deal' });
+      res
+        .status(400)
+        .json({ success: false, reason: 'A return has already been recorded for this deal' });
       return true;
     }
 
     const now = new Date().toISOString();
-    await supabase.from('deal_leads').update({
-      return_status: 'returned',
-      returned_at: now,
-      return_reason: reason || null,
-      updated_at: now,
-    }).eq('id', leadId);
+    await supabase
+      .from('deal_leads')
+      .update({
+        return_status: 'returned',
+        returned_at: now,
+        return_reason: reason || null,
+        updated_at: now,
+      })
+      .eq('id', leadId);
 
     await insertTimelineEvent({
       leadId,
@@ -100,7 +111,9 @@ export const handleReturnLifecycle: DealActionHandler = async (ctx) => {
     const action = String(body.action || '');
 
     if (!leadId || !VALID_RETURN_RESOLUTIONS.has(action)) {
-      res.status(400).json({ success: false, reason: 'leadId and action (relist|archive) are required' });
+      res
+        .status(400)
+        .json({ success: false, reason: 'leadId and action (relist|archive) are required' });
       return true;
     }
 
@@ -143,7 +156,7 @@ export const handleReturnLifecycle: DealActionHandler = async (ctx) => {
         seller,
         resolved.vehicle,
         sellerVehicles,
-        true,
+        true
       );
       if (!publishValidation.allowed) {
         res.status(403).json({
@@ -164,11 +177,14 @@ export const handleReturnLifecycle: DealActionHandler = async (ctx) => {
         archivedAt: undefined,
       });
 
-      await supabase.from('deal_leads').update({
-        return_status: 'relisted',
-        return_reviewed_at: now,
-        updated_at: now,
-      }).eq('id', leadId);
+      await supabase
+        .from('deal_leads')
+        .update({
+          return_status: 'relisted',
+          return_reviewed_at: now,
+          updated_at: now,
+        })
+        .eq('id', leadId);
 
       await insertTimelineEvent({
         leadId,
@@ -192,11 +208,14 @@ export const handleReturnLifecycle: DealActionHandler = async (ctx) => {
         archivedAt: now,
       });
 
-      await supabase.from('deal_leads').update({
-        return_status: 'archived',
-        return_reviewed_at: now,
-        updated_at: now,
-      }).eq('id', leadId);
+      await supabase
+        .from('deal_leads')
+        .update({
+          return_status: 'archived',
+          return_reviewed_at: now,
+          updated_at: now,
+        })
+        .eq('id', leadId);
 
       await insertTimelineEvent({
         leadId,

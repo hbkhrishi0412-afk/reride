@@ -55,10 +55,16 @@ export function useAppRealtimeSync(args: UseAppRealtimeSyncArgs) {
       if (!email || !row) {
         return;
       }
-      const uid = String(currentUser?.id || '').toLowerCase().trim();
+      const uid = String(currentUser?.id || '')
+        .toLowerCase()
+        .trim();
       const key = emailToKey(email);
-      const rc = String(row.customer_id ?? '').toLowerCase().trim();
-      const rs = String(row.seller_id ?? '').toLowerCase().trim();
+      const rc = String(row.customer_id ?? '')
+        .toLowerCase()
+        .trim();
+      const rs = String(row.seller_id ?? '')
+        .toLowerCase()
+        .trim();
       const involved =
         rc === email ||
         rs === email ||
@@ -91,16 +97,18 @@ export function useAppRealtimeSync(args: UseAppRealtimeSyncArgs) {
         /* keep conv from row ids if user lookup fails (RLS) */
       }
 
-      setConversations((prev) => {
+      setConversations(prev => {
         const clientAlias =
           row?.metadata && typeof row.metadata === 'object'
-            ? String((row.metadata as { client_conversation_id?: string }).client_conversation_id || '')
+            ? String(
+                (row.metadata as { client_conversation_id?: string }).client_conversation_id || ''
+              )
             : '';
         const idx = prev.findIndex(
-          (c) =>
+          c =>
             c.id === conv.id ||
             (clientAlias && c.id === clientAlias) ||
-            (clientAlias && String(c.id) === clientAlias),
+            (clientAlias && String(c.id) === clientAlias)
         );
         if (idx < 0) {
           const next = [...prev, conv];
@@ -117,14 +125,17 @@ export function useAppRealtimeSync(args: UseAppRealtimeSyncArgs) {
             ) {
               addToast(
                 `New message from ${conv.customerName || 'Customer'} about ${conv.vehicleName || 'your listing'}`,
-                'info',
+                'info'
               );
             }
           }
           return next;
         }
         const existing = prev[idx];
-        const mergedMsgs = mergeConversationMessagesForRealtime(existing.messages || [], conv.messages || []);
+        const mergedMsgs = mergeConversationMessagesForRealtime(
+          existing.messages || [],
+          conv.messages || []
+        );
         const merged = {
           ...conv,
           id: existing.id,
@@ -145,20 +156,20 @@ export function useAppRealtimeSync(args: UseAppRealtimeSyncArgs) {
         if (hadUnreadFromCustomer && shouldShowInboundMessageToast(merged.id, activeChatId)) {
           addToast(
             `New message from ${merged.customerName || 'Customer'} about ${merged.vehicleName || 'your listing'}`,
-            'info',
+            'info'
           );
         }
         return next;
       });
     },
-    [currentUser?.email, currentUser?.id, currentUser?.role, addToast, activeChatId],
+    [currentUser?.email, currentUser?.id, currentUser?.role, addToast, activeChatId]
   );
 
   const onConversationRealtimeEvent = useCallback(
     (row: any) => {
       void applyConversationRealtimeRow(row);
     },
-    [applyConversationRealtimeRow],
+    [applyConversationRealtimeRow]
   );
 
   useSupabaseRealtime({
@@ -174,16 +185,19 @@ export function useAppRealtimeSync(args: UseAppRealtimeSyncArgs) {
     (row: Record<string, unknown>) => {
       if (!userEmailForNotif) return;
       const recipient = (row.recipient_email || row.user_id || '').toString();
-      if (!recipient || !participantIdMatchesAppUser(recipient, userEmailForNotif, currentUser?.id)) return;
-      setNotifications((prev) => [normalizeNotificationRow(row), ...prev]);
+      if (!recipient || !participantIdMatchesAppUser(recipient, userEmailForNotif, currentUser?.id))
+        return;
+      setNotifications(prev => [normalizeNotificationRow(row), ...prev]);
     },
-    [userEmailForNotif, currentUser?.id],
+    [userEmailForNotif, currentUser?.id]
   );
 
   useSupabaseRealtime({
     table: 'notifications',
     enabled: !!userEmailForNotif,
-    filter: userEmailForNotif ? `recipient_email=eq.${postgrestEqQuoted(userEmailForNotif)}` : undefined,
+    filter: userEmailForNotif
+      ? `recipient_email=eq.${postgrestEqQuoted(userEmailForNotif)}`
+      : undefined,
     onInsert: onNotificationRealtimeInsert,
   });
 
@@ -200,9 +214,9 @@ export function useAppRealtimeSync(args: UseAppRealtimeSyncArgs) {
         const admin = raw ? JSON.parse(raw)?.role === 'admin' : false;
         void dataService
           .getVehicles(!!admin, true)
-          .then((fresh) => {
+          .then(fresh => {
             if (Array.isArray(fresh)) {
-              setVehicles((prev) => mergeVehicleCatalog(prev, fresh, !!admin));
+              setVehicles(prev => mergeVehicleCatalog(prev, fresh, !!admin));
             }
           })
           .catch(() => {});
@@ -224,39 +238,47 @@ export function useAppRealtimeSync(args: UseAppRealtimeSyncArgs) {
   const currentUserRef = useRef(currentUser);
   currentUserRef.current = currentUser;
 
-  const refreshOwnPlanFromRealtime = useCallback((row: Record<string, unknown> | null | undefined) => {
-    const me = currentUserRef.current;
-    if (!me?.email || me.role !== 'seller') return;
-    const rowEmail = String(row?.email || '').toLowerCase().trim();
-    const myEmail = me.email.toLowerCase().trim();
-    if (rowEmail && rowEmail !== myEmail) return;
+  const refreshOwnPlanFromRealtime = useCallback(
+    (row: Record<string, unknown> | null | undefined) => {
+      const me = currentUserRef.current;
+      if (!me?.email || me.role !== 'seller') return;
+      const rowEmail = String(row?.email || '')
+        .toLowerCase()
+        .trim();
+      const myEmail = me.email.toLowerCase().trim();
+      if (rowEmail && rowEmail !== myEmail) return;
 
-    void fetchOwnSellerProfile(myEmail).then((fresh) => {
-      if (!fresh) return;
-      const latest = currentUserRef.current;
-      if (!latest || latest.email?.toLowerCase().trim() !== myEmail) return;
-      if (!sellerPlanFieldsChanged(latest, fresh)) return;
-      publishCurrentUserPlanUpdate(mergeSellerPlanFields(latest, fresh));
-    });
-  }, []);
+      void fetchOwnSellerProfile(myEmail).then(fresh => {
+        if (!fresh) return;
+        const latest = currentUserRef.current;
+        if (!latest || latest.email?.toLowerCase().trim() !== myEmail) return;
+        if (!sellerPlanFieldsChanged(latest, fresh)) return;
+        publishCurrentUserPlanUpdate(mergeSellerPlanFields(latest, fresh));
+      });
+    },
+    []
+  );
 
-  const scheduleUsersRealtimeRefresh = useCallback((row?: Record<string, unknown>) => {
-    if (usersRealtimeDebounceRef.current) {
-      clearTimeout(usersRealtimeDebounceRef.current);
-    }
-    usersRealtimeDebounceRef.current = setTimeout(() => {
-      usersRealtimeDebounceRef.current = null;
-      refreshOwnPlanFromRealtime(row);
-      void dataService
-        .getUsers(true)
-        .then((fresh) => {
-          if (Array.isArray(fresh)) {
-            setUsers(fresh);
-          }
-        })
-        .catch(() => {});
-    }, 2000);
-  }, [refreshOwnPlanFromRealtime]);
+  const scheduleUsersRealtimeRefresh = useCallback(
+    (row?: Record<string, unknown>) => {
+      if (usersRealtimeDebounceRef.current) {
+        clearTimeout(usersRealtimeDebounceRef.current);
+      }
+      usersRealtimeDebounceRef.current = setTimeout(() => {
+        usersRealtimeDebounceRef.current = null;
+        refreshOwnPlanFromRealtime(row);
+        void dataService
+          .getUsers(true)
+          .then(fresh => {
+            if (Array.isArray(fresh)) {
+              setUsers(fresh);
+            }
+          })
+          .catch(() => {});
+      }, 2000);
+    },
+    [refreshOwnPlanFromRealtime]
+  );
 
   useSupabaseRealtime({
     table: 'users',

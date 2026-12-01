@@ -21,12 +21,13 @@ Complete design system documentation for the ReRide Vehicle Marketplace Platform
 ### Primary Colors
 
 ```css
---reride-orange: #FF6B35;        /* Primary brand color */
---reride-orange-light: #FF8C5A;  /* Light variant */
---reride-orange-dark: #E55A2B;   /* Dark variant */
+--reride-orange: #ff6b35; /* Primary brand color */
+--reride-orange-light: #ff8c5a; /* Light variant */
+--reride-orange-dark: #e55a2b; /* Dark variant */
 ```
 
 **Usage:**
+
 - Primary buttons
 - Links
 - Accent elements
@@ -36,41 +37,41 @@ Complete design system documentation for the ReRide Vehicle Marketplace Platform
 ### Secondary Colors
 
 ```css
---reride-blue: #0084FF;          /* Secondary actions */
---reride-green: #10B981;         /* Success states */
---reride-red: #EF4444;           /* Error states */
---reride-yellow: #F59E0B;        /* Warning states */
+--reride-blue: #0084ff; /* Secondary actions */
+--reride-green: #10b981; /* Success states */
+--reride-red: #ef4444; /* Error states */
+--reride-yellow: #f59e0b; /* Warning states */
 ```
 
 ### Neutral Colors
 
 ```css
---reride-text-dark: #1A1A1A;     /* Primary text */
---reride-text: #2C2C2C;          /* Secondary text */
---reride-text-light: #666666;    /* Tertiary text */
---reride-gray: #E5E7EB;          /* Borders, dividers */
---reride-off-white: #F9FAFB;     /* Backgrounds */
---reride-white: #FFFFFF;          /* Pure white */
+--reride-text-dark: #1a1a1a; /* Primary text */
+--reride-text: #2c2c2c; /* Secondary text */
+--reride-text-light: #666666; /* Tertiary text */
+--reride-gray: #e5e7eb; /* Borders, dividers */
+--reride-off-white: #f9fafb; /* Backgrounds */
+--reride-white: #ffffff; /* Pure white */
 ```
 
 ### Semantic Colors
 
 ```css
 /* Success */
-.success-bg: #D1FAE5;
-.success-text: #065F46;
+.success-bg: #d1fae5;
+.success-text: #065f46;
 
 /* Error */
-.error-bg: #FEE2E2;
-.error-text: #991B1B;
+.error-bg: #fee2e2;
+.error-text: #991b1b;
 
 /* Warning */
-.warning-bg: #FEF3C7;
-.warning-text: #92400E;
+.warning-bg: #fef3c7;
+.warning-text: #92400e;
 
 /* Info */
-.info-bg: #DBEAFE;
-.info-text: #1E40AF;
+.info-bg: #dbeafe;
+.info-text: #1e40af;
 ```
 
 ### Color Usage Guidelines
@@ -97,6 +98,7 @@ font-family: 'Nunito Sans', sans-serif;
 ```
 
 **Font Loading:**
+
 - Preloaded with `display=swap` for performance
 - Subsetted for optimal file size
 
@@ -104,39 +106,55 @@ font-family: 'Nunito Sans', sans-serif;
 
 ```css
 /* Headings */
-.text-4xl { font-size: 2.25rem; }    /* 36px - Hero Headings */
-.text-3xl { font-size: 1.875rem; }   /* 30px - Page Titles */
-.text-2xl { font-size: 1.5rem; }     /* 24px - Section Headings */
-.text-xl { font-size: 1.25rem; }     /* 20px - Subsection Headings */
-.text-lg { font-size: 1.125rem; }    /* 18px - Large Text */
+.text-4xl {
+  font-size: 2.25rem;
+} /* 36px - Hero Headings */
+.text-3xl {
+  font-size: 1.875rem;
+} /* 30px - Page Titles */
+.text-2xl {
+  font-size: 1.5rem;
+} /* 24px - Section Headings */
+.text-xl {
+  font-size: 1.25rem;
+} /* 20px - Subsection Headings */
+.text-lg {
+  font-size: 1.125rem;
+} /* 18px - Large Text */
 
 /* Body */
-.text-base { font-size: 1rem; }      /* 16px - Body Text */
-.text-sm { font-size: 0.875rem; }    /* 14px - Small Text */
-.text-xs { font-size: 0.75rem; }     /* 12px - Captions */
+.text-base {
+  font-size: 1rem;
+} /* 16px - Body Text */
+.text-sm {
+  font-size: 0.875rem;
+} /* 14px - Small Text */
+.text-xs {
+  font-size: 0.75rem;
+} /* 12px - Captions */
 ```
 
 ### Font Weights
 
 ```css
-font-weight: 400;  /* Regular */
-font-weight: 500;  /* Medium */
-font-weight: 600;  /* Semi-bold */
-font-weight: 700;  /* Bold */
-font-weight: 800;  /* Extra-bold */
+font-weight: 400; /* Regular */
+font-weight: 500; /* Medium */
+font-weight: 600; /* Semi-bold */
+font-weight: 700; /* Bold */
+font-weight: 800; /* Extra-bold */
 ```
 
 ### Typography Scale
 
-| Element | Font Size | Weight | Line Height | Usage |
-|---------|-----------|--------|-------------|-------|
-| H1 | 2.25rem (36px) | 800 | 1.2 | Page titles |
-| H2 | 1.875rem (30px) | 700 | 1.3 | Section headings |
-| H3 | 1.5rem (24px) | 600 | 1.4 | Subsection headings |
-| H4 | 1.25rem (20px) | 600 | 1.5 | Card titles |
-| Body | 1rem (16px) | 400 | 1.6 | Body text |
-| Small | 0.875rem (14px) | 400 | 1.5 | Secondary text |
-| Caption | 0.75rem (12px) | 400 | 1.4 | Labels, captions |
+| Element | Font Size       | Weight | Line Height | Usage               |
+| ------- | --------------- | ------ | ----------- | ------------------- |
+| H1      | 2.25rem (36px)  | 800    | 1.2         | Page titles         |
+| H2      | 1.875rem (30px) | 700    | 1.3         | Section headings    |
+| H3      | 1.5rem (24px)   | 600    | 1.4         | Subsection headings |
+| H4      | 1.25rem (20px)  | 600    | 1.5         | Card titles         |
+| Body    | 1rem (16px)     | 400    | 1.6         | Body text           |
+| Small   | 0.875rem (14px) | 400    | 1.5         | Secondary text      |
+| Caption | 0.75rem (12px)  | 400    | 1.4         | Labels, captions    |
 
 ### Text Styles
 
@@ -210,13 +228,23 @@ Based on 4px base unit:
 
 ```css
 /* Component Padding */
-.padding-sm { padding: 0.75rem; }    /* 12px */
-.padding-md { padding: 1rem; }        /* 16px */
-.padding-lg { padding: 1.5rem; }      /* 24px */
-.padding-xl { padding: 2rem; }        /* 32px */
+.padding-sm {
+  padding: 0.75rem;
+} /* 12px */
+.padding-md {
+  padding: 1rem;
+} /* 16px */
+.padding-lg {
+  padding: 1.5rem;
+} /* 24px */
+.padding-xl {
+  padding: 2rem;
+} /* 32px */
 
 /* Section Spacing */
-.section-spacing { margin-bottom: 4rem; }  /* 64px */
+.section-spacing {
+  margin-bottom: 4rem;
+} /* 64px */
 ```
 
 ---
@@ -228,12 +256,13 @@ Based on 4px base unit:
 #### Primary Button
 
 ```tsx
-<button className="bg-[#FF6B35] text-white px-6 py-3 rounded-lg font-semibold hover:bg-[#E55A2B] transition-colors">
+<button className="rounded-lg bg-[#FF6B35] px-6 py-3 font-semibold text-white transition-colors hover:bg-[#E55A2B]">
   Primary Action
 </button>
 ```
 
 **States:**
+
 - Default: Orange background, white text
 - Hover: Darker orange background
 - Active: Pressed state
@@ -242,7 +271,7 @@ Based on 4px base unit:
 #### Secondary Button
 
 ```tsx
-<button className="bg-white text-[#FF6B35] border-2 border-[#FF6B35] px-6 py-3 rounded-lg font-semibold hover:bg-[#FF6B35] hover:text-white transition-colors">
+<button className="rounded-lg border-2 border-[#FF6B35] bg-white px-6 py-3 font-semibold text-[#FF6B35] transition-colors hover:bg-[#FF6B35] hover:text-white">
   Secondary Action
 </button>
 ```
@@ -251,13 +280,22 @@ Based on 4px base unit:
 
 ```css
 /* Small */
-.btn-sm { padding: 0.5rem 1rem; font-size: 0.875rem; }
+.btn-sm {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+}
 
 /* Medium (Default) */
-.btn-md { padding: 0.75rem 1.5rem; font-size: 1rem; }
+.btn-md {
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+}
 
 /* Large */
-.btn-lg { padding: 1rem 2rem; font-size: 1.125rem; }
+.btn-lg {
+  padding: 1rem 2rem;
+  font-size: 1.125rem;
+}
 ```
 
 ### Forms
@@ -265,14 +303,15 @@ Based on 4px base unit:
 #### Input Fields
 
 ```tsx
-<input 
-  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF6B35] focus:border-transparent"
+<input
+  className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[#FF6B35]"
   type="text"
   placeholder="Enter text"
 />
 ```
 
 **States:**
+
 - Default: Gray border
 - Focus: Orange ring, transparent border
 - Error: Red border, error message
@@ -281,9 +320,7 @@ Based on 4px base unit:
 #### Labels
 
 ```tsx
-<label className="block text-sm font-semibold text-gray-700 mb-2">
-  Label Text
-</label>
+<label className="mb-2 block text-sm font-semibold text-gray-700">Label Text</label>
 ```
 
 ### Cards
@@ -291,16 +328,17 @@ Based on 4px base unit:
 #### Vehicle Card
 
 ```tsx
-<div className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow">
-  <img src="..." className="w-full h-48 object-cover" />
+<div className="overflow-hidden rounded-xl bg-white shadow-md transition-shadow hover:shadow-lg">
+  <img src="..." className="h-48 w-full object-cover" />
   <div className="p-4">
     <h3 className="text-lg font-bold text-gray-900">Vehicle Title</h3>
-    <p className="text-[#FF6B35] text-xl font-bold mt-2">₹6,50,000</p>
+    <p className="mt-2 text-xl font-bold text-[#FF6B35]">₹6,50,000</p>
   </div>
 </div>
 ```
 
 **Card Variants:**
+
 - Default: White background, shadow
 - Hover: Increased shadow
 - Featured: Orange border accent
@@ -343,10 +381,22 @@ Based on 4px base unit:
 ### Icon Sizes
 
 ```css
-.icon-sm { width: 16px; height: 16px; }
-.icon-md { width: 24px; height: 24px; }
-.icon-lg { width: 32px; height: 32px; }
-.icon-xl { width: 48px; height: 48px; }
+.icon-sm {
+  width: 16px;
+  height: 16px;
+}
+.icon-md {
+  width: 24px;
+  height: 24px;
+}
+.icon-lg {
+  width: 32px;
+  height: 32px;
+}
+.icon-xl {
+  width: 48px;
+  height: 48px;
+}
 ```
 
 ### Icon Usage
@@ -363,9 +413,15 @@ Based on 4px base unit:
 ### Transition Durations
 
 ```css
-.transition-fast { transition-duration: 150ms; }
-.transition-base { transition-duration: 200ms; }
-.transition-slow { transition-duration: 300ms; }
+.transition-fast {
+  transition-duration: 150ms;
+}
+.transition-base {
+  transition-duration: 200ms;
+}
+.transition-slow {
+  transition-duration: 300ms;
+}
 ```
 
 ### Common Animations
@@ -374,8 +430,12 @@ Based on 4px base unit:
 
 ```css
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .fade-in {
@@ -402,7 +462,9 @@ Based on 4px base unit:
 
 ```css
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .loading-spinner {
@@ -427,11 +489,21 @@ Based on 4px base unit:
 ### Container Widths
 
 ```css
-.container-sm { max-width: 640px; }
-.container-md { max-width: 768px; }
-.container-lg { max-width: 1024px; }
-.container-xl { max-width: 1280px; }
-.container-full { max-width: 100%; }
+.container-sm {
+  max-width: 640px;
+}
+.container-md {
+  max-width: 768px;
+}
+.container-lg {
+  max-width: 1024px;
+}
+.container-xl {
+  max-width: 1280px;
+}
+.container-full {
+  max-width: 100%;
+}
 ```
 
 ### Grid System
@@ -452,9 +524,7 @@ Based on 4px base unit:
 ```tsx
 <div className="min-h-screen bg-gray-50">
   <Header />
-  <main className="container mx-auto px-4 py-8">
-    {content}
-  </main>
+  <main className="container mx-auto px-4 py-8">{content}</main>
   <Footer />
 </div>
 ```
@@ -462,9 +532,7 @@ Based on 4px base unit:
 #### Card Grid
 
 ```tsx
-<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-  {cards}
-</div>
+<div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{cards}</div>
 ```
 
 ---
@@ -565,12 +633,12 @@ All design tokens are available as CSS variables:
 ```css
 :root {
   /* Colors */
-  --reride-orange: #FF6B35;
-  --reride-text-dark: #1A1A1A;
-  
+  --reride-orange: #ff6b35;
+  --reride-text-dark: #1a1a1a;
+
   /* Spacing */
   --spacing-unit: 4px;
-  
+
   /* Typography */
   --font-primary: 'Poppins', sans-serif;
   --font-secondary: 'Nunito Sans', sans-serif;
@@ -580,10 +648,12 @@ All design tokens are available as CSS variables:
 ### Usage in Components
 
 ```tsx
-<div style={{ 
-  color: 'var(--reride-orange)',
-  padding: 'var(--spacing-md)'
-}}>
+<div
+  style={{
+    color: 'var(--reride-orange)',
+    padding: 'var(--spacing-md)',
+  }}
+>
   Content
 </div>
 ```
@@ -620,9 +690,5 @@ All design tokens are available as CSS variables:
 
 ---
 
-*Last Updated: 2024*
-*Design System Version: 1.0*
-
-
-
-
+_Last Updated: 2024_
+_Design System Version: 1.0_

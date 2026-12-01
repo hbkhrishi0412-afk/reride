@@ -20,7 +20,10 @@ export function userToServiceProviderProfile(user: User): Record<string, unknown
   };
 }
 
-export async function fetchServiceProviderProfileWithAppJwt(): Promise<Record<string, unknown> | null> {
+export async function fetchServiceProviderProfileWithAppJwt(): Promise<Record<
+  string,
+  unknown
+> | null> {
   const token = getBrowserAccessTokenForApi();
   if (!token) return null;
   try {
@@ -35,17 +38,17 @@ export async function fetchServiceProviderProfileWithAppJwt(): Promise<Record<st
 /** Prefer API profile when present; otherwise build a dashboard stub from the users row. */
 export function providerFromLoginUser(
   user: User,
-  apiProfile?: Record<string, unknown> | null,
+  apiProfile?: Record<string, unknown> | null
 ): Record<string, unknown> {
   return apiProfile ?? userToServiceProviderProfile(user);
 }
 
 function enrichServiceProviderProfileInBackground(): void {
-  void fetchServiceProviderProfileWithAppJwt().then((apiProfile) => {
+  void fetchServiceProviderProfileWithAppJwt().then(apiProfile => {
     if (!apiProfile || typeof window === 'undefined') return;
     try {
       window.dispatchEvent(
-        new CustomEvent('serviceProviderProfileUpdated', { detail: { profile: apiProfile } }),
+        new CustomEvent('serviceProviderProfileUpdated', { detail: { profile: apiProfile } })
       );
     } catch {
       /* ignore */
@@ -59,7 +62,7 @@ function enrichServiceProviderProfileInBackground(): void {
  */
 export async function loginServiceProviderWithUsersTable(
   email: string,
-  password: string,
+  password: string
 ): Promise<{ ok: true; provider: Record<string, unknown> } | { ok: false; message: string }> {
   const result = await login({ email, password, role: 'service_provider' });
   if (!result.success || !result.user) {

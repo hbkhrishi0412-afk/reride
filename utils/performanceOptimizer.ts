@@ -106,7 +106,7 @@ export const analyzeBundleSize = () => {
   if (typeof window !== 'undefined' && 'performance' in window) {
     const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
     const resources = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
-    
+
     const totalSize = resources.reduce((total, resource) => {
       return total + (resource.transferSize || 0);
     }, 0);
@@ -115,7 +115,7 @@ export const analyzeBundleSize = () => {
       totalSize: `${(totalSize / 1024).toFixed(2)} KB`,
       loadTime: `${navigation.loadEventEnd - navigation.loadEventStart}ms`,
       domContentLoaded: `${navigation.domContentLoadedEventEnd - navigation.domContentLoadedEventStart}ms`,
-      resourceCount: resources.length
+      resourceCount: resources.length,
     });
   }
 };
@@ -127,7 +127,7 @@ export const preloadCriticalResources = () => {
   const criticalResources = [
     '/components/VehicleList',
     '/components/VehicleDetail',
-    '/components/Home'
+    '/components/Home',
   ];
 
   // Preload after initial render
@@ -144,12 +144,12 @@ export const preloadCriticalResources = () => {
 // Optimize images
 export const optimizeImageSrc = (src: string, width?: number, height?: number): string => {
   if (!src) return '';
-  
+
   // If it's a placeholder image, return as is
   if (src.includes('picsum.photos') || src.includes('placeholder')) {
     return width && height ? `${src}?w=${width}&h=${height}` : src;
   }
-  
+
   // For other images, you might want to use an image optimization service
   return src;
 };
@@ -170,7 +170,7 @@ export class CacheManager {
     this.cache.set(key, {
       data,
       timestamp: Date.now(),
-      ttl
+      ttl,
     });
   }
 

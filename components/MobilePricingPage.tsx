@@ -13,7 +13,12 @@ interface MobilePricingPageProps {
 }
 
 type IconProps = { className?: string; size?: number; stroke?: number };
-const Icon = ({ size = 20, stroke = 1.75, className, children }: IconProps & { children: React.ReactNode }) => (
+const Icon = ({
+  size = 20,
+  stroke = 1.75,
+  className,
+  children,
+}: IconProps & { children: React.ReactNode }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
@@ -165,7 +170,7 @@ export const MobilePricingPage: React.FC<MobilePricingPageProps> = ({
     }
     setSelectedPlan(planId);
     // Use already-loaded catalog — don't await another /api/plans round-trip before opening the modal.
-    const fromList = plans.find((p) => p.id === planId);
+    const fromList = plans.find(p => p.id === planId);
     if (fromList) {
       setSelectedAmount(fromList.price);
       setShowPaymentModal(true);
@@ -181,25 +186,25 @@ export const MobilePricingPage: React.FC<MobilePricingPageProps> = ({
     }
   };
 
-  const currentPlanName = plans.find((p) => p.id === currentPlanId)?.name;
+  const currentPlanName = plans.find(p => p.id === currentPlanId)?.name;
 
   if (isLoading) {
     return (
       <div className="min-h-full" style={{ background: '#F8FAFC' }} aria-busy="true">
         <div
-          className="px-5 pt-6 pb-8"
+          className="px-5 pb-8 pt-6"
           style={{
             background: 'linear-gradient(165deg, #FFF7F3 0%, #FFFFFF 55%, #F8FAFC 100%)',
           }}
         >
-          <div className="h-7 w-48 rounded-lg bg-slate-200/70 animate-pulse mb-3" />
-          <div className="h-4 w-64 rounded-md bg-slate-100 animate-pulse" />
+          <div className="mb-3 h-7 w-48 animate-pulse rounded-lg bg-slate-200/70" />
+          <div className="h-4 w-64 animate-pulse rounded-md bg-slate-100" />
         </div>
-        <div className="px-4 -mt-2 space-y-4">
-          {[1, 2, 3].map((i) => (
+        <div className="-mt-2 space-y-4 px-4">
+          {[1, 2, 3].map(i => (
             <div
               key={i}
-              className="rounded-3xl p-5 animate-pulse"
+              className="animate-pulse rounded-3xl p-5"
               style={{
                 background: '#FFFFFF',
                 border: '1px solid rgba(15,23,42,0.06)',
@@ -214,28 +219,30 @@ export const MobilePricingPage: React.FC<MobilePricingPageProps> = ({
 
   if (loadError || plans.length === 0) {
     return (
-      <div className="min-h-full flex flex-col" style={{ background: '#F8FAFC' }}>
+      <div className="flex min-h-full flex-col" style={{ background: '#F8FAFC' }}>
         <div
-          className="px-5 pt-6 pb-8"
+          className="px-5 pb-8 pt-6"
           style={{
             background: 'linear-gradient(165deg, #FFF7F3 0%, #FFFFFF 55%, #F8FAFC 100%)',
           }}
         >
-          <h1 className="text-[26px] font-bold text-slate-900 tracking-tight">Choose Your Plan</h1>
+          <h1 className="text-[26px] font-bold tracking-tight text-slate-900">Choose Your Plan</h1>
         </div>
-        <div className="flex-1 flex flex-col items-center justify-center px-6 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
           <span
-            className="w-14 h-14 rounded-2xl grid place-items-center mb-4"
+            className="mb-4 grid h-14 w-14 place-items-center rounded-2xl"
             style={{ background: 'rgba(255,107,53,0.10)', color: '#FF6B35' }}
           >
             <IconSparkles size={24} stroke={1.8} />
           </span>
-          <p className="text-slate-900 font-semibold mb-1">Plans unavailable</p>
-          <p className="text-slate-500 text-sm mb-6 max-w-xs">{loadError || 'Please try again in a moment.'}</p>
+          <p className="mb-1 font-semibold text-slate-900">Plans unavailable</p>
+          <p className="mb-6 max-w-xs text-sm text-slate-500">
+            {loadError || 'Please try again in a moment.'}
+          </p>
           <button
             type="button"
             onClick={() => void loadPlans()}
-            className="px-6 py-3 rounded-full font-semibold text-white active:scale-[0.97] transition-transform"
+            className="rounded-full px-6 py-3 font-semibold text-white transition-transform active:scale-[0.97]"
             style={{
               background: 'linear-gradient(135deg, #FF8456 0%, #FF6B35 100%)',
               boxShadow: '0 10px 24px -10px rgba(255,107,53,0.55)',
@@ -252,27 +259,31 @@ export const MobilePricingPage: React.FC<MobilePricingPageProps> = ({
     <div className="min-h-screen pb-28" style={{ background: '#F8FAFC' }}>
       {/* Hero */}
       <div
-        className="relative overflow-hidden px-5 pt-6 pb-10"
+        className="relative overflow-hidden px-5 pb-10 pt-6"
         style={{
           background: 'linear-gradient(165deg, #FFF7F3 0%, #FFFFFF 50%, #F8FAFC 100%)',
         }}
       >
         <div
-          className="pointer-events-none absolute -top-10 -right-10 w-40 h-40 rounded-full opacity-40"
-          style={{ background: 'radial-gradient(circle, rgba(255,107,53,0.25) 0%, transparent 70%)' }}
+          className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full opacity-40"
+          style={{
+            background: 'radial-gradient(circle, rgba(255,107,53,0.25) 0%, transparent 70%)',
+          }}
         />
         <div
-          className="pointer-events-none absolute top-16 -left-8 w-28 h-28 rounded-full opacity-30"
-          style={{ background: 'radial-gradient(circle, rgba(139,92,246,0.18) 0%, transparent 70%)' }}
+          className="pointer-events-none absolute -left-8 top-16 h-28 w-28 rounded-full opacity-30"
+          style={{
+            background: 'radial-gradient(circle, rgba(139,92,246,0.18) 0%, transparent 70%)',
+          }}
         />
 
-        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-reride-orange mb-2">
+        <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-reride-orange">
           Seller plans
         </p>
-        <h1 className="text-[26px] font-bold text-slate-900 tracking-tight leading-tight">
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight text-slate-900">
           Choose Your Plan
         </h1>
-        <p className="mt-2 text-[14px] text-slate-500 leading-relaxed max-w-sm">
+        <p className="mt-2 max-w-sm text-[14px] leading-relaxed text-slate-500">
           Unlock tools to sell faster — pay online with Razorpay or submit payment proof.
         </p>
 
@@ -285,15 +296,15 @@ export const MobilePricingPage: React.FC<MobilePricingPageProps> = ({
               color: '#C2410C',
             }}
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-reride-orange" />
+            <span className="h-1.5 w-1.5 rounded-full bg-reride-orange" />
             Current plan: {currentPlanName}
           </div>
         )}
       </div>
 
       {/* Plan cards */}
-      <div className="px-4 -mt-4 space-y-4">
-        {plans.map((plan) => {
+      <div className="-mt-4 space-y-4 px-4">
+        {plans.map(plan => {
           const accent = PLAN_ACCENTS[plan.id];
           const isCurrent = currentPlanId === plan.id;
           const isPending = pendingPlanId === plan.id;
@@ -316,7 +327,8 @@ export const MobilePricingPage: React.FC<MobilePricingPageProps> = ({
                   : {
                       background: '#FFFFFF',
                       border: '1px solid rgba(15,23,42,0.06)',
-                      boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 8px 24px -16px rgba(15,23,42,0.18)',
+                      boxShadow:
+                        '0 1px 2px rgba(15,23,42,0.04), 0 8px 24px -16px rgba(15,23,42,0.18)',
                     }
               }
             >
@@ -335,17 +347,19 @@ export const MobilePricingPage: React.FC<MobilePricingPageProps> = ({
                 </div>
               )}
 
-              <div className="flex items-start justify-between gap-3 mb-4">
-                <div className="flex items-center gap-3 min-w-0">
+              <div className="mb-4 flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
                   <span
-                    className="w-11 h-11 rounded-2xl grid place-items-center shrink-0"
+                    className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl"
                     style={{ background: accent.accentSoft, color: accent.accent }}
                   >
                     {accent.icon}
                   </span>
                   <div className="min-w-0">
-                    <h3 className="text-[18px] font-bold text-slate-900 tracking-tight">{plan.name}</h3>
-                    <p className="text-[12px] text-slate-500 mt-0.5">{accent.tagline}</p>
+                    <h3 className="text-[18px] font-bold tracking-tight text-slate-900">
+                      {plan.name}
+                    </h3>
+                    <p className="mt-0.5 text-[12px] text-slate-500">{accent.tagline}</p>
                   </div>
                 </div>
                 {isCurrent && (
@@ -368,34 +382,36 @@ export const MobilePricingPage: React.FC<MobilePricingPageProps> = ({
 
               <div className="mb-4">
                 <div className="flex items-baseline gap-1">
-                  <span className="text-[32px] font-extrabold text-slate-900 tracking-tight leading-none">
+                  <span className="text-[32px] font-extrabold leading-none tracking-tight text-slate-900">
                     ₹{plan.price.toLocaleString('en-IN')}
                   </span>
-                  <span className="text-[14px] text-slate-500 font-medium">/month</span>
+                  <span className="text-[14px] font-medium text-slate-500">/month</span>
                 </div>
-                <p className="text-[12px] text-slate-400 mt-1">
-                  {plan.id === 'free' ? 'No credit card required' : 'Billed monthly · Cancel anytime'}
+                <p className="mt-1 text-[12px] text-slate-400">
+                  {plan.id === 'free'
+                    ? 'No credit card required'
+                    : 'Billed monthly · Cancel anytime'}
                 </p>
               </div>
 
               {/* Key metrics */}
-              <div className="grid grid-cols-2 gap-2 mb-5">
-                <div
-                  className="rounded-2xl px-3 py-2.5"
-                  style={{ background: accent.accentSoft }}
-                >
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em]" style={{ color: accent.accent }}>
+              <div className="mb-5 grid grid-cols-2 gap-2">
+                <div className="rounded-2xl px-3 py-2.5" style={{ background: accent.accentSoft }}>
+                  <p
+                    className="text-[10px] font-bold uppercase tracking-[0.14em]"
+                    style={{ color: accent.accent }}
+                  >
                     Listings
                   </p>
                   <p className="mt-0.5 text-[15px] font-bold text-slate-900">
                     {formatListingLimit(plan.listingLimit)}
                   </p>
                 </div>
-                <div
-                  className="rounded-2xl px-3 py-2.5"
-                  style={{ background: accent.accentSoft }}
-                >
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em]" style={{ color: accent.accent }}>
+                <div className="rounded-2xl px-3 py-2.5" style={{ background: accent.accentSoft }}>
+                  <p
+                    className="text-[10px] font-bold uppercase tracking-[0.14em]"
+                    style={{ color: accent.accent }}
+                  >
                     Boost credits
                   </p>
                   <p className="mt-0.5 text-[15px] font-bold text-slate-900">
@@ -404,16 +420,16 @@ export const MobilePricingPage: React.FC<MobilePricingPageProps> = ({
                 </div>
               </div>
 
-              <ul className="space-y-2.5 mb-5">
+              <ul className="mb-5 space-y-2.5">
                 {plan.features.map((feature, idx) => (
                   <li key={idx} className="flex items-start gap-2.5">
                     <span
-                      className="w-5 h-5 rounded-full grid place-items-center shrink-0 mt-0.5"
+                      className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full"
                       style={{ background: accent.accentSoft, color: accent.accent }}
                     >
                       <IconCheck size={11} stroke={2.5} />
                     </span>
-                    <span className="text-[13px] text-slate-600 leading-snug">{feature}</span>
+                    <span className="text-[13px] leading-snug text-slate-600">{feature}</span>
                   </li>
                 ))}
               </ul>
@@ -422,7 +438,7 @@ export const MobilePricingPage: React.FC<MobilePricingPageProps> = ({
                 type="button"
                 onClick={() => void handlePlanSelect(plan.id)}
                 disabled={isCurrent || isPending}
-                className={`w-full py-3.5 rounded-2xl font-semibold text-[15px] transition-all active:scale-[0.98] ${
+                className={`w-full rounded-2xl py-3.5 text-[15px] font-semibold transition-all active:scale-[0.98] ${
                   isCurrent || isPending ? 'cursor-not-allowed' : ''
                 }`}
                 style={
@@ -436,7 +452,8 @@ export const MobilePricingPage: React.FC<MobilePricingPageProps> = ({
                       ? {
                           background: 'linear-gradient(135deg, #FF8456 0%, #FF6B35 100%)',
                           color: '#FFFFFF',
-                          boxShadow: '0 10px 24px -10px rgba(255,107,53,0.55), inset 0 1px 0 rgba(255,255,255,0.2)',
+                          boxShadow:
+                            '0 10px 24px -10px rgba(255,107,53,0.55), inset 0 1px 0 rgba(255,255,255,0.2)',
                           minHeight: '48px',
                         }
                       : plan.id === 'premium'
@@ -468,7 +485,7 @@ export const MobilePricingPage: React.FC<MobilePricingPageProps> = ({
       </div>
 
       {/* Trust strip */}
-      <div className="px-4 mt-6">
+      <div className="mt-6 px-4">
         <div
           className="rounded-3xl p-4"
           style={{
@@ -477,7 +494,7 @@ export const MobilePricingPage: React.FC<MobilePricingPageProps> = ({
             boxShadow: '0 1px 2px rgba(15,23,42,0.04)',
           }}
         >
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400 mb-3">
+          <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
             Flexible payment
           </p>
           <div className="space-y-3">
@@ -492,17 +509,17 @@ export const MobilePricingPage: React.FC<MobilePricingPageProps> = ({
                 title: 'Submit payment proof',
                 desc: 'UPI or bank transfer with manual verification',
               },
-            ].map((item) => (
+            ].map(item => (
               <div key={item.title} className="flex items-start gap-3">
                 <span
-                  className="w-8 h-8 rounded-xl grid place-items-center shrink-0"
+                  className="grid h-8 w-8 shrink-0 place-items-center rounded-xl"
                   style={{ background: 'rgba(255,107,53,0.08)', color: '#FF6B35' }}
                 >
                   {item.icon}
                 </span>
                 <div>
                   <p className="text-[13px] font-semibold text-slate-800">{item.title}</p>
-                  <p className="text-[12px] text-slate-500 mt-0.5">{item.desc}</p>
+                  <p className="mt-0.5 text-[12px] text-slate-500">{item.desc}</p>
                 </div>
               </div>
             ))}

@@ -22,7 +22,9 @@ export function isTrustedCapacitorRequestOrigin(originHeader: string | undefined
 
 export function shouldSkipCsrfForCapacitorNative(
   appClientHeader: string,
-  originHeader: string | undefined,
+  originHeader: string | undefined
 ): boolean {
-  return appClientHeader.toLowerCase() === 'capacitor' && isTrustedCapacitorRequestOrigin(originHeader);
+  return (
+    appClientHeader.toLowerCase() === 'capacitor' && isTrustedCapacitorRequestOrigin(originHeader)
+  );
 }

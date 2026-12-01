@@ -49,12 +49,16 @@ export function firstQueryParam(value: string | string[] | undefined): string | 
 export function parsePager(
   req: { query?: Record<string, string | string[] | undefined> },
   defaultSize: number,
-  maxSize = 500,
+  maxSize = 500
 ): { page: number; pageSize: number; from: number; to: number } {
   const page = Math.max(1, Number.parseInt(firstQueryParam(req.query?.page) || '1', 10) || 1);
   const pageSize = Math.min(
     maxSize,
-    Math.max(1, Number.parseInt(firstQueryParam(req.query?.pageSize) || String(defaultSize), 10) || defaultSize),
+    Math.max(
+      1,
+      Number.parseInt(firstQueryParam(req.query?.pageSize) || String(defaultSize), 10) ||
+        defaultSize
+    )
   );
   const from = (page - 1) * pageSize;
   return { page, pageSize, from, to: from + pageSize - 1 };
@@ -62,8 +66,11 @@ export function parsePager(
 
 /** Sequential range scan. Upgrade to SQL aggregates if the table grows past tens of thousands. ponytail: O(n) page loop. */
 export async function fetchAllPaged<T>(
-  loadPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message?: string } | null }>,
-  pageSize = 1000,
+  loadPage: (
+    from: number,
+    to: number
+  ) => PromiseLike<{ data: T[] | null; error: { message?: string } | null }>,
+  pageSize = 1000
 ): Promise<T[]> {
   const all: T[] = [];
   let from = 0;
@@ -88,7 +95,7 @@ export function isConversationUuid(id: string): boolean {
 
 export async function resolveUserTableIdAdmin(
   supabase: ReturnType<typeof getSupabaseAdminClient>,
-  email: string,
+  email: string
 ): Promise<string | null> {
   const normalized = normalizeEmail(email);
   if (!normalized) return null;
@@ -98,7 +105,7 @@ export async function resolveUserTableIdAdmin(
 
 export async function participantIdVariantsAdmin(
   supabase: ReturnType<typeof getSupabaseAdminClient>,
-  email: string,
+  email: string
 ): Promise<string[]> {
   const normalized = normalizeEmail(email);
   if (!normalized) return [];
@@ -213,7 +220,9 @@ export function generateId(prefix: string): string {
   return `${prefix}_${randomUUID().replace(/-/g, '')}`;
 }
 
-export async function getAuthEmail(req: VercelRequest): Promise<{ email: string; role?: string } | null> {
+export async function getAuthEmail(
+  req: VercelRequest
+): Promise<{ email: string; role?: string } | null> {
   const auth = await authenticateRequestDual(req);
   if (!auth.isValid || !auth.user?.email) return null;
   const email = normalizeEmail(auth.user.email);
@@ -227,7 +236,7 @@ export async function resolveVehicleId(vehicleIdRaw: string) {
     const num = Number(trimmed);
     const isPlainNumericId = Number.isFinite(num) && num > 0 && String(num) === trimmed;
     return await supabaseVehicleService.resolveVehicleIdentity(
-      isPlainNumericId ? { id: num, databaseId: trimmed } : { databaseId: trimmed },
+      isPlainNumericId ? { id: num, databaseId: trimmed } : { databaseId: trimmed }
     );
   } catch {
     return null;
@@ -243,7 +252,11 @@ export async function nextLeadId(): Promise<string> {
 
   // Fallback when RPC migration is not applied yet: compare-and-swap on next_val.
   for (let attempt = 0; attempt < 8; attempt += 1) {
-    const { data: seq } = await supabase.from('deal_lead_sequence').select('next_val').eq('id', 1).maybeSingle();
+    const { data: seq } = await supabase
+      .from('deal_lead_sequence')
+      .select('next_val')
+      .eq('id', 1)
+      .maybeSingle();
     const num = seq?.next_val ?? 101;
     const { data: updated, error } = await supabase
       .from('deal_lead_sequence')
@@ -277,7 +290,10 @@ export async function insertTimelineEvent(params: {
   });
   if (error) {
     // The lead write has already committed. Throwing here turns a saved change into a 500 and a retry inserts a second event.
-    console.error('insertTimelineEvent failed:', error.message, { leadId: params.leadId, eventType: params.eventType });
+    console.error('insertTimelineEvent failed:', error.message, {
+      leadId: params.leadId,
+      eventType: params.eventType,
+    });
   }
 }
 
@@ -291,19 +307,21 @@ export async function insertDealNotification(params: {
 }): Promise<void> {
   const recipientEmail = normalizeEmail(params.recipientEmail);
   if (!recipientEmail.includes('@')) return;
-  await insertAppNotifications([{
-    recipientEmail,
-    type: 'deal',
-    title: params.title,
-    message: params.message,
-    metadata: {
-      leadId: params.leadId,
-      targetType: 'deal',
-      targetId: params.leadId,
-      action: params.action,
-      conversationId: params.conversationId || null,
+  await insertAppNotifications([
+    {
+      recipientEmail,
+      type: 'deal',
+      title: params.title,
+      message: params.message,
+      metadata: {
+        leadId: params.leadId,
+        targetType: 'deal',
+        targetId: params.leadId,
+        action: params.action,
+        conversationId: params.conversationId || null,
+      },
     },
-  }]);
+  ]);
 }
 
 export function assistanceFulfillmentIsOpen(meta: DealLeadMetadata): boolean {
@@ -315,7 +333,7 @@ export function assistanceFulfillmentIsOpen(meta: DealLeadMetadata): boolean {
 export function buildAssistanceFulfillment(
   packageId: string,
   source: AssistanceRequestSource,
-  actorEmail: string,
+  actorEmail: string
 ): DealLeadMetadata['assistanceFulfillment'] {
   return {
     status: 'requested',
@@ -353,9 +371,8 @@ export async function notifyAdminsAssistanceRequest(params: {
     }
 
     if (adminEmails.length) {
-      const { notifyAdminsDealAssistanceEmail, notifyAdminDealAssistancePush } = await import(
-        '../../../lib/dealAssistanceAlerts.js'
-      );
+      const { notifyAdminsDealAssistanceEmail, notifyAdminDealAssistancePush } =
+        await import('../../../lib/dealAssistanceAlerts.js');
       notifyAdminsDealAssistanceEmail({
         adminEmails,
         leadId: params.leadId,
@@ -398,7 +415,11 @@ export async function recordAssistanceRequest(params: {
   const metadata: DealLeadMetadata = {
     ...existingMeta,
     assistancePackage: params.packageId,
-    assistanceFulfillment: buildAssistanceFulfillment(params.packageId, params.source, params.actorEmail),
+    assistanceFulfillment: buildAssistanceFulfillment(
+      params.packageId,
+      params.source,
+      params.actorEmail
+    ),
   };
 
   if (params.payment) {
@@ -428,9 +449,10 @@ export async function recordAssistanceRequest(params: {
     stage: 'deal_completed',
     eventType: 'assistance_purchased',
     actorEmail: params.actorEmail,
-    label: params.source === 'purchase'
-      ? `Assistance Package Paid: ${pkgLabel}`
-      : `Assistance requested (survey): ${pkgLabel}`,
+    label:
+      params.source === 'purchase'
+        ? `Assistance Package Paid: ${pkgLabel}`
+        : `Assistance requested (survey): ${pkgLabel}`,
     payload: {
       packageId: params.packageId,
       amount: params.amount,
@@ -471,18 +493,17 @@ export async function recordAssistanceRequest(params: {
 
 export function mapAssistanceQueueItemFromLead(
   lead: DealLead,
-  rowUpdatedAt: string,
+  rowUpdatedAt: string
 ): AssistanceQueueItem | null {
   const meta = lead.metadata;
   const packageId = meta.assistancePackage;
   if (!packageId || !assistanceFulfillmentIsOpen(meta)) return null;
 
-  const requestedAt = meta.assistanceFulfillment?.requestedAt
-    || meta.assistancePayment?.paidAt
-    || rowUpdatedAt;
+  const requestedAt =
+    meta.assistanceFulfillment?.requestedAt || meta.assistancePayment?.paidAt || rowUpdatedAt;
   const daysOpen = Math.max(
     0,
-    Math.floor((Date.now() - new Date(requestedAt).getTime()) / (1000 * 60 * 60 * 24)),
+    Math.floor((Date.now() - new Date(requestedAt).getTime()) / (1000 * 60 * 60 * 24))
   );
 
   return {
@@ -516,7 +537,9 @@ export function mapLeadRow(row: Record<string, unknown>, timeline?: DealTimeline
     updatedAt: String(row.updated_at),
     chatAcceptedAt: row.chat_accepted_at ? String(row.chat_accepted_at) : undefined,
     completedAt: row.completed_at ? String(row.completed_at) : undefined,
-    returnStatus: row.return_status ? (String(row.return_status) as DealLead['returnStatus']) : undefined,
+    returnStatus: row.return_status
+      ? (String(row.return_status) as DealLead['returnStatus'])
+      : undefined,
     returnedAt: row.returned_at ? String(row.returned_at) : undefined,
     returnReason: row.return_reason ? String(row.return_reason) : undefined,
     returnReviewedAt: row.return_reviewed_at ? String(row.return_reviewed_at) : undefined,
@@ -524,7 +547,10 @@ export function mapLeadRow(row: Record<string, unknown>, timeline?: DealTimeline
     kanbanStatus: row.kanban_status ? (String(row.kanban_status) as DealKanbanStatus) : undefined,
     assignedAdminEmail: row.assigned_admin_email ? String(row.assigned_admin_email) : undefined,
     sellerNotesList: parseSellerNotes(row.seller_notes),
-    sellerNotes: parseSellerNotes(row.seller_notes).map((n) => n.text).join('\n') || undefined,
+    sellerNotes:
+      parseSellerNotes(row.seller_notes)
+        .map(n => n.text)
+        .join('\n') || undefined,
     internalNotes: row.internal_notes != null ? String(row.internal_notes) : undefined,
   };
   if (!lead.kanbanStatus) {
@@ -542,7 +568,7 @@ export async function fetchOffersForLead(leadId: string, metadata: DealLeadMetad
       .eq('lead_id', leadId)
       .order('created_at', { ascending: true });
     if (rows && rows.length > 0) {
-      return rows.map((o) => ({
+      return rows.map(o => ({
         id: o.id,
         amount: Number(o.amount),
         offeredBy: o.offered_by as 'buyer' | 'seller',
@@ -565,7 +591,7 @@ export async function fetchDocumentsForLead(leadId: string): Promise<DealDocumen
       .select('*')
       .eq('lead_id', leadId)
       .order('created_at', { ascending: true });
-    return (rows || []).map((d) => ({
+    return (rows || []).map(d => ({
       id: d.id,
       leadId: d.lead_id,
       docType: d.doc_type,
@@ -698,18 +724,18 @@ export function buildCalendarEvents(leads: DealLead[]): DealCalendarEvent[] {
 
     if (
       ['delivery_completed', 'documents_completed', 'documents_pending', 'rc_pending'].includes(
-        lead.currentStage,
+        lead.currentStage
       ) &&
       lead.currentStage !== 'rc_completed' &&
       lead.currentStage !== 'deal_completed'
     ) {
       // Anchor on delivery confirmation (stable), not updatedAt which moves on every edit.
       const anchorIso =
-        lead.metadata.delivery?.sellerConfirmedAt
-        || lead.metadata.delivery?.buyerConfirmedAt
-        || lead.metadata.rc?.sellerUploadedAt
-        || lead.completedAt
-        || lead.createdAt;
+        lead.metadata.delivery?.sellerConfirmedAt ||
+        lead.metadata.delivery?.buyerConfirmedAt ||
+        lead.metadata.rc?.sellerUploadedAt ||
+        lead.completedAt ||
+        lead.createdAt;
       const base = new Date(anchorIso);
       if (!Number.isNaN(base.getTime())) {
         const deadline = new Date(base);
@@ -731,7 +757,8 @@ export function buildCalendarEvents(leads: DealLead[]): DealCalendarEvent[] {
 }
 
 export function rcStatusForLead(lead: DealLead): RcQueueItem['rcStatus'] {
-  if (lead.currentStage === 'rc_completed' || lead.currentStage === 'deal_completed') return 'completed';
+  if (lead.currentStage === 'rc_completed' || lead.currentStage === 'deal_completed')
+    return 'completed';
   if (lead.metadata.rc?.buyerConfirmedAt) return 'buyer_confirmed';
   if (lead.metadata.rc?.transferDocUrl) return 'submitted';
   return 'pending_upload';
@@ -772,7 +799,7 @@ export function mapInspectionBookingRow(row: Record<string, unknown>): DealInspe
 export async function canActAsSellerOnLead(
   supabase: ReturnType<typeof getSupabaseAdminClient>,
   auth: { email: string; role?: string },
-  row: Record<string, unknown>,
+  row: Record<string, unknown>
 ): Promise<boolean> {
   if (auth.role === 'admin') return true;
 
@@ -800,7 +827,7 @@ export async function canActAsSellerOnLead(
 
 export async function assertDealParticipant(
   leadId: string,
-  auth: { email: string; role?: string },
+  auth: { email: string; role?: string }
 ): Promise<{ row: Record<string, unknown> } | null> {
   const supabase = getSupabaseAdminClient();
   const { data: row } = await supabase.from('deal_leads').select('*').eq('id', leadId).single();
@@ -838,13 +865,16 @@ export async function tryInsertDealOffer(params: {
     parent_offer_id: params.parentOfferId || null,
   });
   if (error && error.code !== '42P01' && error.code !== '23505') {
-    console.error('tryInsertDealOffer failed:', error.message, { leadId: params.leadId, offerId: params.id });
+    console.error('tryInsertDealOffer failed:', error.message, {
+      leadId: params.leadId,
+      offerId: params.id,
+    });
   }
 }
 
 export async function tryUpdateDealOfferStatus(
   offerId: string,
-  status: 'pending' | 'accepted' | 'rejected' | 'countered',
+  status: 'pending' | 'accepted' | 'rejected' | 'countered'
 ): Promise<void> {
   const supabase = getSupabaseAdminClient();
   const { error } = await supabase.from('deal_offers').update({ status }).eq('id', offerId);
@@ -855,7 +885,12 @@ export async function tryUpdateDealOfferStatus(
 
 export async function tryInsertDealDocument(params: {
   leadId: string;
-  docType: 'token_receipt' | 'sale_agreement' | 'delivery_note' | 'rc_transfer' | 'inspection_report';
+  docType:
+    | 'token_receipt'
+    | 'sale_agreement'
+    | 'delivery_note'
+    | 'rc_transfer'
+    | 'inspection_report';
   url: string;
   uploadedBy?: string;
 }): Promise<void> {
@@ -868,7 +903,10 @@ export async function tryInsertDealDocument(params: {
     uploaded_by: params.uploadedBy || null,
   });
   if (error && error.code !== '42P01' && error.code !== '23505') {
-    console.error('tryInsertDealDocument failed:', error.message, { leadId: params.leadId, docType: params.docType });
+    console.error('tryInsertDealDocument failed:', error.message, {
+      leadId: params.leadId,
+      docType: params.docType,
+    });
   }
 }
 
@@ -876,10 +914,10 @@ export async function syncDualWriteForStage(
   leadId: string,
   stage: DealStage,
   metadata: DealLeadMetadata,
-  actorEmail: string,
+  actorEmail: string
 ): Promise<void> {
   if (stage === 'offer_made' && metadata.currentOfferId) {
-    const offer = metadata.offers?.find((o) => o.id === metadata.currentOfferId);
+    const offer = metadata.offers?.find(o => o.id === metadata.currentOfferId);
     if (offer) {
       await tryInsertDealOffer({
         id: offer.id,
@@ -937,11 +975,13 @@ export async function syncDualWriteForStage(
 
 export async function fetchLeadWithTimeline(
   leadId: string,
-  knownRow?: Record<string, unknown>,
+  knownRow?: Record<string, unknown>
 ): Promise<DealLead | null> {
   const supabase = getSupabaseAdminClient();
   const [rowResult, { data: events }] = await Promise.all([
-    knownRow ? Promise.resolve({ data: knownRow }) : supabase.from('deal_leads').select('*').eq('id', leadId).single(),
+    knownRow
+      ? Promise.resolve({ data: knownRow })
+      : supabase.from('deal_leads').select('*').eq('id', leadId).single(),
     supabase
       .from('deal_timeline_events')
       .select('*')
@@ -951,7 +991,7 @@ export async function fetchLeadWithTimeline(
   const row = rowResult.data;
   if (!row) return null;
 
-  const timeline: DealTimelineEvent[] = (events || []).map((e) => ({
+  const timeline: DealTimelineEvent[] = (events || []).map(e => ({
     id: e.id,
     leadId: e.lead_id,
     stage: e.stage,
@@ -965,7 +1005,9 @@ export async function fetchLeadWithTimeline(
   return mapLeadRow(row, timeline);
 }
 
-export async function fetchTimelinesByLeadIds(leadIds: string[]): Promise<Map<string, DealTimelineEvent[]>> {
+export async function fetchTimelinesByLeadIds(
+  leadIds: string[]
+): Promise<Map<string, DealTimelineEvent[]>> {
   const map = new Map<string, DealTimelineEvent[]>();
   if (!leadIds.length) return map;
 
@@ -996,7 +1038,7 @@ export async function fetchTimelinesByLeadIds(leadIds: string[]): Promise<Map<st
 
 export async function fetchOffersByLeadIds(
   leadIds: string[],
-  metadataByLeadId: Map<string, DealLeadMetadata>,
+  metadataByLeadId: Map<string, DealLeadMetadata>
 ): Promise<Map<string, NonNullable<DealLeadMetadata['offers']>>> {
   const map = new Map<string, NonNullable<DealLeadMetadata['offers']>>();
   if (!leadIds.length) return map;
@@ -1035,7 +1077,7 @@ export async function fetchOffersByLeadIds(
 }
 
 export async function fetchDocumentsByLeadIds(
-  leadIds: string[],
+  leadIds: string[]
 ): Promise<Map<string, DealDocumentRecord[]>> {
   const map = new Map<string, DealDocumentRecord[]>();
   if (!leadIds.length) return map;
@@ -1068,14 +1110,14 @@ export async function fetchDocumentsByLeadIds(
 
 export async function leadsFromRows(rows: Record<string, unknown>[]): Promise<DealLead[]> {
   if (!rows.length) return [];
-  const leadIds = rows.map((r) => String(r.id));
+  const leadIds = rows.map(r => String(r.id));
   const timelines = await fetchTimelinesByLeadIds(leadIds);
-  return rows.map((row) => mapLeadRow(row, timelines.get(String(row.id))));
+  return rows.map(row => mapLeadRow(row, timelines.get(String(row.id))));
 }
 
 export async function enrichLeadsBatch(
   leads: DealLead[],
-  options?: { includeOffers?: boolean; includeDocuments?: boolean },
+  options?: { includeOffers?: boolean; includeDocuments?: boolean }
 ): Promise<DealLead[]> {
   if (!leads.length) return leads;
 
@@ -1099,14 +1141,14 @@ export async function enrichLeadsBatch(
     nameByEmail.set(normalizeEmail(String(user.email)), String(user.name || ''));
   }
 
-  const leadIds = leads.map((l) => l.id);
-  const metadataByLeadId = new Map(leads.map((l) => [l.id, l.metadata]));
+  const leadIds = leads.map(l => l.id);
+  const metadataByLeadId = new Map(leads.map(l => [l.id, l.metadata]));
   const offersByLead = includeOffers
     ? await fetchOffersByLeadIds(leadIds, metadataByLeadId)
     : new Map();
   const docsByLead = includeDocuments ? await fetchDocumentsByLeadIds(leadIds) : new Map();
 
-  const vehicleIds = [...new Set(leads.map((l) => l.vehicleId))];
+  const vehicleIds = [...new Set(leads.map(l => l.vehicleId))];
   const vehicleById = new Map<string, { year: number; make: string; model: string }>();
   const resolvedBatch = await supabaseVehicleService.resolveVehicleIdentitiesBatch(vehicleIds);
   for (const vehicleId of vehicleIds) {
@@ -1116,7 +1158,7 @@ export async function enrichLeadsBatch(
     }
   }
 
-  return leads.map((lead) => {
+  return leads.map(lead => {
     lead.buyerDisplayName = nameByEmail.get(normalizeEmail(lead.buyerEmail)) || lead.buyerName;
     lead.sellerDisplayName = nameByEmail.get(normalizeEmail(lead.sellerEmail));
     const vehicle = vehicleById.get(lead.vehicleId);
@@ -1175,7 +1217,7 @@ export function buildSellerTasks(leads: DealLead[]): SellerTask[] {
       });
     }
 
-    const currentOffer = lead.metadata.offers?.find((o) => o.id === lead.metadata.currentOfferId);
+    const currentOffer = lead.metadata.offers?.find(o => o.id === lead.metadata.currentOfferId);
     if (currentOffer?.status === 'pending' && currentOffer.offeredBy === 'buyer') {
       tasks.push({
         id: `${lead.id}_respond_offer`,
@@ -1255,7 +1297,7 @@ export function buildSellerTasks(leads: DealLead[]): SellerTask[] {
 export async function updateLeadStage(
   leadId: string,
   stage: DealStage,
-  extra?: { metadata?: Partial<DealLeadMetadata>; status?: string; completedAt?: string },
+  extra?: { metadata?: Partial<DealLeadMetadata>; status?: string; completedAt?: string }
 ): Promise<void> {
   const supabase = getSupabaseAdminClient();
 
@@ -1272,7 +1314,10 @@ export async function updateLeadStage(
     const prevUpdatedAt = existing.updated_at ? String(existing.updated_at) : null;
     const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
     // Stages only move forward; late actions still record metadata + timeline without regressing the deal.
-    if (pipelineStageIndex(stage) >= pipelineStageIndex(String(existing?.current_stage || 'lead_created'))) {
+    if (
+      pipelineStageIndex(stage) >=
+      pipelineStageIndex(String(existing?.current_stage || 'lead_created'))
+    ) {
       updates.current_stage = stage;
     }
     if (extra?.status) updates.status = extra.status;

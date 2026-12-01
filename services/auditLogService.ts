@@ -62,24 +62,29 @@ const nextId = (): number => {
  * the event to the Supabase-backed API — AppProvider does this inside its
  * `setAuditLog(prev => [entry, ...prev])` callbacks.
  */
-export const logAction = (actor: string, action: string, target: string, details?: string): AuditLogEntry => {
-    const newLogEntry: AuditLogEntry = {
-        id: nextId(),
-        timestamp: new Date().toISOString(),
-        actor,
-        action,
-        target,
-        details,
-    };
+export const logAction = (
+  actor: string,
+  action: string,
+  target: string,
+  details?: string
+): AuditLogEntry => {
+  const newLogEntry: AuditLogEntry = {
+    id: nextId(),
+    timestamp: new Date().toISOString(),
+    actor,
+    action,
+    target,
+    details,
+  };
 
-    const currentLog = getAuditLog();
-    const updatedLog = [newLogEntry, ...currentLog].slice(0, MAX_LOCAL_ENTRIES);
-    saveAuditLog(updatedLog);
+  const currentLog = getAuditLog();
+  const updatedLog = [newLogEntry, ...currentLog].slice(0, MAX_LOCAL_ENTRIES);
+  saveAuditLog(updatedLog);
 
-    // Fire-and-forget API mirror so individual call sites don't need to await.
-    void persistAuditEntry(newLogEntry);
+  // Fire-and-forget API mirror so individual call sites don't need to await.
+  void persistAuditEntry(newLogEntry);
 
-    return newLogEntry;
+  return newLogEntry;
 };
 
 interface ApiAuditResponse {
@@ -98,11 +103,13 @@ export const fetchAuditLog = async (limit = 500): Promise<AuditLogEntry[]> => {
   try {
     const response = await authenticatedFetch(
       `/api/audit-log?limit=${encodeURIComponent(String(limit))}`,
-      { method: 'GET' },
+      { method: 'GET' }
     );
     const parsed = await handleApiResponse<ApiAuditResponse>(response);
     if (!response.ok || parsed.success === false) {
-      throw new Error(parsed.reason || parsed.error || `Failed to fetch audit log (${response.status})`);
+      throw new Error(
+        parsed.reason || parsed.error || `Failed to fetch audit log (${response.status})`
+      );
     }
     const entries = Array.isArray(parsed.data?.entries) ? parsed.data!.entries! : [];
     if (entries.length > 0) {
@@ -124,9 +131,7 @@ export const fetchAuditLog = async (limit = 500): Promise<AuditLogEntry[]> => {
  * unauthenticated sessions will 401/403 — we swallow errors silently so they
  * don't disrupt the user-facing mutation that triggered the log.
  */
-export const persistAuditEntry = async (
-  entry: AuditLogEntry | AuditLogEntry[],
-): Promise<void> => {
+export const persistAuditEntry = async (entry: AuditLogEntry | AuditLogEntry[]): Promise<void> => {
   if (!isCurrentUserAdmin()) {
     return;
   }

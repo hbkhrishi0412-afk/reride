@@ -1,4 +1,9 @@
-import { DEAL_PIPELINE_STAGES, canBookTestDrive, pipelineStageIndex, testDriveBookingState } from '../types';
+import {
+  DEAL_PIPELINE_STAGES,
+  canBookTestDrive,
+  pipelineStageIndex,
+  testDriveBookingState,
+} from '../types';
 import { validateAdvanceStage } from '../server/handlers/deals/stage-validation';
 
 const buyerAuth = { email: 'buyer@test.com' };
@@ -18,17 +23,29 @@ function baseRow(overrides: Record<string, unknown> = {}) {
 describe('DEAL_PIPELINE_STAGES order', () => {
   it('places negotiation before test drive, then inspection', () => {
     expect(pipelineStageIndex('chat_accepted')).toBeLessThan(pipelineStageIndex('offer_made'));
-    expect(pipelineStageIndex('offer_accepted')).toBeLessThan(pipelineStageIndex('test_drive_scheduled'));
-    expect(pipelineStageIndex('test_drive_completed')).toBeLessThan(pipelineStageIndex('inspection_completed'));
-    expect(pipelineStageIndex('inspection_completed')).toBeLessThan(pipelineStageIndex('token_uploaded'));
+    expect(pipelineStageIndex('offer_accepted')).toBeLessThan(
+      pipelineStageIndex('test_drive_scheduled')
+    );
+    expect(pipelineStageIndex('test_drive_completed')).toBeLessThan(
+      pipelineStageIndex('inspection_completed')
+    );
+    expect(pipelineStageIndex('inspection_completed')).toBeLessThan(
+      pipelineStageIndex('token_uploaded')
+    );
   });
 
   it('locks book-test-drive until price is agreed', () => {
     expect(testDriveBookingState(null)).toBe('hidden');
-    expect(testDriveBookingState({ currentStage: 'chat_accepted', chatStatus: 'accepted' })).toBe('locked');
+    expect(testDriveBookingState({ currentStage: 'chat_accepted', chatStatus: 'accepted' })).toBe(
+      'locked'
+    );
     expect(canBookTestDrive({ currentStage: 'offer_accepted', chatStatus: 'accepted' })).toBe(true);
-    expect(testDriveBookingState({ currentStage: 'test_drive_scheduled', chatStatus: 'accepted' })).toBe('hidden');
-    expect(testDriveBookingState({ currentStage: 'offer_accepted', chatStatus: 'pending' })).toBe('hidden');
+    expect(
+      testDriveBookingState({ currentStage: 'test_drive_scheduled', chatStatus: 'accepted' })
+    ).toBe('hidden');
+    expect(testDriveBookingState({ currentStage: 'offer_accepted', chatStatus: 'pending' })).toBe(
+      'hidden'
+    );
   });
 
   it('matches the documented pipeline sequence', () => {

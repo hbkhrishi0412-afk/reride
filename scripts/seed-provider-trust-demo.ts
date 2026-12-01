@@ -30,8 +30,18 @@ const DEMO_JOBS: Array<{
 }> = [
   { serviceType: 'Periodic Services', stars: 5, comment: 'On time and thorough.', daysAgo: 12 },
   { serviceType: 'Car AC Servicing', stars: 5, comment: 'AC feels brand new.', daysAgo: 28 },
-  { serviceType: 'Periodic Services', stars: 4, comment: 'Good value, minor delay on pickup.', daysAgo: 45 },
-  { serviceType: 'Wheel Alignment & Balancing', stars: 5, comment: 'Smooth drive after alignment.', daysAgo: 60 },
+  {
+    serviceType: 'Periodic Services',
+    stars: 4,
+    comment: 'Good value, minor delay on pickup.',
+    daysAgo: 45,
+  },
+  {
+    serviceType: 'Wheel Alignment & Balancing',
+    stars: 5,
+    comment: 'Smooth drive after alignment.',
+    daysAgo: 60,
+  },
   { serviceType: 'Car Diagnostics', stars: 4, comment: 'Clear report, helpful team.', daysAgo: 75 },
   { serviceType: 'Interior Deep Cleaning', stars: 5, comment: 'Spotless interior.', daysAgo: 90 },
 ];
@@ -82,7 +92,11 @@ async function resolveDemoCustomerId(supabase: SupabaseClient): Promise<string |
     if (data?.id) return String(data.id);
   }
   const demoId = 'demo_customer_trust_seed';
-  const { data: existing } = await supabase.from('users').select('id').eq('id', demoId).maybeSingle();
+  const { data: existing } = await supabase
+    .from('users')
+    .select('id')
+    .eq('id', demoId)
+    .maybeSingle();
   if (existing?.id) return demoId;
 
   const { error } = await supabase.from('users').insert({
@@ -105,7 +119,7 @@ async function resolveDemoCustomerId(supabase: SupabaseClient): Promise<string |
 async function seedDemoJobs(
   supabase: SupabaseClient,
   providerId: string,
-  customerUserId: string | null,
+  customerUserId: string | null
 ): Promise<number> {
   let inserted = 0;
 
@@ -115,7 +129,11 @@ async function seedDemoJobs(
     const completedAt = isoDaysAgo(job.daysAgo);
     const submittedAt = completedAt;
 
-    const { data: existing } = await supabase.from('service_requests').select('id').eq('id', id).maybeSingle();
+    const { data: existing } = await supabase
+      .from('service_requests')
+      .select('id')
+      .eq('id', id)
+      .maybeSingle();
     if (existing?.id) continue;
 
     const { error } = await supabase.from('service_requests').insert({
@@ -155,7 +173,7 @@ async function main(): Promise<void> {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
   if (!url || !key || String(key).includes('your_')) {
     console.error(
-      'Missing Supabase admin config. Set SUPABASE_URL (or VITE_SUPABASE_URL) and SUPABASE_SERVICE_ROLE_KEY.',
+      'Missing Supabase admin config. Set SUPABASE_URL (or VITE_SUPABASE_URL) and SUPABASE_SERVICE_ROLE_KEY.'
     );
     process.exit(1);
   }
@@ -171,7 +189,9 @@ async function main(): Promise<void> {
     .maybeSingle();
 
   if (spErr || !provider?.id) {
-    console.error(`Test provider not found (${PROVIDER_EMAIL}). Run npm run seed:test-provider first.`);
+    console.error(
+      `Test provider not found (${PROVIDER_EMAIL}). Run npm run seed:test-provider first.`
+    );
     process.exit(1);
   }
 
@@ -182,7 +202,7 @@ async function main(): Promise<void> {
 
   const stats = await syncProviderTrustMetadata(provider.id);
   console.log(
-    `Trust stats synced — ${stats.completedJobs} jobs, ${stats.reviewCount} reviews, rating ${stats.rating ?? '—'}`,
+    `Trust stats synced — ${stats.completedJobs} jobs, ${stats.reviewCount} reviews, rating ${stats.rating ?? '—'}`
   );
 
   await supabase
@@ -194,7 +214,7 @@ async function main(): Promise<void> {
   console.log('Refresh the booking flow to see live workshop trust badges.');
 }
 
-main().catch((err) => {
+main().catch(err => {
   console.error(err);
   process.exit(1);
 });

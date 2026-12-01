@@ -40,7 +40,7 @@ export function vehiclesToCSV(vehicles: ExportableVehicle[]): string {
     'Views',
     'Inquiries',
     'Created At',
-    'Updated At'
+    'Updated At',
   ];
 
   const rows = vehicles.map(vehicle => [
@@ -57,12 +57,12 @@ export function vehiclesToCSV(vehicles: ExportableVehicle[]): string {
     vehicle.views?.toString() || '0',
     vehicle.inquiriesCount?.toString() || '0',
     vehicle.createdAt || '',
-    vehicle.updatedAt || ''
+    vehicle.updatedAt || '',
   ]);
 
   const csvContent = [
     headers.join(','),
-    ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+    ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')),
   ].join('\n');
 
   return csvContent;
@@ -75,15 +75,15 @@ export function downloadCSV(content: string, filename: string): void {
   const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
   const link = document.createElement('a');
   const url = URL.createObjectURL(blob);
-  
+
   link.setAttribute('href', url);
   link.setAttribute('download', filename);
   link.style.visibility = 'hidden';
-  
+
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  
+
   URL.revokeObjectURL(url);
 }
 
@@ -99,11 +99,11 @@ export function parseCSVToVehicles(csvContent: string): ExportableVehicle[] {
 
   for (let i = 1; i < lines.length; i++) {
     const values = lines[i].split(',').map(v => v.trim().replace(/^"|"$/g, '').replace(/""/g, '"'));
-    
+
     if (values.length < headers.length) continue;
 
     const vehicle: Partial<ExportableVehicle> = {};
-    
+
     headers.forEach((header, index) => {
       const value = values[index] || '';
       switch (header.toLowerCase()) {
@@ -166,23 +166,8 @@ export function parseCSVToVehicles(csvContent: string): ExportableVehicle[] {
 export function readFileAsText(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = (e) => resolve(e.target?.result as string);
+    reader.onload = e => resolve(e.target?.result as string);
     reader.onerror = reject;
     reader.readAsText(file);
   });
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

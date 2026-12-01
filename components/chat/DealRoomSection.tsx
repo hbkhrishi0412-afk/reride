@@ -17,7 +17,7 @@ export type DealRoomSectionProps = {
   onSendPipelineMessage: (
     messageText: string,
     type?: ChatMessage['type'],
-    payload?: Record<string, unknown>,
+    payload?: Record<string, unknown>
   ) => void;
   onStartDealRoom?: () => void;
   onNotify?: (message: string, type?: 'success' | 'error' | 'info' | 'warning') => void;
@@ -51,14 +51,20 @@ export const DealRoomSection: React.FC<DealRoomSectionProps> = ({
   const resolvedNotify: DealRoomSectionProps['onNotify'] =
     onNotify ?? (toast ? (message, type = 'info') => toast.addToast(message, type) : undefined);
 
-  if (!dealLead && currentUserRole === 'customer' && conversation.vehicleId && showOpenDealRoomCta && onStartDealRoom) {
+  if (
+    !dealLead &&
+    currentUserRole === 'customer' &&
+    conversation.vehicleId &&
+    showOpenDealRoomCta &&
+    onStartDealRoom
+  ) {
     return (
       <div className="shrink-0 border-b border-gray-200 bg-white px-3 py-2.5">
         <button
           type="button"
           onClick={() => void onStartDealRoom()}
           disabled={dealLeadLoading}
-          className="w-full px-4 py-2 rounded-lg bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700 disabled:opacity-60"
+          className="w-full rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700 disabled:opacity-60"
           data-testid="open-deal-room"
         >
           {dealLeadLoading
@@ -82,7 +88,7 @@ export const DealRoomSection: React.FC<DealRoomSectionProps> = ({
       data-testid="deal-room-section"
     >
       <div className="flex items-center justify-between gap-2 px-3 py-2">
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex min-w-0 items-center gap-2">
           <span className="text-xs font-semibold uppercase tracking-wide text-reride-orange">
             {t('deal.dealRoom', { defaultValue: 'Deal Room' })}
           </span>
@@ -112,7 +118,7 @@ export const DealRoomSection: React.FC<DealRoomSectionProps> = ({
       ) : null}
 
       {dealPanelOpen ? (
-        <div className={`px-3 pb-2 overflow-y-auto ${panelMaxHeightClass}`}>
+        <div className={`overflow-y-auto px-3 pb-2 ${panelMaxHeightClass}`}>
           <DealTimelinePanel
             lead={dealLead}
             currentUser={currentUser}

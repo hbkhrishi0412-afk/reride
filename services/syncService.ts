@@ -49,7 +49,7 @@ function addToSyncQueue(item: Omit<SyncQueueItem, 'retries' | 'timestamp'>): voi
   queue.push({
     ...item,
     retries: 0,
-    timestamp: Date.now()
+    timestamp: Date.now(),
   });
   saveSyncQueue(queue);
 }
@@ -81,77 +81,86 @@ export async function processSyncQueue(): Promise<{ success: number; failed: num
   const toRetry: SyncQueueItem[] = [];
 
   try {
-  for (const item of queue) {
-    try {
-      let syncSuccess = false;
+    for (const item of queue) {
+      try {
+        let syncSuccess = false;
 
-      switch (item.type) {
-        case 'conversation':
-          const convResult = await saveConversationToSupabase(item.data);
-          syncSuccess = convResult.success;
-          break;
-        case 'message':
-          const msgResult = await addMessageToConversation(item.data.conversationId, item.data.message);
-          syncSuccess = msgResult.success;
-          break;
-        case 'notification':
-          if (item.data.updates) {
-            // Update notification
-            const updateResult = await updateNotificationInSupabase(item.data.notificationId, item.data.updates);
-            syncSuccess = updateResult.success;
+        switch (item.type) {
+          case 'conversation':
+            const convResult = await saveConversationToSupabase(item.data);
+            syncSuccess = convResult.success;
+            break;
+          case 'message':
+            const msgResult = await addMessageToConversation(
+              item.data.conversationId,
+              item.data.message
+            );
+            syncSuccess = msgResult.success;
+            break;
+          case 'notification':
+            if (item.data.updates) {
+              // Update notification
+              const updateResult = await updateNotificationInSupabase(
+                item.data.notificationId,
+                item.data.updates
+              );
+              syncSuccess = updateResult.success;
+            } else {
+              // Create notification
+              const notifResult = await saveNotificationToSupabase(item.data);
+              syncSuccess = notifResult.success;
+            }
+            break;
+          case 'buyer_activity':
+            const activityResult = await saveBuyerActivityToSupabase(item.data);
+            syncSuccess = activityResult.success;
+            break;
+        }
+
+        if (syncSuccess) {
+          success++;
+          toRemove.push(item.id);
+          logInfo(`✅ Successfully synced ${item.type}:`, item.id);
+        } else {
+          // Retry logic
+          if (item.retries < MAX_RETRIES) {
+            item.retries++;
+            toRetry.push(item);
+            logInfo(
+              `⚠️ Retrying sync for ${item.type} (attempt ${item.retries}/${MAX_RETRIES}):`,
+              item.id
+            );
           } else {
-            // Create notification
-            const notifResult = await saveNotificationToSupabase(item.data);
-            syncSuccess = notifResult.success;
+            failed++;
+            toRemove.push(item.id);
+            console.error(`❌ Failed to sync ${item.type} after ${MAX_RETRIES} retries:`, item.id);
           }
-          break;
-        case 'buyer_activity':
-          const activityResult = await saveBuyerActivityToSupabase(item.data);
-          syncSuccess = activityResult.success;
-          break;
-      }
-
-      if (syncSuccess) {
-        success++;
-        toRemove.push(item.id);
-        logInfo(`✅ Successfully synced ${item.type}:`, item.id);
-      } else {
-        // Retry logic
+        }
+      } catch (error) {
+        console.error(`Error processing sync queue item:`, error);
         if (item.retries < MAX_RETRIES) {
           item.retries++;
           toRetry.push(item);
-          logInfo(`⚠️ Retrying sync for ${item.type} (attempt ${item.retries}/${MAX_RETRIES}):`, item.id);
         } else {
           failed++;
           toRemove.push(item.id);
-          console.error(`❌ Failed to sync ${item.type} after ${MAX_RETRIES} retries:`, item.id);
         }
       }
-    } catch (error) {
-      console.error(`Error processing sync queue item:`, error);
-      if (item.retries < MAX_RETRIES) {
-        item.retries++;
-        toRetry.push(item);
-      } else {
-        failed++;
-        toRemove.push(item.id);
+    }
+
+    // Update queue
+    let updatedQueue = getSyncQueue();
+    updatedQueue = updatedQueue.filter(item => !toRemove.includes(item.id));
+    // Update retry counts
+    toRetry.forEach(retryItem => {
+      const index = updatedQueue.findIndex(item => item.id === retryItem.id);
+      if (index !== -1) {
+        updatedQueue[index] = retryItem;
       }
-    }
-  }
+    });
+    saveSyncQueue(updatedQueue);
 
-  // Update queue
-  let updatedQueue = getSyncQueue();
-  updatedQueue = updatedQueue.filter(item => !toRemove.includes(item.id));
-  // Update retry counts
-  toRetry.forEach(retryItem => {
-    const index = updatedQueue.findIndex(item => item.id === retryItem.id);
-    if (index !== -1) {
-      updatedQueue[index] = retryItem;
-    }
-  });
-  saveSyncQueue(updatedQueue);
-
-  return { success, failed };
+    return { success, failed };
   } finally {
     queueProcessing = false;
   }
@@ -169,7 +178,9 @@ export function ensureSyncQueueOnlineListener(): void {
 /**
  * Save conversation with sync queue fallback
  */
-export async function saveConversationWithSync(conversation: Conversation): Promise<{ synced: boolean; queued: boolean }> {
+export async function saveConversationWithSync(
+  conversation: Conversation
+): Promise<{ synced: boolean; queued: boolean }> {
   try {
     const result = await saveConversationToSupabase(conversation);
     if (result.success) {
@@ -183,7 +194,7 @@ export async function saveConversationWithSync(conversation: Conversation): Prom
   addToSyncQueue({
     id: `conv_${conversation.id}_${Date.now()}`,
     type: 'conversation',
-    data: conversation
+    data: conversation,
   });
 
   return { synced: false, queued: true };
@@ -192,7 +203,10 @@ export async function saveConversationWithSync(conversation: Conversation): Prom
 /**
  * Add message with sync queue fallback
  */
-export async function addMessageWithSync(conversationId: string, message: any): Promise<{ synced: boolean; queued: boolean }> {
+export async function addMessageWithSync(
+  conversationId: string,
+  message: any
+): Promise<{ synced: boolean; queued: boolean }> {
   try {
     const result = await addMessageToConversation(conversationId, message);
     if (result.success) {
@@ -206,7 +220,7 @@ export async function addMessageWithSync(conversationId: string, message: any): 
   addToSyncQueue({
     id: `msg_${conversationId}_${message.id}_${Date.now()}`,
     type: 'message',
-    data: { conversationId, message }
+    data: { conversationId, message },
   });
 
   return { synced: false, queued: true };
@@ -215,7 +229,9 @@ export async function addMessageWithSync(conversationId: string, message: any): 
 /**
  * Save notification with sync queue fallback
  */
-export async function saveNotificationWithSync(notification: Notification): Promise<{ synced: boolean; queued: boolean }> {
+export async function saveNotificationWithSync(
+  notification: Notification
+): Promise<{ synced: boolean; queued: boolean }> {
   try {
     const result = await saveNotificationToSupabase(notification);
     if (result.success) {
@@ -229,7 +245,7 @@ export async function saveNotificationWithSync(notification: Notification): Prom
   addToSyncQueue({
     id: `notif_${notification.id}_${Date.now()}`,
     type: 'notification',
-    data: notification
+    data: notification,
   });
 
   return { synced: false, queued: true };
@@ -238,7 +254,10 @@ export async function saveNotificationWithSync(notification: Notification): Prom
 /**
  * Update notification with sync queue fallback
  */
-export async function updateNotificationWithSync(notificationId: number, updates: Partial<Notification>): Promise<{ synced: boolean; queued: boolean }> {
+export async function updateNotificationWithSync(
+  notificationId: number,
+  updates: Partial<Notification>
+): Promise<{ synced: boolean; queued: boolean }> {
   try {
     const result = await updateNotificationInSupabase(notificationId, updates);
     if (result.success) {
@@ -252,7 +271,7 @@ export async function updateNotificationWithSync(notificationId: number, updates
   addToSyncQueue({
     id: `notif_update_${notificationId}_${Date.now()}`,
     type: 'notification',
-    data: { notificationId, updates }
+    data: { notificationId, updates },
   });
 
   return { synced: false, queued: true };
@@ -265,14 +284,16 @@ export function getSyncQueueStatus(): { pending: number; items: SyncQueueItem[] 
   const queue = getSyncQueue();
   return {
     pending: queue.length,
-    items: queue
+    items: queue,
   };
 }
 
 /**
  * Save buyer activity with sync queue fallback
  */
-export async function saveBuyerActivityWithSync(activity: BuyerActivity): Promise<{ synced: boolean; queued: boolean }> {
+export async function saveBuyerActivityWithSync(
+  activity: BuyerActivity
+): Promise<{ synced: boolean; queued: boolean }> {
   try {
     const result = await saveBuyerActivityToSupabase(activity);
     if (result.success) {
@@ -286,7 +307,7 @@ export async function saveBuyerActivityWithSync(activity: BuyerActivity): Promis
   addToSyncQueue({
     id: `buyer_activity_${activity.userId}_${Date.now()}`,
     type: 'buyer_activity',
-    data: activity
+    data: activity,
   });
 
   return { synced: false, queued: true };

@@ -62,14 +62,19 @@ if (typeof window !== 'undefined') {
 
 // Error monitoring (Sentry) - init in production when DSN is set
 if (typeof window !== 'undefined' && process.env.NODE_ENV === 'production') {
-  import('./utils/monitoring').then(({ initErrorTracking, initWebVitals }) => {
-    initErrorTracking();
-    initWebVitals((metric) => {
-      if ((window as any).gtag) {
-        (window as any).gtag('event', metric.name, { value: metric.value, event_category: 'Web Vitals' });
-      }
-    });
-  }).catch(() => {});
+  import('./utils/monitoring')
+    .then(({ initErrorTracking, initWebVitals }) => {
+      initErrorTracking();
+      initWebVitals(metric => {
+        if ((window as any).gtag) {
+          (window as any).gtag('event', metric.name, {
+            value: metric.value,
+            event_category: 'Web Vitals',
+          });
+        }
+      });
+    })
+    .catch(() => {});
 }
 
 // PERFORMANCE: Defer environment validation to avoid blocking initial render
@@ -96,7 +101,9 @@ if (typeof window !== 'undefined') {
         }
         // In production, show error but don't block app (let ErrorBoundary handle it)
         if (process.env.NODE_ENV === 'production') {
-          console.error('Environment variables are missing or invalid. Please check your configuration.');
+          console.error(
+            'Environment variables are missing or invalid. Please check your configuration.'
+          );
         }
       }
     } catch (error) {
@@ -110,7 +117,7 @@ if (typeof window !== 'undefined') {
 // This ensures React mounts immediately and UI can render
 const rootElement = document.getElementById('root');
 if (!rootElement) {
-  throw new Error("Could not find root element to mount to");
+  throw new Error('Could not find root element to mount to');
 }
 
 const root = ReactDOM.createRoot(rootElement);
@@ -125,7 +132,7 @@ if (typeof window !== 'undefined') {
       setTimeout(callback, 0);
     }
   };
-  
+
   scheduleInit(() => {
     // Initialize viewport zoom fix - non-blocking
     initializeViewportZoom();
@@ -154,7 +161,7 @@ const queryClient = new QueryClient({
       staleTime: 60 * 1000,
       gcTime: 10 * 60 * 1000,
       retry: 1,
-      retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
+      retryDelay: attempt => Math.min(1000 * 2 ** attempt, 8000),
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,
     },
@@ -211,7 +218,7 @@ try {
 
   if (needsOAuthBootstrap) {
     void completeWebSupabaseOAuthCallbackIfNeeded()
-      .catch((e) => {
+      .catch(e => {
         console.warn('[ReRide] OAuth bootstrap:', e);
       })
       .finally(() => {
@@ -253,7 +260,7 @@ if (typeof window !== 'undefined') {
 }
 
 // Report Web Vitals
-reportWebVitals((metric) => {
+reportWebVitals(metric => {
   // Send to analytics or log (only in development)
   logInfo(metric);
   // In production, you could send to analytics service here
@@ -267,12 +274,13 @@ if (typeof window !== 'undefined') {
     (window as any).__APP_SCRIPT_LOAD_FAILED__ = true;
     const root = document.getElementById('root');
     if (root) {
-      root.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:#FFFFFF;padding:20px;"><div style="text-align:center;max-width:600px;"><h1 style="color:#2C2C2C;font-size:24px;font-weight:700;margin-bottom:16px;">Unable to Load ReRide</h1><p style="color:#666;font-size:16px;margin-bottom:24px;line-height:1.6;">The app could not load. This can happen on slow or unstable connections. Please tap Refresh to try again.</p><button onclick="window.location.reload()" style="background:#FF6B35;color:white;border:none;padding:12px 24px;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;">Refresh</button></div></div>';
+      root.innerHTML =
+        '<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:#FFFFFF;padding:20px;"><div style="text-align:center;max-width:600px;"><h1 style="color:#2C2C2C;font-size:24px;font-weight:700;margin-bottom:16px;">Unable to Load ReRide</h1><p style="color:#666;font-size:16px;margin-bottom:24px;line-height:1.6;">The app could not load. This can happen on slow or unstable connections. Please tap Refresh to try again.</p><button onclick="window.location.reload()" style="background:#FF6B35;color:white;border:none;padding:12px 24px;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;">Refresh</button></div></div>';
     }
   };
 
   // Handle unhandled promise rejections (e.g. chunk load failures on mobile)
-  window.addEventListener('unhandledrejection', (event) => {
+  window.addEventListener('unhandledrejection', event => {
     const reason = event.reason;
     const msg = reason instanceof Error ? reason.message : String(reason);
     const isChunkLoadError =
@@ -294,13 +302,13 @@ if (typeof window !== 'undefined') {
       logError('Error details:', {
         reason: event.reason,
         promise: event.promise,
-        stack: reason instanceof Error ? reason.stack : undefined
+        stack: reason instanceof Error ? reason.stack : undefined,
       });
     }
   });
-  
+
   // Handle general errors
-  window.addEventListener('error', (event) => {
+  window.addEventListener('error', event => {
     // Only log in development to avoid console noise
     if (process.env.NODE_ENV === 'development') {
       logError('⚠️ Global error:', {
@@ -308,7 +316,7 @@ if (typeof window !== 'undefined') {
         filename: event.filename,
         lineno: event.lineno,
         colno: event.colno,
-        error: event.error
+        error: event.error,
       });
     }
     // Don't prevent default - let ErrorBoundary handle it
@@ -317,4 +325,3 @@ if (typeof window !== 'undefined') {
 
 // Loading safety is handled by the ErrorBoundary component and
 // the 30-second timeout in index.html. No polling needed here.
-

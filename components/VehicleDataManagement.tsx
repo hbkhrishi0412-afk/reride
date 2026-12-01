@@ -28,7 +28,7 @@ const VehicleDataManagement: React.FC<VehicleDataManagementProps> = ({
   vehicleData,
   onUpdate,
   onPreview,
-  onBulkUpload
+  onBulkUpload,
 }) => {
   const { addToast, runIfConfirmed } = useApp();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -65,10 +65,13 @@ const VehicleDataManagement: React.FC<VehicleDataManagementProps> = ({
 
   // Get available data based on selections
   const categories = Object.keys(vehicleData).sort();
-  
+
   // Helper function to format category names for display
   const formatCategoryName = (category: string) => {
-    return category.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
+    return category
+      .replace(/_/g, ' ')
+      .toLowerCase()
+      .replace(/\b\w/g, l => l.toUpperCase());
   };
 
   // Get makes filtered by selected category - ensure we use the exact category key
@@ -79,7 +82,7 @@ const VehicleDataManagement: React.FC<VehicleDataManagementProps> = ({
     if (!categoryData || !Array.isArray(categoryData)) return [];
     return categoryData.map(make => make.name).sort();
   }, [selectedCategory, vehicleData]);
-  
+
   // Get models filtered by selected category and make
   // Only show models from the selected category and make combination
   const models = useMemo(() => {
@@ -90,7 +93,7 @@ const VehicleDataManagement: React.FC<VehicleDataManagementProps> = ({
     if (!makeData || !makeData.models) return [];
     return makeData.models.map(model => model.name).sort();
   }, [selectedCategory, selectedMake, vehicleData]);
-  
+
   // Get variants filtered by selected category, make, and model
   const variants = useMemo(() => {
     if (!selectedCategory || !selectedMake || !selectedModel) return [];
@@ -104,30 +107,27 @@ const VehicleDataManagement: React.FC<VehicleDataManagementProps> = ({
   }, [selectedCategory, selectedMake, selectedModel, vehicleData]);
 
   // Filter data based on search term
-  const filteredCategories = categories.filter(cat => 
+  const filteredCategories = categories.filter(cat =>
     cat.toLowerCase().includes(searchTerm.toLowerCase())
   );
-  const filteredMakes = makes.filter(make => 
-    make.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-  const filteredModels = models.filter(model => 
+  const filteredMakes = makes.filter(make => make.toLowerCase().includes(searchTerm.toLowerCase()));
+  const filteredModels = models.filter(model =>
     model.toLowerCase().includes(searchTerm.toLowerCase())
   );
-  const filteredVariants = variants.filter(variant => 
+  const filteredVariants = variants.filter(variant =>
     variant.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
 
   const handleUpdateData = (updater: (draft: VehicleData) => void) => {
     logInfo('🔄 Updating vehicle data...');
     const newData = { ...vehicleData };
     updater(newData);
     logInfo('📝 New vehicle data:', newData);
-    
+
     // Update localStorage immediately
     localStorage.setItem('reRideVehicleData', JSON.stringify(newData));
     logInfo('💾 Vehicle data saved to localStorage');
-    
+
     // Update parent component
     onUpdate(newData);
     logInfo('✅ Vehicle data update sent to parent');
@@ -163,7 +163,9 @@ const VehicleDataManagement: React.FC<VehicleDataManagementProps> = ({
         if (categoryData) {
           const makeIndex = categoryData.findIndex(make => make.name === editing.originalValue);
           if (makeIndex !== -1) {
-            if (categoryData.some(make => make.name === newValue && make !== categoryData[makeIndex])) {
+            if (
+              categoryData.some(make => make.name === newValue && make !== categoryData[makeIndex])
+            ) {
               addToast(`Make "${newValue}" already exists.`, 'warning');
               return;
             }
@@ -175,7 +177,11 @@ const VehicleDataManagement: React.FC<VehicleDataManagementProps> = ({
         if (make) {
           const modelIndex = make.models.findIndex(model => model.name === editing.originalValue);
           if (modelIndex !== -1) {
-            if (make.models.some(model => model.name === newValue && model !== make.models[modelIndex])) {
+            if (
+              make.models.some(
+                model => model.name === newValue && model !== make.models[modelIndex]
+              )
+            ) {
               addToast(`Model "${newValue}" already exists.`, 'warning');
               return;
             }
@@ -183,9 +189,13 @@ const VehicleDataManagement: React.FC<VehicleDataManagementProps> = ({
           }
         }
       } else if (editing.type === 'variant') {
-        const model = draft[editing.path[0]]?.find(m => m.name === editing.path[1])?.models.find(mo => mo.name === editing.path[2]);
+        const model = draft[editing.path[0]]
+          ?.find(m => m.name === editing.path[1])
+          ?.models.find(mo => mo.name === editing.path[2]);
         if (model) {
-          const variantIndex = model.variants.findIndex(variant => variant === editing.originalValue);
+          const variantIndex = model.variants.findIndex(
+            variant => variant === editing.originalValue
+          );
           if (variantIndex !== -1) {
             if (model.variants.includes(newValue) && model.variants[variantIndex] !== newValue) {
               addToast(`Variant "${newValue}" already exists.`, 'warning');
@@ -204,37 +214,39 @@ const VehicleDataManagement: React.FC<VehicleDataManagementProps> = ({
     void runIfConfirmed(
       `Are you sure you want to delete "${value}"? This action cannot be undone.`,
       () => {
-    handleUpdateData(draft => {
-      if (type === 'category') {
-        delete draft[value];
-      } else if (type === 'make') {
-        const categoryData = draft[path[0]];
-        if (categoryData) {
-          const makeIndex = categoryData.findIndex(make => make.name === value);
-          if (makeIndex !== -1) {
-            categoryData.splice(makeIndex, 1);
+        handleUpdateData(draft => {
+          if (type === 'category') {
+            delete draft[value];
+          } else if (type === 'make') {
+            const categoryData = draft[path[0]];
+            if (categoryData) {
+              const makeIndex = categoryData.findIndex(make => make.name === value);
+              if (makeIndex !== -1) {
+                categoryData.splice(makeIndex, 1);
+              }
+            }
+          } else if (type === 'model') {
+            const make = draft[path[0]]?.find(m => m.name === path[1]);
+            if (make) {
+              const modelIndex = make.models.findIndex(model => model.name === value);
+              if (modelIndex !== -1) {
+                make.models.splice(modelIndex, 1);
+              }
+            }
+          } else if (type === 'variant') {
+            const model = draft[path[0]]
+              ?.find(m => m.name === path[1])
+              ?.models.find(mo => mo.name === path[2]);
+            if (model) {
+              const variantIndex = model.variants.findIndex(variant => variant === value);
+              if (variantIndex !== -1) {
+                model.variants.splice(variantIndex, 1);
+              }
+            }
           }
-        }
-      } else if (type === 'model') {
-        const make = draft[path[0]]?.find(m => m.name === path[1]);
-        if (make) {
-          const modelIndex = make.models.findIndex(model => model.name === value);
-          if (modelIndex !== -1) {
-            make.models.splice(modelIndex, 1);
-          }
-        }
-      } else if (type === 'variant') {
-        const model = draft[path[0]]?.find(m => m.name === path[1])?.models.find(mo => mo.name === path[2]);
-        if (model) {
-          const variantIndex = model.variants.findIndex(variant => variant === value);
-          if (variantIndex !== -1) {
-            model.variants.splice(variantIndex, 1);
-          }
-        }
-      }
-    });
+        });
       },
-      { variant: 'danger' },
+      { variant: 'danger' }
     );
   };
 
@@ -276,7 +288,9 @@ const VehicleDataManagement: React.FC<VehicleDataManagementProps> = ({
           make.models.push({ name: newValue, variants: [] });
         }
       } else if (adding.type === 'variant') {
-        const model = draft[adding.path[0]].find(m => m.name === adding.path[1])?.models.find(mo => mo.name === adding.path[2]);
+        const model = draft[adding.path[0]]
+          .find(m => m.name === adding.path[1])
+          ?.models.find(mo => mo.name === adding.path[2]);
         if (model) {
           if (model.variants.includes(newValue)) {
             addToast(`Variant "${newValue}" already exists.`, 'warning');
@@ -302,16 +316,18 @@ const VehicleDataManagement: React.FC<VehicleDataManagementProps> = ({
 
     // Convert formatted category back to original key
     // Try exact match first, then normalized match
-    let originalCategory = categories.find(cat => formatCategoryName(cat) === formattedCategory) || null;
-    
+    let originalCategory =
+      categories.find(cat => formatCategoryName(cat) === formattedCategory) || null;
+
     // If not found, try normalized comparison
     if (!originalCategory) {
       const normalizedFormatted = normalizeCategoryKey(formattedCategory);
-      originalCategory = categories.find(cat => {
-        const normalizedCat = normalizeCategoryKey(cat);
-        const formattedCat = formatCategoryName(cat);
-        return normalizedCat === normalizedFormatted || formattedCat === formattedCategory;
-      }) || null;
+      originalCategory =
+        categories.find(cat => {
+          const normalizedCat = normalizeCategoryKey(cat);
+          const formattedCat = formatCategoryName(cat);
+          return normalizedCat === normalizedFormatted || formattedCat === formattedCategory;
+        }) || null;
     }
 
     // Validate that the category exists in vehicleData before setting
@@ -345,17 +361,20 @@ const VehicleDataManagement: React.FC<VehicleDataManagementProps> = ({
     columnKind: EditingState['type'],
     disabled: boolean = false
   ) => {
-    const isAdding = adding && adding.type === columnKind && JSON.stringify(adding.path) === JSON.stringify(path);
+    const isAdding =
+      adding && adding.type === columnKind && JSON.stringify(adding.path) === JSON.stringify(path);
 
     return (
-      <div className={`bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden transition-all duration-300 ${disabled ? 'opacity-50' : 'hover:shadow-xl'}`}>
+      <div
+        className={`overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg transition-all duration-300 dark:border-gray-700 dark:bg-gray-800 ${disabled ? 'opacity-50' : 'hover:shadow-xl'}`}
+      >
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-700 dark:to-gray-600 px-6 py-4 border-b border-gray-200 dark:border-gray-600">
-          <h3 className="text-lg font-bold text-gray-800 dark:text-white flex items-center gap-2">
-            <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+        <div className="border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50 px-6 py-4 dark:border-gray-600 dark:from-gray-700 dark:to-gray-600">
+          <h3 className="flex items-center gap-2 text-lg font-bold text-gray-800 dark:text-white">
+            <span className="h-2 w-2 rounded-full bg-blue-500"></span>
             {title}
           </h3>
-          <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
+          <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
             {items.length} {title.toLowerCase()}
           </p>
         </div>
@@ -363,41 +382,62 @@ const VehicleDataManagement: React.FC<VehicleDataManagementProps> = ({
         {/* Content */}
         <div className="p-6">
           {disabled ? (
-            <div className="text-center py-8">
-              <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            <div className="py-8 text-center">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700">
+                <svg
+                  className="h-8 w-8 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                  />
                 </svg>
               </div>
-              <p className="text-gray-500 dark:text-gray-400 font-medium">
+              <p className="font-medium text-gray-500 dark:text-gray-400">
                 Select an item from the previous column
               </p>
             </div>
           ) : (
             <div className="space-y-3">
               {items.length === 0 ? (
-                <div className="text-center py-8">
-                  <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                <div className="py-8 text-center">
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700">
+                    <svg
+                      className="h-8 w-8 text-gray-400"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
+                      />
                     </svg>
                   </div>
-                  <p className="text-gray-500 dark:text-gray-400 font-medium">
+                  <p className="font-medium text-gray-500 dark:text-gray-400">
                     No {title.toLowerCase()} found
                   </p>
                 </div>
               ) : (
                 items.map(item => {
-                  const isEditing = editing && editing.type === columnKind && editing.originalValue === item;
+                  const isEditing =
+                    editing && editing.type === columnKind && editing.originalValue === item;
                   const isSelected = selectedItem === item;
 
                   return (
                     <div
                       key={item}
-                      className={`group relative p-3 rounded-lg border transition-all duration-200 ${
+                      className={`group relative rounded-lg border p-3 transition-all duration-200 ${
                         isSelected
-                          ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-700'
-                          : 'bg-gray-50 dark:bg-gray-700/50 border-gray-200 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
+                          ? 'border-blue-200 bg-blue-50 dark:border-blue-700 dark:bg-blue-900/20'
+                          : 'border-gray-200 bg-gray-50 hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-700/50 dark:hover:bg-gray-700'
                       }`}
                     >
                       {isEditing ? (
@@ -405,23 +445,23 @@ const VehicleDataManagement: React.FC<VehicleDataManagementProps> = ({
                           <input
                             type="text"
                             value={editing.value}
-                            onChange={(e) => setEditing({ ...editing, value: e.target.value })}
-                            className="flex-1 px-3 py-2 border border-blue-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                            onChange={e => setEditing({ ...editing, value: e.target.value })}
+                            className="flex-1 rounded-md border border-blue-300 bg-white px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-white"
                             autoFocus
-                            onKeyDown={(e) => {
+                            onKeyDown={e => {
                               if (e.key === 'Enter') handleSaveEdit();
                               if (e.key === 'Escape') setEditing(null);
                             }}
                           />
                           <button
                             onClick={handleSaveEdit}
-                            className="px-3 py-1 bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors"
+                            className="rounded-md bg-green-500 px-3 py-1 text-white transition-colors hover:bg-green-600"
                           >
                             ✓
                           </button>
                           <button
                             onClick={() => setEditing(null)}
-                            className="px-3 py-1 bg-gray-500 text-white rounded-md hover:bg-gray-600 transition-colors"
+                            className="rounded-md bg-gray-500 px-3 py-1 text-white transition-colors hover:bg-gray-600"
                           >
                             ✕
                           </button>
@@ -429,30 +469,52 @@ const VehicleDataManagement: React.FC<VehicleDataManagementProps> = ({
                       ) : (
                         <div className="flex items-center justify-between">
                           <span
-                            className={`font-medium cursor-pointer transition-colors ${
-                              isSelected ? 'text-blue-700 dark:text-blue-300' : 'text-gray-700 dark:text-gray-300'
+                            className={`cursor-pointer font-medium transition-colors ${
+                              isSelected
+                                ? 'text-blue-700 dark:text-blue-300'
+                                : 'text-gray-700 dark:text-gray-300'
                             }`}
                             onClick={() => onSelect(item)}
                           >
                             {item}
                           </span>
-                          <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                             <button
                               onClick={() => handleEdit(columnKind, path, item)}
-                              className="p-1 text-blue-500 hover:text-blue-700 hover:bg-blue-100 dark:hover:bg-blue-900 rounded transition-colors"
+                              className="rounded p-1 text-blue-500 transition-colors hover:bg-blue-100 hover:text-blue-700 dark:hover:bg-blue-900"
                               title="Edit"
                             >
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                              <svg
+                                className="h-4 w-4"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                                />
                               </svg>
                             </button>
                             <button
                               onClick={() => handleDelete(columnKind, path, item)}
-                              className="p-1 text-red-500 hover:text-red-700 hover:bg-red-100 dark:hover:bg-red-900 rounded transition-colors"
+                              className="rounded p-1 text-red-500 transition-colors hover:bg-red-100 hover:text-red-700 dark:hover:bg-red-900"
                               title="Delete"
                             >
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                              <svg
+                                className="h-4 w-4"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                                />
                               </svg>
                             </button>
                           </div>
@@ -465,29 +527,29 @@ const VehicleDataManagement: React.FC<VehicleDataManagementProps> = ({
 
               {/* Add New Item */}
               {isAdding ? (
-                <div className="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-lg">
+                <div className="rounded-lg border border-green-200 bg-green-50 p-3 dark:border-green-700 dark:bg-green-900/20">
                   <div className="flex items-center gap-2">
                     <input
                       type="text"
                       value={newItemValue}
-                      onChange={(e) => setNewItemValue(e.target.value)}
+                      onChange={e => setNewItemValue(e.target.value)}
                       placeholder={`Add new ${ADD_NEW_LABEL[columnKind].toLowerCase()}`}
-                      className="flex-1 px-3 py-2 border border-green-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                      className="flex-1 rounded-md border border-green-300 bg-white px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-green-500 dark:bg-gray-800 dark:text-white"
                       autoFocus
-                      onKeyDown={(e) => {
+                      onKeyDown={e => {
                         if (e.key === 'Enter') handleSaveNewItem();
                         if (e.key === 'Escape') setAdding(null);
                       }}
                     />
                     <button
                       onClick={handleSaveNewItem}
-                      className="px-3 py-1 bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors"
+                      className="rounded-md bg-green-500 px-3 py-1 text-white transition-colors hover:bg-green-600"
                     >
                       ✓
                     </button>
                     <button
                       onClick={() => setAdding(null)}
-                      className="px-3 py-1 bg-gray-500 text-white rounded-md hover:bg-gray-600 transition-colors"
+                      className="rounded-md bg-gray-500 px-3 py-1 text-white transition-colors hover:bg-gray-600"
                     >
                       ✕
                     </button>
@@ -496,20 +558,23 @@ const VehicleDataManagement: React.FC<VehicleDataManagementProps> = ({
               ) : (
                 <button
                   onClick={() => handleAddNew(columnKind, path)}
-                  className={`w-full p-3 border-2 border-dashed rounded-lg transition-all duration-200 ${
+                  className={`w-full rounded-lg border-2 border-dashed p-3 transition-all duration-200 ${
                     disabled
-                      ? 'border-gray-300 dark:border-gray-600 text-gray-400 dark:text-gray-500 cursor-not-allowed'
-                      : 'border-blue-300 dark:border-blue-600 text-blue-600 dark:text-blue-400 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20'
+                      ? 'cursor-not-allowed border-gray-300 text-gray-400 dark:border-gray-600 dark:text-gray-500'
+                      : 'border-blue-300 text-blue-600 hover:border-blue-400 hover:bg-blue-50 dark:border-blue-600 dark:text-blue-400 dark:hover:bg-blue-900/20'
                   }`}
                   disabled={disabled}
                 >
                   <div className="flex items-center justify-center gap-2">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                      />
                     </svg>
-                    <span className="font-medium">
-                      Add New {ADD_NEW_LABEL[columnKind]}
-                    </span>
+                    <span className="font-medium">Add New {ADD_NEW_LABEL[columnKind]}</span>
                   </div>
                 </button>
               )}
@@ -525,8 +590,12 @@ const VehicleDataManagement: React.FC<VehicleDataManagementProps> = ({
       <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br from-slate-900 via-violet-900 to-indigo-900 p-6 text-white shadow-lg ring-1 ring-slate-900/10 sm:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-violet-200/90">Vehicle catalogue</p>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Manage vehicle data</h1>
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-violet-200/90">
+              Vehicle catalogue
+            </p>
+            <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+              Manage vehicle data
+            </h1>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/75">
               Configure categories, makes, models, and variants used across listing and sell flows.
             </p>
@@ -550,17 +619,27 @@ const VehicleDataManagement: React.FC<VehicleDataManagementProps> = ({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm ring-1 ring-slate-900/[0.04] dark:border-slate-700 dark:bg-slate-900/40 sm:p-6">
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm ring-1 ring-slate-900/[0.04] sm:p-6 dark:border-slate-700 dark:bg-slate-900/40">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <svg className="h-5 w-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            <svg
+              className="h-5 w-5 shrink-0 text-slate-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
             </svg>
             <input
               type="text"
               placeholder="Search vehicle data…"
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={e => setSearchTerm(e.target.value)}
               className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-200 dark:border-slate-600 dark:bg-slate-950 dark:text-white"
             />
           </div>
@@ -572,17 +651,53 @@ const VehicleDataManagement: React.FC<VehicleDataManagementProps> = ({
               {Object.values(vehicleData).flat().length} makes
             </div>
             <div className="rounded-lg bg-slate-50 px-3 py-1.5 font-medium tabular-nums dark:bg-slate-800">
-              {Object.values(vehicleData).flat().reduce((acc, make: any) => acc + (make.models?.length || 0), 0)} models
+              {Object.values(vehicleData)
+                .flat()
+                .reduce((acc, make: any) => acc + (make.models?.length || 0), 0)}{' '}
+              models
             </div>
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
-        {renderColumn("Categories", filteredCategories.map(formatCategoryName), [], selectedCategory ? formatCategoryName(selectedCategory) : null, handleSelectCategory, 'category')}
-        {renderColumn("Makes", filteredMakes, selectedCategory ? [selectedCategory] : [], selectedMake, handleSelectMake, 'make', !selectedCategory)}
-        {renderColumn("Models", filteredModels, selectedCategory && selectedMake ? [selectedCategory, selectedMake] : [], selectedModel, handleSelectModel, 'model', !selectedMake)}
-        {renderColumn("Variants", filteredVariants, selectedCategory && selectedMake && selectedModel ? [selectedCategory, selectedMake, selectedModel] : [], null, () => {}, 'variant', !selectedModel)}
+        {renderColumn(
+          'Categories',
+          filteredCategories.map(formatCategoryName),
+          [],
+          selectedCategory ? formatCategoryName(selectedCategory) : null,
+          handleSelectCategory,
+          'category'
+        )}
+        {renderColumn(
+          'Makes',
+          filteredMakes,
+          selectedCategory ? [selectedCategory] : [],
+          selectedMake,
+          handleSelectMake,
+          'make',
+          !selectedCategory
+        )}
+        {renderColumn(
+          'Models',
+          filteredModels,
+          selectedCategory && selectedMake ? [selectedCategory, selectedMake] : [],
+          selectedModel,
+          handleSelectModel,
+          'model',
+          !selectedMake
+        )}
+        {renderColumn(
+          'Variants',
+          filteredVariants,
+          selectedCategory && selectedMake && selectedModel
+            ? [selectedCategory, selectedMake, selectedModel]
+            : [],
+          null,
+          () => {},
+          'variant',
+          !selectedModel
+        )}
       </div>
     </div>
   );

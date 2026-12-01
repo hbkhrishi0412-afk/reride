@@ -77,7 +77,7 @@ const VidhanaSoudha: React.FC<MonumentProps> = ({ className }) => (
     <rect x="14" y="58" width="112" height="7" />
     {/* central main block with columns */}
     <rect x="40" y="40" width="60" height="20" />
-    {[44, 52, 60, 68, 76, 84, 92].map((x) => (
+    {[44, 52, 60, 68, 76, 84, 92].map(x => (
       <rect key={x} x={x} y="40" width="3" height="20" />
     ))}
     {/* wings */}
@@ -107,7 +107,7 @@ const ShaniwarWada: React.FC<MonumentProps> = ({ className }) => (
     <path d="M10 20 L17 10 L24 20 Z" />
     <path d="M116 20 L123 10 L130 20 Z" />
     {/* battlement spikes across top of gate */}
-    {[28, 38, 48, 58, 68, 78, 88, 98, 108].map((x) => (
+    {[28, 38, 48, 58, 68, 78, 88, 98, 108].map(x => (
       <rect key={x} x={x} y="24" width="5" height="8" />
     ))}
     {/* ornamental band */}
@@ -144,7 +144,7 @@ const ChennaiLighthouse: React.FC<MonumentProps> = ({ className }) => (
     <rect x="18" y="58" width="104" height="16" />
     <rect x="84" y="18" width="20" height="56" rx="2" />
     <rect x="80" y="14" width="28" height="6" rx="1" />
-    {[26, 34, 42, 50].map((y) => (
+    {[26, 34, 42, 50].map(y => (
       <rect key={y} x="88" y={y} width="12" height="2" rx="1" />
     ))}
     <rect x="22" y="52" width="46" height="6" rx="1" />
@@ -173,7 +173,7 @@ const HowrahBridge: React.FC<MonumentProps> = ({ className }) => (
     <rect x="18" y="38" width="8" height="36" />
     <rect x="114" y="38" width="8" height="36" />
     <path d="M22 42 L70 22 L118 42 L114 46 L70 28 L26 46 Z" />
-    {[30, 38, 46, 54, 62, 70, 78, 86, 94, 102, 110].map((x) => (
+    {[30, 38, 46, 54, 62, 70, 78, 86, 94, 102, 110].map(x => (
       <rect key={x} x={x} y="46" width="2" height="16" />
     ))}
     <rect x="22" y="60" width="96" height="4" rx="1" />
@@ -217,7 +217,7 @@ const CityMonument: React.FC<Props> = ({ city, className, color = '#FFFFFF' }) =
       style={{ color }}
       aria-hidden="true"
     >
-      <Icon className="w-full h-full" />
+      <Icon className="h-full w-full" />
     </span>
   );
 };

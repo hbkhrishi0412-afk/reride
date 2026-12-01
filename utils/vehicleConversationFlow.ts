@@ -17,9 +17,16 @@ export type OpenVehicleConversationDeps = {
 
 /** Find or create a buyer↔seller chat for a listing. Returns null if seller email is missing. */
 export async function openOrCreateVehicleConversation(
-  deps: OpenVehicleConversationDeps,
+  deps: OpenVehicleConversationDeps
 ): Promise<Conversation | null> {
-  const { vehicle, currentUser, conversations, setConversations, setActiveChat, openChat = true } = deps;
+  const {
+    vehicle,
+    currentUser,
+    conversations,
+    setConversations,
+    setActiveChat,
+    openChat = true,
+  } = deps;
 
   if (!vehicle.sellerEmail) {
     logError('Cannot open chat: vehicle.sellerEmail is missing', { vehicleId: vehicle.id });
@@ -29,10 +36,10 @@ export async function openOrCreateVehicleConversation(
   const normalizedCustomerEmail = currentUser.email?.toLowerCase().trim() ?? '';
   let conversation = normalizedCustomerEmail
     ? conversations.find(
-        (c) =>
+        c =>
           c?.customerId &&
           c.vehicleId === vehicle.id &&
-          c.customerId.toLowerCase().trim() === normalizedCustomerEmail,
+          c.customerId.toLowerCase().trim() === normalizedCustomerEmail
       )
     : undefined;
 
@@ -42,7 +49,7 @@ export async function openOrCreateVehicleConversation(
       try {
         localStorage.setItem(
           'reRideActiveChat',
-          JSON.stringify({ id: conversation.id, updatedAt: Date.now() }),
+          JSON.stringify({ id: conversation.id, updatedAt: Date.now() })
         );
       } catch {
         /* ignore */
@@ -69,13 +76,13 @@ export async function openOrCreateVehicleConversation(
     isFlagged: false,
   };
 
-  setConversations((prev) => [...prev, newConversation]);
+  setConversations(prev => [...prev, newConversation]);
   if (openChat) {
     setActiveChat(newConversation);
     try {
       localStorage.setItem(
         'reRideActiveChat',
-        JSON.stringify({ id: newConversation.id, updatedAt: Date.now() }),
+        JSON.stringify({ id: newConversation.id, updatedAt: Date.now() })
       );
     } catch {
       /* ignore */
@@ -89,13 +96,13 @@ export async function openOrCreateVehicleConversation(
       await saveConversationWithSync(newConversation);
     } else if (saveResult.data && saveResult.data.id !== newConversation.id) {
       const serverConv = saveResult.data;
-      setConversations((prev) => prev.map((c) => (c.id === newConversation.id ? serverConv : c)));
+      setConversations(prev => prev.map(c => (c.id === newConversation.id ? serverConv : c)));
       if (openChat) {
         setActiveChat(serverConv);
         try {
           localStorage.setItem(
             'reRideActiveChat',
-            JSON.stringify({ id: serverConv.id, updatedAt: Date.now() }),
+            JSON.stringify({ id: serverConv.id, updatedAt: Date.now() })
           );
         } catch {
           /* ignore */

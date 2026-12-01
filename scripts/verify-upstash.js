@@ -28,7 +28,7 @@ async function main() {
   if (!url || !token) {
     fail(
       'UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN must be set.\n' +
-        '   Add them in Vercel → Settings → Environment Variables (Production + Preview).',
+        '   Add them in Vercel → Settings → Environment Variables (Production + Preview).'
     );
   }
 
@@ -66,7 +66,7 @@ async function main() {
   }
   if (first.remaining <= second.remaining) {
     fail(
-      `Ratelimit counter did not decrement (first=${first.remaining}, second=${second.remaining})`,
+      `Ratelimit counter did not decrement (first=${first.remaining}, second=${second.remaining})`
     );
   }
   ok(`Ratelimit sliding window (${max}/15m): ${first.remaining} → ${second.remaining} remaining`);
@@ -83,7 +83,7 @@ async function main() {
   console.log('\nAll Upstash checks passed.');
 }
 
-main().catch((err) => {
+main().catch(err => {
   console.error('❌ Upstash verification error:', err instanceof Error ? err.message : err);
   process.exit(1);
 });

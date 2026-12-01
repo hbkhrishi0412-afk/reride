@@ -1,7 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Conversation, User } from '../../types.js';
-import { dealStageLabel, type DealLead, type SellerCommandCenter, type SellerTask } from '../../types.js';
+import {
+  dealStageLabel,
+  type DealLead,
+  type SellerCommandCenter,
+  type SellerTask,
+} from '../../types.js';
 import {
   acceptDealChat,
   advanceDealStage,
@@ -70,9 +75,9 @@ function matchesQuery(text: string, query: string): boolean {
 function taskMatchesQuery(task: SellerTask, query: string): boolean {
   if (!query.trim()) return true;
   return (
-    matchesQuery(task.title, query)
-    || matchesQuery(task.subtitle, query)
-    || matchesQuery(task.dealId, query)
+    matchesQuery(task.title, query) ||
+    matchesQuery(task.subtitle, query) ||
+    matchesQuery(task.dealId, query)
   );
 }
 
@@ -80,11 +85,7 @@ function dealMatchesQuery(deal: DealLead, query: string): boolean {
   if (!query.trim()) return true;
   const buyer = deal.buyerDisplayName || deal.buyerName || '';
   const vehicle = deal.metadata.vehicleName || '';
-  return (
-    matchesQuery(buyer, query)
-    || matchesQuery(vehicle, query)
-    || matchesQuery(deal.id, query)
-  );
+  return matchesQuery(buyer, query) || matchesQuery(vehicle, query) || matchesQuery(deal.id, query);
 }
 
 function dealMatchesFilter(deal: DealLead, filter: DealFilter): boolean {
@@ -113,13 +114,13 @@ function SearchInput({
   placeholder: string;
 }) {
   return (
-    <div className="px-3 py-1.5 border-b border-slate-100 bg-slate-50/40">
+    <div className="border-b border-slate-100 bg-slate-50/40 px-3 py-1.5">
       <input
         type="search"
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-reride-orange/25 focus:border-reride-orange/40"
+        className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-reride-orange/40 focus:outline-none focus:ring-2 focus:ring-reride-orange/25"
       />
     </div>
   );
@@ -135,16 +136,16 @@ function FilterPills({
   onChange: (id: DealFilter) => void;
 }) {
   return (
-    <div className="flex gap-1 overflow-x-auto scrollbar-hide">
-      {options.map((opt) => (
+    <div className="scrollbar-hide flex gap-1 overflow-x-auto">
+      {options.map(opt => (
         <button
           key={opt.id}
           type="button"
           onClick={() => onChange(opt.id)}
-          className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${
+          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
             value === opt.id
               ? 'bg-slate-900 text-white'
-              : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300'
+              : 'border border-slate-200 bg-white text-slate-600 hover:border-slate-300'
           }`}
         >
           {opt.label}
@@ -180,10 +181,10 @@ function CollapsibleSection({
 
   if (!compact) {
     return (
-      <section className="rounded-2xl border border-slate-200/80 bg-white overflow-hidden shadow-sm">
-        <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100 gap-2">
+      <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-3 py-2">
           <h3 className="text-sm font-bold text-slate-900">{title}</h3>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex shrink-0 items-center gap-2">
             {badge}
             {headerAction}
           </div>
@@ -194,24 +195,24 @@ function CollapsibleSection({
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200/80 bg-white overflow-hidden shadow-sm">
+    <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
       <div className="flex items-center border-b border-slate-100">
         <button
           type="button"
           onClick={() => {
             setUserToggled(true);
-            setOpen((v) => !v);
+            setOpen(v => !v);
           }}
-          className="flex-1 min-w-0 text-left px-3 py-2 flex items-center gap-2 active:bg-slate-50"
+          className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left active:bg-slate-50"
           aria-expanded={open}
         >
-          <div className="flex-1 min-w-0">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-bold text-slate-900">{title}</h3>
               {badge}
             </div>
             {!open && collapsedSummary && (
-              <p className="text-[11px] text-slate-500 truncate mt-0.5">{collapsedSummary}</p>
+              <p className="mt-0.5 truncate text-[11px] text-slate-500">{collapsedSummary}</p>
             )}
           </div>
           <span
@@ -222,7 +223,7 @@ function CollapsibleSection({
           </span>
         </button>
         {headerAction && (
-          <div className="shrink-0 pr-3" onClick={(e) => e.stopPropagation()}>
+          <div className="shrink-0 pr-3" onClick={e => e.stopPropagation()}>
             {headerAction}
           </div>
         )}
@@ -251,7 +252,7 @@ export const SellerCommandHome: React.FC<SellerCommandHomeProps> = ({
   const { t } = useTranslation();
   const [data, setData] = useState<SellerCommandCenter | null>(externalCommandCenter ?? null);
   const [loading, setLoading] = useState(
-    externalCommandCenter === undefined && commandCenterLoading !== false,
+    externalCommandCenter === undefined && commandCenterLoading !== false
   );
   const [error, setError] = useState<string | null>(commandCenterError ?? null);
   const [actingId, setActingId] = useState<string | null>(null);
@@ -263,7 +264,8 @@ export const SellerCommandHome: React.FC<SellerCommandHomeProps> = ({
   const [viewedTaskIds, setViewedTaskIds] = useState<Set<string>>(() => getViewedSellerTaskIds());
   const retryAvailableAtRef = useRef(0);
 
-  const usesExternalData = externalCommandCenter !== undefined || onRefreshCommandCenter !== undefined;
+  const usesExternalData =
+    externalCommandCenter !== undefined || onRefreshCommandCenter !== undefined;
 
   useEffect(() => {
     if (!usesExternalData) return;
@@ -272,29 +274,32 @@ export const SellerCommandHome: React.FC<SellerCommandHomeProps> = ({
     if (commandCenterError !== undefined) setError(commandCenterError);
   }, [usesExternalData, externalCommandCenter, commandCenterLoading, commandCenterError]);
 
-  const load = useCallback(async (force = false) => {
-    if (onRefreshCommandCenter) {
-      await onRefreshCommandCenter(force);
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    try {
-      const { rehydrateApiCredentials } = await import('../../utils/validatePersistedSession.js');
-      await rehydrateApiCredentials();
-      if (force) invalidateSellerCommandCenterCache();
-      const center = await fetchSellerCommandCenter(force);
-      setData(center);
-    } catch (err) {
-      const raw = err instanceof Error ? err.message : 'Could not load command center';
-      const message = /authentication required/i.test(raw)
-        ? 'Your session is missing API credentials. Please log out and sign in again.'
-        : raw;
-      setError(message);
-    } finally {
-      setLoading(false);
-    }
-  }, [onRefreshCommandCenter]);
+  const load = useCallback(
+    async (force = false) => {
+      if (onRefreshCommandCenter) {
+        await onRefreshCommandCenter(force);
+        return;
+      }
+      setLoading(true);
+      setError(null);
+      try {
+        const { rehydrateApiCredentials } = await import('../../utils/validatePersistedSession.js');
+        await rehydrateApiCredentials();
+        if (force) invalidateSellerCommandCenterCache();
+        const center = await fetchSellerCommandCenter(force);
+        setData(center);
+      } catch (err) {
+        const raw = err instanceof Error ? err.message : 'Could not load command center';
+        const message = /authentication required/i.test(raw)
+          ? 'Your session is missing API credentials. Please log out and sign in again.'
+          : raw;
+        setError(message);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [onRefreshCommandCenter]
+  );
 
   const handleRetry = useCallback(() => {
     const now = Date.now();
@@ -323,7 +328,7 @@ export const SellerCommandHome: React.FC<SellerCommandHomeProps> = ({
       setViewedTaskIds(getViewedSellerTaskIds());
       onTaskViewed?.(task.id);
     },
-    [onTaskViewed],
+    [onTaskViewed]
   );
 
   const openDealConversation = useCallback(
@@ -332,11 +337,11 @@ export const SellerCommandHome: React.FC<SellerCommandHomeProps> = ({
         onNavigateToMessages?.();
         return;
       }
-      const conv = conversations.find((c) => String(c.id) === String(task.conversationId));
+      const conv = conversations.find(c => String(c.id) === String(task.conversationId));
       if (conv && onOpenConversation) onOpenConversation(conv);
       else onNavigateToMessages?.();
     },
-    [conversations, onOpenConversation, onNavigateToMessages],
+    [conversations, onOpenConversation, onNavigateToMessages]
   );
 
   const handleTaskAction = useCallback(
@@ -376,7 +381,7 @@ export const SellerCommandHome: React.FC<SellerCommandHomeProps> = ({
         setActingId(null);
       }
     },
-    [dismissViewableTask, load, onNotify, onOpenDeal, openDealConversation],
+    [dismissViewableTask, load, onNotify, onOpenDeal, openDealConversation]
   );
 
   const openDeal = useCallback(
@@ -396,7 +401,7 @@ export const SellerCommandHome: React.FC<SellerCommandHomeProps> = ({
       };
       openDealConversation(task);
     },
-    [onOpenDeal, openDealConversation],
+    [onOpenDeal, openDealConversation]
   );
 
   const firstName = seller.name?.split(' ')[0] || 'there';
@@ -407,24 +412,23 @@ export const SellerCommandHome: React.FC<SellerCommandHomeProps> = ({
   const tasks = useMemo(() => {
     const all = data?.tasks ?? [];
     return all.filter(
-      (task) =>
-        !(VIEW_DISMISSIBLE_TASK_TYPES.has(task.type) && viewedTaskIds.has(String(task.id))),
+      task => !(VIEW_DISMISSIBLE_TASK_TYPES.has(task.type) && viewedTaskIds.has(String(task.id)))
     );
   }, [data?.tasks, viewedTaskIds]);
   const activeDeals = data?.activeDeals ?? [];
 
   const filteredTasks = useMemo(
-    () => tasks.filter((task) => taskMatchesQuery(task, taskQuery)),
-    [tasks, taskQuery],
+    () => tasks.filter(task => taskMatchesQuery(task, taskQuery)),
+    [tasks, taskQuery]
   );
 
   const filteredDeals = useMemo(
     () =>
       activeDeals
-        .filter((deal) => dealMatchesFilter(deal, dealFilter))
-        .filter((deal) => dealMatchesQuery(deal, dealQuery))
+        .filter(deal => dealMatchesFilter(deal, dealFilter))
+        .filter(deal => dealMatchesQuery(deal, dealQuery))
         .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()),
-    [activeDeals, dealFilter, dealQuery],
+    [activeDeals, dealFilter, dealQuery]
   );
 
   const visibleTasks = filteredTasks.slice(0, tasksVisible);
@@ -436,7 +440,7 @@ export const SellerCommandHome: React.FC<SellerCommandHomeProps> = ({
       { id: 'awaiting', label: t('sellerDashboard.hotLeads.filterAwaiting') },
       { id: 'closing', label: t('sellerDashboard.hotLeads.filterClosing') },
     ],
-    [t],
+    [t]
   );
 
   const tasksCollapsedSummary =
@@ -454,7 +458,7 @@ export const SellerCommandHome: React.FC<SellerCommandHomeProps> = ({
 
   if (loading && !data) {
     return (
-      <div className="space-y-4 animate-pulse">
+      <div className="animate-pulse space-y-4">
         <div className="h-24 rounded-2xl bg-slate-100" />
         <div className="h-32 rounded-2xl bg-slate-100" />
         <div className="h-40 rounded-2xl bg-slate-100" />
@@ -467,11 +471,19 @@ export const SellerCommandHome: React.FC<SellerCommandHomeProps> = ({
       <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-center">
         <p className="text-sm text-red-700">{error}</p>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
-          <button type="button" onClick={handleRetry} className="text-sm font-semibold text-red-800 underline">
+          <button
+            type="button"
+            onClick={handleRetry}
+            className="text-sm font-semibold text-red-800 underline"
+          >
             Retry
           </button>
           {onSignInAgain && (
-            <button type="button" onClick={onSignInAgain} className="text-sm font-semibold text-red-900 underline">
+            <button
+              type="button"
+              onClick={onSignInAgain}
+              className="text-sm font-semibold text-red-900 underline"
+            >
               Sign in again
             </button>
           )}
@@ -487,13 +499,17 @@ export const SellerCommandHome: React.FC<SellerCommandHomeProps> = ({
           {error} Showing your last loaded data.
         </div>
       )}
-      <div className={`rounded-2xl border border-slate-200/80 bg-white shadow-sm ${compact ? 'p-3' : 'p-4'}`}>
+      <div
+        className={`rounded-2xl border border-slate-200/80 bg-white shadow-sm ${compact ? 'p-3' : 'p-4'}`}
+      >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className={`font-bold text-slate-900 tracking-tight leading-tight ${compact ? 'text-[16px]' : 'text-lg'}`}>
+            <h2
+              className={`font-bold leading-tight tracking-tight text-slate-900 ${compact ? 'text-[16px]' : 'text-lg'}`}
+            >
               Good {greeting}, {firstName}
             </h2>
-            <p className="text-[13px] text-slate-500 mt-0.5">
+            <p className="mt-0.5 text-[13px] text-slate-500">
               {tasks.length > 0
                 ? t('sellerDashboard.hotLeads.tasksNeedAttention', { count: tasks.length })
                 : t('sellerDashboard.hotLeads.caughtUp')}
@@ -503,14 +519,14 @@ export const SellerCommandHome: React.FC<SellerCommandHomeProps> = ({
             <button
               type="button"
               onClick={onNavigateToListings}
-              className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800 active:scale-95"
+              className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 active:scale-95"
             >
               + List vehicle
             </button>
             <button
               type="button"
               onClick={onNavigateToMessages}
-              className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 active:scale-95"
+              className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 active:scale-95"
             >
               Messages
             </button>
@@ -520,9 +536,11 @@ export const SellerCommandHome: React.FC<SellerCommandHomeProps> = ({
               disabled={loading}
               aria-label="Refresh"
               title="Refresh"
-              className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-50 active:scale-95"
+              className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-50 active:scale-95 disabled:opacity-50"
             >
-              <span className={loading ? 'inline-block animate-spin' : 'inline-block'} aria-hidden>↻</span>
+              <span className={loading ? 'inline-block animate-spin' : 'inline-block'} aria-hidden>
+                ↻
+              </span>
             </button>
           </div>
         </div>
@@ -530,9 +548,21 @@ export const SellerCommandHome: React.FC<SellerCommandHomeProps> = ({
           {[
             { label: 'Tasks', value: tasks.length },
             { label: 'Deals', value: stats?.activeDealCount ?? activeDeals.length },
-            { label: `Rating (${stats?.ratingCount ?? 0})`, value: `${(stats?.ratingAverage ?? 0).toFixed(1)}★` },
-            { label: 'Trust', value: trustScore, className: trustScore >= 70 ? 'text-emerald-600' : trustScore >= 50 ? 'text-amber-600' : 'text-red-600' },
-          ].map((s) => (
+            {
+              label: `Rating (${stats?.ratingCount ?? 0})`,
+              value: `${(stats?.ratingAverage ?? 0).toFixed(1)}★`,
+            },
+            {
+              label: 'Trust',
+              value: trustScore,
+              className:
+                trustScore >= 70
+                  ? 'text-emerald-600'
+                  : trustScore >= 50
+                    ? 'text-amber-600'
+                    : 'text-red-600',
+            },
+          ].map(s => (
             <div key={s.label} className="rounded-xl bg-slate-50 py-2">
               <p className={`text-base font-bold ${s.className ?? 'text-slate-900'}`}>{s.value}</p>
               <p className="text-[10px] font-medium text-slate-500">{s.label}</p>
@@ -541,142 +571,165 @@ export const SellerCommandHome: React.FC<SellerCommandHomeProps> = ({
         </div>
       </div>
 
-      <div className={compact ? 'space-y-2' : 'grid gap-3 items-start xl:grid-cols-[minmax(0,1fr)_300px]'}>
-      <div className={compact ? 'space-y-2' : 'space-y-3 min-w-0'}>
-      {/* Today's tasks */}
-      {tasks.length > 0 && (
-      <CollapsibleSection
-        title={t('sellerDashboard.hotLeads.tasksTitle')}
-        compact={compact}
-        defaultOpen
-        collapsedSummary={tasksCollapsedSummary}
-        badge={
-          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700">
-            {tasks.length}
-          </span>
+      <div
+        className={
+          compact ? 'space-y-2' : 'grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_300px]'
         }
       >
-        {tasks.length > 3 && (
-          <SearchInput
-            value={taskQuery}
-            onChange={setTaskQuery}
-            placeholder={t('sellerDashboard.hotLeads.searchTasks')}
-          />
-        )}
-
-        {filteredTasks.length === 0 ? (
-          <div className="px-3 py-4 text-center">
-            <p className="text-[13px] text-slate-500">{t('sellerDashboard.hotLeads.noSearchResults')}</p>
-          </div>
-        ) : (
-          <>
-            <ul className={`divide-y divide-slate-100 ${filteredTasks.length > TASKS_PAGE ? 'max-h-64 overflow-y-auto' : ''}`}>
-              {visibleTasks.map((task) => (
-                <li key={task.id} className="px-3 py-2.5 flex items-center gap-2.5 hover:bg-slate-50/80">
-                  <span className={`w-2 h-2 rounded-full shrink-0 ${taskPriorityDot(task.priority)}`} />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-slate-900 truncate">{task.title}</p>
-                    <p className="text-xs text-slate-500 truncate">{task.subtitle}</p>
-                    <p className="text-[10px] font-mono text-reride-orange mt-0.5">{task.dealId}</p>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={actingId === task.id}
-                    onClick={() => void handleTaskAction(task)}
-                    className="shrink-0 px-3 py-1.5 text-xs font-bold rounded-lg bg-reride-orange text-white hover:bg-orange-600 disabled:opacity-50 active:scale-95"
-                  >
-                    {actingId === task.id ? '…' : taskActionLabel(task.type)}
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <ListFooter
-              shown={visibleTasks.length}
-              total={filteredTasks.length}
-              pageSize={TASKS_PAGE}
-              onShowMore={() => setTasksVisible((n) => n + TASKS_PAGE)}
-              onShowLess={() => setTasksVisible(TASKS_PAGE)}
-              t={t}
-            />
-          </>
-        )}
-      </CollapsibleSection>
-      )}
-
-      {/* Active deals */}
-      <CollapsibleSection
-        title={t('sellerDashboard.hotLeads.dealsTitle')}
-        compact={compact}
-        defaultOpen
-        collapsedSummary={dealsCollapsedSummary}
-        headerAction={
-          <button
-            type="button"
-            onClick={onNavigateToMessages}
-            className="text-xs font-semibold text-reride-orange hover:underline shrink-0"
-          >
-            {t('sellerDashboard.hotLeads.allMessages')}
-          </button>
-        }
-      >
-        {activeDeals.length > 0 && (
-          <div className="px-3 py-2 border-b border-slate-100 bg-slate-50/40 flex flex-wrap items-center gap-2">
-            <FilterPills
-              options={dealFilterOptions.map((opt) => ({
-                ...opt,
-                label: `${opt.label} · ${activeDeals.filter((d) => dealMatchesFilter(d, opt.id)).length}`,
-              }))}
-              value={dealFilter}
-              onChange={setDealFilter}
-            />
-            {activeDeals.length > 3 && (
-              <input
-                type="search"
-                value={dealQuery}
-                onChange={(e) => setDealQuery(e.target.value)}
-                placeholder={t('sellerDashboard.hotLeads.searchDeals')}
-                className="flex-1 min-w-[10rem] rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-reride-orange/25 focus:border-reride-orange/40"
-              />
-            )}
-          </div>
-        )}
-
-        {activeDeals.length === 0 ? (
-          <div className="px-3 py-5 text-center">
-            <p className="text-[13px] text-slate-500 mb-2">{t('sellerDashboard.hotLeads.dealsEmpty')}</p>
-            <button
-              type="button"
-              onClick={onNavigateToListings}
-              className="text-sm font-bold text-reride-orange"
+        <div className={compact ? 'space-y-2' : 'min-w-0 space-y-3'}>
+          {/* Today's tasks */}
+          {tasks.length > 0 && (
+            <CollapsibleSection
+              title={t('sellerDashboard.hotLeads.tasksTitle')}
+              compact={compact}
+              defaultOpen
+              collapsedSummary={tasksCollapsedSummary}
+              badge={
+                <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">
+                  {tasks.length}
+                </span>
+              }
             >
-              {t('sellerDashboard.hotLeads.dealsEmptyCta')}
-            </button>
-          </div>
-        ) : filteredDeals.length === 0 ? (
-          <div className="px-3 py-4 text-center">
-            <p className="text-[13px] text-slate-500">{t('sellerDashboard.hotLeads.noSearchResults')}</p>
-          </div>
-        ) : (
-          <>
-            <ul className={`divide-y divide-slate-100 ${filteredDeals.length > DEALS_PAGE ? 'max-h-72 overflow-y-auto' : ''}`}>
-              {visibleDeals.map((deal) => (
-                <DealListRow key={deal.id} deal={deal} onOpen={() => openDeal(deal)} />
-              ))}
-            </ul>
-            <ListFooter
-              shown={visibleDeals.length}
-              total={filteredDeals.length}
-              pageSize={DEALS_PAGE}
-              onShowMore={() => setDealsVisible((n) => n + DEALS_PAGE)}
-              onShowLess={() => setDealsVisible(DEALS_PAGE)}
-              t={t}
-            />
-          </>
-        )}
-      </CollapsibleSection>
-      </div>
+              {tasks.length > 3 && (
+                <SearchInput
+                  value={taskQuery}
+                  onChange={setTaskQuery}
+                  placeholder={t('sellerDashboard.hotLeads.searchTasks')}
+                />
+              )}
 
-      <SellerDealCalendar compact={compact} onOpenDeal={onOpenDeal} reloadToken={data} />
+              {filteredTasks.length === 0 ? (
+                <div className="px-3 py-4 text-center">
+                  <p className="text-[13px] text-slate-500">
+                    {t('sellerDashboard.hotLeads.noSearchResults')}
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <ul
+                    className={`divide-y divide-slate-100 ${filteredTasks.length > TASKS_PAGE ? 'max-h-64 overflow-y-auto' : ''}`}
+                  >
+                    {visibleTasks.map(task => (
+                      <li
+                        key={task.id}
+                        className="flex items-center gap-2.5 px-3 py-2.5 hover:bg-slate-50/80"
+                      >
+                        <span
+                          className={`h-2 w-2 shrink-0 rounded-full ${taskPriorityDot(task.priority)}`}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-slate-900">
+                            {task.title}
+                          </p>
+                          <p className="truncate text-xs text-slate-500">{task.subtitle}</p>
+                          <p className="mt-0.5 font-mono text-[10px] text-reride-orange">
+                            {task.dealId}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={actingId === task.id}
+                          onClick={() => void handleTaskAction(task)}
+                          className="shrink-0 rounded-lg bg-reride-orange px-3 py-1.5 text-xs font-bold text-white hover:bg-orange-600 active:scale-95 disabled:opacity-50"
+                        >
+                          {actingId === task.id ? '…' : taskActionLabel(task.type)}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <ListFooter
+                    shown={visibleTasks.length}
+                    total={filteredTasks.length}
+                    pageSize={TASKS_PAGE}
+                    onShowMore={() => setTasksVisible(n => n + TASKS_PAGE)}
+                    onShowLess={() => setTasksVisible(TASKS_PAGE)}
+                    t={t}
+                  />
+                </>
+              )}
+            </CollapsibleSection>
+          )}
+
+          {/* Active deals */}
+          <CollapsibleSection
+            title={t('sellerDashboard.hotLeads.dealsTitle')}
+            compact={compact}
+            defaultOpen
+            collapsedSummary={dealsCollapsedSummary}
+            headerAction={
+              <button
+                type="button"
+                onClick={onNavigateToMessages}
+                className="shrink-0 text-xs font-semibold text-reride-orange hover:underline"
+              >
+                {t('sellerDashboard.hotLeads.allMessages')}
+              </button>
+            }
+          >
+            {activeDeals.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 bg-slate-50/40 px-3 py-2">
+                <FilterPills
+                  options={dealFilterOptions.map(opt => ({
+                    ...opt,
+                    label: `${opt.label} · ${activeDeals.filter(d => dealMatchesFilter(d, opt.id)).length}`,
+                  }))}
+                  value={dealFilter}
+                  onChange={setDealFilter}
+                />
+                {activeDeals.length > 3 && (
+                  <input
+                    type="search"
+                    value={dealQuery}
+                    onChange={e => setDealQuery(e.target.value)}
+                    placeholder={t('sellerDashboard.hotLeads.searchDeals')}
+                    className="min-w-[10rem] flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-reride-orange/40 focus:outline-none focus:ring-2 focus:ring-reride-orange/25"
+                  />
+                )}
+              </div>
+            )}
+
+            {activeDeals.length === 0 ? (
+              <div className="px-3 py-5 text-center">
+                <p className="mb-2 text-[13px] text-slate-500">
+                  {t('sellerDashboard.hotLeads.dealsEmpty')}
+                </p>
+                <button
+                  type="button"
+                  onClick={onNavigateToListings}
+                  className="text-sm font-bold text-reride-orange"
+                >
+                  {t('sellerDashboard.hotLeads.dealsEmptyCta')}
+                </button>
+              </div>
+            ) : filteredDeals.length === 0 ? (
+              <div className="px-3 py-4 text-center">
+                <p className="text-[13px] text-slate-500">
+                  {t('sellerDashboard.hotLeads.noSearchResults')}
+                </p>
+              </div>
+            ) : (
+              <>
+                <ul
+                  className={`divide-y divide-slate-100 ${filteredDeals.length > DEALS_PAGE ? 'max-h-72 overflow-y-auto' : ''}`}
+                >
+                  {visibleDeals.map(deal => (
+                    <DealListRow key={deal.id} deal={deal} onOpen={() => openDeal(deal)} />
+                  ))}
+                </ul>
+                <ListFooter
+                  shown={visibleDeals.length}
+                  total={filteredDeals.length}
+                  pageSize={DEALS_PAGE}
+                  onShowMore={() => setDealsVisible(n => n + DEALS_PAGE)}
+                  onShowLess={() => setDealsVisible(DEALS_PAGE)}
+                  t={t}
+                />
+              </>
+            )}
+          </CollapsibleSection>
+        </div>
+
+        <SellerDealCalendar compact={compact} onOpenDeal={onOpenDeal} reloadToken={data} />
       </div>
     </div>
   );
@@ -700,15 +753,15 @@ function ListFooter({
   if (total <= pageSize) return null;
 
   return (
-    <div className="px-3 py-2 border-t border-slate-100 bg-slate-50/40 flex items-center justify-between gap-2">
-      <p className="text-[11px] text-slate-500 font-medium">
+    <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/40 px-3 py-2">
+      <p className="text-[11px] font-medium text-slate-500">
         {t('sellerDashboard.hotLeads.showingCount', { shown, total })}
       </p>
       {shown < total ? (
         <button
           type="button"
           onClick={onShowMore}
-          className="text-xs font-semibold text-reride-orange hover:underline shrink-0"
+          className="shrink-0 text-xs font-semibold text-reride-orange hover:underline"
         >
           {t('sellerDashboard.hotLeads.showMore', { count: Math.min(total - shown, pageSize) })}
         </button>
@@ -716,7 +769,7 @@ function ListFooter({
         <button
           type="button"
           onClick={onShowLess}
-          className="text-xs font-semibold text-slate-500 hover:underline shrink-0"
+          className="shrink-0 text-xs font-semibold text-slate-500 hover:underline"
         >
           {t('sellerDashboard.hotLeads.showLess')}
         </button>
@@ -738,32 +791,34 @@ const DealListRow: React.FC<{
       <button
         type="button"
         onClick={onOpen}
-        className="group w-full text-left px-3 py-2.5 flex items-center gap-3 hover:bg-slate-50 active:bg-orange-50/40 transition-colors"
+        className="group flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-slate-50 active:bg-orange-50/40"
       >
         <span
-          className="shrink-0 w-9 h-9 rounded-full bg-orange-50 text-reride-orange text-sm font-bold flex items-center justify-center uppercase"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-50 text-sm font-bold uppercase text-reride-orange"
           aria-hidden
         >
           {buyer.charAt(0)}
         </span>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-slate-900 truncate">{buyer}</p>
-          <p className="text-xs text-slate-500 truncate">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-slate-900">{buyer}</p>
+          <p className="truncate text-xs text-slate-500">
             {vehicle} · <span className="font-mono text-reride-orange">{deal.id}</span>
           </p>
         </div>
-        <div className="shrink-0 flex flex-col items-end gap-1">
+        <div className="flex shrink-0 flex-col items-end gap-1">
           <div className="flex items-center gap-1">
             {deal.chatStatus === 'pending' && (
-              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+              <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
                 Awaiting
               </span>
             )}
-            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+            <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
               {stage}
             </span>
           </div>
-          <span className="text-[11px] font-semibold text-reride-orange group-hover:underline">View →</span>
+          <span className="text-[11px] font-semibold text-reride-orange group-hover:underline">
+            View →
+          </span>
         </div>
       </button>
     </li>

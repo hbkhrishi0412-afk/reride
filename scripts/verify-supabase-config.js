@@ -20,7 +20,7 @@ function loadEnvFile() {
   if (!fs.existsSync(envLocalPath)) {
     return {};
   }
-  
+
   const content = fs.readFileSync(envLocalPath, 'utf-8');
   const env = {};
   content.split('\n').forEach(line => {
@@ -39,7 +39,7 @@ function validateValue(value, varName) {
   if (!value) {
     return { valid: false, reason: 'MISSING' };
   }
-  
+
   // Check for placeholders
   const placeholders = [
     'your-',
@@ -50,13 +50,13 @@ function validateValue(value, varName) {
     'your_anon_key_here',
     'your_service_role_key_here',
   ];
-  
+
   for (const placeholder of placeholders) {
     if (value.includes(placeholder)) {
       return { valid: false, reason: 'PLACEHOLDER' };
     }
   }
-  
+
   // Validate URL format for URL variables
   if (varName.includes('URL')) {
     if (!value.startsWith('https://')) {
@@ -66,14 +66,14 @@ function validateValue(value, varName) {
       return { valid: false, reason: 'INVALID_SUPABASE_URL' };
     }
   }
-  
+
   // Validate key length (Supabase keys are typically very long)
   if (varName.includes('KEY')) {
     if (value.length < 50) {
       return { valid: false, reason: 'KEY_TOO_SHORT' };
     }
   }
-  
+
   return { valid: true };
 }
 
@@ -83,7 +83,7 @@ function verifySupabaseConfig() {
 
   const env = loadEnvFile();
   const allVars = [...requiredVars.client, ...requiredVars.server];
-  
+
   const results = {
     valid: [],
     invalid: [],
@@ -93,22 +93,24 @@ function verifySupabaseConfig() {
   allVars.forEach(varName => {
     const value = env[varName];
     const validation = validateValue(value, varName);
-    
+
     if (!value) {
       results.missing.push(varName);
       console.log(`❌ ${varName}: MISSING`);
     } else if (!validation.valid) {
       results.invalid.push({ var: varName, reason: validation.reason });
-      const masked = varName.includes('KEY') || varName.includes('SECRET')
-        ? `${value.substring(0, 15)}...${value.substring(value.length - 10)}`
-        : value;
+      const masked =
+        varName.includes('KEY') || varName.includes('SECRET')
+          ? `${value.substring(0, 15)}...${value.substring(value.length - 10)}`
+          : value;
       console.log(`⚠️  ${varName}: INVALID (${validation.reason})`);
       console.log(`   Value: ${masked}`);
     } else {
       results.valid.push(varName);
-      const masked = varName.includes('KEY') || varName.includes('SECRET')
-        ? `${value.substring(0, 15)}...${value.substring(value.length - 10)}`
-        : value;
+      const masked =
+        varName.includes('KEY') || varName.includes('SECRET')
+          ? `${value.substring(0, 15)}...${value.substring(value.length - 10)}`
+          : value;
       console.log(`✅ ${varName}: VALID`);
       console.log(`   Value: ${masked}`);
     }
@@ -159,4 +161,3 @@ function verifySupabaseConfig() {
 // Run verification
 const success = verifySupabaseConfig();
 process.exit(success ? 0 : 1);
-

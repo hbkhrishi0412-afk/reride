@@ -16,17 +16,17 @@ import {
   requestDealReturn,
   resolveDealReturn,
 } from '../../services/dealService.js';
-import {
-  ASSISTANCE_FULFILLMENT_STATUSES,
-  dealAssistancePackageLabel,
-} from '../../types.js';
+import { ASSISTANCE_FULFILLMENT_STATUSES, dealAssistancePackageLabel } from '../../types.js';
 import MechanicBookingModal from './MechanicBookingModal.js';
 import DealComplaintModal from './DealComplaintModal.js';
 import DealSellerNotesList from './DealSellerNotesList.js';
 import type { DealInspectionBooking, DealKanbanStatus } from '../../types.js';
 
 const DEAL_PROGRESS_STEPS: { label: string; statuses: DealKanbanStatus[] }[] = [
-  { label: 'Negotiation', statuses: ['lead_created', 'buyer_contacted', 'chat_started', 'offer_sent', 'negotiation'] },
+  {
+    label: 'Negotiation',
+    statuses: ['lead_created', 'buyer_contacted', 'chat_started', 'offer_sent', 'negotiation'],
+  },
   { label: 'Inspection', statuses: ['inspection'] },
   { label: 'Payment', statuses: ['payment_pending'] },
   { label: 'Delivery', statuses: ['vehicle_delivered'] },
@@ -46,15 +46,17 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-slate-200/80 bg-white dark:bg-white p-4 shadow-sm">
+    <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:bg-white">
       <div className="mb-3">
-        <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+        <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
           {title}
           {count != null && (
-            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">{count}</span>
+            <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+              {count}
+            </span>
           )}
         </h3>
-        {hint && <p className="text-[11px] text-slate-500 mt-0.5">{hint}</p>}
+        {hint && <p className="mt-0.5 text-[11px] text-slate-500">{hint}</p>}
       </div>
       {children}
     </section>
@@ -126,7 +128,7 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
       onNotify?.('No conversation linked yet.', 'info');
       return;
     }
-    const conv = conversations.find((c) => String(c.id) === String(deal.conversationId));
+    const conv = conversations.find(c => String(c.id) === String(deal.conversationId));
     if (conv && onOpenConversation) {
       onOpenConversation(conv);
     } else {
@@ -139,7 +141,7 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
     setAcceptingChat(true);
     try {
       const updated = await acceptDealChat(deal.id, deal.conversationId);
-      setDeal((prev) => (prev ? { ...prev, ...updated } : prev));
+      setDeal(prev => (prev ? { ...prev, ...updated } : prev));
       onNotify?.('Chat accepted.', 'success');
     } catch (err) {
       onNotify?.(err instanceof Error ? err.message : 'Failed to accept chat', 'error');
@@ -162,7 +164,7 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
         });
         const saved = updated.sellerNotesList ?? parseSellerNotes(updated.sellerNotes);
         setSellerNotesList(saved);
-        setDeal((prev) => (prev ? { ...prev, ...updated, sellerNotesList: saved } : prev));
+        setDeal(prev => (prev ? { ...prev, ...updated, sellerNotesList: saved } : prev));
       } catch (err) {
         setSellerNotesList(previous);
         const message = err instanceof Error ? err.message : 'Could not save note';
@@ -172,7 +174,7 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
         setSavingSellerNotes(false);
       }
     },
-    [deal, onNotify, sellerNotesList],
+    [deal, onNotify, sellerNotesList]
   );
 
   const handleSaveInternalNotes = useCallback(async () => {
@@ -183,7 +185,7 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
         leadId: deal.id,
         internalNotes: internalNotesDraft,
       });
-      setDeal((prev) => (prev ? { ...prev, ...updated } : prev));
+      setDeal(prev => (prev ? { ...prev, ...updated } : prev));
       setInternalNotesDraft(updated.internalNotes ?? internalNotesDraft);
       onNotify?.('Internal notes saved.', 'success');
     } catch (err) {
@@ -198,7 +200,7 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
     setReturnLoading(true);
     try {
       const updated = await requestDealReturn(deal.id, returnReason.trim() || undefined);
-      setDeal((prev) => (prev ? { ...prev, ...updated } : prev));
+      setDeal(prev => (prev ? { ...prev, ...updated } : prev));
       setReturnReason('');
       onNotify?.('Return recorded. Seller will review next steps.', 'success');
     } catch (err) {
@@ -216,10 +218,12 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
       setReturnLoading(true);
       try {
         const updated = await resolveDealReturn(deal.id, action);
-        setDeal((prev) => (prev ? { ...prev, ...updated } : prev));
+        setDeal(prev => (prev ? { ...prev, ...updated } : prev));
         onNotify?.(
-          action === 'relist' ? 'Vehicle relisted and available for new buyers.' : 'Vehicle archived.',
-          'success',
+          action === 'relist'
+            ? 'Vehicle relisted and available for new buyers.'
+            : 'Vehicle archived.',
+          'success'
         );
       } catch (err) {
         onNotify?.(err instanceof Error ? err.message : 'Could not resolve return', 'error');
@@ -227,19 +231,19 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
         setReturnLoading(false);
       }
     },
-    [deal, onNotify],
+    [deal, onNotify]
   );
 
   if (loading) {
     return (
-      <div className="space-y-4 animate-pulse">
-        <div className="h-5 w-16 bg-slate-100 rounded" />
+      <div className="animate-pulse space-y-4">
+        <div className="h-5 w-16 rounded bg-slate-100" />
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="space-y-4">
-            <div className="h-44 bg-slate-100 rounded-2xl" />
-            <div className="h-56 bg-slate-100 rounded-2xl" />
+            <div className="h-44 rounded-2xl bg-slate-100" />
+            <div className="h-56 rounded-2xl bg-slate-100" />
           </div>
-          <div className="h-40 bg-slate-100 rounded-2xl" />
+          <div className="h-40 rounded-2xl bg-slate-100" />
         </div>
       </div>
     );
@@ -249,7 +253,11 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
     return (
       <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
         <p className="text-sm text-red-700">{error || 'Deal not found'}</p>
-        <button type="button" onClick={onBack} className="mt-3 text-sm font-semibold text-red-800 underline">
+        <button
+          type="button"
+          onClick={onBack}
+          className="mt-3 text-sm font-semibold text-red-800 underline"
+        >
           ← Back
         </button>
       </div>
@@ -260,26 +268,33 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
   const seller = deal.sellerDisplayName || deal.sellerEmail;
   const vehicle = deal.vehicleName || deal.metadata.vehicleName || 'Vehicle';
   const derivedKanbanStatus = deriveKanbanStatus(deal);
-  const currentStep = DEAL_PROGRESS_STEPS.findIndex((s) => s.statuses.includes(derivedKanbanStatus));
-  const kanbanColor = DEAL_KANBAN_COLUMNS.find((c) => c.status === derivedKanbanStatus)?.color
-    || 'bg-slate-100 text-slate-700';
+  const currentStep = DEAL_PROGRESS_STEPS.findIndex(s => s.statuses.includes(derivedKanbanStatus));
+  const kanbanColor =
+    DEAL_KANBAN_COLUMNS.find(c => c.status === derivedKanbanStatus)?.color ||
+    'bg-slate-100 text-slate-700';
   const showSellerNotes = role === 'seller' || role === 'admin';
   const showInternalNotes = role === 'admin';
   const canBookInspection =
     deal.status === 'active' &&
-    (
-      (['offer_accepted', 'inspection_requested', 'inspection_completed'].includes(deal.currentStage)
-        && !deal.metadata.inspection?.completedAt)
-      || (role === 'admin'
-        && deal.metadata.assistanceFulfillment?.needsInspectionBooking
-        && !deal.metadata.inspection?.bookingId)
-    );
-  const hasAssistance = Boolean(deal.metadata.assistancePackage || deal.metadata.assistanceFulfillment);
+    ((['offer_accepted', 'inspection_requested', 'inspection_completed'].includes(
+      deal.currentStage
+    ) &&
+      !deal.metadata.inspection?.completedAt) ||
+      (role === 'admin' &&
+        deal.metadata.assistanceFulfillment?.needsInspectionBooking &&
+        !deal.metadata.inspection?.bookingId));
+  const hasAssistance = Boolean(
+    deal.metadata.assistancePackage || deal.metadata.assistanceFulfillment
+  );
   const assistanceStatus = deal.metadata.assistanceFulfillment?.status || 'requested';
-  const timelineForDisplay = (deal.timeline || []).filter((evt) => evt.eventType !== 'kanban_moved');
+  const timelineForDisplay = (deal.timeline || []).filter(evt => evt.eventType !== 'kanban_moved');
   const isDealCompleted = deal.status === 'completed' && deal.currentStage === 'deal_completed';
-  const canRequestReturn = isDealCompleted && !deal.returnStatus && (role === 'customer' || role === 'seller' || role === 'admin');
-  const canReviewReturn = isDealCompleted && deal.returnStatus === 'returned' && (role === 'seller' || role === 'admin');
+  const canRequestReturn =
+    isDealCompleted &&
+    !deal.returnStatus &&
+    (role === 'customer' || role === 'seller' || role === 'admin');
+  const canReviewReturn =
+    isDealCompleted && deal.returnStatus === 'returned' && (role === 'seller' || role === 'admin');
 
   return (
     <div className="space-y-4">
@@ -293,36 +308,44 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-4">
-          <div className="rounded-2xl border border-slate-200/80 bg-white dark:bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:bg-white">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-[11px] font-mono font-bold text-reride-orange">{deal.id}</p>
+                <p className="font-mono text-[11px] font-bold text-reride-orange">{deal.id}</p>
                 <h2 className="text-lg font-bold text-slate-900">{vehicle}</h2>
               </div>
               <span
-                className={`shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full ${kanbanColor}`}
+                className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${kanbanColor}`}
                 title={dealKanbanLabel(derivedKanbanStatus)}
               >
                 {dealStageLabel(deal.currentStage)}
               </span>
             </div>
 
-            <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
               {deal.vehiclePrice != null && (
                 <div className="rounded-xl bg-slate-50 px-3 py-2">
                   <p className="text-[10px] font-medium text-slate-500">Listed price</p>
-                  <p className="text-sm font-bold text-slate-900">₹{deal.vehiclePrice.toLocaleString('en-IN')}</p>
+                  <p className="text-sm font-bold text-slate-900">
+                    ₹{deal.vehiclePrice.toLocaleString('en-IN')}
+                  </p>
                 </div>
               )}
               {deal.metadata.acceptedOfferAmount && (
                 <div className="rounded-xl bg-emerald-50 px-3 py-2">
                   <p className="text-[10px] font-medium text-emerald-700">Agreed price</p>
-                  <p className="text-sm font-bold text-emerald-800">₹{deal.metadata.acceptedOfferAmount.toLocaleString('en-IN')}</p>
+                  <p className="text-sm font-bold text-emerald-800">
+                    ₹{deal.metadata.acceptedOfferAmount.toLocaleString('en-IN')}
+                  </p>
                 </div>
               )}
-              <div className="rounded-xl bg-slate-50 px-3 py-2 min-w-0">
-                <p className="text-[10px] font-medium text-slate-500">{role === 'customer' ? 'Seller' : 'Buyer'}</p>
-                <p className="text-sm font-bold text-slate-900 truncate">{role === 'customer' ? seller : buyer}</p>
+              <div className="min-w-0 rounded-xl bg-slate-50 px-3 py-2">
+                <p className="text-[10px] font-medium text-slate-500">
+                  {role === 'customer' ? 'Seller' : 'Buyer'}
+                </p>
+                <p className="truncate text-sm font-bold text-slate-900">
+                  {role === 'customer' ? seller : buyer}
+                </p>
               </div>
             </div>
 
@@ -330,8 +353,12 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
               <ol className="mt-4 grid grid-cols-6 gap-1" aria-label="Deal progress">
                 {DEAL_PROGRESS_STEPS.map((step, i) => (
                   <li key={step.label} aria-current={i === currentStep ? 'step' : undefined}>
-                    <div className={`h-1.5 rounded-full ${i <= currentStep ? 'bg-reride-orange' : 'bg-slate-200'}`} />
-                    <p className={`mt-1 text-[10px] leading-tight ${i === currentStep ? 'font-semibold text-slate-900' : i < currentStep ? 'text-slate-600' : 'text-slate-400'}`}>
+                    <div
+                      className={`h-1.5 rounded-full ${i <= currentStep ? 'bg-reride-orange' : 'bg-slate-200'}`}
+                    />
+                    <p
+                      className={`mt-1 text-[10px] leading-tight ${i === currentStep ? 'font-semibold text-slate-900' : i < currentStep ? 'text-slate-600' : 'text-slate-400'}`}
+                    >
                       {step.label}
                     </p>
                   </li>
@@ -339,13 +366,13 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
               </ol>
             )}
 
-            <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-slate-100">
+            <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
               {role === 'seller' && deal.chatStatus === 'pending' && (
                 <button
                   type="button"
                   disabled={acceptingChat}
                   onClick={() => void handleAcceptChat()}
-                  className="px-4 py-2 text-sm font-bold rounded-xl bg-reride-orange text-white disabled:opacity-50"
+                  className="rounded-xl bg-reride-orange px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
                 >
                   {acceptingChat ? 'Accepting…' : 'Accept Chat'}
                 </button>
@@ -354,7 +381,7 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
                 <button
                   type="button"
                   onClick={handleOpenChat}
-                  className="px-4 py-2 text-sm font-semibold rounded-xl border border-slate-200 text-slate-700"
+                  className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700"
                 >
                   Open chat
                 </button>
@@ -363,7 +390,7 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowBookingModal(true)}
-                  className="px-4 py-2 text-sm font-semibold rounded-xl bg-teal-600 text-white"
+                  className="rounded-xl bg-teal-600 px-4 py-2 text-sm font-semibold text-white"
                 >
                   Book mechanic
                 </button>
@@ -371,7 +398,7 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
               <button
                 type="button"
                 onClick={() => setShowComplaintModal(true)}
-                className="px-4 py-2 text-sm font-semibold rounded-xl border border-red-200 text-red-700"
+                className="rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-700"
               >
                 Report issue
               </button>
@@ -381,11 +408,13 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
           {(canRequestReturn || canReviewReturn || deal.returnStatus) && (
             <div
               data-testid="deal-return-panel"
-              className="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-5 shadow-sm space-y-3"
+              className="space-y-3 rounded-2xl border border-amber-200/80 bg-amber-50/50 p-5 shadow-sm"
             >
               <h3 className="text-sm font-bold text-slate-900">Return lifecycle</h3>
               {deal.returnStatus === 'relisted' && (
-                <p className="text-sm text-emerald-800">Vehicle was relisted after this return. Deal history is preserved.</p>
+                <p className="text-sm text-emerald-800">
+                  Vehicle was relisted after this return. Deal history is preserved.
+                </p>
               )}
               {deal.returnStatus === 'archived' && (
                 <p className="text-sm text-slate-700">Vehicle was archived after this return.</p>
@@ -393,21 +422,22 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
               {canRequestReturn && (
                 <div className="space-y-2">
                   <p className="text-xs text-slate-600">
-                    Report that the vehicle was returned. The seller will choose to relist or archive.
+                    Report that the vehicle was returned. The seller will choose to relist or
+                    archive.
                   </p>
                   <textarea
                     value={returnReason}
-                    onChange={(e) => setReturnReason(e.target.value)}
+                    onChange={e => setReturnReason(e.target.value)}
                     placeholder="Reason for return (optional)"
                     rows={2}
-                    className="w-full text-sm rounded-lg border border-slate-200 px-3 py-2"
+                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
                   />
                   <button
                     type="button"
                     data-testid="deal-return-request"
                     disabled={returnLoading}
                     onClick={() => void handleRequestReturn()}
-                    className="px-4 py-2 text-sm font-bold rounded-xl bg-amber-600 text-white disabled:opacity-50"
+                    className="rounded-xl bg-amber-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
                   >
                     {returnLoading ? 'Submitting…' : 'Report return'}
                   </button>
@@ -421,7 +451,8 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
                     </p>
                   )}
                   <p className="text-xs text-slate-600">
-                    Choose whether to put this vehicle back on the market or archive it. Deal and message history stay intact.
+                    Choose whether to put this vehicle back on the market or archive it. Deal and
+                    message history stay intact.
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <button
@@ -429,7 +460,7 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
                       data-testid="deal-return-relist"
                       disabled={returnLoading}
                       onClick={() => void handleResolveReturn('relist')}
-                      className="px-4 py-2 text-sm font-bold rounded-xl bg-emerald-600 text-white disabled:opacity-50"
+                      className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
                     >
                       Relist vehicle
                     </button>
@@ -438,7 +469,7 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
                       data-testid="deal-return-archive"
                       disabled={returnLoading}
                       onClick={() => void handleResolveReturn('archive')}
-                      className="px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 text-slate-700 disabled:opacity-50"
+                      className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 disabled:opacity-50"
                     >
                       Archive vehicle
                     </button>
@@ -446,20 +477,30 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
                 </div>
               )}
               {deal.returnStatus === 'returned' && role === 'customer' && (
-                <p className="text-sm text-amber-800">Return submitted — waiting for seller review.</p>
+                <p className="text-sm text-amber-800">
+                  Return submitted — waiting for seller review.
+                </p>
               )}
             </div>
           )}
 
           {deal.offers && deal.offers.length > 0 && (
-            <Section title="Negotiation" count={deal.offers.length} hint="Offers in the order they were made">
+            <Section
+              title="Negotiation"
+              count={deal.offers.length}
+              hint="Offers in the order they were made"
+            >
               <ul className="divide-y divide-slate-100">
-                {deal.offers.map((o) => (
-                  <li key={o.id} className="py-2 flex items-center justify-between gap-2 text-sm">
-                    <span className="font-semibold text-slate-900">₹{o.amount.toLocaleString('en-IN')}</span>
-                    <span className="flex-1 text-xs text-slate-500 capitalize">by {o.offeredBy}</span>
+                {deal.offers.map(o => (
+                  <li key={o.id} className="flex items-center justify-between gap-2 py-2 text-sm">
+                    <span className="font-semibold text-slate-900">
+                      ₹{o.amount.toLocaleString('en-IN')}
+                    </span>
+                    <span className="flex-1 text-xs capitalize text-slate-500">
+                      by {o.offeredBy}
+                    </span>
                     <span
-                      className={`text-[11px] font-semibold px-2 py-0.5 rounded-full capitalize ${
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize ${
                         o.status === 'accepted'
                           ? 'bg-emerald-100 text-emerald-800'
                           : o.status === 'rejected'
@@ -477,20 +518,22 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
             </Section>
           )}
 
-          {(deal.documents?.length || bookings.length > 0) ? (
+          {deal.documents?.length || bookings.length > 0 ? (
             <Section title="Inspection & documents">
               <div className="grid gap-4 sm:grid-cols-2">
                 {bookings.length > 0 && (
                   <div>
-                    <p className="text-[10px] uppercase tracking-wide text-slate-400 mb-1.5">Inspection</p>
+                    <p className="mb-1.5 text-[10px] uppercase tracking-wide text-slate-400">
+                      Inspection
+                    </p>
                     <ul className="space-y-2">
-                      {bookings.map((b) => (
-                        <li key={b.id} className="text-xs border border-slate-100 rounded-lg p-2">
+                      {bookings.map(b => (
+                        <li key={b.id} className="rounded-lg border border-slate-100 p-2 text-xs">
                           <p className="font-semibold text-slate-800">
                             {b.scheduledDate} · {b.scheduledTime}
                           </p>
-                          <p className="text-slate-500 truncate">{b.address}</p>
-                          <span className="inline-block mt-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">
+                          <p className="truncate text-slate-500">{b.address}</p>
+                          <span className="mt-1 inline-block rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-semibold text-teal-800">
                             {b.status}
                           </span>
                         </li>
@@ -500,15 +543,17 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
                 )}
                 {deal.documents && deal.documents.length > 0 && (
                   <div>
-                    <p className="text-[10px] uppercase tracking-wide text-slate-400 mb-1.5">Documents</p>
+                    <p className="mb-1.5 text-[10px] uppercase tracking-wide text-slate-400">
+                      Documents
+                    </p>
                     <ul className="space-y-1.5">
-                      {deal.documents.map((d) => (
+                      {deal.documents.map(d => (
                         <li key={d.id}>
                           <a
                             href={d.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-2 rounded-lg border border-slate-100 px-2.5 py-1.5 text-xs font-medium text-slate-700 capitalize hover:border-reride-orange/40 hover:text-reride-orange"
+                            className="flex items-center gap-2 rounded-lg border border-slate-100 px-2.5 py-1.5 text-xs font-medium capitalize text-slate-700 hover:border-reride-orange/40 hover:text-reride-orange"
                           >
                             <span aria-hidden>📄</span>
                             <span className="flex-1">{d.docType.replace(/_/g, ' ')}</span>
@@ -531,22 +576,23 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
                 ...(deal.assignedAdminEmail
                   ? [{ role: 'Assigned admin', name: deal.assignedAdminEmail, email: '' }]
                   : []),
-              ].map((p) => {
-                const showEmail = Boolean(p.email) && (role === 'admin' || deal.chatStatus === 'accepted');
+              ].map(p => {
+                const showEmail =
+                  Boolean(p.email) && (role === 'admin' || deal.chatStatus === 'accepted');
                 return (
-                <li key={p.role} className="flex items-center gap-2.5 min-w-0">
-                  <span
-                    className="shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center uppercase"
-                    aria-hidden
-                  >
-                    {p.name.charAt(0)}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-[10px] uppercase tracking-wide text-slate-400">{p.role}</p>
-                    <p className="text-sm font-semibold text-slate-900 truncate">{p.name}</p>
-                    {showEmail && <p className="text-xs text-slate-500 truncate">{p.email}</p>}
-                  </div>
-                </li>
+                  <li key={p.role} className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold uppercase text-slate-600"
+                      aria-hidden
+                    >
+                      {p.name.charAt(0)}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[10px] uppercase tracking-wide text-slate-400">{p.role}</p>
+                      <p className="truncate text-sm font-semibold text-slate-900">{p.name}</p>
+                      {showEmail && <p className="truncate text-xs text-slate-500">{p.email}</p>}
+                    </div>
+                  </li>
                 );
               })}
             </ul>
@@ -560,10 +606,10 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
                 {[...timelineForDisplay].reverse().map((evt, i, all) => (
                   <li
                     key={evt.id}
-                    className={`relative pl-4 text-xs border-l-2 border-slate-100 ${i === all.length - 1 ? '' : 'pb-3'}`}
+                    className={`relative border-l-2 border-slate-100 pl-4 text-xs ${i === all.length - 1 ? '' : 'pb-3'}`}
                   >
                     <span
-                      className={`absolute -left-[5px] top-1 w-2 h-2 rounded-full ring-2 ring-white ${i === 0 ? 'bg-reride-orange' : 'bg-slate-300'}`}
+                      className={`absolute -left-[5px] top-1 h-2 w-2 rounded-full ring-2 ring-white ${i === 0 ? 'bg-reride-orange' : 'bg-slate-300'}`}
                       aria-hidden
                     />
                     <p className={i === 0 ? 'font-semibold text-slate-900' : 'text-slate-700'}>
@@ -584,22 +630,26 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
           )}
 
           {showSellerNotes && (
-            <Section title="Seller notes" count={sellerNotesList.length} hint="Add notes one at a time. Each saves automatically.">
+            <Section
+              title="Seller notes"
+              count={sellerNotesList.length}
+              hint="Add notes one at a time. Each saves automatically."
+            >
               {sellerNotesError && (
                 <p className="mb-2 text-xs font-medium text-red-600">{sellerNotesError}</p>
               )}
               <DealSellerNotesList
                 notes={sellerNotesList}
                 saving={savingSellerNotes}
-                onChange={(next) => void persistSellerNotes(next)}
+                onChange={next => void persistSellerNotes(next)}
               />
             </Section>
           )}
 
           {showInternalNotes && hasAssistance && (
-            <div className="rounded-2xl border border-reride-orange/30 bg-orange-50/40 p-4 shadow-sm space-y-3">
+            <div className="space-y-3 rounded-2xl border border-reride-orange/30 bg-orange-50/40 p-4 shadow-sm">
               <h3 className="text-sm font-bold text-reride-orange">Deal assistance</h3>
-              <div className="text-xs space-y-1">
+              <div className="space-y-1 text-xs">
                 <p>
                   <span className="text-slate-500">Package:</span>{' '}
                   <span className="font-semibold text-slate-900">
@@ -613,15 +663,20 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
                       ₹{deal.metadata.assistancePayment.amount.toLocaleString('en-IN')}
                     </span>
                     {deal.metadata.assistancePayment.paidAt && (
-                      <span className="text-slate-400 ml-1">
-                        · {new Date(deal.metadata.assistancePayment.paidAt).toLocaleDateString('en-IN')}
+                      <span className="ml-1 text-slate-400">
+                        ·{' '}
+                        {new Date(deal.metadata.assistancePayment.paidAt).toLocaleDateString(
+                          'en-IN'
+                        )}
                       </span>
                     )}
                   </p>
                 )}
                 <p>
                   <span className="text-slate-500">Source:</span>{' '}
-                  <span className="capitalize">{deal.metadata.assistanceFulfillment?.source || 'purchase'}</span>
+                  <span className="capitalize">
+                    {deal.metadata.assistanceFulfillment?.source || 'purchase'}
+                  </span>
                 </p>
               </div>
               <div>
@@ -629,14 +684,14 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
                 <select
                   value={assistanceStatus}
                   disabled={savingAssistance}
-                  onChange={async (e) => {
+                  onChange={async e => {
                     setSavingAssistance(true);
                     try {
                       const updated = await updateAssistanceFulfillment({
                         leadId: deal.id,
                         status: e.target.value as typeof assistanceStatus,
                       });
-                      setDeal((prev) => (prev ? { ...prev, ...updated } : prev));
+                      setDeal(prev => (prev ? { ...prev, ...updated } : prev));
                       onNotify?.('Assistance status updated.', 'success');
                     } catch (err) {
                       onNotify?.(err instanceof Error ? err.message : 'Update failed', 'error');
@@ -644,19 +699,21 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
                       setSavingAssistance(false);
                     }
                   }}
-                  className="mt-1 w-full text-sm border border-orange-200 rounded-lg px-2 py-1.5 bg-white"
+                  className="mt-1 w-full rounded-lg border border-orange-200 bg-white px-2 py-1.5 text-sm"
                 >
-                  {ASSISTANCE_FULFILLMENT_STATUSES.map((s) => (
-                    <option key={s.value} value={s.value}>{s.label}</option>
+                  {ASSISTANCE_FULFILLMENT_STATUSES.map(s => (
+                    <option key={s.value} value={s.value}>
+                      {s.label}
+                    </option>
                   ))}
                 </select>
               </div>
               <textarea
                 value={assistanceNotes}
-                onChange={(e) => setAssistanceNotes(e.target.value)}
+                onChange={e => setAssistanceNotes(e.target.value)}
                 rows={3}
                 placeholder="Ops notes for this assistance request…"
-                className="w-full text-sm border border-orange-200 rounded-lg p-2 resize-none bg-white"
+                className="w-full resize-none rounded-lg border border-orange-200 bg-white p-2 text-sm"
               />
               <div className="flex flex-wrap gap-2">
                 <button
@@ -670,7 +727,7 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
                         notes: assistanceNotes,
                         assignToMe: true,
                       });
-                      setDeal((prev) => (prev ? { ...prev, ...updated } : prev));
+                      setDeal(prev => (prev ? { ...prev, ...updated } : prev));
                       onNotify?.('Assigned to you.', 'success');
                     } catch (err) {
                       onNotify?.(err instanceof Error ? err.message : 'Assign failed', 'error');
@@ -678,7 +735,7 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
                       setSavingAssistance(false);
                     }
                   }}
-                  className="px-3 py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white disabled:opacity-50"
+                  className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
                 >
                   Assign to me
                 </button>
@@ -692,7 +749,7 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
                         leadId: deal.id,
                         notes: assistanceNotes,
                       });
-                      setDeal((prev) => (prev ? { ...prev, ...updated } : prev));
+                      setDeal(prev => (prev ? { ...prev, ...updated } : prev));
                       onNotify?.('Notes saved.', 'success');
                     } catch (err) {
                       onNotify?.(err instanceof Error ? err.message : 'Save failed', 'error');
@@ -700,38 +757,39 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
                       setSavingAssistance(false);
                     }
                   }}
-                  className="px-3 py-1.5 text-xs font-bold rounded-lg border border-orange-300 text-orange-800 disabled:opacity-50"
+                  className="rounded-lg border border-orange-300 px-3 py-1.5 text-xs font-bold text-orange-800 disabled:opacity-50"
                 >
                   Save fulfillment notes
                 </button>
-                {deal.metadata.assistanceFulfillment?.needsInspectionBooking && !deal.metadata.inspection?.bookingId && (
-                  <button
-                    type="button"
-                    onClick={() => setShowBookingModal(true)}
-                    className="px-3 py-1.5 text-xs font-bold rounded-lg bg-teal-600 text-white"
-                  >
-                    Book mechanic
-                  </button>
-                )}
+                {deal.metadata.assistanceFulfillment?.needsInspectionBooking &&
+                  !deal.metadata.inspection?.bookingId && (
+                    <button
+                      type="button"
+                      onClick={() => setShowBookingModal(true)}
+                      className="rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-bold text-white"
+                    >
+                      Book mechanic
+                    </button>
+                  )}
               </div>
             </div>
           )}
 
           {showInternalNotes && (
             <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 shadow-sm">
-              <h3 className="text-sm font-bold text-amber-900 mb-2">Internal notes (admin only)</h3>
+              <h3 className="mb-2 text-sm font-bold text-amber-900">Internal notes (admin only)</h3>
               <textarea
                 value={internalNotesDraft}
-                onChange={(e) => setInternalNotesDraft(e.target.value)}
+                onChange={e => setInternalNotesDraft(e.target.value)}
                 rows={4}
                 placeholder="Ops notes — not visible to seller/buyer…"
-                className="w-full text-sm border border-amber-200 rounded-lg p-2 resize-none bg-white"
+                className="w-full resize-none rounded-lg border border-amber-200 bg-white p-2 text-sm"
               />
               <button
                 type="button"
                 disabled={savingNotes}
                 onClick={() => void handleSaveInternalNotes()}
-                className="mt-3 w-full py-2 text-sm font-bold rounded-xl bg-amber-900 text-white disabled:opacity-50"
+                className="mt-3 w-full rounded-xl bg-amber-900 py-2 text-sm font-bold text-white disabled:opacity-50"
               >
                 {savingNotes ? 'Saving…' : 'Save internal notes'}
               </button>
@@ -744,8 +802,8 @@ export const DealDetailPage: React.FC<DealDetailPageProps> = ({
         <MechanicBookingModal
           lead={deal}
           onClose={() => setShowBookingModal(false)}
-          onBooked={(updated) => {
-            setDeal((prev) => (prev ? { ...prev, ...updated } : prev));
+          onBooked={updated => {
+            setDeal(prev => (prev ? { ...prev, ...updated } : prev));
             void load();
           }}
           onNotify={(msg, type) => onNotify?.(msg, type ?? 'info')}

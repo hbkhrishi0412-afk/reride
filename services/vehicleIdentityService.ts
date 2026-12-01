@@ -15,7 +15,7 @@ import { dataService } from './dataService.js';
  */
 export async function resolveVehicleFromApi(
   vehicleId: number,
-  databaseId?: string,
+  databaseId?: string
 ): Promise<Vehicle | null> {
   const params = new URLSearchParams({ action: 'resolve' });
   const pk = databaseId?.trim();
@@ -49,7 +49,7 @@ export async function resolveVehicleFromApi(
 export async function ensureVehicleMutationPayload(
   vehicleId: number,
   vehicles: ReadonlyArray<Vehicle>,
-  options?: { sellerEmail?: string; databaseId?: string },
+  options?: { sellerEmail?: string; databaseId?: string }
 ): Promise<Record<string, unknown>> {
   const list = Array.isArray(vehicles) ? vehicles : [];
   const explicitPk = options?.databaseId?.trim();
@@ -58,8 +58,8 @@ export async function ensureVehicleMutationPayload(
   if (existingPk) {
     const lookupList =
       existing && !getCanonicalPrimaryKey(existing) && explicitPk
-        ? list.map((v) =>
-            findVehicleByIdentity([v], vehicleId, explicitPk) ? { ...v, databaseId: explicitPk } : v,
+        ? list.map(v =>
+            findVehicleByIdentity([v], vehicleId, explicitPk) ? { ...v, databaseId: explicitPk } : v
           )
         : list;
     return buildVehicleMutationBody(vehicleId, lookupList);
@@ -68,14 +68,11 @@ export async function ensureVehicleMutationPayload(
   const sellerEmail =
     options?.sellerEmail?.trim().toLowerCase() || existing?.sellerEmail?.trim().toLowerCase();
 
-  const recovered = await resolveVehicleFromApi(
-    vehicleId,
-    explicitPk || existing?.databaseId,
-  );
+  const recovered = await resolveVehicleFromApi(vehicleId, explicitPk || existing?.databaseId);
   if (recovered && getCanonicalPrimaryKey(recovered)) {
     const merged = existing ? { ...existing, ...recovered } : recovered;
     const healedList = existing
-      ? list.map((v) => (findVehicleByIdentity([v], vehicleId, recovered.databaseId) ? merged : v))
+      ? list.map(v => (findVehicleByIdentity([v], vehicleId, recovered.databaseId) ? merged : v))
       : [...list, merged];
     return buildVehicleMutationBody(vehicleId, healedList);
   }

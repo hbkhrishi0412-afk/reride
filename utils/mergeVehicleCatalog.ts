@@ -57,7 +57,7 @@ export function mergeVehicleCatalog(
   prev: Vehicle[],
   incoming: Vehicle[],
   isAdmin: boolean,
-  options?: MergeVehicleCatalogOptions,
+  options?: MergeVehicleCatalogOptions
 ): Vehicle[] {
   const normPrev = normalizeVehiclesList(Array.isArray(prev) ? prev : []);
   const normIncoming = normalizeVehiclesList(Array.isArray(incoming) ? incoming : []);
@@ -68,15 +68,18 @@ export function mergeVehicleCatalog(
   const merged = upsert(normPrev, normIncoming);
   if (normPrev.length >= 5 && normIncoming.length <= 2 && !options?.authoritative) {
     logWarn(
-      `⚠️ Catalog upsert from partial response (${normIncoming.length} into ${normPrev.length}).`,
+      `⚠️ Catalog upsert from partial response (${normIncoming.length} into ${normPrev.length}).`
     );
   }
   if (!options?.authoritative) return merged;
 
-  const newestIncoming = normIncoming.reduce((max, vehicle) => Math.max(max, updatedAtMs(vehicle)), 0);
-  return merged.filter((vehicle) => {
+  const newestIncoming = normIncoming.reduce(
+    (max, vehicle) => Math.max(max, updatedAtMs(vehicle)),
+    0
+  );
+  return merged.filter(vehicle => {
     const listed = normIncoming.some(
-      (row) => keyOf(row) === keyOf(vehicle) || vehicleIdsEqual(row.id, vehicle.id),
+      row => keyOf(row) === keyOf(vehicle) || vehicleIdsEqual(row.id, vehicle.id)
     );
     if (listed) return true;
     // Just saved locally and the snapshot has not caught up yet.

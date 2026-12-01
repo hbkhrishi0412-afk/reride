@@ -7,7 +7,15 @@ import {
 import type { Vehicle } from '../types';
 
 const freeSeller = { subscriptionPlan: 'free' as const };
-const freePlan = { id: 'free' as const, name: 'Free', price: 0, listingLimit: 1, featuredCredits: 0, freeCertifications: 0, features: [] };
+const freePlan = {
+  id: 'free' as const,
+  name: 'Free',
+  price: 0,
+  listingLimit: 1,
+  featuredCredits: 0,
+  freeCertifications: 0,
+  features: [],
+};
 
 const published = (id: number): Vehicle =>
   ({ id, status: 'published', sellerEmail: 's@test.com' }) as Vehicle;

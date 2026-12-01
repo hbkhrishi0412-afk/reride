@@ -1,6 +1,15 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Vehicle, User, Conversation, VehicleData, ChatMessage, PlanDetails, SubscriptionPlan, Notification } from '../types';
+import type {
+  Vehicle,
+  User,
+  Conversation,
+  VehicleData,
+  ChatMessage,
+  PlanDetails,
+  SubscriptionPlan,
+  Notification,
+} from '../types';
 import { View } from '../types';
 import { currentUserForLocalSessionJson } from '../utils/userLocalStorageSnapshot';
 import { findUserByParticipantId } from '../utils/chatContact';
@@ -14,7 +23,11 @@ import SellerCommandHome from './command-center/SellerCommandHome';
 import DealDetailPage from './command-center/DealDetailPage';
 import { useSellerDashboardController } from '../hooks/useSellerDashboardController';
 import { countActionableSellerTasks } from '../utils/sellerViewedTasks';
-import { findVehicleByIdentity, getCanonicalPrimaryKey, buildVehicleMutationBody } from '../utils/vehicleIdentity';
+import {
+  findVehicleByIdentity,
+  getCanonicalPrimaryKey,
+  buildVehicleMutationBody,
+} from '../utils/vehicleIdentity';
 import { logInfo } from '../utils/logger.js';
 import BoostListingModal from './BoostListingModal';
 import { isListingExpired } from '../services/listingLifecycleService';
@@ -47,20 +60,29 @@ export type { DashboardNotifyFn } from './dashboard/notify';
 
 // Firebase status utilities removed - using Supabase
 
-
 interface DashboardProps {
   seller: User;
   sellerVehicles: Vehicle[];
   allVehicles: Vehicle[];
   reportedVehicles: Vehicle[];
-  onAddVehicle: (vehicle: Omit<Vehicle, 'id' | 'averageRating' | 'ratingCount'>, isFeaturing: boolean) => void | Promise<void>;
-  onAddMultipleVehicles: (vehicles: Omit<Vehicle, 'id' | 'averageRating' | 'ratingCount'>[]) => void;
+  onAddVehicle: (
+    vehicle: Omit<Vehicle, 'id' | 'averageRating' | 'ratingCount'>,
+    isFeaturing: boolean
+  ) => void | Promise<void>;
+  onAddMultipleVehicles: (
+    vehicles: Omit<Vehicle, 'id' | 'averageRating' | 'ratingCount'>[]
+  ) => void;
   onUpdateVehicle: (vehicle: Vehicle) => void;
   onDeleteVehicle: (vehicleId: number) => void;
   onMarkAsSold: (vehicleId: number) => void;
   onMarkAsUnsold?: (vehicleId: number) => void;
   conversations: Conversation[];
-  onSellerSendMessage: (conversationId: string, messageText: string, type?: ChatMessage['type'], payload?: any) => void;
+  onSellerSendMessage: (
+    conversationId: string,
+    messageText: string,
+    type?: ChatMessage['type'],
+    payload?: any
+  ) => void;
   onMarkConversationAsReadBySeller: (conversationId: string) => void;
   onSetConversationReadState?: (conversationId: string, isRead: boolean) => void;
   onMarkAllAsReadBySeller?: () => void;
@@ -77,7 +99,11 @@ interface DashboardProps {
   onBoostListing?: (vehicleId: number, packageId: string) => Promise<void>;
   onRequestCertification: (vehicleId: number) => void;
   onNavigate: (view: View) => void;
-  onTestDriveResponse?: (conversationId: string, messageId: number, newStatus: 'confirmed' | 'rejected') => void;
+  onTestDriveResponse?: (
+    conversationId: string,
+    messageId: number,
+    newStatus: 'confirmed' | 'rejected'
+  ) => void;
   onViewVehicle?: (vehicle: Vehicle) => void;
   chatPeerOnlineByConversationId?: Record<string, boolean>;
   /** Mobile seller dashboard uses this; desktop dashboard may ignore. */
@@ -91,21 +117,69 @@ interface DashboardProps {
   onLogout?: () => void;
 }
 
-type DashboardView = 'overview' | 'listings' | 'form' | 'messages' | 'analytics' | 'salesHistory' | 'reports' | 'settings' | 'notifications' | 'financePartners';
+type DashboardView =
+  | 'overview'
+  | 'listings'
+  | 'form'
+  | 'messages'
+  | 'analytics'
+  | 'salesHistory'
+  | 'reports'
+  | 'settings'
+  | 'notifications'
+  | 'financePartners';
 
 // Main Dashboard Component
-const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedVehicles, onAddVehicle, onAddMultipleVehicles, onUpdateVehicle, onDeleteVehicle, onMarkAsSold, onMarkAsUnsold, conversations, onSellerSendMessage, onMarkConversationAsReadBySeller, onSetConversationReadState, onMarkAllAsReadBySeller, typingStatus, onUserTyping, onUserStoppedTyping, onMarkMessagesAsRead, onClearChat, onDeleteConversation, onArchiveConversation, onUpdateSellerProfile, vehicleData, onFeatureListing, onBoostListing, onRequestCertification, onNavigate, onTestDriveResponse, allVehicles, onViewVehicle, chatPeerOnlineByConversationId, onSellerOpenChat, onNotify, notifications = [], onNotificationClick, onMarkNotificationsAsRead, onLogout }) => {
+const Dashboard: React.FC<DashboardProps> = ({
+  seller,
+  sellerVehicles,
+  reportedVehicles,
+  onAddVehicle,
+  onAddMultipleVehicles,
+  onUpdateVehicle,
+  onDeleteVehicle,
+  onMarkAsSold,
+  onMarkAsUnsold,
+  conversations,
+  onSellerSendMessage,
+  onMarkConversationAsReadBySeller,
+  onSetConversationReadState,
+  onMarkAllAsReadBySeller,
+  typingStatus,
+  onUserTyping,
+  onUserStoppedTyping,
+  onMarkMessagesAsRead,
+  onClearChat,
+  onDeleteConversation,
+  onArchiveConversation,
+  onUpdateSellerProfile,
+  vehicleData,
+  onFeatureListing,
+  onBoostListing,
+  onRequestCertification,
+  onNavigate,
+  onTestDriveResponse,
+  allVehicles,
+  onViewVehicle,
+  chatPeerOnlineByConversationId,
+  onSellerOpenChat,
+  onNotify,
+  notifications = [],
+  onNotificationClick,
+  onMarkNotificationsAsRead,
+  onLogout,
+}) => {
   const notify = useCallback(
     (message: string, type: 'success' | 'error' | 'info' | 'warning' = 'info') =>
       dashboardNotify(onNotify, message, type),
-    [onNotify],
+    [onNotify]
   );
   void onRequestCertification;
   void onSellerOpenChat;
   void onFeatureListing;
 
   const { t } = useTranslation();
-  
+
   // CRITICAL: All hooks must be called before any conditional returns (React Rules of Hooks)
   // Initialize all state hooks first
   const [activeView, setActiveView] = useState<DashboardView>('overview');
@@ -124,16 +198,24 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
     () =>
       countActionableSellerTasks(
         commandCenter?.tasks,
-        commandCenter?.stats?.pendingInterestCount ?? pendingAcceptCount,
+        commandCenter?.stats?.pendingInterestCount ?? pendingAcceptCount
       ),
     // Recompute when seller dismisses a view-only task in-session.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- viewedTasksVersion bumps after markSellerTaskViewed
-    [commandCenter?.tasks, commandCenter?.stats?.pendingInterestCount, pendingAcceptCount, viewedTasksVersion],
+    [
+      commandCenter?.tasks,
+      commandCenter?.stats?.pendingInterestCount,
+      pendingAcceptCount,
+      viewedTasksVersion,
+    ]
   );
 
   useEffect(() => {
     try {
-      if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('reride_seller_open_inquiries') === '1') {
+      if (
+        typeof sessionStorage !== 'undefined' &&
+        sessionStorage.getItem('reride_seller_open_inquiries') === '1'
+      ) {
         sessionStorage.removeItem('reride_seller_open_inquiries');
         setActiveView('messages');
       }
@@ -156,24 +238,31 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
   const [selectedMonth, setSelectedMonth] = useState<string>('all');
   // Users state for contact lookup
   const [allUsers, setAllUsers] = useState<User[]>([]);
-  
+
   // Production error logging helper (must be after hooks)
-  const logProductionError = useCallback((error: Error | unknown, context: string) => {
-    const isProduction = typeof window !== 'undefined' && !window.location.hostname.includes('localhost');
-    if (isProduction) {
-      console.error(`[Dashboard Error] ${context}:`, {
-        error: error instanceof Error ? error.message : String(error),
-        stack: error instanceof Error ? error.stack : undefined,
-        sellerEmail: seller?.email,
-        timestamp: new Date().toISOString()
-      });
-    } else if (process.env.NODE_ENV === 'development') {
-      console.warn(`⚠️ ${context}:`, error);
-    }
-  }, [seller?.email]);
+  const logProductionError = useCallback(
+    (error: Error | unknown, context: string) => {
+      const isProduction =
+        typeof window !== 'undefined' && !window.location.hostname.includes('localhost');
+      if (isProduction) {
+        console.error(`[Dashboard Error] ${context}:`, {
+          error: error instanceof Error ? error.message : String(error),
+          stack: error instanceof Error ? error.stack : undefined,
+          sellerEmail: seller?.email,
+          timestamp: new Date().toISOString(),
+        });
+      } else if (process.env.NODE_ENV === 'development') {
+        console.warn(`⚠️ ${context}:`, error);
+      }
+    },
+    [seller?.email]
+  );
 
   // Safety checks: Ensure arrays are initialized and validate all props (must be after hooks)
-  const safeSellerVehicles = useMemo(() => Array.isArray(sellerVehicles) ? sellerVehicles : [], [sellerVehicles]);
+  const safeSellerVehicles = useMemo(
+    () => (Array.isArray(sellerVehicles) ? sellerVehicles : []),
+    [sellerVehicles]
+  );
 
   /** Include canonical Supabase `databaseId` so API mutations work for UUID primary keys. */
   const buildVehicleActionBody = useCallback(
@@ -190,24 +279,35 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
         };
       }
     },
-    [safeSellerVehicles],
+    [safeSellerVehicles]
   );
-  const safeConversations = useMemo(() => Array.isArray(conversations) ? conversations : [], [conversations]);
-  const safeReportedVehicles = useMemo(() => Array.isArray(reportedVehicles) ? reportedVehicles : [], [reportedVehicles]);
+  const safeConversations = useMemo(
+    () => (Array.isArray(conversations) ? conversations : []),
+    [conversations]
+  );
+  const safeReportedVehicles = useMemo(
+    () => (Array.isArray(reportedVehicles) ? reportedVehicles : []),
+    [reportedVehicles]
+  );
   const safeVehicleData = useMemo(() => {
-    const result = vehicleData && typeof vehicleData === 'object' && Object.keys(vehicleData).length > 0 
-      ? vehicleData 
-      : {
-          'four-wheeler': [],
-          'two-wheeler': [],
-          'three-wheeler': []
-        };
+    const result =
+      vehicleData && typeof vehicleData === 'object' && Object.keys(vehicleData).length > 0
+        ? vehicleData
+        : {
+            'four-wheeler': [],
+            'two-wheeler': [],
+            'three-wheeler': [],
+          };
     return result;
   }, [vehicleData]);
 
   // Check Firebase connection status (only in browser, not SSR)
-  const [databaseStatus, setDatabaseStatus] = useState<{ available: boolean; error?: string; details?: string } | null>(null);
-  
+  const [databaseStatus, setDatabaseStatus] = useState<{
+    available: boolean;
+    error?: string;
+    details?: string;
+  } | null>(null);
+
   useEffect(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -220,10 +320,10 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
         // Don't throw - just log and continue
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         console.warn('⚠️ Dashboard: Failed to check Firebase status:', errorMessage);
-        setDatabaseStatus({ 
-          available: false, 
+        setDatabaseStatus({
+          available: false,
           error: 'Unable to check Firebase status',
-          details: errorMessage
+          details: errorMessage,
         });
       }
     }
@@ -236,7 +336,7 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
     if (!seller || !seller.email) {
       return;
     }
-    
+
     let isMounted = true;
 
     const refreshUserData = async () => {
@@ -244,7 +344,7 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
       if (!isMounted) {
         return;
       }
-      
+
       try {
         // Validate seller object before making API call
         if (!seller || !seller.email || typeof seller.email !== 'string') {
@@ -253,7 +353,7 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
           }
           return;
         }
-        
+
         // Wrap authenticatedFetch in additional error handling to catch network errors
         let response: Response;
         try {
@@ -261,8 +361,10 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
           // Include token if available (user is logged in, so token should exist)
           // This prevents 401 errors from middleware/proxy layers in production
           // GET /api/users doesn't validate the token, but including it prevents proxy rejection
-          response = await authenticatedFetch(`/api/users?email=${encodeURIComponent(seller.email)}`);
-          
+          response = await authenticatedFetch(
+            `/api/users?email=${encodeURIComponent(seller.email)}`
+          );
+
           // Handle 401 gracefully - don't show error, just skip refresh
           if (response.status === 401) {
             if (process.env.NODE_ENV === 'development' && isMounted) {
@@ -278,12 +380,12 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
           }
           return; // Exit early on fetch errors
         }
-        
+
         // Check if component is still mounted after async operation
         if (!isMounted) {
           return;
         }
-        
+
         // Validate response object exists
         if (!response || typeof response !== 'object') {
           if (process.env.NODE_ENV === 'development' && isMounted) {
@@ -291,7 +393,7 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
           }
           return;
         }
-        
+
         if (response.ok) {
           // Check content type before parsing
           const contentType = response.headers?.get('content-type');
@@ -301,28 +403,32 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
             }
             return;
           }
-          
+
           let users: User[];
           try {
             const payload = await response.json();
-            users = Array.isArray(payload) ? payload : (payload && payload.email ? [payload as User] : []);
+            users = Array.isArray(payload)
+              ? payload
+              : payload && payload.email
+                ? [payload as User]
+                : [];
           } catch (jsonError) {
             if (process.env.NODE_ENV === 'development') {
               console.warn('⚠️ Failed to parse JSON response:', jsonError);
             }
             return;
           }
-          
+
           // Check if component is still mounted after async operation
           if (!isMounted) {
             return;
           }
-          
+
           // Store users in state for use in JSX
           if (users.length > 0) {
             setAllUsers(users);
           }
-          
+
           if (users.length > 0 && seller?.email) {
             // Normalize emails for comparison (critical for production)
             const normalizedSellerEmail = seller.email.toLowerCase().trim();
@@ -334,23 +440,30 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
               // Check if plan expiry date has changed
               const currentExpiry = seller.planExpiryDate;
               const newExpiry = updatedSeller.planExpiryDate;
-              
+
               // Only update if expiry date actually changed
-              if (currentExpiry !== newExpiry || 
-                  updatedSeller.planActivatedDate !== seller.planActivatedDate ||
-                  updatedSeller.subscriptionPlan !== seller.subscriptionPlan) {
+              if (
+                currentExpiry !== newExpiry ||
+                updatedSeller.planActivatedDate !== seller.planActivatedDate ||
+                updatedSeller.subscriptionPlan !== seller.subscriptionPlan
+              ) {
                 try {
                   // Update localStorage with fresh user data
                   // FIXED: Removed window.location.reload() - localStorage update is sufficient
                   // The App component will pick up the change through its own refresh mechanism
-                  localStorage.setItem('reRideCurrentUser', currentUserForLocalSessionJson(updatedSeller));
-                  
+                  localStorage.setItem(
+                    'reRideCurrentUser',
+                    currentUserForLocalSessionJson(updatedSeller)
+                  );
+
                   // Dispatch a custom event to notify other components of the update
                   // This allows the app to update without a full page reload
-                  window.dispatchEvent(new CustomEvent('userDataUpdated', { 
-                    detail: { user: updatedSeller } 
-                  }));
-                  
+                  window.dispatchEvent(
+                    new CustomEvent('userDataUpdated', {
+                      detail: { user: updatedSeller },
+                    })
+                  );
+
                   if (process.env.NODE_ENV === 'development') {
                     logInfo('✅ User data updated in localStorage (plan expiry changed)');
                   }
@@ -390,31 +503,31 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
       }
     };
     document.addEventListener('visibilitychange', onVisibility);
-    
+
     return () => {
       isMounted = false;
       window.removeEventListener('userDataUpdated', onUserDataEvent);
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [seller?.email, seller?.planExpiryDate, seller?.planActivatedDate, seller?.subscriptionPlan]); // FIXED: Include all plan-related fields to prevent stale closures
-  
+
   // Location data is now handled by individual components that need it
-  
+
   // Helper function to filter vehicles by month
   const filterVehiclesByMonth = useCallback((vehicles: Vehicle[], month: string): Vehicle[] => {
     if (month === 'all') return vehicles;
-    
+
     const [year, monthNum] = month.split('-');
     const startDate = new Date(parseInt(year), parseInt(monthNum) - 1, 1);
     const endDate = new Date(parseInt(year), parseInt(monthNum), 0, 23, 59, 59, 999);
-    
+
     return vehicles.filter(v => {
       const vehicleDate = v.createdAt ? new Date(v.createdAt) : null;
       if (!vehicleDate) return false;
       return vehicleDate >= startDate && vehicleDate <= endDate;
     });
   }, []);
-  
+
   // Generate month options for the last 12 months — memoized to a stable array so
   // the <select>'s option list doesn't allocate a fresh array on every render.
   const monthOptions = useMemo(() => {
@@ -444,14 +557,16 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
 
           const { getVehicleData } = await import('../services/vehicleDataService');
           const freshData = await getVehicleData();
-          
+
           // Validate the data before using it
           if (freshData && typeof freshData === 'object' && Object.keys(freshData).length > 0) {
             try {
               // Update localStorage to trigger storage event for other tabs
               localStorage.setItem('reRideVehicleData', JSON.stringify(freshData));
               // Dispatch custom event for same-tab sync
-              window.dispatchEvent(new CustomEvent('vehicleDataUpdated', { detail: { vehicleData: freshData } }));
+              window.dispatchEvent(
+                new CustomEvent('vehicleDataUpdated', { detail: { vehicleData: freshData } })
+              );
               if (process.env.NODE_ENV === 'development') {
                 logInfo('✅ Vehicle data refreshed when opening form');
               }
@@ -460,7 +575,10 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
               logProductionError(storageError, 'Failed to save vehicle data to localStorage');
             }
           } else {
-            logProductionError(new Error('Invalid vehicle data structure'), 'Vehicle data refresh returned invalid data');
+            logProductionError(
+              new Error('Invalid vehicle data structure'),
+              'Vehicle data refresh returned invalid data'
+            );
           }
         } catch (error) {
           // Log errors but don't crash the dashboard
@@ -474,55 +592,68 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
   useEffect(() => {
     // FIXED: Added safety checks to prevent crashes
     if (selectedConv && safeConversations && Array.isArray(safeConversations)) {
-        try {
-            const updatedConversation = safeConversations.find(c => c && c.id && c.id === selectedConv.id);
-            if (updatedConversation) {
-                // Using stringify is a simple way to deep-compare for changes.
-                // Added try-catch to handle circular references or serialization errors
-                try {
-                    if (JSON.stringify(updatedConversation) !== JSON.stringify(selectedConv)) {
-                        setSelectedConv(updatedConversation);
-                    }
-                } catch (stringifyError) {
-                    // If stringify fails, do a shallow comparison instead
-                    if (updatedConversation.messages?.length !== selectedConv.messages?.length ||
-                        updatedConversation.isReadBySeller !== selectedConv.isReadBySeller) {
-                        setSelectedConv(updatedConversation);
-                    }
-                }
-            } else {
-                // The selected conversation is no longer in the list, so deselect it.
-                setSelectedConv(null);
+      try {
+        const updatedConversation = safeConversations.find(
+          c => c && c.id && c.id === selectedConv.id
+        );
+        if (updatedConversation) {
+          // Using stringify is a simple way to deep-compare for changes.
+          // Added try-catch to handle circular references or serialization errors
+          try {
+            if (JSON.stringify(updatedConversation) !== JSON.stringify(selectedConv)) {
+              setSelectedConv(updatedConversation);
             }
-        } catch (error) {
-            // Silently handle errors to prevent crashes
-            if (process.env.NODE_ENV === 'development') {
-                console.warn('⚠️ Error updating selected conversation:', error);
+          } catch (stringifyError) {
+            // If stringify fails, do a shallow comparison instead
+            if (
+              updatedConversation.messages?.length !== selectedConv.messages?.length ||
+              updatedConversation.isReadBySeller !== selectedConv.isReadBySeller
+            ) {
+              setSelectedConv(updatedConversation);
             }
+          }
+        } else {
+          // The selected conversation is no longer in the list, so deselect it.
+          setSelectedConv(null);
         }
+      } catch (error) {
+        // Silently handle errors to prevent crashes
+        if (process.env.NODE_ENV === 'development') {
+          console.warn('⚠️ Error updating selected conversation:', error);
+        }
+      }
     }
   }, [safeConversations, selectedConv]);
 
   const unreadCount = useMemo(() => {
     if (!seller?.email) return 0;
-    return safeConversations.filter((c) => {
+    return safeConversations.filter(c => {
       if (!c || c.isReadBySeller === true || !c.sellerId) return false;
       return conversationBelongsToSeller(c, seller.email, seller.id);
     }).length;
   }, [safeConversations, seller?.email, seller?.id]);
   const sellerNotifications = useMemo(
-    () => (notifications || []).filter((n) => n.recipientEmail === seller?.email),
-    [notifications, seller?.email],
+    () => (notifications || []).filter(n => n.recipientEmail === seller?.email),
+    [notifications, seller?.email]
   );
   const unreadNotificationCount = useMemo(
-    () => sellerNotifications.filter((n) => !n.isRead).length,
-    [sellerNotifications],
+    () => sellerNotifications.filter(n => !n.isRead).length,
+    [sellerNotifications]
   );
-  const activeListings = useMemo(() => safeSellerVehicles.filter(v => v && v.status !== 'sold'), [safeSellerVehicles]);
-  const publishedListings = useMemo(() => safeSellerVehicles.filter(v => v && v.status === 'published'), [safeSellerVehicles]);
-  const soldListings = useMemo(() => safeSellerVehicles.filter(v => v && v.status === 'sold'), [safeSellerVehicles]);
+  const activeListings = useMemo(
+    () => safeSellerVehicles.filter(v => v && v.status !== 'sold'),
+    [safeSellerVehicles]
+  );
+  const publishedListings = useMemo(
+    () => safeSellerVehicles.filter(v => v && v.status === 'published'),
+    [safeSellerVehicles]
+  );
+  const soldListings = useMemo(
+    () => safeSellerVehicles.filter(v => v && v.status === 'sold'),
+    [safeSellerVehicles]
+  );
   const reportedCount = useMemo(() => safeReportedVehicles.length, [safeReportedVehicles]);
-  
+
   // Pagination for sold listings (Sales History)
   const SOLD_PAGE_SIZE = 10;
   const totalSoldPages = Math.max(1, Math.ceil(soldListings.length / SOLD_PAGE_SIZE));
@@ -534,41 +665,48 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
     // Reset to first page whenever the underlying list changes
     setSoldPage(1);
   }, [soldListings]);
-  
+
   // Filter listings by selected month for analytics (published only)
-  const filteredPublishedListings = useMemo(() => 
-    filterVehiclesByMonth(publishedListings, selectedMonth), 
+  const filteredPublishedListings = useMemo(
+    () => filterVehiclesByMonth(publishedListings, selectedMonth),
     [publishedListings, selectedMonth, filterVehiclesByMonth]
   );
-  const filteredSoldListings = useMemo(() => 
-    filterVehiclesByMonth(soldListings, selectedMonth), 
+  const filteredSoldListings = useMemo(
+    () => filterVehiclesByMonth(soldListings, selectedMonth),
     [soldListings, selectedMonth, filterVehiclesByMonth]
   );
-  
+
   // Pagination calculations for Active Listings
-  const totalPages = useMemo(() => Math.ceil(activeListings.length / itemsPerPage), [activeListings.length, itemsPerPage]);
+  const totalPages = useMemo(
+    () => Math.ceil(activeListings.length / itemsPerPage),
+    [activeListings.length, itemsPerPage]
+  );
   const paginatedListings = useMemo(() => {
     const startIndex = (currentPage - 1) * itemsPerPage;
     const endIndex = startIndex + itemsPerPage;
     return activeListings.slice(startIndex, endIndex);
   }, [activeListings, currentPage, itemsPerPage]);
-  
+
   // Reset to page 1 when listings change or view changes
   useEffect(() => {
     setCurrentPage(1);
   }, [activeListings.length, activeView]);
-  
+
   const analyticsData = useMemo(() => {
     // FIXED: Added safety checks to prevent crashes from null/undefined data
     try {
-      const safeFilteredSoldListings = Array.isArray(filteredSoldListings) ? filteredSoldListings : [];
-      const safeFilteredPublishedListings = Array.isArray(filteredPublishedListings) ? filteredPublishedListings : [];
-      
+      const safeFilteredSoldListings = Array.isArray(filteredSoldListings)
+        ? filteredSoldListings
+        : [];
+      const safeFilteredPublishedListings = Array.isArray(filteredPublishedListings)
+        ? filteredPublishedListings
+        : [];
+
       const totalSalesValue = safeFilteredSoldListings.reduce((sum: number, v) => {
         if (!v || typeof v.price !== 'number') return sum;
         return sum + v.price;
       }, 0);
-      
+
       const totalViews = safeFilteredPublishedListings.reduce((sum, v) => {
         if (!v || typeof v.views !== 'number') return sum;
         return sum + v.views;
@@ -588,25 +726,29 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
         safeFilteredPublishedListings,
         safeConversations,
         seller?.email,
-        seller?.id,
+        seller?.id
       );
       const inquiryConversionRate =
         totalViews > 0 ? Math.round((totalInquiries / totalViews) * 1000) / 10 : 0;
-      
-      const chartLabels = safeFilteredPublishedListings.map(v => {
-        if (!v) return '';
-        const year = v.year || '';
-        const model = v.model || '';
-        const variant = v.variant || '';
-        return `${year} ${model} ${variant}`.trim().slice(0, 25);
-      }).filter(label => label.length > 0);
-      
+
+      const chartLabels = safeFilteredPublishedListings
+        .map(v => {
+          if (!v) return '';
+          const year = v.year || '';
+          const model = v.model || '';
+          const variant = v.variant || '';
+          return `${year} ${model} ${variant}`.trim().slice(0, 25);
+        })
+        .filter(label => label.length > 0);
+
       const chartData = {
         labels: chartLabels,
         datasets: [
           {
             label: 'Views',
-            data: safeFilteredPublishedListings.map(v => (v && typeof v.views === 'number') ? v.views : 0),
+            data: safeFilteredPublishedListings.map(v =>
+              v && typeof v.views === 'number' ? v.views : 0
+            ),
             backgroundColor: 'rgba(255, 107, 53, 0.5)',
             borderColor: 'rgba(255, 107, 53, 1)',
             borderWidth: 1,
@@ -614,8 +756,8 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
           },
           {
             label: 'Inquiries',
-            data: safeFilteredPublishedListings.map((v) =>
-              v ? aggregateListingStats(v, safeConversations).chatStarts : 0,
+            data: safeFilteredPublishedListings.map(v =>
+              v ? aggregateListingStats(v, safeConversations).chatStarts : 0
             ),
             backgroundColor: 'rgba(30, 136, 229, 0.5)',
             borderColor: 'rgba(30, 136, 229, 1)',
@@ -648,17 +790,37 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
         chartData: {
           labels: [],
           datasets: [
-            { label: 'Views', data: [], backgroundColor: 'rgba(255, 107, 53, 0.5)', borderColor: 'rgba(255, 107, 53, 1)', borderWidth: 1, yAxisID: 'y' },
-            { label: 'Inquiries', data: [], backgroundColor: 'rgba(30, 136, 229, 0.5)', borderColor: 'rgba(30, 136, 229, 1)', borderWidth: 1, yAxisID: 'y1' }
-          ]
-        }
+            {
+              label: 'Views',
+              data: [],
+              backgroundColor: 'rgba(255, 107, 53, 0.5)',
+              borderColor: 'rgba(255, 107, 53, 1)',
+              borderWidth: 1,
+              yAxisID: 'y',
+            },
+            {
+              label: 'Inquiries',
+              data: [],
+              backgroundColor: 'rgba(30, 136, 229, 0.5)',
+              borderColor: 'rgba(30, 136, 229, 1)',
+              borderWidth: 1,
+              yAxisID: 'y1',
+            },
+          ],
+        },
       };
     }
-  }, [filteredPublishedListings, filteredSoldListings, safeConversations, seller?.email, seller?.id]);
+  }, [
+    filteredPublishedListings,
+    filteredSoldListings,
+    safeConversations,
+    seller?.email,
+    seller?.id,
+  ]);
 
   const handleNavigate = (view: DashboardView) => {
     if (view !== 'messages') {
-        setSelectedConv(null);
+      setSelectedConv(null);
     }
     setActiveView(view);
   };
@@ -670,7 +832,7 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
       onMarkMessagesAsRead(conv.id, 'seller');
       handleNavigate('messages');
     },
-    [onMarkConversationAsReadBySeller, onMarkMessagesAsRead],
+    [onMarkConversationAsReadBySeller, onMarkMessagesAsRead]
   );
 
   const sellerPlan = useMemo(
@@ -678,7 +840,7 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
       subscriptionPlan: seller?.subscriptionPlan,
       planExpiryDate: seller?.planExpiryDate,
     }),
-    [seller?.subscriptionPlan, seller?.planExpiryDate],
+    [seller?.subscriptionPlan, seller?.planExpiryDate]
   );
 
   const [sellerPlanDetails, setSellerPlanDetails] = useState<PlanDetails | null>(null);
@@ -688,7 +850,9 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
     const loadPlan = async () => {
       try {
         invalidateBrowserPlansCache();
-        const details = await planService.getPlanDetails((seller?.subscriptionPlan || 'free') as SubscriptionPlan);
+        const details = await planService.getPlanDetails(
+          (seller?.subscriptionPlan || 'free') as SubscriptionPlan
+        );
         if (active) setSellerPlanDetails(details);
       } catch {
         if (active) setSellerPlanDetails(null);
@@ -710,18 +874,18 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
 
   const listingAtLimit = useMemo(
     () => isListingLimitReached(sellerPlan, safeSellerVehicles, sellerPlanDetails),
-    [sellerPlan, safeSellerVehicles, sellerPlanDetails],
+    [sellerPlan, safeSellerVehicles, sellerPlanDetails]
   );
 
   const isVehicleListingExpired = useCallback(
     (vehicle: Vehicle) => isListingExpired(vehicle, sellerPlan),
-    [sellerPlan],
+    [sellerPlan]
   );
 
   const getListingRenewalValidation = useCallback(
     (vehicle: Vehicle): ListingRenewalValidation =>
       validateListingRenewal(sellerPlan, vehicle, safeSellerVehicles),
-    [sellerPlan, safeSellerVehicles],
+    [sellerPlan, safeSellerVehicles]
   );
 
   const handleRefreshVehicle = async (vehicleId: number) => {
@@ -729,13 +893,15 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
       const response = await authenticatedFetch('/api/vehicles?action=refresh', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildVehicleActionBody(vehicleId, {
-          action: 'refresh',
-          refreshAction: 'refresh',
-          sellerEmail: seller?.email,
-        }))
+        body: JSON.stringify(
+          buildVehicleActionBody(vehicleId, {
+            action: 'refresh',
+            refreshAction: 'refresh',
+            sellerEmail: seller?.email,
+          })
+        ),
       });
-      
+
       if (response.ok) {
         const contentType = response.headers.get('content-type');
         if (contentType && contentType.includes('application/json')) {
@@ -766,7 +932,7 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
   };
 
   const handleRenewVehicle = async (vehicleId: number) => {
-    const vehicle = safeSellerVehicles.find((v) => v && v.id === vehicleId);
+    const vehicle = safeSellerVehicles.find(v => v && v.id === vehicleId);
     if (!vehicle) {
       dashboardNotify(onNotify, 'Listing not found. Please refresh and try again.', 'error');
       return;
@@ -782,13 +948,15 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
       const response = await authenticatedFetch('/api/vehicles?action=refresh', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildVehicleActionBody(vehicleId, {
-          action: 'refresh',
-          refreshAction: 'renew',
-          sellerEmail: seller?.email,
-        }))
+        body: JSON.stringify(
+          buildVehicleActionBody(vehicleId, {
+            action: 'refresh',
+            refreshAction: 'renew',
+            sellerEmail: seller?.email,
+          })
+        ),
       });
-      
+
       if (response.ok) {
         const contentType = response.headers.get('content-type');
         if (contentType && contentType.includes('application/json')) {
@@ -799,10 +967,14 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
               dashboardNotify(
                 onNotify,
                 'Listing renewed successfully. It is visible to buyers again.',
-                'success',
+                'success'
               );
             } else {
-              dashboardNotify(onNotify, result?.reason || 'Failed to renew listing. Please try again.', 'error');
+              dashboardNotify(
+                onNotify,
+                result?.reason || 'Failed to renew listing. Please try again.',
+                'error'
+              );
             }
           } catch (jsonError) {
             console.warn('⚠️ Failed to parse renew response:', jsonError);
@@ -812,7 +984,11 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
       } else {
         try {
           const err = await response.json();
-          dashboardNotify(onNotify, err?.reason || 'Failed to renew listing. Please try again.', 'error');
+          dashboardNotify(
+            onNotify,
+            err?.reason || 'Failed to renew listing. Please try again.',
+            'error'
+          );
         } catch {
           dashboardNotify(onNotify, 'Failed to renew listing. Please try again.', 'error');
         }
@@ -839,9 +1015,9 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
       const response = await authenticatedFetch('/api/vehicles?action=certify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildVehicleActionBody(vehicleId))
+        body: JSON.stringify(buildVehicleActionBody(vehicleId)),
       });
-      
+
       if (response.ok) {
         const contentType = response.headers.get('content-type');
         if (contentType && contentType.includes('application/json')) {
@@ -860,7 +1036,9 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
         }
       } else {
         if (process.env.NODE_ENV === 'development') {
-          console.warn(`⚠️ Failed to submit certification request: ${response.status} ${response.statusText}`);
+          console.warn(
+            `⚠️ Failed to submit certification request: ${response.status} ${response.statusText}`
+          );
         }
       }
     } catch (error) {
@@ -872,7 +1050,7 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
   };
 
   const handleMarkAsSold = async (vehicleId: number) => {
-    const vehicle = safeSellerVehicles.find((v) => v?.id === vehicleId);
+    const vehicle = safeSellerVehicles.find(v => v?.id === vehicleId);
     if (vehicle) {
       setMarkSoldVehicle(vehicle);
       return;
@@ -887,9 +1065,9 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
       const response = await authenticatedFetch('/api/vehicles?action=sold', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildVehicleActionBody(vehicleId))
+        body: JSON.stringify(buildVehicleActionBody(vehicleId)),
       });
-      
+
       if (response.ok) {
         const contentType = response.headers.get('content-type');
         if (contentType && contentType.includes('application/json')) {
@@ -948,7 +1126,11 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
       // Error is logged, but UI feedback should come from App.tsx via onMarkAsUnsold prop
       if (!onMarkAsUnsold) {
         // Only show alert if prop is not available (shouldn't happen in normal flow)
-        notify(error instanceof Error ? error.message : 'Failed to mark vehicle as unsold. Please try again.');
+        notify(
+          error instanceof Error
+            ? error.message
+            : 'Failed to mark vehicle as unsold. Please try again.'
+        );
       }
     }
   };
@@ -970,12 +1152,12 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
       }
     }
   };
-  
+
   const notifyListingLimitReached = useCallback(() => {
     dashboardNotify(
       onNotify,
       `You've reached your plan's active listing limit. Unpublish or sell a listing, or upgrade your plan.`,
-      'warning',
+      'warning'
     );
   }, [onNotify]);
 
@@ -992,7 +1174,7 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
         console.error('❌ Error in handleAddNewClick:', error);
       }
     }
-  }
+  };
 
   const handleFormCancel = () => {
     try {
@@ -1003,7 +1185,7 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
         console.error('❌ Error in handleFormCancel:', error);
       }
     }
-  }
+  };
 
   const handleNavigateToVehicle = (vehicleId: number) => {
     // FIXED: Added safety checks
@@ -1048,13 +1230,15 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
   // Guard against missing seller / callbacks (after all hooks — Rules of Hooks)
   if (!seller || !seller.email) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="max-w-md w-full bg-white shadow-lg rounded-lg p-6 text-center">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">{t('sellerDashboard.infoMissing')}</h2>
-          <p className="text-gray-600 mb-6">{t('sellerDashboard.loadFailed')}</p>
+      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+        <div className="w-full max-w-md rounded-lg bg-white p-6 text-center shadow-lg">
+          <h2 className="mb-4 text-xl font-semibold text-gray-900">
+            {t('sellerDashboard.infoMissing')}
+          </h2>
+          <p className="mb-6 text-gray-600">{t('sellerDashboard.loadFailed')}</p>
           <button
             onClick={() => onNavigate(View.SELLER_LOGIN)}
-            className="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700"
+            className="rounded-md bg-blue-600 px-6 py-2 text-white hover:bg-blue-700"
           >
             {t('sellerDashboard.goToLogin')}
           </button>
@@ -1066,10 +1250,12 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
   if (!onAddVehicle || !onUpdateVehicle || !onDeleteVehicle || !onMarkAsSold) {
     console.error('❌ Dashboard: Missing required callback functions');
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="max-w-md w-full bg-white shadow-lg rounded-lg p-6 text-center">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">{t('sellerDashboard.configError')}</h2>
-          <p className="text-gray-600 mb-6">{t('sellerDashboard.configErrorBody')}</p>
+      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+        <div className="w-full max-w-md rounded-lg bg-white p-6 text-center shadow-lg">
+          <h2 className="mb-4 text-xl font-semibold text-gray-900">
+            {t('sellerDashboard.configError')}
+          </h2>
+          <p className="mb-6 text-gray-600">{t('sellerDashboard.configErrorBody')}</p>
           <button
             type="button"
             onClick={() => {
@@ -1079,7 +1265,7 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
                 window.location.reload();
               }
             }}
-            className="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700"
+            className="rounded-md bg-blue-600 px-6 py-2 text-white hover:bg-blue-700"
           >
             {t('sellerDashboard.reloadPage')}
           </button>
@@ -1091,15 +1277,15 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
   const renderPendingDealsBanner = () => {
     if (dealStatsError && activeView !== 'overview') {
       return (
-        <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="mb-4 flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm font-semibold text-red-800">Could not load buyer leads</p>
-            <p className="text-xs text-red-700 mt-0.5">{dealStatsError}</p>
+            <p className="mt-0.5 text-xs text-red-700">{dealStatsError}</p>
           </div>
           <button
             type="button"
             onClick={() => refreshDealCommandStats()}
-            className="shrink-0 px-4 py-2 text-sm font-bold rounded-lg bg-red-700 text-white hover:bg-red-800"
+            className="shrink-0 rounded-lg bg-red-700 px-4 py-2 text-sm font-bold text-white hover:bg-red-800"
           >
             Retry
           </button>
@@ -1108,21 +1294,21 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
     }
     if (pendingAcceptCount <= 0 || activeView === 'overview') return null;
     return (
-      <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="mb-4 flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm font-semibold text-amber-900">
             {pendingAcceptCount === 1
               ? '1 buyer is waiting for you to accept chat'
               : `${pendingAcceptCount} buyers are waiting for you to accept chat`}
           </p>
-          <p className="text-xs text-amber-800 mt-0.5">
+          <p className="mt-0.5 text-xs text-amber-800">
             {t('sellerDashboard.hotLeads.openBanner')}
           </p>
         </div>
         <button
           type="button"
           onClick={() => handleNavigate('messages')}
-          className="shrink-0 px-4 py-2 text-sm font-bold rounded-lg bg-amber-600 text-white hover:bg-amber-700"
+          className="shrink-0 rounded-lg bg-amber-600 px-4 py-2 text-sm font-bold text-white hover:bg-amber-700"
         >
           {t('sellerDashboard.hotLeads.openButton')}
         </button>
@@ -1131,7 +1317,7 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
   };
 
   const renderContent = () => {
-    switch(activeView) {
+    switch (activeView) {
       case 'overview':
         if (selectedDealId) {
           return (
@@ -1144,8 +1330,10 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
                 leadId={selectedDealId}
                 currentUser={seller}
                 role="seller"
-                conversations={safeConversations.filter((c) =>
-                  c && seller?.email ? conversationBelongsToSeller(c, seller.email, seller.id) : false,
+                conversations={safeConversations.filter(c =>
+                  c && seller?.email
+                    ? conversationBelongsToSeller(c, seller.email, seller.id)
+                    : false
                 )}
                 onBack={() => setSelectedDealId(null)}
                 onOpenConversation={openHotLeadConversation}
@@ -1166,11 +1354,13 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
                 commandCenter={commandCenter}
                 commandCenterLoading={commandCenterLoading}
                 commandCenterError={dealStatsError}
-                onRefreshCommandCenter={(force) => refreshDealCommandStats(force)}
-                conversations={safeConversations.filter((c) =>
-                  c && seller?.email ? conversationBelongsToSeller(c, seller.email, seller.id) : false,
+                onRefreshCommandCenter={force => refreshDealCommandStats(force)}
+                conversations={safeConversations.filter(c =>
+                  c && seller?.email
+                    ? conversationBelongsToSeller(c, seller.email, seller.id)
+                    : false
                 )}
-                onOpenDeal={(leadId) => setSelectedDealId(leadId)}
+                onOpenDeal={leadId => setSelectedDealId(leadId)}
                 onOpenConversation={openHotLeadConversation}
                 onNavigateToMessages={() => handleNavigate('messages')}
                 onNavigateToListings={() => handleNavigate('listings')}
@@ -1178,10 +1368,11 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
                   onNotify?.(message, type ?? 'info');
                   void refreshDealCommandStats(true);
                 }}
-                onTaskViewed={() => setViewedTasksVersion((v) => v + 1)}
+                onTaskViewed={() => setViewedTasksVersion(v => v + 1)}
                 onSignInAgain={() => {
                   void (async () => {
-                    const { clearPersistedUserSession } = await import('../utils/validatePersistedSession.js');
+                    const { clearPersistedUserSession } =
+                      await import('../utils/validatePersistedSession.js');
                     const { logout } = await import('../services/userService.js');
                     clearPersistedUserSession();
                     logout();
@@ -1223,13 +1414,13 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
             isVehicleListingExpired={isVehicleListingExpired}
             onRefreshVehicle={handleRefreshVehicle}
             onRenewVehicle={handleRenewVehicle}
-            onOpenDeal={(leadId) => setSelectedDealId(leadId)}
+            onOpenDeal={leadId => setSelectedDealId(leadId)}
             onNavigateToOverview={() => handleNavigate('overview')}
-            onBoost={(v) => {
+            onBoost={v => {
               setVehicleToBoost(v);
               setShowBoostModal(true);
             }}
-            onRenewBlocked={(reason) => dashboardNotify(onNotify, reason, 'error')}
+            onRenewBlocked={reason => dashboardNotify(onNotify, reason, 'error')}
             onEdit={handleEditClick}
             onSold={handleMarkAsSold}
             onDelete={onDeleteVehicle}
@@ -1256,13 +1447,13 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
             title={editingVehicle ? 'Edit vehicle' : 'Add vehicle'}
             hideHeader
           >
-            <VehicleForm 
+            <VehicleForm
               seller={seller}
-              editingVehicle={editingVehicle} 
-              onAddVehicle={onAddVehicle} 
-              onUpdateVehicle={onUpdateVehicle} 
-              onCancel={handleFormCancel} 
-              vehicleData={safeVehicleData} 
+              editingVehicle={editingVehicle}
+              onAddVehicle={onAddVehicle}
+              onUpdateVehicle={onUpdateVehicle}
+              onCancel={handleFormCancel}
+              vehicleData={safeVehicleData}
               onFeatureListing={onFeatureListing}
               allVehicles={allVehicles}
               onNotify={onNotify}
@@ -1276,11 +1467,11 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
             title={t('sellerDashboard.nav.messages')}
             description="Buyer chats and listing inquiries."
           >
-            <InquiriesView 
-              conversations={safeConversations} 
+            <InquiriesView
+              conversations={safeConversations}
               sellerEmail={seller.email}
               sellerUserId={seller.id}
-              onMarkConversationAsReadBySeller={onMarkConversationAsReadBySeller} 
+              onMarkConversationAsReadBySeller={onMarkConversationAsReadBySeller}
               onMarkMessagesAsRead={onMarkMessagesAsRead}
               onSelectConv={setSelectedConv}
               onSetConversationReadState={onSetConversationReadState}
@@ -1291,7 +1482,11 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
       case 'settings':
         if (!seller) {
           return (
-            <SellerPremiumPanel eyebrow="Account" title="Settings" description="Loading seller profile…">
+            <SellerPremiumPanel
+              eyebrow="Account"
+              title="Settings"
+              description="Loading seller profile…"
+            >
               <p className="text-sm text-stone-500">{t('sellerDashboard.loadingSellerInfo')}</p>
             </SellerPremiumPanel>
           );
@@ -1307,7 +1502,9 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
               onUpdateSeller={onUpdateSellerProfile}
               onNotify={onNotify}
               activeListingsCount={publishedListings.length}
-              featuredListingsCount={safeSellerVehicles.filter(v => v && isEffectivelyFeatured(v)).length}
+              featuredListingsCount={
+                safeSellerVehicles.filter(v => v && isEffectivelyFeatured(v)).length
+              }
               onNavigate={onNavigate}
             />
           </SellerPremiumPanel>
@@ -1315,7 +1512,11 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
       case 'financePartners':
         if (!seller) {
           return (
-            <SellerPremiumPanel eyebrow="Finance" title={t('sellerDashboard.nav.financePartners')} description="Loading…">
+            <SellerPremiumPanel
+              eyebrow="Finance"
+              title={t('sellerDashboard.nav.financePartners')}
+              description="Loading…"
+            >
               <p className="text-sm text-stone-500">{t('sellerDashboard.loadingSellerInfo')}</p>
             </SellerPremiumPanel>
           );
@@ -1359,17 +1560,22 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
         );
       default:
         return (
-          <div className="text-center py-8">
-            <h2 className="text-xl font-semibold text-reride-text-dark mb-4">
+          <div className="py-8 text-center">
+            <h2 className="mb-4 text-xl font-semibold text-reride-text-dark">
               {t('sellerDashboard.pageNotFound')}
             </h2>
             <p className="text-gray-600">{t('sellerDashboard.sectionNotFound')}</p>
           </div>
         );
     }
-  }
+  };
 
-  const NavItem: React.FC<{ view: DashboardView, children: React.ReactNode, count?: number, disabled?: boolean }> = ({ view, children, count, disabled = false }) => {
+  const NavItem: React.FC<{
+    view: DashboardView;
+    children: React.ReactNode;
+    count?: number;
+    disabled?: boolean;
+  }> = ({ view, children, count, disabled = false }) => {
     const isActive = activeView === view;
     return (
       <button
@@ -1389,8 +1595,8 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
           disabled
             ? 'cursor-not-allowed text-stone-400 opacity-55'
             : isActive
-            ? 'bg-stone-900 text-white shadow-lg shadow-stone-900/20'
-            : 'text-stone-700 hover:bg-orange-50 hover:text-orange-800'
+              ? 'bg-stone-900 text-white shadow-lg shadow-stone-900/20'
+              : 'text-stone-700 hover:bg-orange-50 hover:text-orange-800'
         }`}
       >
         <span className="font-semibold tracking-tight">{children}</span>
@@ -1411,20 +1617,35 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
   // Removed unused AppNavItem component
 
   return (
-    <div className="min-h-screen relative overflow-hidden" style={{ background: 'linear-gradient(165deg, #F7F4F0 0%, #FBF8F5 42%, #FFF7F2 100%)' }}>
+    <div
+      className="relative min-h-screen overflow-hidden"
+      style={{ background: 'linear-gradient(165deg, #F7F4F0 0%, #FBF8F5 42%, #FFF7F2 100%)' }}
+    >
       {/* Background Elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-24 right-0 w-[28rem] h-[28rem] rounded-full blur-3xl" style={{ background: 'radial-gradient(closest-side, rgba(255,107,53,0.16), transparent)' }} />
-        <div className="absolute bottom-0 left-0 w-[32rem] h-[32rem] rounded-full blur-3xl" style={{ background: 'radial-gradient(closest-side, rgba(28,25,23,0.06), transparent)' }} />
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="absolute -top-24 right-0 h-[28rem] w-[28rem] rounded-full blur-3xl"
+          style={{
+            background: 'radial-gradient(closest-side, rgba(255,107,53,0.16), transparent)',
+          }}
+        />
+        <div
+          className="absolute bottom-0 left-0 h-[32rem] w-[32rem] rounded-full blur-3xl"
+          style={{ background: 'radial-gradient(closest-side, rgba(28,25,23,0.06), transparent)' }}
+        />
       </div>
-      
+
       {/* Firebase Connection Status Banner */}
       {databaseStatus && !databaseStatus.available && (
-        <div className="relative z-20 bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
+        <div className="relative z-20 mb-4 border-l-4 border-yellow-400 bg-yellow-50 p-4">
           <div className="flex items-start">
             <div className="flex-shrink-0">
               <svg className="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                <path
+                  fillRule="evenodd"
+                  d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                  clipRule="evenodd"
+                />
               </svg>
             </div>
             <div className="ml-3 flex-1">
@@ -1435,9 +1656,7 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
                 <p>
                   {(() => {
                     try {
-                      return (
-                        databaseStatus?.error || t('sellerDashboard.databaseErrorSupabase')
-                      );
+                      return databaseStatus?.error || t('sellerDashboard.databaseErrorSupabase');
                     } catch (error) {
                       console.warn('⚠️ Error getting database error message:', error);
                       return t('sellerDashboard.databaseErrorGeneric');
@@ -1452,14 +1671,14 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
           </div>
         </div>
       )}
-      
-      <div className="relative z-10 container mx-auto py-6 sm:py-8 px-4">
-        <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 lg:gap-8">
+
+      <div className="container relative z-10 mx-auto px-4 py-6 sm:py-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_1fr] lg:gap-8">
           {/* Premium Sidebar */}
           <aside className="lg:col-span-1">
             <nav
               aria-label={t('nav.dashboard') || 'Seller dashboard'}
-              className="rounded-3xl p-4 sm:p-5 space-y-2 lg:sticky lg:top-6"
+              className="space-y-2 rounded-3xl p-4 sm:p-5 lg:sticky lg:top-6"
               style={{
                 background: 'rgba(255,255,255,0.78)',
                 border: '1px solid rgba(28,25,23,0.08)',
@@ -1474,16 +1693,21 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
                   className="shrink-0"
                   onClick={() => onNavigate(View.HOME)}
                 />
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex min-w-0 items-center gap-3">
                   <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-stone-600">Seller</p>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-stone-600">
+                      Seller
+                    </p>
                     <h3
-                      className="text-lg font-bold text-stone-900 truncate"
-                      style={{ fontFamily: "'Nunito Sans', Poppins, sans-serif", letterSpacing: '-0.02em' }}
+                      className="truncate text-lg font-bold text-stone-900"
+                      style={{
+                        fontFamily: "'Nunito Sans', Poppins, sans-serif",
+                        letterSpacing: '-0.02em',
+                      }}
                     >
                       {t('nav.dashboard')}
                     </h3>
-                    {(seller.dealershipName || seller.name) ? (
+                    {seller.dealershipName || seller.name ? (
                       <p className="mt-0.5 truncate text-xs font-medium text-stone-700">
                         {seller.dealershipName || seller.name}
                       </p>
@@ -1492,40 +1716,72 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
                 </div>
               </div>
 
-              <p className="mb-2 px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-stone-600">Workspace</p>
-              <NavItem view="overview" count={hotLeadsBadgeCount > 0 ? hotLeadsBadgeCount : undefined}>
+              <p className="mb-2 px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-stone-600">
+                Workspace
+              </p>
+              <NavItem
+                view="overview"
+                count={hotLeadsBadgeCount > 0 ? hotLeadsBadgeCount : undefined}
+              >
                 <div className="flex items-center gap-3">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"/>
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 5a2 2 0 012-2h4a2 2 0 012 2v2H8V5z"/>
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"
+                    />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M8 5a2 2 0 012-2h4a2 2 0 012 2v2H8V5z"
+                    />
                   </svg>
                   <span>{t('sellerDashboard.nav.overview')}</span>
                 </div>
               </NavItem>
-              
+
               <NavItem view="listings">
                 <div className="flex items-center gap-3">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                    />
                   </svg>
                   <span>{t('sellerDashboard.nav.myListings')}</span>
                 </div>
               </NavItem>
-              
+
               <NavItem view="form" disabled={listingAtLimit}>
                 <div className="flex items-center gap-3">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                    />
                   </svg>
                   <span>{t('sellerDashboard.nav.addVehicle')}</span>
                 </div>
               </NavItem>
-              
-              <p className="mb-2 mt-5 px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-stone-600">Communication</p>
+
+              <p className="mb-2 mt-5 px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-stone-600">
+                Communication
+              </p>
               <NavItem view="messages" count={unreadCount}>
                 <div className="flex items-center gap-3">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                    />
                   </svg>
                   <span>{t('sellerDashboard.nav.messages')}</span>
                 </div>
@@ -1533,56 +1789,103 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
 
               <NavItem view="analytics">
                 <div className="flex items-center gap-3">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                    />
                   </svg>
                   <span>{t('sellerDashboard.nav.analytics')}</span>
                 </div>
               </NavItem>
               <NavItem view="reports" count={reportedCount}>
                 <div className="flex items-center gap-3">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    />
                   </svg>
                   <span>{t('sellerDashboard.nav.reports')}</span>
                 </div>
               </NavItem>
               <NavItem view="salesHistory">
                 <div className="flex items-center gap-3">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"/>
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"
+                    />
                   </svg>
                   <span>{t('sellerDashboard.nav.salesHistory')}</span>
                 </div>
               </NavItem>
               <NavItem view="notifications" count={unreadNotificationCount}>
                 <div className="flex items-center gap-3">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+                    />
                   </svg>
                   <span>Notifications</span>
                 </div>
               </NavItem>
               <NavItem view="financePartners">
                 <div className="flex items-center gap-3">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                  <svg
+                    className="h-5 w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
+                    />
                   </svg>
                   <span>{t('sellerDashboard.nav.financePartners')}</span>
                 </div>
               </NavItem>
               <NavItem view="settings">
                 <div className="flex items-center gap-3">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <svg
+                    className="h-5 w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                    />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
                   </svg>
                   <span>{t('sellerDashboard.nav.settings')}</span>
                 </div>
               </NavItem>
 
               {onLogout ? (
-                <div className="mt-4 pt-3 border-t border-stone-200/80">
+                <div className="mt-4 border-t border-stone-200/80 pt-3">
                   <button
                     type="button"
                     onClick={onLogout}
@@ -1594,11 +1897,11 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
               ) : null}
             </nav>
           </aside>
-          
+
           {/* Premium Main Content */}
-          <main className="lg:col-span-1 min-w-0">
+          <main className="min-w-0 lg:col-span-1">
             <div
-              className={`rounded-3xl min-h-[500px] ${
+              className={`min-h-[500px] rounded-3xl ${
                 activeView === 'form' ? 'p-0 sm:p-0 lg:p-0' : 'p-4 sm:p-6 lg:p-7'
               }`}
               style={{
@@ -1617,29 +1920,41 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
                     console.error('❌ Error rendering dashboard content:', error);
                   }
                   logProductionError(error, 'Dashboard content render error');
-                  
+
                   // Return a fallback UI instead of crashing
                   return (
-                    <div className="text-center py-16 px-6">
-                      <div className="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 rounded-full mb-4">
-                        <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                    <div className="px-6 py-16 text-center">
+                      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
+                        <svg
+                          className="h-6 w-6 text-red-600"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="2"
+                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
+                          />
                         </svg>
                       </div>
-                      <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                      <h3 className="mb-2 text-xl font-semibold text-gray-900">
                         {t('sellerDashboard.loadContentFailed')}
                       </h3>
-                      <p className="text-gray-600 mb-4">{t('sellerDashboard.loadContentBody')}</p>
+                      <p className="mb-4 text-gray-600">{t('sellerDashboard.loadContentBody')}</p>
                       <button
                         type="button"
                         onClick={() => {
                           try {
-                            window.location.assign(window.location.pathname + window.location.search);
+                            window.location.assign(
+                              window.location.pathname + window.location.search
+                            );
                           } catch {
                             window.location.reload();
                           }
                         }}
-                        className="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700"
+                        className="rounded-md bg-blue-600 px-6 py-2 text-white hover:bg-blue-700"
                       >
                         {t('sellerDashboard.refreshPage')}
                       </button>
@@ -1650,7 +1965,7 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
             </div>
           </main>
         </div>
-        
+
         {/* Premium Modals */}
         {selectedConv && seller && (
           <ChatWidget
@@ -1665,8 +1980,12 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
             })()}
             callTargetName={selectedConv.customerName}
             isInlineLaunch={true}
-            onStartCall={(phone) => { if (phone) window.open(`tel:${phone}`); }}
-            onSendMessage={(messageText, type, payload) => onSellerSendMessage(selectedConv.id, messageText, type, payload)}
+            onStartCall={phone => {
+              if (phone) window.open(`tel:${phone}`);
+            }}
+            onSendMessage={(messageText, type, payload) =>
+              onSellerSendMessage(selectedConv.id, messageText, type, payload)
+            }
             onClose={() => setSelectedConv(null)}
             onUserTyping={onUserTyping}
             onUserStoppedTyping={onUserStoppedTyping}
@@ -1681,7 +2000,7 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
                     type === 'vehicle' ? 'vehicle' : 'conversation',
                     id,
                     'other',
-                    reason || 'No reason provided',
+                    reason || 'No reason provided'
                   );
                 } catch (e) {
                   console.warn('Failed to save safety report:', e);
@@ -1699,8 +2018,12 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
                     reason: reason || 'No reason provided',
                     createdAt: new Date().toISOString(),
                   }),
-                }).catch(() => { /* ignore */ });
-              } catch { /* ignore */ }
+                }).catch(() => {
+                  /* ignore */
+                });
+              } catch {
+                /* ignore */
+              }
             }}
             typingStatus={typingStatus}
             onTestDriveResponse={onTestDriveResponse}
@@ -1709,7 +2032,7 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
             onDeleteConversation={onDeleteConversation}
           />
         )}
-        
+
         {isBulkUploadOpen && (
           <BulkUploadModal
             onClose={() => setIsBulkUploadOpen(false)}
@@ -1717,12 +2040,15 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
             sellerEmail={seller.email}
           />
         )}
-        
+
         {showBoostModal && vehicleToBoost && (
           <BoostListingModal
             vehicle={vehicleToBoost}
             featuredCredits={seller.featuredCredits ?? 0}
-            onClose={() => { setShowBoostModal(false); setVehicleToBoost(null); }}
+            onClose={() => {
+              setShowBoostModal(false);
+              setVehicleToBoost(null);
+            }}
             onBoost={async (vehicleId, packageId) => {
               try {
                 if (onBoostListing) {
@@ -1740,13 +2066,16 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
                     typeof result.remainingCredits === 'number'
                       ? `Listing boosted for 7 days! You have ${result.remainingCredits} boost credit${result.remainingCredits === 1 ? '' : 's'} left.`
                       : 'Your listing has been boosted! It will get more visibility.',
-                    'success',
+                    'success'
                   );
                 }
                 setShowBoostModal(false);
                 setVehicleToBoost(null);
               } catch (error) {
-                const errorMsg = error instanceof Error ? error.message : 'An unexpected error occurred. Please try again.';
+                const errorMsg =
+                  error instanceof Error
+                    ? error.message
+                    : 'An unexpected error occurred. Please try again.';
                 if (!onBoostListing) {
                   notify(`Error boosting vehicle: ${errorMsg}`, 'error');
                 }
@@ -1778,7 +2107,7 @@ const Dashboard: React.FC<DashboardProps> = ({ seller, sellerVehicles, reportedV
               } catch (err) {
                 notify(
                   err instanceof Error ? err.message : 'Failed to update listing status.',
-                  'error',
+                  'error'
                 );
               } finally {
                 setMarkSoldVehicle(null);

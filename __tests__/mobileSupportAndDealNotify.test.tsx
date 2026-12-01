@@ -37,7 +37,7 @@ describe('MobileSupportPage', () => {
           createdAt: '2026-01-01',
         }}
         onSubmitTicket={onSubmitTicket}
-      />,
+      />
     );
 
     const link = screen.getByRole('link', { name: supportEmail });
@@ -63,7 +63,7 @@ describe('DealRoomSection', () => {
     const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {});
     const ToastSpy: React.FC = () => {
       const { toasts } = useToast();
-      return <div data-testid="toast-count">{toasts.map((x) => x.message).join(',')}</div>;
+      return <div data-testid="toast-count">{toasts.map(x => x.message).join(',')}</div>;
     };
 
     const user: User = {
@@ -105,7 +105,7 @@ describe('DealRoomSection', () => {
           onSendPipelineMessage={() => {}}
         />
         <ToastSpy />
-      </ToastProvider>,
+      </ToastProvider>
     );
 
     fireEvent.change(screen.getByLabelText('Offer amount in rupees'), {

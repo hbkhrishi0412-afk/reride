@@ -66,25 +66,21 @@ export function ModalBackdrop({
   useFocusTrap(panelRef, true);
 
   return (
-    <div
-      className={className}
-      style={{ zIndex: Z_INDEX.modal }}
-      role="presentation"
-    >
+    <div className={className} style={{ zIndex: Z_INDEX.modal }} role="presentation">
       <button
         type="button"
         className={backdropClassName}
         aria-label={ariaLabel}
         onClick={onClose}
       />
-      <div className="relative z-10 max-h-full w-full flex items-center justify-center pointer-events-none">
+      <div className="pointer-events-none relative z-10 flex max-h-full w-full items-center justify-center">
         <div
           ref={panelRef}
           role="dialog"
           aria-modal="true"
           className="pointer-events-auto outline-none"
-          onClick={(e) => e.stopPropagation()}
-          onKeyDown={(e) => {
+          onClick={e => e.stopPropagation()}
+          onKeyDown={e => {
             if (e.key === 'Escape') onClose();
           }}
         >

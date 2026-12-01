@@ -51,7 +51,7 @@ export const AdminDealComplaints: React.FC = () => {
         setActingId(null);
       }
     },
-    [load, notesDraft],
+    [load, notesDraft]
   );
 
   if (selectedLeadId && currentUser) {
@@ -68,12 +68,12 @@ export const AdminDealComplaints: React.FC = () => {
   return (
     <AdminComplaintQueue
       title="Deal Complaints"
-      subtitle={(openCount) => `${openCount} open · linked to RR-LD deals`}
+      subtitle={openCount => `${openCount} open · linked to RR-LD deals`}
       emptyMessage="No complaints found."
       loadingMessage="Loading complaints…"
       filters={['all', 'open', 'investigating', 'resolved', 'dismissed']}
       filter={filter}
-      onFilterChange={(f) => setFilter(f as typeof filter)}
+      onFilterChange={f => setFilter(f as typeof filter)}
       categories={DEAL_COMPLAINT_CATEGORIES}
       statusColors={DEAL_COMPLAINT_STATUS_COLORS}
       openStatuses={['open', 'investigating']}
@@ -83,23 +83,23 @@ export const AdminDealComplaints: React.FC = () => {
       onRefresh={() => void load()}
       actingId={actingId}
       notesDraft={notesDraft}
-      onNotesChange={(id, value) => setNotesDraft((prev) => ({ ...prev, [id]: value }))}
-      renderHeaderId={(c) => (
+      onNotesChange={(id, value) => setNotesDraft(prev => ({ ...prev, [id]: value }))}
+      renderHeaderId={c => (
         <button
           type="button"
           onClick={() => setSelectedLeadId(c.leadId)}
-          className="font-mono font-bold text-reride-orange hover:underline text-sm"
+          className="font-mono text-sm font-bold text-reride-orange hover:underline"
         >
           {c.leadId}
         </button>
       )}
-      renderMeta={(c) => (
-        <p className="text-xs text-slate-500 mt-1">
+      renderMeta={c => (
+        <p className="mt-1 text-xs text-slate-500">
           Reported by {c.reporterEmail}
           {c.dealVehicleName && ` · ${c.dealVehicleName}`}
         </p>
       )}
-      renderActions={(c) =>
+      renderActions={c =>
         c.status !== 'resolved' && c.status !== 'dismissed' ? (
           <>
             {c.status === 'open' && (
@@ -107,7 +107,7 @@ export const AdminDealComplaints: React.FC = () => {
                 type="button"
                 disabled={actingId === c.id}
                 onClick={() => void handleUpdate(c, 'investigating')}
-                className="px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-100 text-amber-800 disabled:opacity-50"
+                className="rounded-lg bg-amber-100 px-3 py-1.5 text-xs font-bold text-amber-800 disabled:opacity-50"
               >
                 Investigate
               </button>
@@ -116,7 +116,7 @@ export const AdminDealComplaints: React.FC = () => {
               type="button"
               disabled={actingId === c.id}
               onClick={() => void handleUpdate(c, 'resolved')}
-              className="px-3 py-1.5 text-xs font-bold rounded-lg bg-green-100 text-green-800 disabled:opacity-50"
+              className="rounded-lg bg-green-100 px-3 py-1.5 text-xs font-bold text-green-800 disabled:opacity-50"
             >
               Resolve
             </button>
@@ -124,7 +124,7 @@ export const AdminDealComplaints: React.FC = () => {
               type="button"
               disabled={actingId === c.id}
               onClick={() => void handleUpdate(c, 'dismissed')}
-              className="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-600 disabled:opacity-50"
+              className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600 disabled:opacity-50"
             >
               Dismiss
             </button>

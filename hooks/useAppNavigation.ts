@@ -78,7 +78,8 @@ export function useAppNavigation(args: UseAppNavigationArgs) {
       if ([View.LOGIN_PORTAL, View.CUSTOMER_LOGIN, View.SELLER_LOGIN].includes(view)) {
         try {
           const returnPath = `${location.pathname || '/'}${location.search || ''}`;
-          if (!returnPath.startsWith('/login')) sessionStorage.setItem(POST_LOGIN_PATH_KEY, returnPath);
+          if (!returnPath.startsWith('/login'))
+            sessionStorage.setItem(POST_LOGIN_PATH_KEY, returnPath);
         } catch {
           /* ignore unavailable storage */
         }
@@ -121,7 +122,7 @@ export function useAppNavigation(args: UseAppNavigationArgs) {
             const pathNow = getAppPathFromRouter(
               typeof window !== 'undefined'
                 ? { pathname: window.location.pathname, hash: window.location.hash }
-                : { pathname: '/' },
+                : { pathname: '/' }
             );
             const m = pathNow.match(/\/vehicle\/([^/?#]+)/);
             const pathId = m ? Number(m[1]) : NaN;
@@ -192,7 +193,7 @@ export function useAppNavigation(args: UseAppNavigationArgs) {
                     '🔧 Restored vehicle from sessionStorage during navigation:',
                     vehicleToUse.id,
                     vehicleToUse.make,
-                    vehicleToUse.model,
+                    vehicleToUse.model
                   );
                 }
               }
@@ -209,9 +210,15 @@ export function useAppNavigation(args: UseAppNavigationArgs) {
               vehicleFound = true;
               setSelectedVehicle(detailVehicleParam);
               try {
-                sessionStorage.setItem('selectedVehicle', stringifyVehicleForSession(detailVehicleParam));
+                sessionStorage.setItem(
+                  'selectedVehicle',
+                  stringifyVehicleForSession(detailVehicleParam)
+                );
                 if (process.env.NODE_ENV === 'development') {
-                  logInfo('🔧 Applied detailVehicle param during navigation:', detailVehicleParam.id);
+                  logInfo(
+                    '🔧 Applied detailVehicle param during navigation:',
+                    detailVehicleParam.id
+                  );
                 }
               } catch (error) {
                 logWarn('⚠️ Failed to sync detail vehicle to sessionStorage:', error);
@@ -223,7 +230,10 @@ export function useAppNavigation(args: UseAppNavigationArgs) {
             vehicleToUse = selectedVehicle;
             vehicleFound = true;
             try {
-              sessionStorage.setItem('selectedVehicle', stringifyVehicleForSession(selectedVehicle));
+              sessionStorage.setItem(
+                'selectedVehicle',
+                stringifyVehicleForSession(selectedVehicle)
+              );
               if (process.env.NODE_ENV === 'development') {
                 logInfo('🔧 Synced vehicle from state to sessionStorage:', selectedVehicle.id);
               }
@@ -234,7 +244,7 @@ export function useAppNavigation(args: UseAppNavigationArgs) {
 
           if (!vehicleFound && process.env.NODE_ENV === 'development') {
             logWarn(
-              '⚠️ Attempted to navigate to DETAIL view without a vehicle in sessionStorage, params, or state',
+              '⚠️ Attempted to navigate to DETAIL view without a vehicle in sessionStorage, params, or state'
             );
             logWarn('⚠️ Current selectedVehicle:', selectedVehicle);
             logWarn('⚠️ SessionStorage value:', sessionStorage.getItem('selectedVehicle'));
@@ -333,7 +343,8 @@ export function useAppNavigation(args: UseAppNavigationArgs) {
             const stored = sessionStorage.getItem('selectedVehicle');
             if (stored) {
               const parsed = JSON.parse(stored) as Vehicle;
-              if (parsed && parsed.id != null && String(parsed.id).trim() !== '') vehicleForPath = parsed;
+              if (parsed && parsed.id != null && String(parsed.id).trim() !== '')
+                vehicleForPath = parsed;
             }
           } catch {
             /* ignore */
@@ -345,7 +356,10 @@ export function useAppNavigation(args: UseAppNavigationArgs) {
           if (!vehicleForPath?.id && selectedVehicle?.id != null) {
             vehicleForPath = selectedVehicle;
           }
-          newPath = vehicleForPath?.id != null ? `/vehicle/${getVehicleRouteId(vehicleForPath)}` : '/vehicle';
+          newPath =
+            vehicleForPath?.id != null
+              ? `/vehicle/${getVehicleRouteId(vehicleForPath)}`
+              : '/vehicle';
         } else if (view === View.SELLER_PROFILE) {
           const emailForPath = (params?.sellerEmail ?? publicSellerProfile?.email ?? '').trim();
           newPath = emailForPath ? `/seller/${encodeURIComponent(emailForPath)}` : '/seller';
@@ -369,11 +383,17 @@ export function useAppNavigation(args: UseAppNavigationArgs) {
           } catch {
             /* ignore */
           }
-          if ((detailSelectedId == null || !Number.isFinite(detailSelectedId)) && detailVehicleParam) {
+          if (
+            (detailSelectedId == null || !Number.isFinite(detailSelectedId)) &&
+            detailVehicleParam
+          ) {
             const n = Number(detailVehicleParam.id);
             if (Number.isFinite(n)) detailSelectedId = n;
           }
-          if ((detailSelectedId == null || !Number.isFinite(detailSelectedId)) && selectedVehicle?.id != null) {
+          if (
+            (detailSelectedId == null || !Number.isFinite(detailSelectedId)) &&
+            selectedVehicle?.id != null
+          ) {
             const n = Number(selectedVehicle.id);
             if (Number.isFinite(n)) detailSelectedId = n;
           }
@@ -421,14 +441,15 @@ export function useAppNavigation(args: UseAppNavigationArgs) {
       isHandlingPopStateRef,
       leavingDetailUrlCatchUpRef,
       expectingVehicleDetailRouteRef,
-    ],
+    ]
   );
 
   const goBack = useCallback(
     (fallbackView?: View) => {
       isHandlingPopStateRef.current = false;
       const routerState = location?.state as AppHistoryState | null | undefined;
-      const detailEntrySource = currentView === View.DETAIL ? readDetailEntrySourceView() : undefined;
+      const detailEntrySource =
+        currentView === View.DETAIL ? readDetailEntrySourceView() : undefined;
       let target: View | undefined;
       if (detailEntrySource) {
         target = detailEntrySource;
@@ -465,7 +486,7 @@ export function useAppNavigation(args: UseAppNavigationArgs) {
         navigate(View.HOME, backOpts);
       }
     },
-    [location.state, location.key, previousView, currentView, navigate, isHandlingPopStateRef],
+    [location.state, location.key, previousView, currentView, navigate, isHandlingPopStateRef]
   );
 
   return { navigate, goBack };

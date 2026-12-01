@@ -1,6 +1,6 @@
 /**
  * Helper script to format Firebase Service Account Key for .env.local
- * 
+ *
  * Usage:
  *   1. Copy your service account JSON from Firebase Console
  *   2. Save it to a file (e.g., service-account.json)
@@ -29,29 +29,28 @@ const jsonFilePath = args[0];
 try {
   // Read the JSON file
   const jsonContent = readFileSync(jsonFilePath, 'utf-8');
-  
+
   // Parse to validate it's valid JSON
   const parsed = JSON.parse(jsonContent);
-  
+
   // Validate required fields
   if (!parsed.private_key || !parsed.client_email) {
     console.error('❌ Error: JSON missing required fields (private_key, client_email)');
     process.exit(1);
   }
-  
+
   // Convert to single-line JSON string
   const singleLineJson = JSON.stringify(parsed);
-  
+
   // Format for .env.local (with single quotes)
   const envFormat = `FIREBASE_SERVICE_ACCOUNT_KEY='${singleLineJson}'`;
-  
+
   console.log('\n✅ Valid JSON detected!');
   console.log('\n📋 Add this line to your .env.local file:\n');
   console.log('─'.repeat(80));
   console.log(envFormat);
   console.log('─'.repeat(80));
   console.log('\n💡 Tip: Make sure .env.local is in your .gitignore file!');
-  
 } catch (error) {
   if (error.code === 'ENOENT') {
     console.error(`❌ Error: File not found: ${jsonFilePath}`);
@@ -63,19 +62,3 @@ try {
   }
   process.exit(1);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

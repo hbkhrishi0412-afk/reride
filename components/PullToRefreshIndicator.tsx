@@ -11,7 +11,7 @@ interface PullToRefreshIndicatorProps {
  */
 export const PullToRefreshIndicator: React.FC<PullToRefreshIndicatorProps> = ({
   progress,
-  isRefreshing
+  isRefreshing,
 }) => {
   const rotation = progress * 180;
   const opacity = Math.min(progress * 2, 1);
@@ -20,18 +20,18 @@ export const PullToRefreshIndicator: React.FC<PullToRefreshIndicatorProps> = ({
 
   return (
     <div
-      className="fixed top-0 left-0 right-0 flex items-center justify-center z-50 pointer-events-none"
+      className="pointer-events-none fixed left-0 right-0 top-0 z-50 flex items-center justify-center"
       style={{
         transform: `translateY(${Math.min(progress * 60, 60)}px)`,
-        opacity
+        opacity,
       }}
     >
-      <div className="bg-white rounded-full p-3 shadow-lg">
+      <div className="rounded-full bg-white p-3 shadow-lg">
         {isRefreshing ? (
-          <div className="w-6 h-6 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" />
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-orange-500 border-t-transparent" />
         ) : (
           <svg
-            className="w-6 h-6 text-orange-500"
+            className="h-6 w-6 text-orange-500"
             style={{ transform: `rotate(${rotation}deg)` }}
             fill="none"
             stroke="currentColor"
@@ -51,14 +51,3 @@ export const PullToRefreshIndicator: React.FC<PullToRefreshIndicatorProps> = ({
 };
 
 export default PullToRefreshIndicator;
-
-
-
-
-
-
-
-
-
-
-

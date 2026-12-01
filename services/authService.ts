@@ -14,7 +14,10 @@ import {
 import { getSupabaseClient } from '../lib/supabase.js';
 import type { User } from '../types.js';
 import { authenticatedFetch } from '../utils/authenticatedFetch.js';
-import { clearSupabaseAuthStorage, resolveSupabaseAccessTokenForApi } from '../utils/authStorage.js';
+import {
+  clearSupabaseAuthStorage,
+  resolveSupabaseAccessTokenForApi,
+} from '../utils/authStorage.js';
 import { setRememberMePreference, setRememberMePreferenceAsync } from '../utils/rememberMe.js';
 import { isCapacitorNative } from '../utils/apiConfig.js';
 
@@ -33,7 +36,7 @@ function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promi
 }
 
 async function resolveSessionForGoogleSync(
-  sessionFromSignIn?: Session | null,
+  sessionFromSignIn?: Session | null
 ): Promise<Session | null> {
   if (sessionFromSignIn?.user) return sessionFromSignIn;
   const supabase = getSupabaseClient();
@@ -74,7 +77,9 @@ export function clearGoogleOAuthRole(): void {
   }
 }
 
-function extractGoogleRedirectUrl(result: Awaited<ReturnType<typeof supabaseGoogleSignIn>>): string | null {
+function extractGoogleRedirectUrl(
+  result: Awaited<ReturnType<typeof supabaseGoogleSignIn>>
+): string | null {
   const user = result.user;
   if (
     user &&
@@ -96,7 +101,7 @@ export async function completeGoogleSignInForRole(
     onServiceProviderLogin?: (provider: Record<string, unknown>) => void;
   },
   mode: 'login' | 'register' = 'login',
-  sessionFromSignIn?: Session | null,
+  sessionFromSignIn?: Session | null
 ): Promise<{ ok: true } | { ok: false; reason: string }> {
   const session = await resolveSessionForGoogleSync(sessionFromSignIn);
   if (!session?.user) {
@@ -113,7 +118,7 @@ export async function completeGoogleSignInForRole(
     const spResult = await withTimeout(
       supabaseSyncServiceProviderOAuth(supabaseUser, accessToken),
       GOOGLE_BACKEND_SYNC_TIMEOUT_MS,
-      'Signing in took too long. Check your connection and try again.',
+      'Signing in took too long. Check your connection and try again.'
     );
     if (!spResult.success || !spResult.provider) {
       return { ok: false, reason: spResult.reason || 'Google sign-in failed.' };
@@ -130,7 +135,7 @@ export async function completeGoogleSignInForRole(
   const syncResult = await withTimeout(
     supabaseSyncWithBackend(supabaseUser, role, 'google', accessToken),
     GOOGLE_BACKEND_SYNC_TIMEOUT_MS,
-    'Signing in took too long. Check your connection and try again.',
+    'Signing in took too long. Check your connection and try again.'
   );
   if (!syncResult.success || !syncResult.user) {
     return { ok: false, reason: syncResult.reason || 'Google sign-in failed.' };
@@ -157,7 +162,7 @@ export async function runGoogleSignInButtonFlow(
     onServiceProviderLogin?: (provider: Record<string, unknown>) => void;
   },
   mode: 'login' | 'register' = 'login',
-  rememberMe: boolean = true,
+  rememberMe: boolean = true
 ): Promise<string | null> {
   persistGoogleOAuthRole(role);
   persistGoogleOAuthMode(mode);
@@ -171,7 +176,10 @@ export async function runGoogleSignInButtonFlow(
   const result = await Promise.race([
     supabaseGoogleSignIn(),
     new Promise<never>((_, reject) => {
-      setTimeout(() => reject(new Error('Google sign-in timed out. Please try again.')), GOOGLE_SIGN_IN_TIMEOUT_MS);
+      setTimeout(
+        () => reject(new Error('Google sign-in timed out. Please try again.')),
+        GOOGLE_SIGN_IN_TIMEOUT_MS
+      );
     }),
   ]);
 
@@ -183,10 +191,7 @@ export async function runGoogleSignInButtonFlow(
   const redirectUrl = extractGoogleRedirectUrl(result);
   if (redirectUrl) {
     // Full-page OAuth: finish native mirror briefly so preference survives the round-trip.
-    await Promise.race([
-      rememberMirror,
-      new Promise<void>((resolve) => setTimeout(resolve, 400)),
-    ]);
+    await Promise.race([rememberMirror, new Promise<void>(resolve => setTimeout(resolve, 400))]);
     window.location.replace(redirectUrl);
     return null;
   }
@@ -199,12 +204,7 @@ export async function runGoogleSignInButtonFlow(
   // onAuthStateChange does not fire a second oauth-login in parallel.
   clearGoogleOAuthRole();
 
-  const completed = await completeGoogleSignInForRole(
-    role,
-    handlers,
-    mode,
-    result.session ?? null,
-  );
+  const completed = await completeGoogleSignInForRole(role, handlers, mode, result.session ?? null);
   if (!completed.ok) {
     try {
       const supabase = getSupabaseClient();
@@ -223,7 +223,10 @@ export async function runGoogleSignInButtonFlow(
 /** In-memory only (not persisted) — avoids storing the phone number in sessionStorage. */
 let pendingOtpPhoneForVerification: string | null = null;
 
-type PreparedRecaptcha = { verifier: import('firebase/auth').RecaptchaVerifier; dispose: () => void };
+type PreparedRecaptcha = {
+  verifier: import('firebase/auth').RecaptchaVerifier;
+  dispose: () => void;
+};
 let firebaseRecaptcha: Promise<PreparedRecaptcha> | null = null;
 let firebaseConfirmation: import('firebase/auth').ConfirmationResult | null = null;
 
@@ -372,16 +375,14 @@ export const signInWithGoogle = async (): Promise<{
  * Send an OTP: WhatsApp, MessageBot SMS, Firebase SMS, or Supabase phone auth.
  */
 export const sendOTP = async (
-  phoneNumber: string,
+  phoneNumber: string
 ): Promise<{
   success: boolean;
   confirmationResult?: { phone: string };
   reason?: string;
 }> => {
   try {
-    const formattedNumber = phoneNumber.startsWith('+')
-      ? phoneNumber
-      : `+91${phoneNumber}`;
+    const formattedNumber = phoneNumber.startsWith('+') ? phoneNumber : `+91${phoneNumber}`;
 
     if (isWhatsAppOtpEnabled()) {
       const response = await authenticatedFetch('/api/users', {
@@ -501,9 +502,12 @@ export const sendOTP = async (
 };
 
 const FIREBASE_OTP_ERRORS: Record<string, string> = {
-  'auth/billing-not-enabled': 'SMS OTP is temporarily unavailable. Please sign in with Google or email.',
-  'auth/operation-not-allowed': 'SMS OTP is temporarily unavailable. Please sign in with Google or email.',
-  'auth/invalid-phone-number': 'Invalid phone number format. Please enter a valid 10-digit Indian mobile number.',
+  'auth/billing-not-enabled':
+    'SMS OTP is temporarily unavailable. Please sign in with Google or email.',
+  'auth/operation-not-allowed':
+    'SMS OTP is temporarily unavailable. Please sign in with Google or email.',
+  'auth/invalid-phone-number':
+    'Invalid phone number format. Please enter a valid 10-digit Indian mobile number.',
   'auth/too-many-requests': 'Too many requests. Please wait a moment and try again.',
   'auth/quota-exceeded': 'Too many requests. Please wait a moment and try again.',
   'auth/network-request-failed': 'Network error. Check your connection and try again.',
@@ -518,7 +522,7 @@ const FIREBASE_OTP_ERRORS: Record<string, string> = {
 export const verifyOTP = async (
   confirmationResult: { phone?: string } | null,
   otp: string,
-  role: 'customer' | 'seller' = 'customer',
+  role: 'customer' | 'seller' = 'customer'
 ): Promise<{
   success: boolean;
   user?: Record<string, unknown>;
@@ -529,8 +533,7 @@ export const verifyOTP = async (
   appUser?: User;
 }> => {
   try {
-    const phone =
-      confirmationResult?.phone || pendingOtpPhoneForVerification;
+    const phone = confirmationResult?.phone || pendingOtpPhoneForVerification;
 
     if (!phone) {
       return {
@@ -609,16 +612,14 @@ export const verifyOTP = async (
 // ── reCAPTCHA (Firebase OTP only) ───────────────────────────────────────────
 
 /** Pre-warms Firebase + invisible reCAPTCHA when the OTP form opens; no-op for other providers. */
-export const initializeRecaptcha = (
-  containerId: string = 'recaptcha-container',
-): null => {
+export const initializeRecaptcha = (containerId: string = 'recaptcha-container'): null => {
   if (isFirebaseOtpEnabled()) prepareFirebaseRecaptcha(containerId).catch(() => {});
   return null;
 };
 
 /** Clears the pre-warmed Firebase reCAPTCHA widget, if any. */
 export const cleanupRecaptcha = (): void => {
-  firebaseRecaptcha?.then((r) => r.dispose()).catch(() => {});
+  firebaseRecaptcha?.then(r => r.dispose()).catch(() => {});
   firebaseRecaptcha = null;
 };
 
@@ -631,7 +632,7 @@ export const cleanupRecaptcha = (): void => {
 export const syncWithBackend = async (
   supabaseUser: Record<string, unknown>,
   role: 'customer' | 'seller',
-  authProvider: 'google' | 'phone' | 'email',
+  authProvider: 'google' | 'phone' | 'email'
 ): Promise<{ success: boolean; user?: User; reason?: string }> => {
   return supabaseSyncWithBackend(supabaseUser, role, authProvider);
 };

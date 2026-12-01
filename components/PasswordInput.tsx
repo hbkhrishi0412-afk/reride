@@ -20,14 +20,14 @@ const PasswordInput: React.FC<PasswordInputProps> = ({
   name,
   value,
   onChange,
-  placeholder = "Password",
-  className = "",
-  autoComplete = "current-password",
+  placeholder = 'Password',
+  className = '',
+  autoComplete = 'current-password',
   required = false,
   disabled = false,
   label,
   showLabel = true,
-  error
+  error,
 }) => {
   const [showPassword, setShowPassword] = useState(false);
 
@@ -35,17 +35,18 @@ const PasswordInput: React.FC<PasswordInputProps> = ({
     setShowPassword(!showPassword);
   };
 
-  const baseInputClass = "appearance-none relative block w-full px-4 py-3 pr-12 border border-gray-200 rounded-xl placeholder-gray-500 text-gray-800 bg-white/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition-all duration-300 sm:text-sm";
+  const baseInputClass =
+    'appearance-none relative block w-full px-4 py-3 pr-12 border border-gray-200 rounded-xl placeholder-gray-500 text-gray-800 bg-white/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition-all duration-300 sm:text-sm';
   const inputClass = `${baseInputClass} ${className}`;
 
   return (
     <div className="space-y-2">
       {showLabel && label && (
-        <label htmlFor={id || name} className="block text-sm font-semibold text-gray-700 mb-2">
+        <label htmlFor={id || name} className="mb-2 block text-sm font-semibold text-gray-700">
           {label}
         </label>
       )}
-      <div className="relative group">
+      <div className="group relative">
         <input
           id={id || name}
           name={name}
@@ -61,13 +62,19 @@ const PasswordInput: React.FC<PasswordInputProps> = ({
         <button
           type="button"
           onClick={togglePasswordVisibility}
-          className="absolute inset-y-0 right-2 my-auto h-8 w-8 inline-flex items-center justify-center rounded text-gray-500 hover:text-blue-600 hover:bg-blue-50 focus:outline-none focus:text-blue-600 transition-colors duration-200"
-          aria-label={showPassword ? "Hide password" : "Show password"}
+          className="absolute inset-y-0 right-2 my-auto inline-flex h-8 w-8 items-center justify-center rounded text-gray-500 transition-colors duration-200 hover:bg-blue-50 hover:text-blue-600 focus:text-blue-600 focus:outline-none"
+          aria-label={showPassword ? 'Hide password' : 'Show password'}
           aria-pressed={showPassword}
           disabled={disabled}
         >
           {showPassword ? (
-            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+            <svg
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden
+            >
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -76,7 +83,13 @@ const PasswordInput: React.FC<PasswordInputProps> = ({
               />
             </svg>
           ) : (
-            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+            <svg
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden
+            >
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -88,7 +101,11 @@ const PasswordInput: React.FC<PasswordInputProps> = ({
           )}
         </button>
       </div>
-      {error && <p className="mt-2 text-sm text-red-500 bg-red-50 p-2 rounded-lg border border-red-200">{error}</p>}
+      {error && (
+        <p className="mt-2 rounded-lg border border-red-200 bg-red-50 p-2 text-sm text-red-500">
+          {error}
+        </p>
+      )}
     </div>
   );
 };

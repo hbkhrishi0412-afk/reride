@@ -1,4 +1,11 @@
-import { hashPassword, validatePassword, generateAccessToken, verifyToken, validateUserInput, getSecurityHeaders } from '../utils/security';
+import {
+  hashPassword,
+  validatePassword,
+  generateAccessToken,
+  verifyToken,
+  validateUserInput,
+  getSecurityHeaders,
+} from '../utils/security';
 
 describe('API Security Integration Tests', () => {
   describe('Authentication Flow Security', () => {
@@ -10,7 +17,7 @@ describe('API Security Integration Tests', () => {
         name: 'Test User',
         mobile: '1234567890',
         status: 'active',
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
       };
 
       const accessToken = generateAccessToken(mockUser);
@@ -24,7 +31,7 @@ describe('API Security Integration Tests', () => {
       const mockUser = {
         id: '123',
         email: 'test@example.com',
-        role: 'customer'
+        role: 'customer',
       };
 
       const token = generateAccessToken(mockUser);
@@ -76,11 +83,11 @@ describe('API Security Integration Tests', () => {
         password: 'SecurePass123!',
         name: '<script>alert("xss")</script>John Doe',
         mobile: '9876543210',
-        role: 'customer'
+        role: 'customer',
       };
 
       const result = await validateUserInput(registrationData);
-      
+
       expect(result.isValid).toBe(true);
       expect(result.sanitizedData).toBeDefined();
       expect(result.sanitizedData?.name).not.toContain('<script>');
@@ -92,11 +99,11 @@ describe('API Security Integration Tests', () => {
         password: '123',
         name: 'A',
         mobile: '123',
-        role: 'hacker'
+        role: 'hacker',
       };
 
       const result = await validateUserInput(maliciousData);
-      
+
       expect(result.isValid).toBe(false);
       expect(result.errors.length).toBeGreaterThan(0);
       expect(result.errors.some(error => error.includes('email'))).toBe(true);
@@ -110,11 +117,11 @@ describe('API Security Integration Tests', () => {
         password: 'SecurePass123!',
         name: 'John Doe',
         mobile: '9876543210',
-        role: 'customer'
+        role: 'customer',
       };
 
       const result = await validateUserInput(sqlInjectionData);
-      
+
       // Should not crash and should sanitize the input
       expect(result.isValid).toBe(false); // Invalid email format
       expect(result.errors).toContain('Valid email address is required');
@@ -129,11 +136,11 @@ describe('API Security Integration Tests', () => {
         password: 'SecurePass123!',
         name: '<script>x</script>John Doe',
         mobile: '9876543210',
-        role: 'customer'
+        role: 'customer',
       };
 
       const result = await validateUserInput(xssData);
-      
+
       expect(result.isValid).toBe(true);
       expect(result.sanitizedData?.name).not.toContain('<script>');
       // Note: onerror might still be present after escaping, which is acceptable
@@ -146,11 +153,11 @@ describe('API Security Integration Tests', () => {
         password: 'SecurePass123!',
         name: 'John & "Jane" <Doe>',
         mobile: '9876543210',
-        role: 'customer'
+        role: 'customer',
       };
 
       const result = await validateUserInput(htmlData);
-      
+
       expect(result.isValid).toBe(true);
       expect(result.sanitizedData?.name).not.toMatch(/[<>]/);
     });
@@ -183,21 +190,21 @@ describe('API Security Integration Tests', () => {
   describe('Edge Cases and Error Handling', () => {
     it('should handle empty input gracefully', async () => {
       const result = await validateUserInput({});
-      
+
       expect(result.isValid).toBe(false);
       expect(result.errors.length).toBeGreaterThan(0);
     });
 
     it('should handle null input gracefully', async () => {
       const result = await validateUserInput(null);
-      
+
       expect(result.isValid).toBe(false);
       expect(result.errors).toContain('Invalid input data');
     });
 
     it('should handle undefined input gracefully', async () => {
       const result = await validateUserInput(undefined);
-      
+
       expect(result.isValid).toBe(false);
       expect(result.errors).toContain('Invalid input data');
     });
@@ -208,13 +215,15 @@ describe('API Security Integration Tests', () => {
         password: 'SecurePass123!',
         name: 'A'.repeat(1000),
         mobile: '9876543210',
-        role: 'customer'
+        role: 'customer',
       };
 
       const result = await validateUserInput(longData);
-      
+
       expect(result.isValid).toBe(false);
-      expect(result.errors.some(error => error.includes('Name must be less than 100 characters'))).toBe(true);
+      expect(
+        result.errors.some(error => error.includes('Name must be less than 100 characters'))
+      ).toBe(true);
     });
 
     it('should handle special characters in names', async () => {
@@ -223,11 +232,11 @@ describe('API Security Integration Tests', () => {
         password: 'SecurePass123!',
         name: "O'Connor-Smith & Associates",
         mobile: '9876543210',
-        role: 'customer'
+        role: 'customer',
       };
 
       const result = await validateUserInput(specialData);
-      
+
       expect(result.isValid).toBe(true);
       expect(result.sanitizedData?.name).toBeDefined();
     });
@@ -235,13 +244,13 @@ describe('API Security Integration Tests', () => {
 
   describe('Rate Limiting Simulation', () => {
     it('should handle multiple rapid requests', async () => {
-      const promises = Array.from({ length: 10 }, () => 
+      const promises = Array.from({ length: 10 }, () =>
         validateUserInput({
           email: 'test@example.com',
           password: 'SecurePass123!',
           name: 'John Doe',
           mobile: '9876543210',
-          role: 'customer'
+          role: 'customer',
         })
       );
 
@@ -257,7 +266,7 @@ describe('API Security Integration Tests', () => {
   describe('Concurrent Security Operations', () => {
     it('should handle concurrent password hashing', async () => {
       const passwords = ['Pass1!', 'Pass2!', 'Pass3!', 'Pass4!', 'Pass5!'];
-      
+
       const promises = passwords.map(password => hashPassword(password));
       const hashes = await Promise.all(promises);
 
@@ -272,13 +281,13 @@ describe('API Security Integration Tests', () => {
       const users = Array.from({ length: 5 }, (_, i) => ({
         id: `user${i}`,
         email: `user${i}@example.com`,
-        role: 'customer' as const
+        role: 'customer' as const,
       }));
 
       const tokens = users.map(user => generateAccessToken(user));
 
       expect(tokens).toHaveLength(5);
-      tokens.forEach((token) => {
+      tokens.forEach(token => {
         expect(token.split('.')).toHaveLength(3);
         const decoded = verifyToken(token);
         expect(decoded.userId).toBeDefined();

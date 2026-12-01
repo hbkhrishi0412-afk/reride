@@ -7,8 +7,7 @@ import { toastTa } from '../toastStrings.js';
 const ta: Record<string, string> = {
   'app.tagline': 'தரமான பயன்படுத்தப்பட்ட வாகனங்களை வாங்கவும் & விற்கவும்',
   'home.hero.title': 'அரட்டையிலிருந்து RC மாற்றம் வரை கண்காணிப்பு',
-  'home.hero.subtitle':
-    'RC விவரங்களுடன் பட்டியல்களை உலாவி விற்பனையாளர்களுடன் நேரடியாக இணைக.',
+  'home.hero.subtitle': 'RC விவரங்களுடன் பட்டியல்களை உலாவி விற்பனையாளர்களுடன் நேரடியாக இணைக.',
   'nav.usedCars': 'பயன்படுத்தப்பட்ட கார்கள்',
   'nav.sellCar': 'கார் விற்க',
   'nav.dealers': 'டீலர்கள்',
@@ -47,7 +46,8 @@ const ta: Record<string, string> = {
   'nav.menuExplore': 'ஆராய்க',
   'nav.menuAccount': 'எனது கணக்கு',
   'nav.menuHelp': 'உதவி & ஆதரவு',
-  'nav.menuGuestPrompt': 'விருப்பப்பட்டியலைச் சேமிக்க, விற்பனையாளர்களுடன் அரட்டையடிக்க மற்றும் உங்கள் கணக்கை நிர்வகிக்க உள்நுழையவும்.',
+  'nav.menuGuestPrompt':
+    'விருப்பப்பட்டியலைச் சேமிக்க, விற்பனையாளர்களுடன் அரட்டையடிக்க மற்றும் உங்கள் கணக்கை நிர்வகிக்க உள்நுழையவும்.',
   'nav.roleSeller': 'விற்பனையாளர்',
   'nav.roleCustomer': 'வாங்குபவர்',
   'nav.viewProfile': 'சுயவிவரத்தைக் காண்க',
@@ -56,7 +56,8 @@ const ta: Record<string, string> = {
   'mobileInbox.buyerThreadSummary': 'விற்பனையாளர்களுடன் அரட்டைகள் · மொத்தம் {{count}}',
   'mobileInbox.unreadLine': '{{count}} படிக்காதவை',
   'mobileInbox.emptySubtitle': 'யாராவது செய்தி அனுப்பும்போது உரையாடல்கள் இங்கே தோன்றும்.',
-  'mobileInbox.sellerTapForFloatingChat': 'மிதக்கும் அரட்டையைத் திறந்து பதிலளிக்க ஒரு உரையாடலைத் தட்டவும்.',
+  'mobileInbox.sellerTapForFloatingChat':
+    'மிதக்கும் அரட்டையைத் திறந்து பதிலளிக்க ஒரு உரையாடலைத் தட்டவும்.',
   'compare.clearAll': 'அனைத்தையும் அழி',
   'help.title': 'உதவி மையம்',
   'search.placeholder': 'உற்பத்தியாளர், மாதிரி, நகரம் மூலம் தேடு...',
@@ -111,7 +112,8 @@ const ta: Record<string, string> = {
   'compare.title': 'வாகன ஒப்பீடு',
   'compare.emptyLine1': 'ஒப்பீட்டுக்கு இன்னும் வாகனங்களைத் தேர்ந்தெடுக்கவில்லை.',
   'compare.emptyLine2': 'அதே வகையிலிருந்து 4 வரை வாகனங்களைச் சேர்க்கவும்.',
-  'compare.sameCategoryRequired': 'ஒப்பீடு ஒரே வகைக்குள் மட்டுமே செயல்படும். உங்கள் பட்டியல் {{category}} — உருப்படிகளை நீக்கவும் அல்லது அதே வகை வாகனங்களைத் தேர்ந்தெடுக்கவும்.',
+  'compare.sameCategoryRequired':
+    'ஒப்பீடு ஒரே வகைக்குள் மட்டுமே செயல்படும். உங்கள் பட்டியல் {{category}} — உருப்படிகளை நீக்கவும் அல்லது அதே வகை வாகனங்களைத் தேர்ந்தெடுக்கவும்.',
   'compare.maxReached': 'நீங்கள் ஒரே நேரத்தில் {{max}} வாகனங்கள் வரை ஒப்பிடலாம்.',
   'compare.categoryLabel': 'வகை: {{category}}',
   'compare.backToListings': 'பட்டியலுக்குத் திரும்பு',
@@ -150,7 +152,8 @@ const ta: Record<string, string> = {
     'இந்த மின்னஞ்சலுடன் கணக்கு இருந்தால், மீட்டமைப்பு வழிமுறைகள் அனுப்பப்பட்டன. இன்பாக்ஸ் பார்க்கவும்.',
   'auth.sendResetLink': 'மீட்டமைப்பு இணைப்பை அனுப்பு',
   'auth.sending': 'அனுப்புகிறது…',
-  'auth.forgotError': 'மீட்டமைப்பு மின்னஞ்சலை அனுப்ப முடியவில்லை. முகவரியைச் சரிபார்த்து மீண்டும் முயலவும்.',
+  'auth.forgotError':
+    'மீட்டமைப்பு மின்னஞ்சலை அனுப்ப முடியவில்லை. முகவரியைச் சரிபார்த்து மீண்டும் முயலவும்.',
   'dashboard.activeListings': 'செயலில் உள்ள பட்டியல்கள் ({{count}})',
   'dashboard.soldListings': 'விற்கப்பட்ட வாகனங்கள் ({{count}})',
   'dashboard.noActiveListings': 'செயலில் பட்டியல்கள் இல்லை.',
@@ -177,13 +180,11 @@ const ta: Record<string, string> = {
   'dashboard.bulkModal.cancel': 'ரத்துசெய்',
   'dashboard.bulkModal.nextReview': 'அடுத்தது: மதிப்பாய்வு',
   'dashboard.bulkModal.confirmUpload': 'உறுதிப்படுத்தி பதிவேற்று',
-  'dashboard.bulkModal.error.missingField':
-    "வரிசை {{row}}: தேவையான புலம் '{{field}}' இல்லை.",
+  'dashboard.bulkModal.error.missingField': "வரிசை {{row}}: தேவையான புலம் '{{field}}' இல்லை.",
   'dashboard.bulkModal.error.numericFields':
     'வரிசை {{row}}: ஆண்டு, விலை மற்றும் மைலேஜ் எண்களாக இருக்க வேண்டும்.',
   'pwa.installTitle': 'ReRide பயன்பாட்டை நிறுவு',
-  'pwa.installBody':
-    'முழு அனுபவம்: வேகமான அணுகல், ஆஃப்லைன் உலாவல், புஷ் அறிவிப்புகள்.',
+  'pwa.installBody': 'முழு அனுபவம்: வேகமான அணுகல், ஆஃப்லைன் உலாவல், புஷ் அறிவிப்புகள்.',
   'pwa.install': 'நிறுவு',
   'pwa.notNow': 'இப்போது வேண்டாம்',
   'footer.privacy': 'தனியுரிமை கொள்கை',
@@ -380,9 +381,11 @@ const ta: Record<string, string> = {
   'auth.getStarted': 'ReRide உடன் தொடங்குங்கள்',
   'auth.getStartedToday': 'இன்றே ReRide உடன் தொடங்குங்கள்',
   'auth.accountType': 'கணக்கு வகை',
-  'auth.selectAccountTypePlaceholder': 'ReRide ஐ எப்படி பயன்படுத்துகிறீர்கள் என்பதைத் தேர்ந்தெடுக்கவும்',
+  'auth.selectAccountTypePlaceholder':
+    'ReRide ஐ எப்படி பயன்படுத்துகிறீர்கள் என்பதைத் தேர்ந்தெடுக்கவும்',
   'auth.error.selectAccountType': 'முதலில் உங்கள் கணக்கு வகையைத் தேர்ந்தெடுக்கவும்.',
-  'auth.error.mustAcceptTerms': 'கணக்கை உருவாக்க தனியுரிமைக் கொள்கை மற்றும் சேவை விதிமுறைகளை ஏற்கவும்.',
+  'auth.error.mustAcceptTerms':
+    'கணக்கை உருவாக்க தனியுரிமைக் கொள்கை மற்றும் சேவை விதிமுறைகளை ஏற்கவும்.',
   'auth.termsPrefix': 'நான் ஒப்புக்கொள்கிறேன்:',
   'auth.privacyPolicy': 'தனியுரிமைக் கொள்கை',
   'auth.termsAnd': 'மற்றும்',
@@ -474,7 +477,8 @@ const ta: Record<string, string> = {
   'auth.otp.verifying': 'சரிபார்க்கிறது...',
   'auth.otp.verify': 'OTP சரிபார்',
   'auth.otp.error.phoneRequired': 'தயவுசெய்து உங்கள் தொலைபேசி எண்ணை உள்ளிடவும்',
-  'auth.otp.error.invalidPhone': 'தயவுசெய்து செல்லுபடியாகும் 10 இலக்க இந்திய மொபைல் எண்ணை உள்ளிடவும்',
+  'auth.otp.error.invalidPhone':
+    'தயவுசெய்து செல்லுபடியாகும் 10 இலக்க இந்திய மொபைல் எண்ணை உள்ளிடவும்',
   'auth.otp.error.sendFailed': 'OTP அனுப்ப முடியவில்லை',
   'auth.otp.error.requestOtpFirst': 'முதலில் OTP கோரவும்',
   'auth.otp.error.invalidOtpLength': 'தயவுசெய்து 6 இலக்க OTP உள்ளிடவும்',
@@ -599,8 +603,7 @@ const ta: Record<string, string> = {
   'sellerListing.placeholder.color': 'எ.கா. வெள்ளை, கருப்பு',
   'sellerListing.placeholder.city': 'எ.கா. மும்பை',
   'sellerListing.placeholder.state': 'எ.கா. மகாராஷ்டிரா',
-  'sellerListing.placeholder.description':
-    'நிலை, அம்சங்கள் மற்றும் கூடுதல் தகவலை விவரிக்கவும்...',
+  'sellerListing.placeholder.description': 'நிலை, அம்சங்கள் மற்றும் கூடுதல் தகவலை விவரிக்கவும்...',
   'sellerListing.fuel.petrol': 'பெட்ரோல்',
   'sellerListing.fuel.diesel': 'டீசல்',
   'sellerListing.fuel.electric': 'மின்சாரம்',
@@ -662,9 +665,11 @@ const ta: Record<string, string> = {
   'vehicle.detail.vahan.engineNumber': 'இயந்திர எண்',
   'vehicle.detail.vahan.chassisNumber': 'சேஸி எண்',
   'vehicle.detail.vahan.noDetailsProvided': 'வாகன விவரங்கள் கிடைக்கவில்லை',
-  'vehicle.detail.vahan.sellerNotProvided': 'விற்பனையாளர் வாகன சரிபார்ப்புக்கான பதிவு, இயந்திரம் மற்றும் சேஸி விவரங்களை வழங்கவில்லை.',
+  'vehicle.detail.vahan.sellerNotProvided':
+    'விற்பனையாளர் வாகன சரிபார்ப்புக்கான பதிவு, இயந்திரம் மற்றும் சேஸி விவரங்களை வழங்கவில்லை.',
   'vehicle.detail.vahan.loginRequired': 'வாகன விவரங்களைப் பார்க்க உள்நுழையவும்',
-  'vehicle.detail.vahan.loginDescription': 'வாகனத்திலிருந்து அதிகாரப்பூர்வ வாகன பதிவு விவரங்கள், இயந்திர எண், சேஸி எண் மற்றும் சரிபார்ப்பு நிலையைப் பார்க்க உள்நுழையவும்.',
+  'vehicle.detail.vahan.loginDescription':
+    'வாகனத்திலிருந்து அதிகாரப்பூர்வ வாகன பதிவு விவரங்கள், இயந்திர எண், சேஸி எண் மற்றும் சரிபார்ப்பு நிலையைப் பார்க்க உள்நுழையவும்.',
   'vehicle.detail.vahan.loginButton': 'தொடர உள்நுழையவும்',
   'vehicle.detail.vahan.vehicleSpecs': 'வாகன விவரக்குறிப்புகள்',
   'vehicle.detail.vahan.ownershipStatus': 'உரிமை & காப்பீடு நிலை',
@@ -674,12 +679,15 @@ const ta: Record<string, string> = {
   'vehicle.detail.vahan.fitnessValid': 'செல்லுபடியாகும்',
   'vehicle.detail.vahan.hypothecation': 'அடமானம்',
   'vehicle.detail.vahan.noHypothecation': 'அடமானம் இல்லை',
-  'vehicle.detail.vahan.disclaimer': 'இந்த தகவல் விற்பனையாளரால் வழங்கப்பட்டது மற்றும் கிடைக்கும் பதிவேடுகளுக்கு எதிராக சரிபார்க்கப்பட்டது. வாங்கும் முடிவை எடுப்பதற்கு முன் அனைத்து ஆவணங்களையும் சுயாதீனமாக சரிபார்க்கவும்.',
+  'vehicle.detail.vahan.disclaimer':
+    'இந்த தகவல் விற்பனையாளரால் வழங்கப்பட்டது மற்றும் கிடைக்கும் பதிவேடுகளுக்கு எதிராக சரிபார்க்கப்பட்டது. வாங்கும் முடிவை எடுப்பதற்கு முன் அனைத்து ஆவணங்களையும் சுயாதீனமாக சரிபார்க்கவும்.',
   'vehicle.detail.vahan.verified': 'சரிபார்க்கப்பட்டது',
   'vehicle.detail.vahan.notVerified': 'சரிபார்க்கப்படவில்லை',
-  'vehicle.detail.vahan.sellerProvided': 'விற்பனையாளர் வழங்கிய தரவு (வாகனத்துடன் சரிபார்க்கப்படவில்லை)',
+  'vehicle.detail.vahan.sellerProvided':
+    'விற்பனையாளர் வழங்கிய தரவு (வாகனத்துடன் சரிபார்க்கப்படவில்லை)',
   'vehicle.detail.vahan.notVerifiedTitle': 'வாகனம் இன்னும் சரிபார்க்கப்படவில்லை',
-  'vehicle.detail.vahan.notVerifiedDescription': 'இந்த வாகனம் அதிகாரப்பூர்வ வாகன தரவுத்தளத்துடன் சரிபார்க்கப்படவில்லை. கீழே காட்டப்பட்டுள்ள தகவல்கள் விற்பனையாளரால் வழங்கப்பட்டவை மற்றும் வாங்குவதற்கு முன் சுயாதீனமாக சரிபார்க்கப்பட வேண்டும்.',
+  'vehicle.detail.vahan.notVerifiedDescription':
+    'இந்த வாகனம் அதிகாரப்பூர்வ வாகன தரவுத்தளத்துடன் சரிபார்க்கப்படவில்லை. கீழே காட்டப்பட்டுள்ள தகவல்கள் விற்பனையாளரால் வழங்கப்பட்டவை மற்றும் வாங்குவதற்கு முன் சுயாதீனமாக சரிபார்க்கப்பட வேண்டும்.',
   'vehicle.detail.ai.generateProsCons': 'Pros & Cons உருவாக்கவும்',
   'vehicle.detail.descriptionLabel': 'விளக்கம்',
   'vehicle.detail.ai.generateProsConsMobile': 'AI Pros & Cons உருவாக்கவும்',
@@ -704,7 +712,8 @@ const ta: Record<string, string> = {
   'vehicle.detail.media.previousImage': 'முந்தைய படம்',
   'vehicle.detail.media.nextImage': 'அடுத்த படம்',
   'vehicle.detail.financePartners.title': 'நிதி கூட்டாளர்கள்',
-  'vehicle.detail.financePartners.description': 'இந்த விற்பவர் வாகன நிதிக்கு பின்வரும் வங்கிகளுடன் கூட்டணி கொண்டுள்ளார்:',
+  'vehicle.detail.financePartners.description':
+    'இந்த விற்பவர் வாகன நிதிக்கு பின்வரும் வங்கிகளுடன் கூட்டணி கொண்டுள்ளார்:',
   'vehicle.detail.financePartners.none': 'இந்த விற்பவருக்கான நிதி கூட்டாளர்கள் கிடைக்கவில்லை',
   'vehicle.specModal.noFeaturesForCategory': 'இந்த வகைக்கான எந்த அம்சங்களும் பட்டியலிடப்படவில்லை.',
   'vehicle.detail.detailedSpecifications': 'விரிவான விவரக்குறிப்புகள்',
@@ -720,7 +729,8 @@ const ta: Record<string, string> = {
   'buyerDashboard.recentActivity': 'சமீபத்திய செயல்பாடு',
   'buyerDashboard.tab.trackRequests': 'கோரிக்கைகளைக் கண்காணி',
   'buyerDashboard.trackRequests.title': 'எனது சேவை கோரிக்கைகள்',
-  'buyerDashboard.trackRequests.subtitle': 'உங்கள் கார் சேவை முன்பதிவுகளின் நிலையை ஒரே இடத்தில் கண்காணிக்கவும்.',
+  'buyerDashboard.trackRequests.subtitle':
+    'உங்கள் கார் சேவை முன்பதிவுகளின் நிலையை ஒரே இடத்தில் கண்காணிக்கவும்.',
   'buyerDashboard.trackRequests.bookService': 'சேவையை முன்பதிவு செய்',
   'buyerDashboard.trackRequests.loading': 'சேவை கோரிக்கைகள் ஏற்றப்படுகின்றன...',
   'buyerDashboard.stat.wishlist': 'விருப்பப்பட்டியல்',
@@ -778,13 +788,13 @@ const ta: Record<string, string> = {
   'carServices.pickupDrop': 'இலவச பிக்-அப் & டிராப்',
   'carServices.warranty': '3 மாத வாரண்டி',
   'carServices.chooseService': 'சேவைகளைத் தேர்வுசெய்க',
-  'carServices.chooseServiceHint': 'பதிவு செய்ய ஒன்று அல்லது அதற்கு மேற்பட்ட சேவைகளைத் தேர்ந்தெடுக்கவும்',
+  'carServices.chooseServiceHint':
+    'பதிவு செய்ய ஒன்று அல்லது அதற்கு மேற்பட்ட சேவைகளைத் தேர்ந்தெடுக்கவும்',
   'carServices.allServices': 'அனைத்து சேவைகள்',
   'carServices.howItWorks': 'இது எப்படி செயல்படுகிறது',
   'carServices.commonQuestions': 'பொதுவான கேள்விகள்',
   'carServices.needHelp': 'உதவி வேண்டுமா?',
-  'carServices.needHelpSubtitle':
-    'எங்கள் சேவை ஆலோசகரிடம் பேசி நிமிடங்களில் ஸ்லாட் பெறுங்கள்',
+  'carServices.needHelpSubtitle': 'எங்கள் சேவை ஆலோசகரிடம் பேசி நிமிடங்களில் ஸ்லாட் பெறுங்கள்',
   'carServices.callCta': 'அழைக்கவும் 727-727-7275',
   'carServices.moreCount': '+{{count}} மேலும்',
   'carServices.category.periodic': 'காலந்தோறும் சேவை',
@@ -808,8 +818,7 @@ const ta: Record<string, string> = {
   'carServices.faq.1.a':
     'எங்கள் சேவையில் எண்ணெய் & ஃபில்டர் மாற்றம், திரவ நிரப்புகள், பிரேக் பராமரிப்பு, கழுவுதல் மற்றும் முழு கார் ஹெல்த் ஸ்கேனிங் அடங்கும்.',
   'carServices.faq.2.q': 'பிக்-அப் மற்றும் டிராப் வழங்குகிறீர்களா?',
-  'carServices.faq.2.a':
-    'ஆம்! உங்கள் வசதிக்காக இலவச பிக்-அப் மற்றும் டிராப் சேவையை வழங்குகிறோம்.',
+  'carServices.faq.2.a': 'ஆம்! உங்கள் வசதிக்காக இலவச பிக்-அப் மற்றும் டிராப் சேவையை வழங்குகிறோம்.',
   'carServices.services.diagnostics.title': 'கார் டையக்னோஸ்டிக்ஸ்',
   'carServices.services.diagnostics.description':
     'இன்ஜின், எலக்ட்ரானிக்ஸ், பேட்டரி, ABS மற்றும் பிற அமைப்புகளில் உள்ள பிரச்சினைகளை கண்டறிய மேம்பட்ட ஸ்கேனிங்.',

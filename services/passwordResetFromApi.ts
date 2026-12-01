@@ -32,7 +32,7 @@ export async function requestUsersTablePasswordReset(email: string): Promise<{
  */
 export async function completeUsersTablePasswordReset(
   token: string,
-  newPassword: string,
+  newPassword: string
 ): Promise<{ success: boolean; reason?: string }> {
   const response = await authenticatedFetch('/api/users', {
     method: 'POST',

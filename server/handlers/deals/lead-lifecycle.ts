@@ -19,7 +19,7 @@ import {
 } from './shared.js';
 
 /** Lead creation, chat acceptance, lookups, surveys, conversation linking. */
-export const handleLeadLifecycle: DealActionHandler = async (ctx) => {
+export const handleLeadLifecycle: DealActionHandler = async ctx => {
   const { req, res, subPath, method } = ctx;
 
   if (method === 'POST' && subPath === 'create-lead') {
@@ -48,7 +48,9 @@ export const handleLeadLifecycle: DealActionHandler = async (ctx) => {
     const sellerEmail = normalizeEmail(resolved.vehicle.sellerEmail || '');
     const buyerEmail = auth.email;
     if (sellerEmail === buyerEmail) {
-      res.status(400).json({ success: false, reason: 'You cannot express interest in your own listing' });
+      res
+        .status(400)
+        .json({ success: false, reason: 'You cannot express interest in your own listing' });
       return true;
     }
 
@@ -179,13 +181,16 @@ export const handleLeadLifecycle: DealActionHandler = async (ctx) => {
     }
 
     const now = new Date().toISOString();
-    await supabase.from('deal_leads').update({
-      chat_status: 'accepted',
-      chat_accepted_at: now,
-      current_stage: 'chat_accepted',
-      updated_at: now,
-      conversation_id: body.conversationId ? String(body.conversationId) : row.conversation_id,
-    }).eq('id', leadId);
+    await supabase
+      .from('deal_leads')
+      .update({
+        chat_status: 'accepted',
+        chat_accepted_at: now,
+        current_stage: 'chat_accepted',
+        updated_at: now,
+        conversation_id: body.conversationId ? String(body.conversationId) : row.conversation_id,
+      })
+      .eq('id', leadId);
 
     await syncKanbanStatus(leadId);
 
@@ -299,7 +304,7 @@ export const handleLeadLifecycle: DealActionHandler = async (ctx) => {
       .order('updated_at', { ascending: false });
 
     const seen = new Set<string>();
-    const rows = [...(asBuyer || []), ...(asSeller || [])].filter((r) => {
+    const rows = [...(asBuyer || []), ...(asSeller || [])].filter(r => {
       if (seen.has(r.id)) return false;
       seen.add(r.id);
       return true;
@@ -325,7 +330,7 @@ export const handleLeadLifecycle: DealActionHandler = async (ctx) => {
       .is('responded_at', null)
       .lte('due_at', now);
 
-    const pending = (surveys || []).filter((s) => {
+    const pending = (surveys || []).filter(s => {
       const lead = s.deal_leads as Record<string, unknown>;
       return (
         normalizeEmail(String(lead.buyer_email)) === auth.email &&
@@ -383,10 +388,13 @@ export const handleLeadLifecycle: DealActionHandler = async (ctx) => {
       return true;
     }
 
-    const { error } = await supabase.from('deal_leads').update({
-      conversation_id: conversationId,
-      updated_at: new Date().toISOString(),
-    }).eq('id', leadId);
+    const { error } = await supabase
+      .from('deal_leads')
+      .update({
+        conversation_id: conversationId,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', leadId);
 
     if (error) {
       res.status(500).json({ success: false, reason: 'Failed to link conversation' });

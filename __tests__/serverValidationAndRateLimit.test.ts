@@ -71,7 +71,9 @@ describe('Rate limit policy & server validation hardening', () => {
     jest.resetModules();
     jest.doMock('../lib/rate-limit-resolver.js', () => ({
       __esModule: true,
-      resolveRateLimit: jest.fn().mockResolvedValue({ allowed: false, remaining: 0, configured: true }),
+      resolveRateLimit: jest
+        .fn()
+        .mockResolvedValue({ allowed: false, remaining: 0, configured: true }),
     }));
     const fetchSpy = jest.spyOn(global, 'fetch' as never).mockImplementation(jest.fn() as never);
     // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -156,7 +158,7 @@ describe('Rate limit policy & server validation hardening', () => {
         headers: {},
         body: { id: 'svc_1', injected_only: 'x' },
       } as unknown as VercelRequest,
-      emptyMock.res,
+      emptyMock.res
     );
     expect(emptyMock.statusCode).toBe(400);
   });
@@ -164,11 +166,11 @@ describe('Rate limit policy & server validation hardening', () => {
   it('sanitizes FAQ/support ticket handlers and drops VITE_UNSPLASH_ACCESS_KEY server fallback', () => {
     const platformSrc = fs.readFileSync(
       path.resolve(__dirname, '..', 'server', 'main-api', 'platform-handlers.ts'),
-      'utf8',
+      'utf8'
     );
     const faqSection = platformSrc.slice(
       platformSrc.indexOf('async function handleCreateFAQ'),
-      platformSrc.indexOf('async function handleDeleteFAQ'),
+      platformSrc.indexOf('async function handleDeleteFAQ')
     );
     expect(faqSection).not.toContain('...faqData');
     expect(faqSection).not.toContain('...updateData');
@@ -176,7 +178,7 @@ describe('Rate limit policy & server validation hardening', () => {
 
     const imgFetchSrc = fs.readFileSync(
       path.resolve(__dirname, '..', 'services', 'vehicleImageFetchService.ts'),
-      'utf8',
+      'utf8'
     );
     expect(imgFetchSrc).not.toContain('VITE_UNSPLASH_ACCESS_KEY');
   });

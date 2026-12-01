@@ -15,7 +15,7 @@ export async function executeSellerBoostListing(deps: {
   sellerVehicles: Vehicle[];
 }): Promise<SellerBoostListingResult> {
   const { vehicleId, packageId, seller, sellerVehicles } = deps;
-  const pkg = BOOST_PACKAGES.find((p) => p.id === packageId);
+  const pkg = BOOST_PACKAGES.find(p => p.id === packageId);
   if (!pkg) {
     throw new Error('Unknown boost package. Please refresh and try again.');
   }
@@ -31,11 +31,12 @@ export async function executeSellerBoostListing(deps: {
     | undefined;
 
   if (!useCredit) {
-    const { openRazorpayBoostCheckout, isRazorpayConfiguredInClient } = await import(
-      '../services/razorpayPlanPayment.js'
-    );
+    const { openRazorpayBoostCheckout, isRazorpayConfiguredInClient } =
+      await import('../services/razorpayPlanPayment.js');
     if (!isRazorpayConfiguredInClient()) {
-      throw new Error('Online payments are not configured. Please contact support to boost listings.');
+      throw new Error(
+        'Online payments are not configured. Please contact support to boost listings.'
+      );
     }
 
     razorpayProof = await new Promise<{
@@ -51,8 +52,8 @@ export async function executeSellerBoostListing(deps: {
         amountInr: Number(pkg.price) || 0,
         sellerEmail: seller.email,
         sellerName: seller.name,
-        onSuccess: (proof) => resolve(proof),
-        onFailure: (message) => reject(new Error(message)),
+        onSuccess: proof => resolve(proof),
+        onFailure: message => reject(new Error(message)),
       });
     });
   }
@@ -72,7 +73,7 @@ export async function executeSellerBoostListing(deps: {
               razorpay_signature: razorpayProof!.razorpay_signature,
               amount: razorpayProof!.amountInr,
             }),
-      }),
+      })
     ),
   });
 

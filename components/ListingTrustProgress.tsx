@@ -15,7 +15,7 @@ export const ListingTrustProgress: React.FC<ListingTrustProgressProps> = ({
 }) => {
   const { t } = useTranslation();
   const signals = getListingTrustSignalStatuses(vehicle);
-  const metCount = signals.filter((s) => s.met).length;
+  const metCount = signals.filter(s => s.met).length;
 
   return (
     <div
@@ -36,11 +36,13 @@ export const ListingTrustProgress: React.FC<ListingTrustProgressProps> = ({
         })}
       </p>
       <ul className="space-y-1.5">
-        {signals.map((signal) => (
+        {signals.map(signal => (
           <li key={signal.id} className="flex items-start gap-2 text-sm">
             <span
               className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                signal.met ? 'bg-emerald-600 text-white' : 'border border-stone-300 bg-white text-stone-500'
+                signal.met
+                  ? 'bg-emerald-600 text-white'
+                  : 'border border-stone-300 bg-white text-stone-500'
               }`}
               aria-hidden
             >

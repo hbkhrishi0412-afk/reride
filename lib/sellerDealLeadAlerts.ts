@@ -30,7 +30,9 @@ function getFirebaseAdminApp(): App | null {
   try {
     const serviceAccount = JSON.parse(raw) as Record<string, string>;
     if (getApps().length === 0) {
-      firebaseAdminApp = initializeApp({ credential: cert(serviceAccount as Parameters<typeof cert>[0]) });
+      firebaseAdminApp = initializeApp({
+        credential: cert(serviceAccount as Parameters<typeof cert>[0]),
+      });
     } else {
       firebaseAdminApp = getApps()[0]!;
     }
@@ -41,7 +43,11 @@ function getFirebaseAdminApp(): App | null {
   }
 }
 
-async function sendNativeDealPush(params: SellerDealLeadAlertParams, title: string, body: string): Promise<void> {
+async function sendNativeDealPush(
+  params: SellerDealLeadAlertParams,
+  title: string,
+  body: string
+): Promise<void> {
   const app = getFirebaseAdminApp();
   if (!app) return;
 
@@ -80,11 +86,18 @@ async function sendNativeDealPush(params: SellerDealLeadAlertParams, title: stri
       },
     });
   } catch (err) {
-    console.warn('⚠️ Deal lead FCM push failed (non-fatal):', err instanceof Error ? err.message : err);
+    console.warn(
+      '⚠️ Deal lead FCM push failed (non-fatal):',
+      err instanceof Error ? err.message : err
+    );
   }
 }
 
-async function sendWebDealPush(params: SellerDealLeadAlertParams, title: string, body: string): Promise<void> {
+async function sendWebDealPush(
+  params: SellerDealLeadAlertParams,
+  title: string,
+  body: string
+): Promise<void> {
   try {
     await sendWebPushToUser(normalizeEmail(params.sellerEmail), {
       title,
@@ -97,7 +110,10 @@ async function sendWebDealPush(params: SellerDealLeadAlertParams, title: string,
       type: 'deal',
     });
   } catch (err) {
-    console.warn('⚠️ Deal lead web push failed (non-fatal):', err instanceof Error ? err.message : err);
+    console.warn(
+      '⚠️ Deal lead web push failed (non-fatal):',
+      err instanceof Error ? err.message : err
+    );
   }
 }
 

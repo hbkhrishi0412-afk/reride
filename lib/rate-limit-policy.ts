@@ -109,7 +109,9 @@ export function getRateLimitTierConfig(tier: RateLimitTier): RateLimitTierConfig
   }
 }
 
-export function resolveGatewayRateLimit(input: ResolveGatewayRateLimitInput): GatewayRateLimitDecision {
+export function resolveGatewayRateLimit(
+  input: ResolveGatewayRateLimitInput
+): GatewayRateLimitDecision {
   const path = normalizePath(input.pathname);
   const method = (input.method || 'GET').toUpperCase();
   const read = isReadMethod(method);

@@ -3,10 +3,7 @@ import path from 'node:path';
 import hi from '../lib/locales/hi';
 import ta from '../lib/locales/ta';
 import te from '../lib/locales/te';
-import {
-  estimateSellCarFairRange,
-  parseKilometerRangeMidpoint,
-} from '../utils/vehiclePricing';
+import { estimateSellCarFairRange, parseKilometerRangeMidpoint } from '../utils/vehiclePricing';
 
 describe('Sell-car instant fair-price guidance', () => {
   it('parses kilometer range strings into sensible numeric midpoints', () => {
@@ -30,7 +27,9 @@ describe('Sell-car instant fair-price guidance', () => {
     expect(range!.mid % 1000).toBe(0);
 
     expect(estimateSellCarFairRange({ make: '', model: 'Creta', year: '2021' })).toBeNull();
-    expect(estimateSellCarFairRange({ make: 'UnknownMake', model: 'Unknown', year: '2021' })).toBeNull();
+    expect(
+      estimateSellCarFairRange({ make: 'UnknownMake', model: 'Unknown', year: '2021' })
+    ).toBeNull();
   });
 });
 
@@ -41,7 +40,7 @@ describe('Locale consistency (hi, ta, te vs en)', () => {
       fs.readFileSync(path.join(libDir, 'i18n.ts'), 'utf8'),
       fs.readFileSync(path.join(libDir, 'toastStrings.ts'), 'utf8'),
     ].join('\n');
-    const enKeys = new Set([...enSources.matchAll(/^\s*'([^']+)'\s*:/gm)].map((m) => m[1]));
+    const enKeys = new Set([...enSources.matchAll(/^\s*'([^']+)'\s*:/gm)].map(m => m[1]));
 
     const requiredCoreKeys = [
       'nav.howDealsWork',
@@ -63,7 +62,7 @@ describe('Locale consistency (hi, ta, te vs en)', () => {
     ];
 
     for (const locale of [hi, ta, te]) {
-      const stale = Object.keys(locale).filter((k) => !enKeys.has(k));
+      const stale = Object.keys(locale).filter(k => !enKeys.has(k));
       expect(stale).toEqual([]);
       for (const k of requiredCoreKeys) {
         expect(typeof locale[k]).toBe('string');

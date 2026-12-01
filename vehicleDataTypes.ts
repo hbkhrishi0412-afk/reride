@@ -9,4 +9,3 @@ export interface VehicleMake {
 }
 
 export type VehicleCategoryData = VehicleMake[];
-

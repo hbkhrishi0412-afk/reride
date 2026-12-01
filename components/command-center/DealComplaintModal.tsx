@@ -42,35 +42,39 @@ export const DealComplaintModal: React.FC<DealComplaintModalProps> = ({
 
   return (
     <ModalShell isOpen onClose={onClose} aria-label="Close complaint dialog">
-      <div className="bg-white dark:bg-white rounded-2xl shadow-xl w-full max-w-md">
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-gray-200">
+      <div className="w-full max-w-md rounded-2xl bg-white shadow-xl dark:bg-white">
+        <div className="border-b border-slate-200 px-5 py-4 dark:border-gray-200">
           <h3 className="text-lg font-bold text-slate-900">Report an issue</h3>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="mt-1 text-xs text-slate-500">
             Linked to deal <span className="font-mono text-reride-orange">{leadId}</span>
           </p>
         </div>
-        <form onSubmit={(e) => void handleSubmit(e)} className="p-5 space-y-4">
+        <form onSubmit={e => void handleSubmit(e)} className="space-y-4 p-5">
           <div>
-            <label className="text-xs font-semibold text-slate-600 block mb-1">Category</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-600">Category</label>
             <select
               value={category}
-              onChange={(e) => setCategory(e.target.value as DealComplaintCategory)}
-              className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm dark:bg-gray-50 dark:border-gray-200"
+              onChange={e => setCategory(e.target.value as DealComplaintCategory)}
+              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-gray-200 dark:bg-gray-50"
             >
-              {DEAL_COMPLAINT_CATEGORIES.map((c) => (
-                <option key={c.value} value={c.value}>{c.label}</option>
+              {DEAL_COMPLAINT_CATEGORIES.map(c => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
               ))}
             </select>
           </div>
           <div>
-            <label className="text-xs font-semibold text-slate-600 block mb-1">Describe the issue</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-600">
+              Describe the issue
+            </label>
             <textarea
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={e => setMessage(e.target.value)}
               rows={5}
               placeholder="What went wrong? Include dates, amounts, or document issues if relevant."
               required
-              className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm resize-none dark:bg-gray-50 dark:border-gray-200"
+              className="w-full resize-none rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-gray-200 dark:bg-gray-50"
             />
           </div>
           <p className="text-[10px] text-slate-400">
@@ -80,14 +84,14 @@ export const DealComplaintModal: React.FC<DealComplaintModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 text-sm font-semibold rounded-xl border border-slate-200 text-slate-600"
+              className="flex-1 rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-600"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 py-2.5 text-sm font-bold rounded-xl bg-red-600 text-white disabled:opacity-50"
+              className="flex-1 rounded-xl bg-red-600 py-2.5 text-sm font-bold text-white disabled:opacity-50"
             >
               {loading ? 'Submitting…' : 'Submit complaint'}
             </button>

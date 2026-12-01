@@ -6,7 +6,10 @@ import { emailToKey } from './supabase-user-service.js';
 type SupabaseDb = ReturnType<typeof getSupabaseAdminClient>;
 
 /** Resolve app-facing email or id string to `users.id` for FK columns. */
-async function resolveUserTableId(supabase: SupabaseDb, input: string | null | undefined): Promise<string | null> {
+async function resolveUserTableId(
+  supabase: SupabaseDb,
+  input: string | null | undefined
+): Promise<string | null> {
   const t = typeof input === 'string' ? input.toLowerCase().trim() : '';
   if (!t) {
     return null;
@@ -34,7 +37,10 @@ async function resolveUserTableId(supabase: SupabaseDb, input: string | null | u
 }
 
 /** Distinct values to match `conversations.customer_id` / `seller_id` (legacy rows may use email or key). */
-async function participantIdQueryValues(supabase: SupabaseDb, input: string | null | undefined): Promise<string[]> {
+async function participantIdQueryValues(
+  supabase: SupabaseDb,
+  input: string | null | undefined
+): Promise<string[]> {
   const t = typeof input === 'string' ? input.toLowerCase().trim() : '';
   if (!t) {
     return [];
@@ -56,7 +62,9 @@ export function sanitizePersistedChatMessage<T extends { status?: string }>(m: T
   return rest as T;
 }
 
-export function sanitizePersistedChatMessages<T extends { status?: string }>(messages: T[] | undefined): T[] {
+export function sanitizePersistedChatMessages<T extends { status?: string }>(
+  messages: T[] | undefined
+): T[] {
   if (!Array.isArray(messages)) {
     return [];
   }
@@ -84,7 +92,10 @@ async function hydrateConversationRows(supabase: SupabaseDb, rows: any[]): Promi
   // Browser client uses anon key + RLS; batch user reads often fail. Server (admin) hydrates reliably.
   if (idList.length > 0 && isServerSide) {
     try {
-      const { data: users, error } = await supabase.from('users').select('id,email').in('id', idList);
+      const { data: users, error } = await supabase
+        .from('users')
+        .select('id,email')
+        .in('id', idList);
       if (!error && users) {
         for (const u of users) {
           if (u?.id && u?.email) {
@@ -97,7 +108,7 @@ async function hydrateConversationRows(supabase: SupabaseDb, rows: any[]): Promi
     }
   }
 
-  return rows.map((r) => {
+  return rows.map(r => {
     const base = supabaseRowToConversation(r);
     const cEmail = r.customer_id != null ? emailById.get(String(r.customer_id)) : undefined;
     const sEmail = r.seller_id != null ? emailById.get(String(r.seller_id)) : undefined;
@@ -198,7 +209,7 @@ function messageRowToChatMessage(row: any): ChatMessage {
 /** Prefer normalized `messages` table when rows exist for this conversation. */
 async function loadMessagesFromTable(
   supabase: SupabaseDb,
-  conversationId: string,
+  conversationId: string
 ): Promise<ChatMessage[] | null> {
   if (!isConversationUuid(conversationId)) return null;
   try {
@@ -218,7 +229,7 @@ async function loadMessagesFromTable(
 async function upsertMessageRow(
   supabase: SupabaseDb,
   conversationId: string,
-  message: ChatMessage,
+  message: ChatMessage
 ): Promise<void> {
   if (!isConversationUuid(conversationId)) return;
   const id = Number(message.id);
@@ -236,7 +247,7 @@ async function upsertMessageRow(
         created_at: message.timestamp || new Date().toISOString(),
       },
       // Client-supplied ids must never overwrite an existing row (possibly in another conversation).
-      { onConflict: 'id', ignoreDuplicates: true },
+      { onConflict: 'id', ignoreDuplicates: true }
     );
   } catch (err) {
     console.warn('messages upsert skipped:', err);
@@ -267,9 +278,13 @@ export function supabaseRowToConversation(row: any): Conversation {
     flagReason: row.flag_reason || undefined,
     flaggedAt: row.flagged_at || undefined,
     customerHistoryClearedAt:
-      typeof meta.customer_history_cleared_at === 'string' ? meta.customer_history_cleared_at : undefined,
+      typeof meta.customer_history_cleared_at === 'string'
+        ? meta.customer_history_cleared_at
+        : undefined,
     sellerHistoryClearedAt:
-      typeof meta.seller_history_cleared_at === 'string' ? meta.seller_history_cleared_at : undefined,
+      typeof meta.seller_history_cleared_at === 'string'
+        ? meta.seller_history_cleared_at
+        : undefined,
     customerArchivedAt:
       typeof meta.customer_archived_at === 'string' ? meta.customer_archived_at : undefined,
     sellerArchivedAt:
@@ -281,11 +296,18 @@ export function supabaseRowToConversation(row: any): Conversation {
 
 // Helper to convert Conversation type to Supabase row
 // isUpdate: if true, don't set created_at (preserve original), always set updated_at
-function conversationToSupabaseRow(conversation: Partial<Conversation>, isUpdate: boolean = false): any {
+function conversationToSupabaseRow(
+  conversation: Partial<Conversation>,
+  isUpdate: boolean = false
+): any {
   // CRITICAL: Normalize sellerId and customerId before saving to ensure consistent matching
-  const normalizedSellerId = conversation.sellerId ? conversation.sellerId.toLowerCase().trim() : null;
-  const normalizedCustomerId = conversation.customerId ? conversation.customerId.toLowerCase().trim() : null;
-  
+  const normalizedSellerId = conversation.sellerId
+    ? conversation.sellerId.toLowerCase().trim()
+    : null;
+  const normalizedCustomerId = conversation.customerId
+    ? conversation.customerId.toLowerCase().trim()
+    : null;
+
   const row: any = {
     id: conversation.id,
     customer_id: normalizedCustomerId,
@@ -297,25 +319,27 @@ function conversationToSupabaseRow(conversation: Partial<Conversation>, isUpdate
     vehicle_price: conversation.vehiclePrice || null,
     last_message: conversation.lastMessage || null,
     last_message_at: conversation.lastMessageAt || null,
-    is_read_by_seller: conversation.isReadBySeller !== undefined ? conversation.isReadBySeller : false,
-    is_read_by_customer: conversation.isReadByCustomer !== undefined ? conversation.isReadByCustomer : true,
+    is_read_by_seller:
+      conversation.isReadBySeller !== undefined ? conversation.isReadBySeller : false,
+    is_read_by_customer:
+      conversation.isReadByCustomer !== undefined ? conversation.isReadByCustomer : true,
     is_flagged: conversation.isFlagged || false,
     flag_reason: conversation.flagReason || null,
     flagged_at: conversation.flaggedAt || null,
   };
-  
+
   // Only set created_at on create, not on update (preserve original timestamp)
   if (!isUpdate) {
     row.created_at = conversation.createdAt || new Date().toISOString();
   }
-  
+
   // Always set updated_at to current time on updates, or use provided value
   if (isUpdate) {
     row.updated_at = new Date().toISOString();
   } else {
     row.updated_at = conversation.updatedAt || new Date().toISOString();
   }
-  
+
   const needsMeta =
     conversation.messages !== undefined ||
     conversation.customerHistoryClearedAt !== undefined ||
@@ -363,7 +387,7 @@ export const supabaseConversationService = {
     const sellerFk = await resolveUserTableId(supabase, conversationData.sellerId);
     if (!customerFk) {
       throw new Error(
-        'Cannot create conversation: customer is not registered. Ask them to sign up or complete login.',
+        'Cannot create conversation: customer is not registered. Ask them to sign up or complete login.'
       );
     }
     if (!sellerFk) {
@@ -372,7 +396,7 @@ export const supabaseConversationService = {
 
     const row = conversationToSupabaseRow(
       { ...conversationData, id: dbId, customerId: customerFk, sellerId: sellerFk },
-      false,
+      false
     ); // false = create operation
 
     // Client uses stable string ids (e.g. conv_*); DB often uses uuid — keep alias for lookups.
@@ -384,24 +408,31 @@ export const supabaseConversationService = {
       (row.metadata as Record<string, unknown>).client_conversation_id = clientProvidedId;
     }
 
-    const { data, error } = await supabase
-      .from('conversations')
-      .insert(row)
-      .select()
-      .single();
-    
+    const { data, error } = await supabase.from('conversations').insert(row).select().single();
+
     if (error) {
       // Check for connection/network errors
-      if (error.message.includes('fetch') || error.message.includes('network') || error.message.includes('ECONNREFUSED') || error.message.includes('ENOTFOUND')) {
-        throw new Error(`Supabase connection failed: ${error.message}. Please check your network connection and Supabase configuration.`);
+      if (
+        error.message.includes('fetch') ||
+        error.message.includes('network') ||
+        error.message.includes('ECONNREFUSED') ||
+        error.message.includes('ENOTFOUND')
+      ) {
+        throw new Error(
+          `Supabase connection failed: ${error.message}. Please check your network connection and Supabase configuration.`
+        );
       }
       // Check for duplicate key errors
-      if (error.code === '23505' || error.message.includes('duplicate') || error.message.includes('unique')) {
+      if (
+        error.code === '23505' ||
+        error.message.includes('duplicate') ||
+        error.message.includes('unique')
+      ) {
         throw new Error(`Conversation already exists: ${dbId}`);
       }
       throw new Error(`Failed to create conversation: ${error.message}`);
     }
-    
+
     if (!data) {
       throw new Error(`Failed to create conversation: No data returned from insert operation.`);
     }
@@ -426,8 +457,15 @@ export const supabaseConversationService = {
         if (error.code === 'PGRST116') {
           return null;
         }
-        if (error.message.includes('fetch') || error.message.includes('network') || error.message.includes('ECONNREFUSED') || error.message.includes('ENOTFOUND')) {
-          throw new Error(`Supabase connection failed: ${error.message}. Please check your network connection and Supabase configuration.`);
+        if (
+          error.message.includes('fetch') ||
+          error.message.includes('network') ||
+          error.message.includes('ECONNREFUSED') ||
+          error.message.includes('ENOTFOUND')
+        ) {
+          throw new Error(
+            `Supabase connection failed: ${error.message}. Please check your network connection and Supabase configuration.`
+          );
         }
         console.error('Error fetching conversation:', error.message);
         return null;
@@ -454,8 +492,15 @@ export const supabaseConversationService = {
       .limit(1);
 
     if (aliasError) {
-      if (aliasError.message.includes('fetch') || aliasError.message.includes('network') || aliasError.message.includes('ECONNREFUSED') || aliasError.message.includes('ENOTFOUND')) {
-        throw new Error(`Supabase connection failed: ${aliasError.message}. Please check your network connection and Supabase configuration.`);
+      if (
+        aliasError.message.includes('fetch') ||
+        aliasError.message.includes('network') ||
+        aliasError.message.includes('ECONNREFUSED') ||
+        aliasError.message.includes('ENOTFOUND')
+      ) {
+        throw new Error(
+          `Supabase connection failed: ${aliasError.message}. Please check your network connection and Supabase configuration.`
+        );
       }
       console.error('Error fetching conversation:', aliasError.message);
       return null;
@@ -478,17 +523,24 @@ export const supabaseConversationService = {
   // Get all conversations (used by admin; limit to avoid slow loads)
   async findAll(limitCount: number = 1000): Promise<Conversation[]> {
     const supabase = await resolveSupabaseClient();
-    
+
     const { data, error } = await supabase
       .from('conversations')
       .select('*')
       .order('last_message_at', { ascending: false })
       .limit(Math.max(1, Math.min(limitCount, 5000)));
-    
+
     if (error) {
       // Check for connection/network errors
-      if (error.message.includes('fetch') || error.message.includes('network') || error.message.includes('ECONNREFUSED') || error.message.includes('ENOTFOUND')) {
-        throw new Error(`Supabase connection failed: ${error.message}. Please check your network connection and Supabase configuration.`);
+      if (
+        error.message.includes('fetch') ||
+        error.message.includes('network') ||
+        error.message.includes('ECONNREFUSED') ||
+        error.message.includes('ENOTFOUND')
+      ) {
+        throw new Error(
+          `Supabase connection failed: ${error.message}. Please check your network connection and Supabase configuration.`
+        );
       }
       throw new Error(`Failed to fetch conversations: ${error.message}`);
     }
@@ -508,7 +560,7 @@ export const supabaseConversationService = {
       }
       canonicalId = resolved.id;
     }
-    
+
     // Load full row — partial updates (e.g. addMessage) must merge with existing data.
     // conversationToSupabaseRow() defaults missing fields to null/false; writing that row would
     // wipe seller_id/customer_id and break seller inbox + notifications.
@@ -517,7 +569,7 @@ export const supabaseConversationService = {
       .select('*')
       .eq('id', canonicalId)
       .single();
-    
+
     // Check if conversation exists
     if (fetchError) {
       if (fetchError.code === 'PGRST116') {
@@ -527,7 +579,7 @@ export const supabaseConversationService = {
       // Other errors (connection issues, etc.)
       throw new Error(`Failed to fetch existing conversation: ${fetchError.message}`);
     }
-    
+
     if (!existingRow) {
       throw new Error(`Conversation not found: ${canonicalId}`);
     }
@@ -540,7 +592,9 @@ export const supabaseConversationService = {
       id: canonicalId,
       messages:
         updates.messages !== undefined
-          ? (Array.isArray(updates.messages) ? updates.messages : [])
+          ? Array.isArray(updates.messages)
+            ? updates.messages
+            : []
           : existingConv.messages,
     };
 
@@ -553,16 +607,16 @@ export const supabaseConversationService = {
     };
     if (!customerFk || !sellerFk) {
       throw new Error(
-        `Cannot update conversation: ${!customerFk ? 'customer' : 'seller'} could not be resolved to a users row (FK).`,
+        `Cannot update conversation: ${!customerFk ? 'customer' : 'seller'} could not be resolved to a users row (FK).`
       );
     }
 
     // Convert merged conversation to row format (isUpdate=true to preserve created_at and set updated_at)
     const row = conversationToSupabaseRow(mergedForDb, true); // true = update operation
-    
+
     // Remove id from updates (don't update the id field)
     delete row.id;
-    
+
     // Remove created_at from updates (preserve original creation timestamp)
     delete row.created_at;
 
@@ -573,40 +627,50 @@ export const supabaseConversationService = {
       ...(row.metadata || {}),
       messages: merged.messages,
     };
-    const clientAlias = updates.id && !isConversationUuid(String(updates.id)) ? String(updates.id).trim() : '';
+    const clientAlias =
+      updates.id && !isConversationUuid(String(updates.id)) ? String(updates.id).trim() : '';
     if (clientAlias && clientAlias !== canonicalId) {
       (row.metadata as Record<string, unknown>).client_conversation_id = clientAlias;
     }
-    
+
     // Always ensure messages array exists (even if empty)
     if (row.metadata && !row.metadata.messages) {
       row.metadata.messages = [];
     }
-    
+
     // Only include metadata if it has at least the messages field
     if (row.metadata && (!row.metadata.messages || Object.keys(row.metadata).length === 0)) {
       // If metadata is empty or has no messages, ensure messages array exists
       row.metadata.messages = row.metadata.messages || [];
     }
-    
+
     // Update and verify that rows were actually updated
     const { error, data: updateData } = await supabase
       .from('conversations')
       .update(row)
       .eq('id', canonicalId)
       .select();
-    
+
     if (error) {
       // Check for connection/network errors
-      if (error.message.includes('fetch') || error.message.includes('network') || error.message.includes('ECONNREFUSED') || error.message.includes('ENOTFOUND')) {
-        throw new Error(`Supabase connection failed: ${error.message}. Please check your network connection and Supabase configuration.`);
+      if (
+        error.message.includes('fetch') ||
+        error.message.includes('network') ||
+        error.message.includes('ECONNREFUSED') ||
+        error.message.includes('ENOTFOUND')
+      ) {
+        throw new Error(
+          `Supabase connection failed: ${error.message}. Please check your network connection and Supabase configuration.`
+        );
       }
       throw new Error(`Failed to update conversation: ${error.message}`);
     }
-    
+
     // Verify that the update actually affected a row
     if (!updateData || updateData.length === 0) {
-      throw new Error(`Conversation update failed: No rows were updated. Conversation may not exist or identifier mismatch.`);
+      throw new Error(
+        `Conversation update failed: No rows were updated. Conversation may not exist or identifier mismatch.`
+      );
     }
   },
 
@@ -622,24 +686,33 @@ export const supabaseConversationService = {
       }
       canonicalId = resolved.id;
     }
-    
+
     const { error, data: deleteData } = await supabase
       .from('conversations')
       .delete()
       .eq('id', canonicalId)
       .select();
-    
+
     if (error) {
       // Check for connection/network errors
-      if (error.message.includes('fetch') || error.message.includes('network') || error.message.includes('ECONNREFUSED') || error.message.includes('ENOTFOUND')) {
-        throw new Error(`Supabase connection failed: ${error.message}. Please check your network connection and Supabase configuration.`);
+      if (
+        error.message.includes('fetch') ||
+        error.message.includes('network') ||
+        error.message.includes('ECONNREFUSED') ||
+        error.message.includes('ENOTFOUND')
+      ) {
+        throw new Error(
+          `Supabase connection failed: ${error.message}. Please check your network connection and Supabase configuration.`
+        );
       }
       throw new Error(`Failed to delete conversation: ${error.message}`);
     }
-    
+
     // Verify that the delete actually affected a row
     if (!deleteData || deleteData.length === 0) {
-      throw new Error(`Conversation delete failed: No rows were deleted. Conversation may not exist.`);
+      throw new Error(
+        `Conversation delete failed: No rows were deleted. Conversation may not exist.`
+      );
     }
   },
 
@@ -652,40 +725,50 @@ export const supabaseConversationService = {
       return [];
     }
 
-    const { data, error } = await supabase.from('conversations').select('*').in('customer_id', variants);
+    const { data, error } = await supabase
+      .from('conversations')
+      .select('*')
+      .in('customer_id', variants);
 
     if (error) {
-      if (error.message.includes('fetch') || error.message.includes('network') || error.message.includes('ECONNREFUSED') || error.message.includes('ENOTFOUND')) {
-        throw new Error(`Supabase connection failed: ${error.message}. Please check your network connection and Supabase configuration.`);
+      if (
+        error.message.includes('fetch') ||
+        error.message.includes('network') ||
+        error.message.includes('ECONNREFUSED') ||
+        error.message.includes('ENOTFOUND')
+      ) {
+        throw new Error(
+          `Supabase connection failed: ${error.message}. Please check your network connection and Supabase configuration.`
+        );
       }
       throw new Error(`Failed to fetch conversations by customer: ${error.message}`);
     }
 
     const hydrated = await hydrateConversationRows(supabase, data || []);
-    return hydrated.map((conv) =>
+    return hydrated.map(conv =>
       capConversationMessagesForInbox({
         ...conv,
         sellerId: conv.sellerId ? conv.sellerId.toLowerCase().trim() : conv.sellerId,
         customerId: conv.customerId ? conv.customerId.toLowerCase().trim() : conv.customerId,
-      }),
+      })
     );
   },
 
   // Find conversations by seller ID
   async findBySellerId(sellerId: string): Promise<Conversation[]> {
     const supabase = await resolveSupabaseClient();
-    
+
     // CRITICAL: Normalize sellerId for case-insensitive matching
     const normalizedSellerId = sellerId ? sellerId.toLowerCase().trim() : '';
-    
+
     if (process.env.NODE_ENV === 'development') {
       logInfo('🔍 findBySellerId called:', {
         originalSellerId: sellerId,
         normalizedSellerId,
-        isServerSide
+        isServerSide,
       });
     }
-    
+
     const variants = await participantIdQueryValues(supabase, sellerId);
     let data: any[] | null = null;
     let error: any = null;
@@ -707,24 +790,34 @@ export const supabaseConversationService = {
 
     if (error) {
       // Check for connection/network errors
-      if (error.message.includes('fetch') || error.message.includes('network') || error.message.includes('ECONNREFUSED') || error.message.includes('ENOTFOUND')) {
-        throw new Error(`Supabase connection failed: ${error.message}. Please check your network connection and Supabase configuration.`);
+      if (
+        error.message.includes('fetch') ||
+        error.message.includes('network') ||
+        error.message.includes('ECONNREFUSED') ||
+        error.message.includes('ENOTFOUND')
+      ) {
+        throw new Error(
+          `Supabase connection failed: ${error.message}. Please check your network connection and Supabase configuration.`
+        );
       }
       throw new Error(`Failed to fetch conversations by seller: ${error.message}`);
     }
 
     const hydrated = await hydrateConversationRows(supabase, data || []);
-    return hydrated.map((conv) =>
+    return hydrated.map(conv =>
       capConversationMessagesForInbox({
         ...conv,
         sellerId: conv.sellerId ? conv.sellerId.toLowerCase().trim() : conv.sellerId,
         customerId: conv.customerId ? conv.customerId.toLowerCase().trim() : conv.customerId,
-      }),
+      })
     );
   },
 
   // Find conversation by vehicle ID and customer ID
-  async findByVehicleAndCustomer(vehicleId: number | string, customerId: string): Promise<Conversation | null> {
+  async findByVehicleAndCustomer(
+    vehicleId: number | string,
+    customerId: string
+  ): Promise<Conversation | null> {
     const supabase = await resolveSupabaseClient();
     const variants = await participantIdQueryValues(supabase, customerId);
     if (variants.length === 0) {
@@ -739,8 +832,15 @@ export const supabaseConversationService = {
       .limit(1);
 
     if (error) {
-      if (error.message.includes('fetch') || error.message.includes('network') || error.message.includes('ECONNREFUSED') || error.message.includes('ENOTFOUND')) {
-        throw new Error(`Supabase connection failed: ${error.message}. Please check your network connection and Supabase configuration.`);
+      if (
+        error.message.includes('fetch') ||
+        error.message.includes('network') ||
+        error.message.includes('ECONNREFUSED') ||
+        error.message.includes('ENOTFOUND')
+      ) {
+        throw new Error(
+          `Supabase connection failed: ${error.message}. Please check your network connection and Supabase configuration.`
+        );
       }
       console.error('Error fetching conversation by vehicle and customer:', error.message);
       return null;
@@ -761,9 +861,9 @@ export const supabaseConversationService = {
     if (!conversation) {
       throw new Error(`Conversation not found: ${conversationId}`);
     }
-    const idSet = new Set(messageIds.map((id) => String(id)));
-    const updatedMessages = (conversation.messages || []).map((m) =>
-      idSet.has(String(m.id)) ? { ...m, isRead: true } : m,
+    const idSet = new Set(messageIds.map(id => String(id)));
+    const updatedMessages = (conversation.messages || []).map(m =>
+      idSet.has(String(m.id)) ? { ...m, isRead: true } : m
     );
     await this.update(conversation.id, { messages: updatedMessages });
   },
@@ -771,7 +871,10 @@ export const supabaseConversationService = {
   /**
    * Clear chat history for one participant only. Messages stay in DB for the other party.
    */
-  async clearHistoryForParticipant(conversationId: string, role: 'customer' | 'seller'): Promise<void> {
+  async clearHistoryForParticipant(
+    conversationId: string,
+    role: 'customer' | 'seller'
+  ): Promise<void> {
     const conversation = await this.findById(String(conversationId));
     if (!conversation) {
       throw new Error(`Conversation not found: ${conversationId}`);
@@ -788,7 +891,7 @@ export const supabaseConversationService = {
   async setArchivedForParticipant(
     conversationId: string,
     role: 'customer' | 'seller',
-    archived: boolean,
+    archived: boolean
   ): Promise<void> {
     const conversation = await this.findById(String(conversationId));
     if (!conversation) {
@@ -796,22 +899,23 @@ export const supabaseConversationService = {
     }
     const now = archived ? new Date().toISOString() : undefined;
     const patch: Partial<Conversation> =
-      role === 'customer'
-        ? { customerArchivedAt: now }
-        : { sellerArchivedAt: now };
+      role === 'customer' ? { customerArchivedAt: now } : { sellerArchivedAt: now };
     await this.update(conversation.id, patch);
   },
 
   // Add message to conversation
   async addMessage(conversationId: string, message: ChatMessage): Promise<void> {
-    logInfo('💾 Supabase: Adding message to conversation:', { conversationId, messageId: message.id });
-    
+    logInfo('💾 Supabase: Adding message to conversation:', {
+      conversationId,
+      messageId: message.id,
+    });
+
     const conversation = await this.findById(conversationId);
     if (!conversation) {
       console.error('❌ Supabase: Conversation not found:', conversationId);
       throw new Error(`Conversation not found: ${conversationId}`);
     }
-    
+
     const sanitized = sanitizePersistedChatMessage(message);
     const readPatch: Partial<Conversation> = {};
     if (message.sender === 'seller') {
@@ -821,7 +925,7 @@ export const supabaseConversationService = {
       readPatch.isReadBySeller = false;
       readPatch.isReadByCustomer = true;
     }
-    
+
     try {
       const supabase = await resolveSupabaseClient();
       // Prefer append-only messages table (avoids concurrent RMW drops).
@@ -844,11 +948,9 @@ export const supabaseConversationService = {
       console.error('❌ Supabase: Error updating conversation:', {
         conversationId,
         messageId: message.id,
-        error: error instanceof Error ? error.message : 'Unknown error'
+        error: error instanceof Error ? error.message : 'Unknown error',
       });
       throw error;
     }
   },
 };
-
-

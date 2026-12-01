@@ -10,7 +10,7 @@ describe('nativePushPayload', () => {
         url: '/#/vehicle/9',
         notificationId: '42',
         vehicleId: '9',
-      }),
+      })
     ).toEqual({
       url: '/#/vehicle/9',
       notificationId: 42,

@@ -6,7 +6,7 @@
 export function scrollContainerToShowElement(
   container: HTMLElement,
   target: HTMLElement,
-  options?: { block?: 'start' | 'center' | 'end'; behavior?: ScrollBehavior },
+  options?: { block?: 'start' | 'center' | 'end'; behavior?: ScrollBehavior }
 ): void {
   const behavior = options?.behavior ?? 'smooth';
   const block = options?.block ?? 'end';
@@ -33,7 +33,7 @@ export function scrollContainerToShowElement(
 
 export function scrollContainerToBottom(
   container: HTMLElement,
-  behavior: ScrollBehavior = 'smooth',
+  behavior: ScrollBehavior = 'smooth'
 ): void {
   container.scrollTo({ top: container.scrollHeight, behavior });
 }

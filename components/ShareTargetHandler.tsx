@@ -21,7 +21,7 @@ interface ShareData {
 
 export const ShareTargetHandler: React.FC<ShareTargetHandlerProps> = ({
   onNavigate,
-  onShareReceived
+  onShareReceived,
 }) => {
   const [shareData, setShareData] = useState<ShareData | null>(null);
   const { compress } = useCamera();
@@ -50,7 +50,7 @@ export const ShareTargetHandler: React.FC<ShareTargetHandlerProps> = ({
       title,
       text,
       url,
-      files
+      files,
     };
 
     setShareData(shareData);
@@ -61,10 +61,11 @@ export const ShareTargetHandler: React.FC<ShareTargetHandlerProps> = ({
     }
 
     // If URL contains vehicle ID, navigate to it
-    const vehicleIdMatch = url.match(/vehicle[_-]?id[=:](\d+)/i) || 
-                           url.match(/\/vehicle\/(\d+)/i) ||
-                           url.match(/id[=:](\d+)/i);
-    
+    const vehicleIdMatch =
+      url.match(/vehicle[_-]?id[=:](\d+)/i) ||
+      url.match(/\/vehicle\/(\d+)/i) ||
+      url.match(/id[=:](\d+)/i);
+
     if (vehicleIdMatch) {
       const vehicleId = vehicleIdMatch[1];
       onNavigate(ViewEnum.DETAIL, { id: parseInt(vehicleId, 10) });
@@ -86,10 +87,10 @@ export const ShareTargetHandler: React.FC<ShareTargetHandlerProps> = ({
   useEffect(() => {
     if (shareData?.files && shareData.files.length > 0) {
       // Compress and process images
-      shareData.files.forEach(async (file) => {
+      shareData.files.forEach(async file => {
         if (file.type.startsWith('image/')) {
           const reader = new FileReader();
-          reader.onload = async (e) => {
+          reader.onload = async e => {
             const dataUrl = e.target?.result as string;
             if (dataUrl) {
               const compressed = await compress(dataUrl, 1920, 1920, 0.8);
@@ -106,43 +107,3 @@ export const ShareTargetHandler: React.FC<ShareTargetHandlerProps> = ({
 };
 
 export default ShareTargetHandler;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

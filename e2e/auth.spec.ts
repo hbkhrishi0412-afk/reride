@@ -21,10 +21,13 @@ test.describe('User Authentication Flow', () => {
 
   test('should login as admin successfully', async ({ page, baseURL }) => {
     await loginAsAdmin(page, baseURL);
-    await expect(page).toHaveURL((url) => {
-      const path = url.pathname.replace(/\/$/, '') || '/';
-      return path === '/admin' || (path.startsWith('/admin/') && !path.includes('/login'));
-    }, { timeout: 30_000 });
+    await expect(page).toHaveURL(
+      url => {
+        const path = url.pathname.replace(/\/$/, '') || '/';
+        return path === '/admin' || (path.startsWith('/admin/') && !path.includes('/login'));
+      },
+      { timeout: 30_000 }
+    );
     await expect(page.getByText('Test Admin').first()).toBeVisible({ timeout: 20_000 });
   });
 
@@ -53,7 +56,10 @@ test.describe('User Authentication Flow', () => {
 
   test('should logout successfully', async ({ page, baseURL }) => {
     await loginAsAdmin(page, baseURL);
-    await page.getByRole('button', { name: /log out/i }).first().click();
+    await page
+      .getByRole('button', { name: /log out/i })
+      .first()
+      .click();
     await page.waitForFunction(() => !localStorage.getItem('reRideCurrentUser'), undefined, {
       timeout: 15_000,
     });

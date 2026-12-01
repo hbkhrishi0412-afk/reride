@@ -34,11 +34,7 @@ import {
 const PREF_KEY = 'reride_remember_me';
 const ALIVE_KEY = 'reride_session_alive';
 
-const AUTH_LOCAL_KEYS = [
-  'reRideCurrentUser',
-  'reRideAccessToken',
-  'reRideRefreshToken',
-];
+const AUTH_LOCAL_KEYS = ['reRideCurrentUser', 'reRideAccessToken', 'reRideRefreshToken'];
 
 function getLocal(): Storage | null {
   try {
@@ -73,7 +69,7 @@ function clearSupabaseAuthTokens(): void {
       toRemove.push(key);
     }
   }
-  toRemove.forEach((k) => {
+  toRemove.forEach(k => {
     try {
       ls.removeItem(k);
     } catch {
@@ -142,7 +138,7 @@ export async function enforceRememberMePolicyOnBoot(): Promise<boolean> {
   }
 
   // New browser session for a user who did NOT check remember me — log them out.
-  AUTH_LOCAL_KEYS.forEach((k) => {
+  AUTH_LOCAL_KEYS.forEach(k => {
     try {
       ls.removeItem(k);
     } catch {

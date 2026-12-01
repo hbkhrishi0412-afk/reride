@@ -5,9 +5,7 @@
 
 import { Resend } from 'resend';
 
-const resend = process.env.RESEND_API_KEY
-  ? new Resend(process.env.RESEND_API_KEY)
-  : null;
+const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
 const FROM_EMAIL = process.env.FROM_EMAIL || 'ReRide <noreply@reride.co.in>';
 const APP_NAME = 'ReRide';
@@ -20,7 +18,9 @@ export interface SendEmailOptions {
   replyTo?: string;
 }
 
-export async function sendEmail(options: SendEmailOptions): Promise<{ success: boolean; error?: string }> {
+export async function sendEmail(
+  options: SendEmailOptions
+): Promise<{ success: boolean; error?: string }> {
   if (!resend) {
     if (process.env.NODE_ENV === 'production') {
       return { success: false, error: 'Email service not configured' };
@@ -47,7 +47,10 @@ export async function sendEmail(options: SendEmailOptions): Promise<{ success: b
   }
 }
 
-export async function sendVerificationEmail(email: string, verificationLink: string): Promise<{ success: boolean; error?: string }> {
+export async function sendVerificationEmail(
+  email: string,
+  verificationLink: string
+): Promise<{ success: boolean; error?: string }> {
   return sendEmail({
     to: email,
     subject: `Verify your email - ${APP_NAME}`,
@@ -61,7 +64,12 @@ export async function sendVerificationEmail(email: string, verificationLink: str
   });
 }
 
-export async function sendInquiryNotificationToSeller(sellerEmail: string, buyerName: string, vehicleTitle: string, messagePreview: string): Promise<{ success: boolean; error?: string }> {
+export async function sendInquiryNotificationToSeller(
+  sellerEmail: string,
+  buyerName: string,
+  vehicleTitle: string,
+  messagePreview: string
+): Promise<{ success: boolean; error?: string }> {
   return sendEmail({
     to: sellerEmail,
     subject: `New inquiry for "${vehicleTitle}" - ${APP_NAME}`,
@@ -75,7 +83,10 @@ export async function sendInquiryNotificationToSeller(sellerEmail: string, buyer
   });
 }
 
-export async function sendPasswordResetEmail(email: string, resetLink: string): Promise<{ success: boolean; error?: string }> {
+export async function sendPasswordResetEmail(
+  email: string,
+  resetLink: string
+): Promise<{ success: boolean; error?: string }> {
   return sendEmail({
     to: email,
     subject: `Reset your password - ${APP_NAME}`,

@@ -60,7 +60,11 @@ function eventIcon(type: DealCalendarEvent['type']): string {
 function formatEventDate(date: string, time?: string): string {
   try {
     const d = new Date(`${normalizeDateKey(date)}T12:00:00`);
-    const label = d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+    const label = d.toLocaleDateString('en-IN', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    });
     return time ? `${label} · ${time}` : label;
   } catch {
     return date;
@@ -121,7 +125,7 @@ function buildEventsByDate(events: DealCalendarEvent[]): Map<string, DealCalenda
 }
 
 function pendingEvents(events: DealCalendarEvent[]): DealCalendarEvent[] {
-  return events.filter((e) => e.status !== 'completed');
+  return events.filter(e => e.status !== 'completed');
 }
 
 type EventRowProps = {
@@ -147,36 +151,44 @@ const EventRow: React.FC<EventRowProps> = ({
     <button
       type="button"
       onClick={() => onOpenDeal?.(evt.dealId)}
-      className={`w-full text-left flex items-center gap-2.5 border transition-colors active:scale-[0.99] ${
+      className={`flex w-full items-center gap-2.5 border text-left transition-colors active:scale-[0.99] ${
         dense
-          ? `px-3 py-2.5 ${highlighted ? 'bg-orange-50/70 border-orange-200' : 'border-transparent hover:bg-slate-50'}`
-          : `rounded-xl mx-3 my-1 px-3 py-2.5 ${
+          ? `px-3 py-2.5 ${highlighted ? 'border-orange-200 bg-orange-50/70' : 'border-transparent hover:bg-slate-50'}`
+          : `mx-3 my-1 rounded-xl px-3 py-2.5 ${
               highlighted
-                ? 'bg-orange-50/80 border-orange-200 hover:bg-orange-50'
-                : 'bg-white border-slate-200 hover:border-reride-orange/30 hover:bg-slate-50'
+                ? 'border-orange-200 bg-orange-50/80 hover:bg-orange-50'
+                : 'border-slate-200 bg-white hover:border-reride-orange/30 hover:bg-slate-50'
             }`
       }`}
     >
       <span className={`shrink-0 ${dense ? 'text-base' : 'text-lg'}`}>{eventIcon(evt.type)}</span>
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <p className="text-[13px] font-semibold text-slate-900 truncate">{evt.title}</p>
-          <span className={`shrink-0 text-[9px] font-semibold px-1.5 py-0.5 rounded-full border ${statusStyles(evt.status)}`}>
+      <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <p className="truncate text-[13px] font-semibold text-slate-900">{evt.title}</p>
+          <span
+            className={`shrink-0 rounded-full border px-1.5 py-0.5 text-[9px] font-semibold ${statusStyles(evt.status)}`}
+          >
             {statusLabel}
           </span>
           {showDate ? (
-            <span className={`ml-auto shrink-0 text-[11px] font-semibold ${evt.status === 'overdue' ? 'text-red-600' : 'text-slate-600'}`}>
+            <span
+              className={`ml-auto shrink-0 text-[11px] font-semibold ${evt.status === 'overdue' ? 'text-red-600' : 'text-slate-600'}`}
+            >
               {formatEventDate(evt.date, evt.time)}
             </span>
           ) : (
-            <span className="ml-auto shrink-0 text-[11px] font-semibold text-reride-orange">Open →</span>
+            <span className="ml-auto shrink-0 text-[11px] font-semibold text-reride-orange">
+              Open →
+            </span>
           )}
         </div>
-        <p className="text-[11px] text-slate-500 truncate">
+        <p className="truncate text-[11px] text-slate-500">
           {evt.subtitle} · <span className="font-mono text-reride-orange">{evt.dealId}</span>
         </p>
         {!dense && (
-          <p className="text-[10px] text-slate-400 mt-0.5 leading-snug line-clamp-1">{explanation}</p>
+          <p className="mt-0.5 line-clamp-1 text-[10px] leading-snug text-slate-400">
+            {explanation}
+          </p>
         )}
       </div>
     </button>
@@ -215,38 +227,38 @@ const MonthGrid: React.FC<MonthGridProps> = ({
   const monthLabel = month.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
 
   return (
-    <div className="px-3 py-2 border-b border-slate-100 bg-slate-50/60">
-      <div className="flex items-center justify-between mb-2 gap-2">
+    <div className="border-b border-slate-100 bg-slate-50/60 px-3 py-2">
+      <div className="mb-2 flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => onMonthChange(new Date(year, monthIndex - 1, 1))}
-          className="w-8 h-8 rounded-lg text-slate-600 hover:bg-white border border-transparent hover:border-slate-200 active:scale-95"
+          className="h-8 w-8 rounded-lg border border-transparent text-slate-600 hover:border-slate-200 hover:bg-white active:scale-95"
           aria-label="Previous month"
         >
           ‹
         </button>
-        <p className="text-sm font-bold text-slate-900 text-center flex-1">{monthLabel}</p>
+        <p className="flex-1 text-center text-sm font-bold text-slate-900">{monthLabel}</p>
         <button
           type="button"
           onClick={() => onMonthChange(new Date(year, monthIndex + 1, 1))}
-          className="w-8 h-8 rounded-lg text-slate-600 hover:bg-white border border-transparent hover:border-slate-200 active:scale-95"
+          className="h-8 w-8 rounded-lg border border-transparent text-slate-600 hover:border-slate-200 hover:bg-white active:scale-95"
           aria-label="Next month"
         >
           ›
         </button>
       </div>
-      <div className="flex justify-center mb-2">
+      <div className="mb-2 flex justify-center">
         <button
           type="button"
           onClick={onJumpToToday}
-          className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full border border-slate-200 bg-white text-slate-600 hover:border-reride-orange/40 hover:text-reride-orange"
+          className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[10px] font-semibold text-slate-600 hover:border-reride-orange/40 hover:text-reride-orange"
         >
           Today
         </button>
       </div>
       <div className="grid grid-cols-7 gap-1 text-center">
         {WEEKDAY_LABELS.map((label, index) => (
-          <span key={`${label}-${index}`} className="text-[10px] font-semibold text-slate-400 py-1">
+          <span key={`${label}-${index}`} className="py-1 text-[10px] font-semibold text-slate-400">
             {label}
           </span>
         ))}
@@ -260,7 +272,7 @@ const MonthGrid: React.FC<MonthGridProps> = ({
           const pendingCount = pending.length;
           const isToday = cell.dateKey === todayKey;
           const isSelected = cell.dateKey === selectedDateKey;
-          const worst = pendingCount > 0 ? worstStatus(pending.map((e) => e.status)) : null;
+          const worst = pendingCount > 0 ? worstStatus(pending.map(e => e.status)) : null;
           const hasDeadlines = pendingCount > 0;
 
           return (
@@ -268,9 +280,9 @@ const MonthGrid: React.FC<MonthGridProps> = ({
               key={cell.dateKey}
               type="button"
               onClick={() => cell.dateKey && onSelectDate(cell.dateKey)}
-              className={`h-10 flex flex-col items-center justify-center rounded-lg text-[11px] font-semibold transition-all active:scale-95 ${
+              className={`flex h-10 flex-col items-center justify-center rounded-lg text-[11px] font-semibold transition-all active:scale-95 ${
                 isSelected
-                  ? 'bg-slate-900 text-white ring-2 ring-slate-900 ring-offset-1 shadow-sm'
+                  ? 'bg-slate-900 text-white shadow-sm ring-2 ring-slate-900 ring-offset-1'
                   : hasDeadlines
                     ? 'bg-white text-slate-900 ring-1 ring-slate-200 hover:ring-reride-orange/40'
                     : isToday
@@ -282,7 +294,7 @@ const MonthGrid: React.FC<MonthGridProps> = ({
               <span>{cell.day}</span>
               {pendingCount > 0 && worst ? (
                 <span
-                  className={`mt-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[9px] font-bold leading-[18px] ${
+                  className={`mt-0.5 h-[18px] min-w-[18px] rounded-full px-1 text-[9px] font-bold leading-[18px] ${
                     isSelected ? 'bg-white text-slate-900' : countBadgeStyles(worst)
                   }`}
                 >
@@ -296,15 +308,25 @@ const MonthGrid: React.FC<MonthGridProps> = ({
         })}
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-2.5 text-[9px] text-slate-500">
-        <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-500" /> Overdue</span>
-        <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-reride-orange" /> Today</span>
-        <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-blue-600" /> Upcoming</span>
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2 w-2 rounded-full bg-red-500" /> Overdue
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2 w-2 rounded-full bg-reride-orange" /> Today
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2 w-2 rounded-full bg-blue-600" /> Upcoming
+        </span>
       </div>
     </div>
   );
 };
 
-export const SellerDealCalendar: React.FC<SellerDealCalendarProps> = ({ compact = false, onOpenDeal, reloadToken }) => {
+export const SellerDealCalendar: React.FC<SellerDealCalendarProps> = ({
+  compact = false,
+  onOpenDeal,
+  reloadToken,
+}) => {
   const { t } = useTranslation();
   const dayCasesRef = useRef<HTMLDivElement>(null);
   const [events, setEvents] = useState<DealCalendarEvent[]>([]);
@@ -330,12 +352,12 @@ export const SellerDealCalendar: React.FC<SellerDealCalendarProps> = ({ compact 
           return t('sellerDashboard.deadlines.explanation.default');
       }
     },
-    [t],
+    [t]
   );
 
   const statusLabel = useCallback(
     (status: DealCalendarEventStatus) => t(`sellerDashboard.deadlines.status.${status}`),
-    [t],
+    [t]
   );
 
   const load = useCallback(async () => {
@@ -384,9 +406,12 @@ export const SellerDealCalendar: React.FC<SellerDealCalendarProps> = ({ compact 
     setViewMode('day');
   }, []);
 
-  const handleSelectDate = useCallback((dateKey: string) => {
-    jumpToDate(dateKey);
-  }, [jumpToDate]);
+  const handleSelectDate = useCallback(
+    (dateKey: string) => {
+      jumpToDate(dateKey);
+    },
+    [jumpToDate]
+  );
 
   const handleJumpToToday = useCallback(() => {
     jumpToDate(todayDateKey());
@@ -406,15 +431,15 @@ export const SellerDealCalendar: React.FC<SellerDealCalendarProps> = ({ compact 
   }, [viewMode, selectedDateKey, selectedDayEvents.length]);
 
   if (loading) {
-    return <div className="h-24 rounded-2xl bg-slate-100 animate-pulse" />;
+    return <div className="h-24 animate-pulse rounded-2xl bg-slate-100" />;
   }
 
   if (events.length === 0) {
     return (
       <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
         <h3 className="text-sm font-bold text-slate-900">{t('sellerDashboard.deadlines.title')}</h3>
-        <p className="text-xs text-slate-500 mt-1">{t('sellerDashboard.deadlines.subtitle')}</p>
-        <p className="text-sm text-slate-500 mt-3">{t('sellerDashboard.deadlines.empty')}</p>
+        <p className="mt-1 text-xs text-slate-500">{t('sellerDashboard.deadlines.subtitle')}</p>
+        <p className="mt-3 text-sm text-slate-500">{t('sellerDashboard.deadlines.empty')}</p>
       </section>
     );
   }
@@ -427,19 +452,19 @@ export const SellerDealCalendar: React.FC<SellerDealCalendarProps> = ({ compact 
     : t('sellerDashboard.deadlines.empty');
 
   const statsChips = (
-    <div className="flex items-center gap-1 text-[9px] font-semibold shrink-0">
+    <div className="flex shrink-0 items-center gap-1 text-[9px] font-semibold">
       {pending.length > 0 && (
-        <span className="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+        <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-slate-600">
           {pending.length} pending
         </span>
       )}
       {thisWeekCount > 0 && (
-        <span className="px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
+        <span className="rounded-full bg-blue-100 px-1.5 py-0.5 text-blue-800">
           {thisWeekCount} this week
         </span>
       )}
       {overdueCount > 0 && (
-        <span className="px-1.5 py-0.5 rounded-full bg-red-100 text-red-700">
+        <span className="rounded-full bg-red-100 px-1.5 py-0.5 text-red-700">
           {overdueCount} late
         </span>
       )}
@@ -451,7 +476,8 @@ export const SellerDealCalendar: React.FC<SellerDealCalendarProps> = ({ compact 
       type="button"
       onClick={() => {
         if (viewMode === 'day') showAllDeadlines();
-        else jumpToDate(nextPendingEvent ? normalizeDateKey(nextPendingEvent.date) : todayDateKey());
+        else
+          jumpToDate(nextPendingEvent ? normalizeDateKey(nextPendingEvent.date) : todayDateKey());
       }}
       className="shrink-0 text-[11px] font-semibold text-reride-orange hover:underline"
     >
@@ -463,7 +489,9 @@ export const SellerDealCalendar: React.FC<SellerDealCalendarProps> = ({ compact 
 
   const calendarBody = (
     <>
-      {compact && <div className="px-3 py-1.5 border-b border-slate-100 flex justify-end">{viewToggle}</div>}
+      {compact && (
+        <div className="flex justify-end border-b border-slate-100 px-3 py-1.5">{viewToggle}</div>
+      )}
       {(viewMode === 'day' || selectedDateKey) && (
         <MonthGrid
           month={displayMonth}
@@ -477,8 +505,8 @@ export const SellerDealCalendar: React.FC<SellerDealCalendarProps> = ({ compact 
 
       {showDayView && (
         <div ref={dayCasesRef} className="border-b border-slate-100">
-          <div className="px-3 py-2 bg-slate-50 border-b border-slate-100 flex items-center justify-between gap-2">
-            <p className="text-[12px] font-semibold text-slate-800 truncate">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50 px-3 py-2">
+            <p className="truncate text-[12px] font-semibold text-slate-800">
               {selectedDayEvents.length > 0
                 ? t('sellerDashboard.deadlines.pendingOnDate', {
                     count: selectedDayEvents.length,
@@ -497,7 +525,7 @@ export const SellerDealCalendar: React.FC<SellerDealCalendarProps> = ({ compact 
 
           {selectedDayEvents.length > 0 ? (
             <ul className="divide-y divide-slate-100">
-              {selectedDayEvents.map((evt) => (
+              {selectedDayEvents.map(evt => (
                 <EventRow
                   key={evt.id}
                   evt={evt}
@@ -510,7 +538,7 @@ export const SellerDealCalendar: React.FC<SellerDealCalendarProps> = ({ compact 
               ))}
             </ul>
           ) : (
-            <div className="px-3 py-4 text-center space-y-2">
+            <div className="space-y-2 px-3 py-4 text-center">
               <p className="text-[12px] text-slate-500">
                 {t('sellerDashboard.deadlines.emptyDayBody')}
               </p>
@@ -518,9 +546,10 @@ export const SellerDealCalendar: React.FC<SellerDealCalendarProps> = ({ compact 
                 <button
                   type="button"
                   onClick={() => jumpToDate(normalizeDateKey(nextPendingEvent.date))}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[12px] font-semibold text-white bg-reride-orange hover:bg-orange-600 active:scale-95"
+                  className="inline-flex items-center gap-1 rounded-full bg-reride-orange px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-orange-600 active:scale-95"
                 >
-                  {t('sellerDashboard.deadlines.goToNext')} ({formatEventDate(nextPendingEvent.date)})
+                  {t('sellerDashboard.deadlines.goToNext')} (
+                  {formatEventDate(nextPendingEvent.date)})
                 </button>
               )}
             </div>
@@ -530,7 +559,7 @@ export const SellerDealCalendar: React.FC<SellerDealCalendarProps> = ({ compact 
 
       {viewMode === 'all' && (
         <ul className="divide-y divide-slate-100">
-          {allListEvents.map((evt) => (
+          {allListEvents.map(evt => (
             <EventRow
               key={evt.id}
               evt={evt}
@@ -543,7 +572,7 @@ export const SellerDealCalendar: React.FC<SellerDealCalendarProps> = ({ compact 
         </ul>
       )}
       {viewMode === 'all' && !compact && pending.length > allListEvents.length && (
-        <p className="px-3 py-1.5 text-[11px] text-slate-400 text-center border-t border-slate-100">
+        <p className="border-t border-slate-100 px-3 py-1.5 text-center text-[11px] text-slate-400">
           {t('sellerDashboard.deadlines.more', { count: pending.length - allListEvents.length })}
         </p>
       )}
@@ -551,24 +580,26 @@ export const SellerDealCalendar: React.FC<SellerDealCalendarProps> = ({ compact 
   );
 
   return (
-    <section className="rounded-2xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
+    <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
       {compact ? (
         <button
           type="button"
           onClick={() => {
             setDeadlinesUserToggled(true);
-            setSectionOpen((v) => !v);
+            setSectionOpen(v => !v);
           }}
-          className={`w-full text-left px-3 py-2.5 flex items-center gap-2 active:bg-slate-50 ${sectionOpen ? '' : 'border-b border-slate-100'}`}
+          className={`flex w-full items-center gap-2 px-3 py-2.5 text-left active:bg-slate-50 ${sectionOpen ? '' : 'border-b border-slate-100'}`}
           aria-expanded={sectionOpen}
         >
-          <div className="flex-1 min-w-0">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-slate-900">{t('sellerDashboard.deadlines.title')}</h3>
+              <h3 className="text-sm font-bold text-slate-900">
+                {t('sellerDashboard.deadlines.title')}
+              </h3>
               {statsChips}
             </div>
             {!sectionOpen && (
-              <p className="text-[11px] text-slate-500 truncate mt-0.5">{collapsedSummary}</p>
+              <p className="mt-0.5 truncate text-[11px] text-slate-500">{collapsedSummary}</p>
             )}
           </div>
           <span
@@ -579,9 +610,11 @@ export const SellerDealCalendar: React.FC<SellerDealCalendarProps> = ({ compact 
           </span>
         </button>
       ) : (
-        <div className="px-3 py-2.5 border-b border-slate-100">
+        <div className="border-b border-slate-100 px-3 py-2.5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-slate-900">{t('sellerDashboard.deadlines.title')}</h3>
+            <h3 className="text-sm font-bold text-slate-900">
+              {t('sellerDashboard.deadlines.title')}
+            </h3>
             <div className="flex items-center gap-2">
               {statsChips}
               {viewToggle}

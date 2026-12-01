@@ -5,7 +5,11 @@ import type { Vehicle } from '../types.js';
 import { VehicleCategory } from '../vehicle-category.js';
 import { CITY_MAPPING } from '../utils/cityMapping.js';
 import { HOME_DISCOVERY_CITY_ORDER } from '../constants/homeDiscovery.js';
-import { stringToNumericVehicleId, vehicleIdsEqual, generateSafeVehicleNumericId } from '../utils/vehicleIdentity.js';
+import {
+  stringToNumericVehicleId,
+  vehicleIdsEqual,
+  generateSafeVehicleNumericId,
+} from '../utils/vehicleIdentity.js';
 
 // Detect if we're in a server context (serverless function)
 const isServerSide = typeof window === 'undefined';
@@ -15,13 +19,13 @@ function validateCategory(category: unknown): VehicleCategory {
   if (typeof category !== 'string') {
     return VehicleCategory.FOUR_WHEELER; // Default fallback
   }
-  
+
   // Check if category is a valid VehicleCategory enum value
   const validCategories = Object.values(VehicleCategory);
   if (validCategories.includes(category as VehicleCategory)) {
     return category as VehicleCategory;
   }
-  
+
   // Fallback to default if invalid
   return VehicleCategory.FOUR_WHEELER;
 }
@@ -30,8 +34,15 @@ const SUPABASE_IMAGES_BUCKET = 'Images';
 
 /** Removed listing-offer feature — strip these stale keys from vehicles.metadata. */
 const REMOVED_LISTING_OFFER_META_KEYS = [
-  'offerEnabled', 'offerTitle', 'offerStartDate', 'offerEndDate', 'offerDateLabel',
-  'offerDescription', 'offerHighlight', 'offerDisclaimer', 'offerDetails',
+  'offerEnabled',
+  'offerTitle',
+  'offerStartDate',
+  'offerEndDate',
+  'offerDateLabel',
+  'offerDescription',
+  'offerHighlight',
+  'offerDisclaimer',
+  'offerDetails',
 ] as const;
 
 function stripRemovedListingOfferMeta(meta: Record<string, unknown>): void {
@@ -61,11 +72,15 @@ export type VehicleListFilters = {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- structural match for Supabase's PostgrestFilterBuilder chain methods
 type QueryChainMethod = (...args: any[]) => any;
 
-function applyVehicleListFilters<T extends { or: QueryChainMethod; eq: QueryChainMethod; ilike: QueryChainMethod; gte: QueryChainMethod; lte: QueryChainMethod }>(
-  query: T,
-  status: string,
-  filters?: VehicleListFilters,
-): T {
+function applyVehicleListFilters<
+  T extends {
+    or: QueryChainMethod;
+    eq: QueryChainMethod;
+    ilike: QueryChainMethod;
+    gte: QueryChainMethod;
+    lte: QueryChainMethod;
+  },
+>(query: T, status: string, filters?: VehicleListFilters): T {
   let q = query;
   // For published vehicles, also exclude expired listings at the DB level
   if (status === 'published') {
@@ -104,7 +119,7 @@ function applyVehicleListFilters<T extends { or: QueryChainMethod; eq: QueryChai
   if (search) {
     const like = `%${search.replace(/%/g, '')}%`;
     q = q.or(
-      `make.ilike.${like},model.ilike.${like},variant.ilike.${like},city.ilike.${like},description.ilike.${like}`,
+      `make.ilike.${like},model.ilike.${like},variant.ilike.${like},city.ilike.${like},description.ilike.${like}`
     ) as T;
   }
   return q;
@@ -112,7 +127,10 @@ function applyVehicleListFilters<T extends { or: QueryChainMethod; eq: QueryChai
 
 /** Build public storage URL from base URL and path (no Supabase client needed) */
 function buildStoragePublicUrl(filePath: string): string | null {
-  const baseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
+  const baseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(
+    /\/$/,
+    ''
+  );
   if (!baseUrl || !baseUrl.startsWith('https://') || !baseUrl.includes('.supabase.co')) return null;
   const normalized = filePath.trim().replace(/^\//, '');
   return `${baseUrl}/storage/v1/object/public/${SUPABASE_IMAGES_BUCKET}/${normalized}`;
@@ -174,7 +192,7 @@ function supabaseRowToVehicle(row: any): Vehicle {
   } else {
     vehicleId = 0;
   }
-  
+
   // CRITICAL FIX: Process images to convert storage paths to public URLs
   const processedImages = processImageUrls(row.images, vehicleId);
 
@@ -188,13 +206,18 @@ function supabaseRowToVehicle(row: any): Vehicle {
       ? (rawMeta.qualityReport.summary as string | undefined)
       : undefined;
   if (legacyQualitySummary !== undefined) {
-    const { summary: _ignored, ...restQR } = rawMeta.qualityReport as { summary?: string; fixesDone?: string[] };
+    const { summary: _ignored, ...restQR } = rawMeta.qualityReport as {
+      summary?: string;
+      fixesDone?: string[];
+    };
     meta = { ...rawMeta, qualityReport: { fixesDone: restQR.fixesDone || [] } };
   }
-  const metaSellerPhone = (meta as { sellerPhone?: string; seller_phone?: string }).sellerPhone
-    ?? (meta as { seller_phone?: string }).seller_phone;
-  const metaSellerWa = (meta as { sellerWhatsApp?: string; seller_whatsapp?: string }).sellerWhatsApp
-    ?? (meta as { seller_whatsapp?: string }).seller_whatsapp;
+  const metaSellerPhone =
+    (meta as { sellerPhone?: string; seller_phone?: string }).sellerPhone ??
+    (meta as { seller_phone?: string }).seller_phone;
+  const metaSellerWa =
+    (meta as { sellerWhatsApp?: string; seller_whatsapp?: string }).sellerWhatsApp ??
+    (meta as { seller_whatsapp?: string }).seller_whatsapp;
 
   // Backfill: if description is empty but the row still has a legacy qualityReport.summary, use it.
   const mergedDescription: string =
@@ -275,25 +298,59 @@ function vehicleToSupabaseRow(vehicle: Partial<Vehicle>, options?: { partial?: b
   const partial = options?.partial ?? false;
   const has = (key: keyof Vehicle) => Object.prototype.hasOwnProperty.call(vehicle, key);
   const metadata: any = {};
-  
+
   // Extract fields that should go in metadata
   // NOTE: listingExpiresAt and listingStatus are written to real DB columns (not just metadata)
   const metadataFields = [
-    'certificationStatus', 'certifiedInspection', 'videoUrl', 'serviceRecords',
-    'accidentHistory', 'documents', 'listingType', 'isFlagged', 'flagReason',
-    'flaggedAt', 'averageRating', 'ratingCount', 'sellerAverageRating',
-    'sellerRatingCount', 'sellerBadges', 'qualityReport', 'featuredAt',
-    'soldAt', 'sellerPhone', 'sellerWhatsApp', 'showPhoneNumber',
-    'preferredContactMethod', 'listingLastRefreshed',
-    'listingAutoRenew', 'listingRenewalCount', 'daysActive',
-    'isPremiumListing', 'isUrgentSale', 'isBestPrice', 'boostExpiresAt',
-    'shareCount', 'keywords', 'nearbyLandmarks', 'exactLocation',
-    'distanceFromUser', 'photoQuality', 'hasMinimumPhotos',
-    'descriptionQuality', 'activeBoosts', 'hideExactLocation',
-    'registrationNumber', 'engineNumber', 'chassisNumber', 'vahanVerifiedAt',
-    'aiInspectionReport', 'sellerDisclosureChecklist', 'vahanSnapshot',
+    'certificationStatus',
+    'certifiedInspection',
+    'videoUrl',
+    'serviceRecords',
+    'accidentHistory',
+    'documents',
+    'listingType',
+    'isFlagged',
+    'flagReason',
+    'flaggedAt',
+    'averageRating',
+    'ratingCount',
+    'sellerAverageRating',
+    'sellerRatingCount',
+    'sellerBadges',
+    'qualityReport',
+    'featuredAt',
+    'soldAt',
+    'sellerPhone',
+    'sellerWhatsApp',
+    'showPhoneNumber',
+    'preferredContactMethod',
+    'listingLastRefreshed',
+    'listingAutoRenew',
+    'listingRenewalCount',
+    'daysActive',
+    'isPremiumListing',
+    'isUrgentSale',
+    'isBestPrice',
+    'boostExpiresAt',
+    'shareCount',
+    'keywords',
+    'nearbyLandmarks',
+    'exactLocation',
+    'distanceFromUser',
+    'photoQuality',
+    'hasMinimumPhotos',
+    'descriptionQuality',
+    'activeBoosts',
+    'hideExactLocation',
+    'registrationNumber',
+    'engineNumber',
+    'chassisNumber',
+    'vahanVerifiedAt',
+    'aiInspectionReport',
+    'sellerDisclosureChecklist',
+    'vahanSnapshot',
   ];
-  
+
   metadataFields.forEach(field => {
     if (partial ? has(field as keyof Vehicle) : vehicle[field as keyof Vehicle] !== undefined) {
       metadata[field] = vehicle[field as keyof Vehicle];
@@ -303,7 +360,10 @@ function vehicleToSupabaseRow(vehicle: Partial<Vehicle>, options?: { partial?: b
   // Sanitize: qualityReport.summary is deprecated (merged into the top-level description column).
   // Strip it out so we never re-introduce it into the JSONB metadata.
   if (metadata.qualityReport && typeof metadata.qualityReport === 'object') {
-    const { summary: _droppedSummary, fixesDone } = metadata.qualityReport as { summary?: string; fixesDone?: string[] };
+    const { summary: _droppedSummary, fixesDone } = metadata.qualityReport as {
+      summary?: string;
+      fixesDone?: string[];
+    };
     metadata.qualityReport = { fixesDone: Array.isArray(fixesDone) ? fixesDone : [] };
   }
 
@@ -392,17 +452,13 @@ export const supabaseVehicleService = {
 
     const supabase = await resolveSupabaseClient();
     const row = vehicleToSupabaseRow({ ...vehicleData, id });
-    
-    const { data, error } = await supabase
-      .from('vehicles')
-      .insert(row)
-      .select()
-      .single();
-    
+
+    const { data, error } = await supabase.from('vehicles').insert(row).select().single();
+
     if (error) {
       throw new Error(`Failed to create vehicle: ${error.message}`);
     }
-    
+
     return supabaseRowToVehicle(data);
   },
 
@@ -456,7 +512,7 @@ export const supabaseVehicleService = {
     if (sellerEmail) {
       const sellerVehicles = await this.findBySellerEmail(sellerEmail);
       const idStr = dbId || (numId != null ? String(numId) : '');
-      const match = sellerVehicles.find((v) => {
+      const match = sellerVehicles.find(v => {
         if (numId != null && vehicleIdsEqual(v.id, numId)) return true;
         const pk = v.databaseId?.trim();
         if (pk && idStr && pk === idStr) return true;
@@ -475,9 +531,9 @@ export const supabaseVehicleService = {
   },
 
   async resolveVehicleIdentitiesBatch(
-    vehicleIdRaws: string[],
+    vehicleIdRaws: string[]
   ): Promise<Map<string, { vehicle: Vehicle; primaryKey: string }>> {
-    const unique = [...new Set(vehicleIdRaws.map((s) => s.trim()).filter(Boolean))];
+    const unique = [...new Set(vehicleIdRaws.map(s => s.trim()).filter(Boolean))];
     const result = new Map<string, { vehicle: Vehicle; primaryKey: string }>();
     if (!unique.length) return result;
 
@@ -495,9 +551,9 @@ export const supabaseVehicleService = {
       }
     }
 
-    const missing = unique.filter((id) => !result.has(id));
+    const missing = unique.filter(id => !result.has(id));
     await Promise.all(
-      missing.map(async (raw) => {
+      missing.map(async raw => {
         try {
           const resolved = await this.resolveVehicleIdentity({ databaseId: raw });
           result.set(raw, resolved);
@@ -512,7 +568,7 @@ export const supabaseVehicleService = {
             }
           }
         }
-      }),
+      })
     );
     return result;
   },
@@ -520,44 +576,46 @@ export const supabaseVehicleService = {
   // Get all vehicles
   async findAll(): Promise<Vehicle[]> {
     const supabase = await resolveSupabaseClient();
-    
+
     // CRITICAL FIX: Handle pagination to fetch ALL vehicles (Supabase has 1000 row limit per query)
     // This ensures we get all vehicles even if there are more than 1000
     const allVehicles: Vehicle[] = [];
     const pageSize = 1000; // Supabase default limit
     let offset = 0;
     let hasMore = true;
-    
+
     logInfo('📊 findAll: Starting to fetch all vehicles with pagination...');
-    
+
     while (hasMore) {
       const { data, error } = await supabase
         .from('vehicles')
         .select(VEHICLE_LIST_COLUMNS)
         .range(offset, offset + pageSize - 1)
         .order('created_at', { ascending: false });
-      
+
       if (error) {
         console.error('❌ Supabase findAll error:', {
           message: error.message,
           details: error.details,
           hint: error.hint,
           code: error.code,
-          offset
+          offset,
         });
         throw new Error(`Failed to fetch vehicles: ${error.message}`);
       }
-      
+
       if (!data || data.length === 0) {
         hasMore = false;
         break;
       }
-      
+
       const vehicles = data.map(supabaseRowToVehicle);
       allVehicles.push(...vehicles);
-      
-      logInfo(`📊 findAll: Fetched ${vehicles.length} vehicles (total so far: ${allVehicles.length})`);
-      
+
+      logInfo(
+        `📊 findAll: Fetched ${vehicles.length} vehicles (total so far: ${allVehicles.length})`
+      );
+
       // If we got fewer than pageSize, we've reached the end
       if (data.length < pageSize) {
         hasMore = false;
@@ -565,7 +623,7 @@ export const supabaseVehicleService = {
         offset += pageSize;
       }
     }
-    
+
     logInfo(`✅ findAll: Retrieved ${allVehicles.length} total vehicles from database`);
     return allVehicles;
   },
@@ -574,7 +632,7 @@ export const supabaseVehicleService = {
   async update(
     primaryKeyOrId: string | number,
     updates: Partial<Vehicle>,
-    options?: { databaseId?: string },
+    options?: { databaseId?: string }
   ): Promise<Vehicle> {
     const supabase = await resolveSupabaseClient();
 
@@ -629,7 +687,10 @@ export const supabaseVehicleService = {
       stripRemovedListingOfferMeta(row.metadata);
     }
 
-    if (row.metadata === null || (typeof row.metadata === 'object' && Object.keys(row.metadata).length === 0)) {
+    if (
+      row.metadata === null ||
+      (typeof row.metadata === 'object' && Object.keys(row.metadata).length === 0)
+    ) {
       delete row.metadata;
     }
 
@@ -682,7 +743,10 @@ export const supabaseVehicleService = {
     const supabase = await resolveSupabaseClient();
 
     // Best-effort: remove conversations for this listing so FKs that lack ON DELETE SET NULL cannot block the delete.
-    const { error: convDelErr } = await supabase.from('conversations').delete().eq('vehicle_id', pk);
+    const { error: convDelErr } = await supabase
+      .from('conversations')
+      .delete()
+      .eq('vehicle_id', pk);
     if (convDelErr && process.env.NODE_ENV !== 'production') {
       console.warn('⚠️ Pre-delete conversation cleanup:', convDelErr.message);
     }
@@ -697,17 +761,17 @@ export const supabaseVehicleService = {
   // Find vehicles by seller email
   async findBySellerEmail(sellerEmail: string): Promise<Vehicle[]> {
     const supabase = await resolveSupabaseClient();
-    
+
     const { data, error } = await supabase
       .from('vehicles')
       .select(VEHICLE_LIST_COLUMNS)
       .eq('seller_email', sellerEmail.toLowerCase().trim())
       .order('created_at', { ascending: false });
-    
+
     if (error) {
       throw new Error(`Failed to fetch vehicles by seller: ${error.message}`);
     }
-    
+
     return (data || []).map(supabaseRowToVehicle);
   },
 
@@ -734,7 +798,10 @@ export const supabaseVehicleService = {
 
     const nowIso = new Date().toISOString();
 
-    const countForCategory = async (cat: VehicleCategory, useRentalExclusion: boolean): Promise<number> => {
+    const countForCategory = async (
+      cat: VehicleCategory,
+      useRentalExclusion: boolean
+    ): Promise<number> => {
       let q = supabase
         .from('vehicles')
         .select('id', { count: 'exact', head: true })
@@ -756,9 +823,12 @@ export const supabaseVehicleService = {
       return count ?? 0;
     };
 
-    const countForCityDisplay = async (displayName: string, useRentalExclusion: boolean): Promise<number> => {
+    const countForCityDisplay = async (
+      displayName: string,
+      useRentalExclusion: boolean
+    ): Promise<number> => {
       const aliases = CITY_MAPPING[displayName] || [displayName];
-      const orClause = aliases.map((a) => `city.ilike.%${a}%`).join(',');
+      const orClause = aliases.map(a => `city.ilike.%${a}%`).join(',');
       let q = supabase
         .from('vehicles')
         .select('id', { count: 'exact', head: true })
@@ -781,9 +851,9 @@ export const supabaseVehicleService = {
     };
 
     const [categoryResults, cityResults] = await Promise.all([
-      Promise.all(categoryIds.map((cat) => countForCategory(cat, true))),
+      Promise.all(categoryIds.map(cat => countForCategory(cat, true))),
       Promise.all(
-        [...HOME_DISCOVERY_CITY_ORDER].map((displayName) => countForCityDisplay(displayName, true))
+        [...HOME_DISCOVERY_CITY_ORDER].map(displayName => countForCityDisplay(displayName, true))
       ),
     ]);
 
@@ -803,23 +873,23 @@ export const supabaseVehicleService = {
   // Count vehicles by status (much faster than fetching all and counting)
   async countByStatus(
     status: 'published' | 'unpublished' | 'sold',
-    filters?: VehicleListFilters,
+    filters?: VehicleListFilters
   ): Promise<number> {
     const supabase = await resolveSupabaseClient();
-    
+
     let query = supabase
       .from('vehicles')
       .select('*', { count: 'exact', head: true })
       .eq('status', status);
 
     query = applyVehicleListFilters(query, status, filters);
-    
+
     const { count, error } = await query;
-    
+
     if (error) {
       throw new Error(`Failed to count vehicles by status: ${error.message}`);
     }
-    
+
     return count || 0;
   },
 
@@ -834,22 +904,19 @@ export const supabaseVehicleService = {
       limit?: number;
       offset?: number;
       filters?: VehicleListFilters;
-    },
+    }
   ): Promise<Vehicle[]> {
     const supabase = await resolveSupabaseClient();
-    
+
     // CRITICAL FIX: Add default limit to prevent timeout on large datasets
     // Default to 100 items per page if no limit specified
     const limit = options?.limit ?? 100;
     const offset = options?.offset ?? 0;
-    
-    let query = supabase
-      .from('vehicles')
-      .select(VEHICLE_LIST_COLUMNS)
-      .eq('status', status);
+
+    let query = supabase.from('vehicles').select(VEHICLE_LIST_COLUMNS).eq('status', status);
 
     query = applyVehicleListFilters(query, status, options?.filters);
-    
+
     // Apply database-level sorting (much faster than in-memory sorting)
     // Uses composite index idx_vehicles_status_created_at for optimal performance
     if (options?.orderBy) {
@@ -859,30 +926,30 @@ export const supabaseVehicleService = {
       // This uses the composite index idx_vehicles_status_created_at
       query = query.order('created_at', { ascending: false });
     }
-    
+
     // Apply pagination only when `limit` is non-zero.
     // Supabase .range() is inclusive on both ends: offset..offset+limit-1
     if (limit !== 0) {
       query = query.range(offset, offset + limit - 1);
     }
-    
+
     // CRITICAL FIX: Add timeout handling
     let data: any[] | null = null;
     let error: any = null;
-    
+
     try {
       // Create a timeout promise. `limit=0` queries can be larger.
       const timeoutMs = limit === 0 ? 45000 : 25000;
-      const timeoutPromise = new Promise<never>((_, reject) => 
+      const timeoutPromise = new Promise<never>((_, reject) =>
         setTimeout(() => reject(new Error('Query timeout: Vehicle fetch took too long')), timeoutMs)
       );
-      
+
       // Race between query and timeout
-      const result = await Promise.race([
-        query,
-        timeoutPromise
-      ]) as { data: any[] | null; error: any };
-      
+      const result = (await Promise.race([query, timeoutPromise])) as {
+        data: any[] | null;
+        error: any;
+      };
+
       data = result.data;
       error = result.error;
     } catch (timeoutError) {
@@ -891,11 +958,11 @@ export const supabaseVehicleService = {
         status,
         limit,
         offset,
-        error: timeoutError instanceof Error ? timeoutError.message : 'Unknown timeout error'
+        error: timeoutError instanceof Error ? timeoutError.message : 'Unknown timeout error',
       });
       return [];
     }
-    
+
     if (error) {
       // Log timeout errors specifically
       if (error.message?.includes('timeout') || error.message?.includes('canceling statement')) {
@@ -903,96 +970,87 @@ export const supabaseVehicleService = {
           status,
           limit,
           offset,
-          error: error.message
+          error: error.message,
         });
         // Return empty array instead of throwing to prevent cascading failures
         return [];
       }
       throw new Error(`Failed to fetch vehicles by status: ${error.message}`);
     }
-    
+
     return (data || []).map(supabaseRowToVehicle);
   },
 
   // Find featured vehicles
   async findFeatured(): Promise<Vehicle[]> {
     const supabase = await resolveSupabaseClient();
-    
-    const { data, error } = await supabase
-      .from('vehicles')
-      .select('*')
-      .eq('is_featured', true);
-    
+
+    const { data, error } = await supabase.from('vehicles').select('*').eq('is_featured', true);
+
     if (error) {
       throw new Error(`Failed to fetch featured vehicles: ${error.message}`);
     }
-    
+
     return (data || []).map(supabaseRowToVehicle);
   },
 
   // Find vehicles by category
   async findByCategory(category: string): Promise<Vehicle[]> {
     const supabase = await resolveSupabaseClient();
-    
-    const { data, error } = await supabase
-      .from('vehicles')
-      .select('*')
-      .eq('category', category);
-    
+
+    const { data, error } = await supabase.from('vehicles').select('*').eq('category', category);
+
     if (error) {
       throw new Error(`Failed to fetch vehicles by category: ${error.message}`);
     }
-    
+
     return (data || []).map(supabaseRowToVehicle);
   },
 
   // Find vehicles by city
   async findByCity(city: string): Promise<Vehicle[]> {
     const supabase = await resolveSupabaseClient();
-    
-    const { data, error } = await supabase
-      .from('vehicles')
-      .select('*')
-      .eq('city', city);
-    
+
+    const { data, error } = await supabase.from('vehicles').select('*').eq('city', city);
+
     if (error) {
       throw new Error(`Failed to fetch vehicles by city: ${error.message}`);
     }
-    
+
     return (data || []).map(supabaseRowToVehicle);
   },
 
   // Find vehicles by state
   async findByState(state: string): Promise<Vehicle[]> {
     const supabase = await resolveSupabaseClient();
-    
-    const { data, error } = await supabase
-      .from('vehicles')
-      .select('*')
-      .eq('state', state);
-    
+
+    const { data, error } = await supabase.from('vehicles').select('*').eq('state', state);
+
     if (error) {
       throw new Error(`Failed to fetch vehicles by state: ${error.message}`);
     }
-    
+
     return (data || []).map(supabaseRowToVehicle);
   },
 
   // Find vehicles by city and status (optimized for city-stats endpoint)
-  async findByCityAndStatus(city: string, status: 'published' | 'unpublished' | 'sold'): Promise<Vehicle[]> {
+  async findByCityAndStatus(
+    city: string,
+    status: 'published' | 'unpublished' | 'sold'
+  ): Promise<Vehicle[]> {
     const supabase = await resolveSupabaseClient();
-    
+
     const { data, error } = await supabase
       .from('vehicles')
       .select('*')
       .eq('city', city)
       .eq('status', status)
       .order('created_at', { ascending: false });
-    
+
     if (error) {
       throw new Error(`Failed to fetch vehicles by city and status: ${error.message}`);
     }
-    
+
     return (data || []).map(supabaseRowToVehicle);
   },
 
@@ -1004,7 +1062,7 @@ export const supabaseVehicleService = {
     lat: number,
     lng: number,
     radiusKm: number,
-    maxResults = 100,
+    maxResults = 100
   ): Promise<Vehicle[]> {
     const supabase = getSupabaseAdminClient();
     const cappedRadius = Math.min(Math.max(radiusKm, 0.5), 50);
@@ -1021,4 +1079,3 @@ export const supabaseVehicleService = {
     return (data ?? []).map(supabaseRowToVehicle);
   },
 };
-

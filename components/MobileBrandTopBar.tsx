@@ -43,7 +43,8 @@ const MobileBrandTopBar: React.FC<MobileBrandTopBarProps> = ({
   const locationDisplay = (() => {
     const raw = selectedCity.trim() || userLocation.trim();
     if (!raw) return '';
-    if (/^all of india$/i.test(raw)) return t('locationModal.allIndia', { defaultValue: 'All of India' });
+    if (/^all of india$/i.test(raw))
+      return t('locationModal.allIndia', { defaultValue: 'All of India' });
     return primaryLocationLabel(raw) || raw;
   })();
 
@@ -58,7 +59,7 @@ const MobileBrandTopBar: React.FC<MobileBrandTopBarProps> = ({
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-[52] box-border border-b border-gray-200/90 bg-white/95 backdrop-blur-md"
+      className="fixed left-0 right-0 top-0 z-[52] box-border border-b border-gray-200/90 bg-white/95 backdrop-blur-md"
       style={{
         paddingTop: 'env(safe-area-inset-top, 0px)',
         height: 'calc(env(safe-area-inset-top, 0px) + var(--mobile-brand-bar))',
@@ -73,25 +74,52 @@ const MobileBrandTopBar: React.FC<MobileBrandTopBarProps> = ({
             type="button"
             onClick={openLocationPicker}
             data-testid="header-location-picker"
-            className="inline-flex min-w-0 max-w-[7.5rem] items-center gap-0.5 rounded-full border border-blue-100 bg-blue-50/90 px-2 py-1 text-[10px] font-semibold leading-tight text-blue-700 active:scale-[0.98] transition-transform notranslate"
+            className="notranslate inline-flex min-w-0 max-w-[7.5rem] items-center gap-0.5 rounded-full border border-blue-100 bg-blue-50/90 px-2 py-1 text-[10px] font-semibold leading-tight text-blue-700 transition-transform active:scale-[0.98]"
             aria-label={t('a11y.chooseLocation')}
             title={locationDisplay || t('header.selectLocation')}
             data-no-translate
             translate="no"
           >
-            <svg className="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            <svg
+              className="h-3 w-3 shrink-0"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              aria-hidden
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+              />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+              />
             </svg>
             <span className="truncate">{locationDisplay || t('header.selectLocation')}</span>
-            <svg className="h-2.5 w-2.5 shrink-0 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            <svg
+              className="h-2.5 w-2.5 shrink-0 opacity-70"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M19 9l-7 7-7-7"
+              />
             </svg>
           </button>
         </div>
 
         {/* Center: brand lockup (icon + wordmark) */}
-        <div className="justify-self-center shrink-0 px-0.5">
+        <div className="shrink-0 justify-self-center px-0.5">
           <Logo
             size="sm"
             showText
@@ -125,7 +153,13 @@ const MobileBrandTopBar: React.FC<MobileBrandTopBarProps> = ({
               }
               data-testid="mobile-brand-notification-button"
             >
-              <svg className="h-[18px] w-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+              <svg
+                className="h-[18px] w-[18px]"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden
+              >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"

@@ -28,8 +28,7 @@ export function getMessageBotConfig(): MessageBotConfig | null {
 
   const dltEntityId = process.env.MESSAGEBOT_DLT_ENTITY_ID?.trim();
   const dltTemplateId = process.env.MESSAGEBOT_DLT_TEMPLATE_ID?.trim();
-  const apiUrl =
-    process.env.MESSAGEBOT_API_URL?.trim() || 'https://papi.messagebot.in/SendSmsV2';
+  const apiUrl = process.env.MESSAGEBOT_API_URL?.trim() || 'https://papi.messagebot.in/SendSmsV2';
   const messageTemplate =
     process.env.MESSAGEBOT_OTP_MESSAGE_TEMPLATE?.trim() ||
     'Your ReRide OTP is {otp}. Valid for 10 minutes. Do not share with anyone.';
@@ -57,14 +56,11 @@ export function toMessageBotDestination(e164: string): string {
 export async function sendMessageBotOTP(
   phoneE164: string,
   otp: string,
-  config: MessageBotConfig,
+  config: MessageBotConfig
 ): Promise<MessageBotSendResult> {
   try {
     const destinationAddress = toMessageBotDestination(phoneE164);
-    const messageText = (config.messageTemplate || 'Your OTP is {otp}').replace(
-      /\{otp\}/g,
-      otp,
-    );
+    const messageText = (config.messageTemplate || 'Your OTP is {otp}').replace(/\{otp\}/g, otp);
 
     const body: Record<string, string> = {
       apiToken: config.apiToken,
@@ -124,7 +120,7 @@ export async function sendMessageBotOTP(
 export async function sendMessageBotTransactionalSMS(
   phoneE164: string,
   messageText: string,
-  config: MessageBotConfig,
+  config: MessageBotConfig
 ): Promise<MessageBotSendResult> {
   try {
     const destinationAddress = toMessageBotDestination(phoneE164);

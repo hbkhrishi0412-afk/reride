@@ -55,7 +55,7 @@ describe('validatePersistedSession', () => {
   it('reads a valid persisted user snapshot', () => {
     localStorage.setItem(
       'reRideCurrentUser',
-      JSON.stringify({ email: 'a@test.com', role: 'customer', name: 'A' }),
+      JSON.stringify({ email: 'a@test.com', role: 'customer', name: 'A' })
     );
     expect(readPersistedUser()?.email).toBe('a@test.com');
   });
@@ -63,7 +63,7 @@ describe('validatePersistedSession', () => {
   it('rejects ghost sessions without tokens in production', async () => {
     localStorage.setItem(
       'reRideCurrentUser',
-      JSON.stringify({ email: 'a@test.com', role: 'customer', name: 'A' }),
+      JSON.stringify({ email: 'a@test.com', role: 'customer', name: 'A' })
     );
     await expect(isPersistedSessionAuthenticated()).resolves.toBe(false);
     await expect(rehydrateApiCredentials()).resolves.toBe(false);

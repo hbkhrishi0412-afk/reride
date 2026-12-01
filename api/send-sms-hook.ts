@@ -46,5 +46,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
-  await respondToSendSmsHook(raw, req.headers as Record<string, string | string[] | undefined>, res);
+  await respondToSendSmsHook(
+    raw,
+    req.headers as Record<string, string | string[] | undefined>,
+    res
+  );
 }

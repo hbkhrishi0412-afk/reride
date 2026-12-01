@@ -21,7 +21,8 @@ export function addLeafletBasemap(L: typeof LType, map: LType.Map): void {
   const street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     subdomains: 'abc',
     maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);
 
   if (L.layerGroup && L.control?.layers) {
@@ -29,9 +30,17 @@ export function addLeafletBasemap(L: typeof LType, map: LType.Map): void {
     const attribution = 'Tiles &copy; Esri';
     const satellite = L.layerGroup([
       L.tileLayer(`${esri}/World_Imagery/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 19, attribution }),
-      L.tileLayer(`${esri}/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 19, attribution }),
-      L.tileLayer(`${esri}/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 19, attribution }),
+      L.tileLayer(`${esri}/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}`, {
+        maxZoom: 19,
+        attribution,
+      }),
+      L.tileLayer(`${esri}/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`, {
+        maxZoom: 19,
+        attribution,
+      }),
     ]);
-    L.control.layers({ Map: street, Satellite: satellite }, undefined, { position: 'topright' }).addTo(map);
+    L.control
+      .layers({ Map: street, Satellite: satellite }, undefined, { position: 'topright' })
+      .addTo(map);
   }
 }

@@ -40,13 +40,13 @@ const VirtualizedTable: React.FC<VirtualizedTableProps> = ({
   renderItem,
   height = 400,
   itemHeight = 60,
-  className = ''
+  className = '',
 }) => {
   const itemData = { items, renderItem };
 
   if (items.length === 0) {
     return (
-      <div className={`flex items-center justify-center h-32 text-gray-500 ${className}`}>
+      <div className={`flex h-32 items-center justify-center text-gray-500 ${className}`}>
         <p>No items found</p>
       </div>
     );

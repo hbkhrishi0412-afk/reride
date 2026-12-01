@@ -18,11 +18,20 @@ const ALL_DAY: PricingSpot = {
   availStartMin: 0,
   availEndMin: 1440,
 };
-const OFFICE_HOURS: PricingSpot = { ...ALL_DAY, availDays: [1, 2, 3, 4, 5], availStartMin: 9 * 60, availEndMin: 18 * 60 };
+const OFFICE_HOURS: PricingSpot = {
+  ...ALL_DAY,
+  availDays: [1, 2, 3, 4, 5],
+  availStartMin: 9 * 60,
+  availEndMin: 18 * 60,
+};
 
 const hourly = (iso: string, hours: number, spot = ALL_DAY) => {
   const start = new Date(iso);
-  return quoteBooking(spot, { mode: 'hourly', start, end: new Date(start.getTime() + hours * 3_600_000) }, NOW);
+  return quoteBooking(
+    spot,
+    { mode: 'hourly', start, end: new Date(start.getTime() + hours * 3_600_000) },
+    NOW
+  );
 };
 
 describe('hourly quotes', () => {
@@ -36,7 +45,10 @@ describe('hourly quotes', () => {
   it('rejects an end time at or before the start', () => {
     const start = new Date('2026-12-01T06:30:00Z');
     expect(quoteBooking(ALL_DAY, { mode: 'hourly', start, end: start }, NOW).ok).toBe(false);
-    expect(quoteBooking(ALL_DAY, { mode: 'hourly', start, end: new Date('2026-12-01T06:00:00Z') }, NOW).ok).toBe(false);
+    expect(
+      quoteBooking(ALL_DAY, { mode: 'hourly', start, end: new Date('2026-12-01T06:00:00Z') }, NOW)
+        .ok
+    ).toBe(false);
   });
 
   it('rejects past, off-grid, over-long and midnight-crossing bookings', () => {
@@ -61,7 +73,8 @@ describe('hourly quotes', () => {
 });
 
 describe('monthly quotes', () => {
-  const monthly = (startDate: string, months: number) => quoteBooking(ALL_DAY, { mode: 'monthly', startDate, months }, NOW);
+  const monthly = (startDate: string, months: number) =>
+    quoteBooking(ALL_DAY, { mode: 'monthly', startDate, months }, NOW);
 
   it('runs IST midnight to IST midnight and prices per month', () => {
     const q = monthly('2026-12-05', 2);
@@ -92,29 +105,60 @@ describe('monthly quotes', () => {
 
 describe('cancellation refunds', () => {
   const at = (iso: string) => new Date(iso);
-  const hourlyBooking = { bookingType: 'hourly' as const, startsAt: at('2026-12-02T06:00:00Z'), amountPaise: 8000 };
-  const monthlyBooking = { bookingType: 'monthly' as const, startsAt: at('2026-12-10T00:00:00Z'), amountPaise: 300000 };
+  const hourlyBooking = {
+    bookingType: 'hourly' as const,
+    startsAt: at('2026-12-02T06:00:00Z'),
+    amountPaise: 8000,
+  };
+  const monthlyBooking = {
+    bookingType: 'monthly' as const,
+    startsAt: at('2026-12-10T00:00:00Z'),
+    amountPaise: 300000,
+  };
 
   it('refunds renters in full only outside the free-cancel window', () => {
-    expect(refundForCancellation(hourlyBooking, 'renter', at('2026-12-02T03:00:00Z')).refundPaise).toBe(8000); // 3h before
-    expect(refundForCancellation(hourlyBooking, 'renter', at('2026-12-02T04:00:00Z')).refundPaise).toBe(8000); // exactly 2h
-    expect(refundForCancellation(hourlyBooking, 'renter', at('2026-12-02T05:00:00Z')).refundPaise).toBe(0); // 1h before
-    expect(refundForCancellation(monthlyBooking, 'renter', at('2026-12-06T00:00:00Z')).refundPaise).toBe(300000); // 4 days
-    expect(refundForCancellation(monthlyBooking, 'renter', at('2026-12-08T00:00:00Z')).refundPaise).toBe(0); // 2 days
+    expect(
+      refundForCancellation(hourlyBooking, 'renter', at('2026-12-02T03:00:00Z')).refundPaise
+    ).toBe(8000); // 3h before
+    expect(
+      refundForCancellation(hourlyBooking, 'renter', at('2026-12-02T04:00:00Z')).refundPaise
+    ).toBe(8000); // exactly 2h
+    expect(
+      refundForCancellation(hourlyBooking, 'renter', at('2026-12-02T05:00:00Z')).refundPaise
+    ).toBe(0); // 1h before
+    expect(
+      refundForCancellation(monthlyBooking, 'renter', at('2026-12-06T00:00:00Z')).refundPaise
+    ).toBe(300000); // 4 days
+    expect(
+      refundForCancellation(monthlyBooking, 'renter', at('2026-12-08T00:00:00Z')).refundPaise
+    ).toBe(0); // 2 days
   });
 
   it('always refunds in full when the owner or admin cancels', () => {
-    expect(refundForCancellation(hourlyBooking, 'owner', at('2026-12-02T05:59:00Z')).refundPaise).toBe(8000);
-    expect(refundForCancellation(monthlyBooking, 'admin', at('2026-12-09T00:00:00Z')).refundPaise).toBe(300000);
+    expect(
+      refundForCancellation(hourlyBooking, 'owner', at('2026-12-02T05:59:00Z')).refundPaise
+    ).toBe(8000);
+    expect(
+      refundForCancellation(monthlyBooking, 'admin', at('2026-12-09T00:00:00Z')).refundPaise
+    ).toBe(300000);
   });
 });
 
 describe('helpers', () => {
   it('converts IST pickers to UTC and finds the next bookable half-hour', () => {
     expect(istDateTimeToIso('2026-12-02', 9 * 60 + 30)).toBe('2026-12-02T04:00:00.000Z');
-    expect(nextSlotIst(new Date('2026-12-01T05:00:00Z'))).toEqual({ date: '2026-12-01', minutes: 660 }); // 10:30 → 11:00
-    expect(nextSlotIst(new Date('2026-12-01T18:10:00Z'))).toEqual({ date: '2026-12-02', minutes: 30 }); // 23:40 → 00:30 next day
-    expect(nextSlotIst(new Date('2026-12-01T17:50:00Z'))).toEqual({ date: '2026-12-02', minutes: 0 }); // 23:20 → midnight rollover
+    expect(nextSlotIst(new Date('2026-12-01T05:00:00Z'))).toEqual({
+      date: '2026-12-01',
+      minutes: 660,
+    }); // 10:30 → 11:00
+    expect(nextSlotIst(new Date('2026-12-01T18:10:00Z'))).toEqual({
+      date: '2026-12-02',
+      minutes: 30,
+    }); // 23:40 → 00:30 next day
+    expect(nextSlotIst(new Date('2026-12-01T17:50:00Z'))).toEqual({
+      date: '2026-12-02',
+      minutes: 0,
+    }); // 23:20 → midnight rollover
     expect(formatRupees(123450)).toBe('₹1,234.5');
   });
 

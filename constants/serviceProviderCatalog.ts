@@ -1,6 +1,10 @@
 export type ServiceCategory = 'Essential Service' | 'Deep Detailing' | 'Care Plus';
 
-export const SERVICE_CATEGORIES: ServiceCategory[] = ['Essential Service', 'Deep Detailing', 'Care Plus'];
+export const SERVICE_CATEGORIES: ServiceCategory[] = [
+  'Essential Service',
+  'Deep Detailing',
+  'Care Plus',
+];
 
 export const SERVICE_CATEGORY_MAP: Record<ServiceCategory, string[]> = {
   'Essential Service': ['Periodic Services', 'Engine Maintenance & Repairs', 'Car Diagnostics'],
@@ -88,15 +92,21 @@ export const SERVICE_TEMPLATE_PRESETS: Record<
   },
 };
 
-export const DEFAULT_SERVICE_TEMPLATE_NAMES = ['Periodic Services', 'Car AC Servicing', 'Clutch & Suspension'];
+export const DEFAULT_SERVICE_TEMPLATE_NAMES = [
+  'Periodic Services',
+  'Car AC Servicing',
+  'Clutch & Suspension',
+];
 
 export const VALID_SERVICE_CATEGORY_SET = new Set<string>(SERVICE_CATEGORIES);
 export const VALID_SERVICE_TYPE_SET = new Set<string>([...SERVICE_OPTIONS, ...CAR_SERVICE_OPTIONS]);
 
 export function sanitizeServiceCategories(input: unknown): ServiceCategory[] {
   if (!Array.isArray(input)) return [];
-  const cleaned = input.map((item) => String(item).trim()).filter(Boolean);
-  const valid = cleaned.filter((value): value is ServiceCategory => VALID_SERVICE_CATEGORY_SET.has(value));
+  const cleaned = input.map(item => String(item).trim()).filter(Boolean);
+  const valid = cleaned.filter((value): value is ServiceCategory =>
+    VALID_SERVICE_CATEGORY_SET.has(value)
+  );
   return Array.from(new Set(valid));
 }
 

@@ -96,7 +96,8 @@ export function pathToView(path: string): View {
   if (normalizedPath === '/fraud-policy') return View.FRAUD_POLICY;
   if (normalizedPath === '/cookie-policy') return View.COOKIE_POLICY;
   if (normalizedPath === '/delete-account') return View.DELETE_ACCOUNT;
-  if (normalizedPath === '/safety-center' || normalizedPath === '/safety') return View.SAFETY_CENTER;
+  if (normalizedPath === '/safety-center' || normalizedPath === '/safety')
+    return View.SAFETY_CENTER;
   if (normalizedPath === '/customer/dashboard' || normalizedPath === '/buyer/dashboard') {
     return View.BUYER_DASHBOARD;
   }
@@ -183,7 +184,10 @@ export function loginViewFromSearch(search: string | null | undefined): View | n
 export function dealIdFromSearch(search: string | null | undefined): string | null {
   if (!search) return null;
   try {
-    return new URLSearchParams(search.startsWith('?') ? search.slice(1) : search).get('deal')?.trim() || null;
+    return (
+      new URLSearchParams(search.startsWith('?') ? search.slice(1) : search).get('deal')?.trim() ||
+      null
+    );
   } catch {
     return null;
   }
@@ -200,7 +204,7 @@ export function sanitizePostLoginPath(path: string | null | undefined): string |
 export function resolveViewFromPathAndState(
   path: string,
   _routerState: AppHistoryState | null | undefined,
-  search?: string | null,
+  search?: string | null
 ): View {
   const pathView = pathToView(path);
   if (pathView === View.LOGIN_PORTAL) {

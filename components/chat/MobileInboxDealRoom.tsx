@@ -11,7 +11,7 @@ type MobileInboxDealRoomProps = {
     conversationId: string,
     messageText: string,
     type?: ChatMessage['type'],
-    payload?: unknown,
+    payload?: unknown
   ) => void;
   onDealLeadChange?: (lead: ReturnType<typeof useDealRoomForConversation>['dealLead']) => void;
 };
@@ -44,7 +44,7 @@ export const MobileInboxDealRoom: React.FC<MobileInboxDealRoomProps> = ({
       dealLead={dealLead}
       dealLeadLoading={dealLeadLoading}
       dealPanelOpen={dealPanelOpen}
-      onTogglePanel={() => setDealPanelOpen((o) => !o)}
+      onTogglePanel={() => setDealPanelOpen(o => !o)}
       onDealLeadUpdated={setDealLead}
       currentUserRole={currentUserRole}
       currentUser={currentUser}

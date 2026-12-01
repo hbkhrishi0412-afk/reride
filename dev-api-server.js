@@ -7,10 +7,10 @@
 //
 // REAL-TIME UPDATES: This server emits Socket.io events for all database operations
 // to enable real-time synchronization across all connected clients in production.
-// 
+//
 // Events emitted:
 // - plans:created, plans:updated, plans:deleted
-// - vehicles:created, vehicles:updated, vehicles:deleted, vehicles:boosted, 
+// - vehicles:created, vehicles:updated, vehicles:deleted, vehicles:boosted,
 //   vehicles:refreshed, vehicles:certified, vehicles:featured, vehicles:sold, vehicles:unsold
 // - users:updated, users:deleted
 // - faqs:created, faqs:updated, faqs:deleted
@@ -31,7 +31,10 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { appendFileSync } from 'fs';
 import { randomInt, randomBytes } from 'crypto';
-import { isValidServiceType, sanitizeServiceCategories } from './constants/serviceProviderCatalog.ts';
+import {
+  isValidServiceType,
+  sanitizeServiceCategories,
+} from './constants/serviceProviderCatalog.ts';
 import {
   planDetailsForSeller,
   validateListingRenewal,
@@ -89,13 +92,10 @@ const io = new Server(server, {
 const PORT = parseInt(process.env.VITE_LOCAL_API_PORT || '3001', 10) || 3001;
 const DEV_API_BIND_HOST = process.env.DEV_API_BIND_HOST || '127.0.0.1';
 
-if (
-  DEV_API_BIND_HOST === '0.0.0.0' &&
-  process.env.DEV_API_ALLOW_PUBLIC_BIND !== 'true'
-) {
+if (DEV_API_BIND_HOST === '0.0.0.0' && process.env.DEV_API_ALLOW_PUBLIC_BIND !== 'true') {
   console.error(
     '\n❌ Refusing to bind dev API to 0.0.0.0 without DEV_API_ALLOW_PUBLIC_BIND=true.\n' +
-      '   Use DEV_API_BIND_HOST=127.0.0.1 (default) for local-only development.\n',
+      '   Use DEV_API_BIND_HOST=127.0.0.1 (default) for local-only development.\n'
   );
   process.exit(1);
 }
@@ -113,10 +113,7 @@ function isDevApiCorsOriginAllowed(origin) {
 }
 
 /** Delegate to production api handlers for routes not duplicated in dev-api-server. */
-const MAIN_HANDLER_DELEGATED_PREFIXES = [
-  '/api/upload-image',
-  '/api/csrf-token',
-];
+const MAIN_HANDLER_DELEGATED_PREFIXES = ['/api/upload-image', '/api/csrf-token'];
 const PLATFORM_HANDLER_DELEGATED_PREFIXES = [
   '/api/settings',
   '/api/audit-log',
@@ -139,13 +136,13 @@ let mainHandlerModulePromise = null;
 let platformHandlerModulePromise = null;
 function loadMainHandler() {
   if (!mainHandlerModulePromise) {
-    mainHandlerModulePromise = import('./api/main.ts').then((m) => m.default);
+    mainHandlerModulePromise = import('./api/main.ts').then(m => m.default);
   }
   return mainHandlerModulePromise;
 }
 function loadPlatformHandler() {
   if (!platformHandlerModulePromise) {
-    platformHandlerModulePromise = import('./api/platform.ts').then((m) => m.default);
+    platformHandlerModulePromise = import('./api/platform.ts').then(m => m.default);
   }
   return platformHandlerModulePromise;
 }
@@ -162,7 +159,7 @@ async function delegateToMainHandler(req, res) {
         body: req.body,
         cookies: req.cookies,
       },
-      res,
+      res
     );
   } catch (error) {
     console.error('delegateToMainHandler error:', error);
@@ -184,7 +181,7 @@ async function delegateToPlatformHandler(req, res) {
         body: req.body,
         cookies: req.cookies,
       },
-      res,
+      res
     );
   } catch (error) {
     console.error('delegateToPlatformHandler error:', error);
@@ -264,11 +261,7 @@ function getSupabaseJwtPayload(authHeader) {
 
 function sessionFromJwtPayload(payload) {
   if (!payload || !payload.sub) return null;
-  const phone =
-    payload.phone ||
-    payload.user_metadata?.phone ||
-    payload.app_metadata?.phone ||
-    '';
+  const phone = payload.phone || payload.user_metadata?.phone || payload.app_metadata?.phone || '';
   return {
     id: String(payload.sub),
     email: payload.email ? String(payload.email).toLowerCase().trim() : '',
@@ -287,7 +280,7 @@ app.use(
       }
     },
     credentials: true,
-  }),
+  })
 );
 // Supabase Send SMS Hook — raw JSON body required for Standard Webhooks signature (see api/send-sms-hook.ts)
 app.post(
@@ -317,55 +310,95 @@ app.use('/api', apiGlobalRateLimit);
 
 // Mock vehicle data for admin database
 let mockVehicleDataDb = [
-  { _id: '1', category: 'four-wheeler', make: 'Maruti Suzuki', model: 'Swift', variants: ['LXi', 'VXi', 'VXi (O)', 'ZXi', 'ZXi+'], createdAt: new Date(), updatedAt: new Date() },
-  { _id: '2', category: 'four-wheeler', make: 'Maruti Suzuki', model: 'Baleno', variants: ['Sigma', 'Delta', 'Zeta', 'Alpha'], createdAt: new Date(), updatedAt: new Date() },
-  { _id: '3', category: 'four-wheeler', make: 'Hyundai', model: 'i20', variants: ['Magna', 'Sportz', 'Asta', 'Asta (O)'], createdAt: new Date(), updatedAt: new Date() },
-  { _id: '4', category: 'two-wheeler', make: 'Honda', model: 'Activa 6G', variants: ['Standard', 'DLX', 'Smart'], createdAt: new Date(), updatedAt: new Date() },
-  { _id: '5', category: 'two-wheeler', make: 'Bajaj', model: 'Pulsar 150', variants: ['Standard', 'DTS-i', 'NS'], createdAt: new Date(), updatedAt: new Date() }
+  {
+    _id: '1',
+    category: 'four-wheeler',
+    make: 'Maruti Suzuki',
+    model: 'Swift',
+    variants: ['LXi', 'VXi', 'VXi (O)', 'ZXi', 'ZXi+'],
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  },
+  {
+    _id: '2',
+    category: 'four-wheeler',
+    make: 'Maruti Suzuki',
+    model: 'Baleno',
+    variants: ['Sigma', 'Delta', 'Zeta', 'Alpha'],
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  },
+  {
+    _id: '3',
+    category: 'four-wheeler',
+    make: 'Hyundai',
+    model: 'i20',
+    variants: ['Magna', 'Sportz', 'Asta', 'Asta (O)'],
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  },
+  {
+    _id: '4',
+    category: 'two-wheeler',
+    make: 'Honda',
+    model: 'Activa 6G',
+    variants: ['Standard', 'DLX', 'Smart'],
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  },
+  {
+    _id: '5',
+    category: 'two-wheeler',
+    make: 'Bajaj',
+    model: 'Pulsar 150',
+    variants: ['Standard', 'DTS-i', 'NS'],
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  },
 ];
 
 // Mock vehicle data (legacy format)
 const mockVehicleData = {
   FOUR_WHEELER: [
     {
-      name: "Maruti Suzuki",
+      name: 'Maruti Suzuki',
       models: [
-        { name: "Swift", variants: ["LXi", "VXi", "VXi (O)", "ZXi", "ZXi+"] },
-        { name: "Baleno", variants: ["Sigma", "Delta", "Zeta", "Alpha"] },
-        { name: "Dzire", variants: ["LXi", "VXi", "ZXi", "ZXi+"] }
-      ]
+        { name: 'Swift', variants: ['LXi', 'VXi', 'VXi (O)', 'ZXi', 'ZXi+'] },
+        { name: 'Baleno', variants: ['Sigma', 'Delta', 'Zeta', 'Alpha'] },
+        { name: 'Dzire', variants: ['LXi', 'VXi', 'ZXi', 'ZXi+'] },
+      ],
     },
     {
-      name: "Hyundai",
+      name: 'Hyundai',
       models: [
-        { name: "i20", variants: ["Magna", "Sportz", "Asta", "Asta (O)"] },
-        { name: "Verna", variants: ["S", "SX", "SX (O)", "SX Turbo"] }
-      ]
+        { name: 'i20', variants: ['Magna', 'Sportz', 'Asta', 'Asta (O)'] },
+        { name: 'Verna', variants: ['S', 'SX', 'SX (O)', 'SX Turbo'] },
+      ],
     },
     {
-      name: "Tata",
+      name: 'Tata',
       models: [
-        { name: "Nexon", variants: ["XE", "XM", "XZ+", "XZ+ (O)"] },
-        { name: "Safari", variants: ["XE", "XM", "XZ", "XZ+"] }
-      ]
-    }
+        { name: 'Nexon', variants: ['XE', 'XM', 'XZ+', 'XZ+ (O)'] },
+        { name: 'Safari', variants: ['XE', 'XM', 'XZ', 'XZ+'] },
+      ],
+    },
   ],
   TWO_WHEELER: [
     {
-      name: "Honda",
+      name: 'Honda',
       models: [
-        { name: "Activa 6G", variants: ["Standard", "DLX", "Smart"] },
-        { name: "Shine", variants: ["Standard", "SP", "SP (Drum)"] }
-      ]
+        { name: 'Activa 6G', variants: ['Standard', 'DLX', 'Smart'] },
+        { name: 'Shine', variants: ['Standard', 'SP', 'SP (Drum)'] },
+      ],
     },
     {
-      name: "Bajaj",
+      name: 'Bajaj',
       models: [
-        { name: "Pulsar 150", variants: ["Standard", "DTS-i", "NS"] },
-        { name: "CT 100", variants: ["Standard", "X"] }
-      ]
-    }
-  ]
+        { name: 'Pulsar 150', variants: ['Standard', 'DTS-i', 'NS'] },
+        { name: 'CT 100', variants: ['Standard', 'X'] },
+      ],
+    },
+  ],
 };
 
 // Mock vehicles list for browse page (generate 60 diverse vehicles)
@@ -378,7 +411,7 @@ const MAKES = [
   { make: 'Mahindra', models: ['XUV700', 'Scorpio N', 'Thar'] },
   { make: 'Toyota', models: ['Innova Crysta', 'Hyryder', 'Glanza'] },
   { make: 'Skoda', models: ['Kushaq', 'Slavia'] },
-  { make: 'Volkswagen', models: ['Virtus', 'Taigun'] }
+  { make: 'Volkswagen', models: ['Virtus', 'Taigun'] },
 ];
 const CITIES = [
   { city: 'Mumbai', state: 'MH', rto: 'MH-01' },
@@ -388,7 +421,7 @@ const CITIES = [
   { city: 'Chennai', state: 'TN', rto: 'TN-01' },
   { city: 'Hyderabad', state: 'TG', rto: 'TS-09' },
   { city: 'Ahmedabad', state: 'GJ', rto: 'GJ-01' },
-  { city: 'Kolkata', state: 'WB', rto: 'WB-02' }
+  { city: 'Kolkata', state: 'WB', rto: 'WB-02' },
 ];
 const FUEL = ['Petrol', 'Diesel', 'CNG'];
 const TRANS = ['Manual', 'Automatic'];
@@ -396,7 +429,9 @@ const TRANS = ['Manual', 'Automatic'];
 function rand(min, max) {
   return randomInt(min, max + 1);
 }
-function pick(arr) { return arr[rand(0, arr.length - 1)]; }
+function pick(arr) {
+  return arr[rand(0, arr.length - 1)];
+}
 
 function generateMockVehicles(count = 60) {
   const list = [];
@@ -427,7 +462,7 @@ function generateMockVehicles(count = 60) {
       fuelType,
       transmission,
       fuelEfficiency: `${rand(12, 24)} kmpl`,
-      color: ['White','Gray','Black','Blue','Red'][i % 5],
+      color: ['White', 'Gray', 'Black', 'Blue', 'Red'][i % 5],
       registrationYear: year,
       insuranceValidity: '2026-01-01',
       insuranceType: 'Comprehensive',
@@ -439,7 +474,7 @@ function generateMockVehicles(count = 60) {
       displacement: `${rand(999, 1999)} cc`,
       groundClearance: `${rand(160, 210)} mm`,
       bootSpace: `${rand(260, 550)} litres`,
-      features: []
+      features: [],
     });
   }
   // Stable sold fixture for E2E when Supabase is empty (mock-only dev)
@@ -494,11 +529,7 @@ const mockPlans = [
     listingLimit: 1,
     featuredCredits: 0,
     freeCertifications: 0,
-    features: [
-      '1 Active Listing',
-      'Basic Seller Profile',
-      'Standard Support',
-    ],
+    features: ['1 Active Listing', 'Basic Seller Profile', 'Standard Support'],
   },
   {
     id: 'pro',
@@ -558,11 +589,11 @@ app.put('/api/plans', (req, res) => {
   console.log('✏️ PUT /api/plans - Updating plan');
   const { planId, ...updateData } = req.body;
   const planIndex = mockPlans.findIndex(p => p.id === planId);
-  
+
   if (planIndex === -1) {
     return res.status(404).json({ error: 'Plan not found' });
   }
-  
+
   mockPlans[planIndex] = { ...mockPlans[planIndex], ...updateData };
   // Emit real-time update
   if (io) {
@@ -574,16 +605,16 @@ app.put('/api/plans', (req, res) => {
 app.delete('/api/plans', (req, res) => {
   console.log('🗑️ DELETE /api/plans - Deleting plan');
   const { planId } = req.query;
-  
+
   if (!planId || ['free', 'pro', 'premium'].includes(planId)) {
     return res.status(400).json({ error: 'Cannot delete base plans' });
   }
-  
+
   const planIndex = mockPlans.findIndex(p => p.id === planId);
   if (planIndex === -1) {
     return res.status(404).json({ error: 'Plan not found' });
   }
-  
+
   const deletedPlan = mockPlans[planIndex];
   mockPlans.splice(planIndex, 1);
   // Emit real-time update
@@ -606,7 +637,10 @@ app.all('/api/admin', async (req, res) => {
 
 // Build Supabase Storage public URL for vehicle images (no client needed)
 function buildStoragePublicUrl(filePath) {
-  const baseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
+  const baseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(
+    /\/$/,
+    ''
+  );
   if (!baseUrl || !baseUrl.startsWith('https://')) return null;
   const normalized = (filePath || '').trim().replace(/^\//, '');
   return `${baseUrl}/storage/v1/object/public/Images/${normalized}`;
@@ -616,7 +650,7 @@ function buildStoragePublicUrl(filePath) {
 function matchesCityForStorefrontAggregates(vehicleCity, displayCity) {
   if (!displayCity) return true;
   if (!vehicleCity) return false;
-  const normalize = (city) => String(city).split(',')[0].trim().toLowerCase();
+  const normalize = city => String(city).split(',')[0].trim().toLowerCase();
   const normalizedVehicleCity = normalize(vehicleCity);
   const normalizedDisplayCity = normalize(displayCity);
   const CITY_MAPPING = {
@@ -628,28 +662,29 @@ function matchesCityForStorefrontAggregates(vehicleCity, displayCity) {
   };
   const possibleNames = (CITY_MAPPING[displayCity] || [displayCity]).map(normalize);
   return (
-    possibleNames.some((name) => name === normalizedVehicleCity) ||
+    possibleNames.some(name => name === normalizedVehicleCity) ||
     normalizedVehicleCity === normalizedDisplayCity ||
     possibleNames.some(
-      (name) => normalizedVehicleCity.includes(name) || name.includes(normalizedVehicleCity)
+      name => normalizedVehicleCity.includes(name) || name.includes(normalizedVehicleCity)
     )
   );
 }
 
 function computeStorefrontAggregatesFromVehicleList(list) {
-  const published = list.filter(
-    (v) => v && v.status === 'published' && v.listingType !== 'rental'
-  );
-  const normCat = (c) => String(c || '').toLowerCase().replace(/_/g, '-');
+  const published = list.filter(v => v && v.status === 'published' && v.listingType !== 'rental');
+  const normCat = c =>
+    String(c || '')
+      .toLowerCase()
+      .replace(/_/g, '-');
   const categoryIds = ['four-wheeler', 'two-wheeler', 'three-wheeler', 'commercial', 'farm'];
   const categories = {};
   for (const c of categoryIds) {
-    categories[c] = published.filter((v) => normCat(v.category) === c).length;
+    categories[c] = published.filter(v => normCat(v.category) === c).length;
   }
   const cityOrder = ['Delhi NCR', 'Hyderabad', 'Bangalore', 'Pune', 'Mumbai'];
   const cities = {};
   for (const name of cityOrder) {
-    cities[name] = published.filter((v) => matchesCityForStorefrontAggregates(v.city, name)).length;
+    cities[name] = published.filter(v => matchesCityForStorefrontAggregates(v.city, name)).length;
   }
   return { success: true, categories, cities };
 }
@@ -666,7 +701,7 @@ function mapSupabaseVehicleRow(r, overrides = {}) {
   const id = rawId && !Number.isNaN(Number(rawId)) ? Number(rawId) : 0;
   const images = Array.isArray(r.images) ? r.images : [];
   const imageUrls = images
-    .map((img) => {
+    .map(img => {
       if (typeof img !== 'string' || !img.trim()) return null;
       if (img.startsWith('http://') || img.startsWith('https://')) return img;
       const path = img.includes('/') ? img : id ? `vehicles/${id}/${img}` : `vehicles/${img}`;
@@ -733,7 +768,7 @@ async function fetchVehiclesFromSupabase() {
       .select('*')
       .order('created_at', { ascending: false });
     if (error || !rows?.length) return null;
-    const vehicles = rows.map((r) => mapSupabaseVehicleRow(r));
+    const vehicles = rows.map(r => mapSupabaseVehicleRow(r));
     return vehicles;
   } catch (e) {
     console.warn('Supabase vehicles fetch failed, using mock:', e?.message || e);
@@ -770,10 +805,12 @@ async function markVehicleSoldInSupabase(vehicleId, databaseId) {
 function findDevSellerByEmail(email) {
   const normalized = email ? String(email).toLowerCase().trim() : '';
   if (!normalized) return null;
-  return mockUsers.find((u) => u.email?.toLowerCase?.().trim() === normalized) || {
-    email: normalized,
-    subscriptionPlan: 'free',
-  };
+  return (
+    mockUsers.find(u => u.email?.toLowerCase?.().trim() === normalized) || {
+      email: normalized,
+      subscriptionPlan: 'free',
+    }
+  );
 }
 
 async function collectDevSellerVehicles(sellerEmail) {
@@ -822,7 +859,8 @@ function assertDevSellerCanCreateListing(sellerEmail) {
       status: 403,
       body: {
         success: false,
-        reason: 'Your subscription plan has expired. Please renew your plan to create new listings.',
+        reason:
+          'Your subscription plan has expired. Please renew your plan to create new listings.',
         planExpired: true,
         expiredOn: seller.planExpiryDate,
       },
@@ -865,7 +903,7 @@ function resolveAuthRole(req) {
   if (payload?.role) return payload.role;
   const email = payload?.email ? String(payload.email).toLowerCase().trim() : '';
   if (email) {
-    const user = mockUsers.find((u) => u.email === email);
+    const user = mockUsers.find(u => u.email === email);
     if (user?.role) return user.role;
   }
   return null;
@@ -888,9 +926,7 @@ app.get('/api/vehicles', async (req, res) => {
     if (!pk) return res.status(400).json({ success: false, reason: 'Missing id' });
     const supabaseVehicles = await fetchVehiclesFromSupabase();
     const list = supabaseVehicles && supabaseVehicles.length > 0 ? supabaseVehicles : mockVehicles;
-    const vehicle = list.find(
-      (v) => String(v.databaseId || '') === pk || String(v.id) === pk,
-    );
+    const vehicle = list.find(v => String(v.databaseId || '') === pk || String(v.id) === pk);
     if (!vehicle || vehicle.status !== 'published') {
       return res.status(404).json({ success: false, reason: 'Vehicle not found' });
     }
@@ -918,11 +954,12 @@ app.get('/api/vehicles', async (req, res) => {
     }
     if (nearby === null) {
       const supabaseVehicles = await fetchVehiclesFromSupabase();
-      const list = supabaseVehicles && supabaseVehicles.length > 0 ? supabaseVehicles : mockVehicles;
+      const list =
+        supabaseVehicles && supabaseVehicles.length > 0 ? supabaseVehicles : mockVehicles;
       nearby = list
-        .filter((v) => v.status === 'published')
+        .filter(v => v.status === 'published')
         .slice(0, 500)
-        .filter((v) => {
+        .filter(v => {
           const loc = v.exactLocation;
           if (!loc?.lat || !loc?.lng) return false;
           return calculateDistanceKm(lat, lng, loc.lat, loc.lng) <= cappedRadius;
@@ -953,18 +990,21 @@ app.get('/api/vehicles', async (req, res) => {
 
   if (req.query.aggregate === 'storefront') {
     const supabaseVehicles = await fetchVehiclesFromSupabase();
-    const list =
-      supabaseVehicles && supabaseVehicles.length > 0 ? supabaseVehicles : mockVehicles;
+    const list = supabaseVehicles && supabaseVehicles.length > 0 ? supabaseVehicles : mockVehicles;
     return res.json(computeStorefrontAggregatesFromVehicleList(list));
   }
-  
+
   if (type === 'data') {
     console.log('🚗 GET /api/vehicles?type=data - Returning vehicle data');
     res.json(mockVehicleData);
   } else {
     const supabaseVehicles = await fetchVehiclesFromSupabase();
     if (supabaseVehicles && supabaseVehicles.length > 0) {
-      console.log('🚗 GET /api/vehicles - Returning', supabaseVehicles.length, 'vehicles from Supabase');
+      console.log(
+        '🚗 GET /api/vehicles - Returning',
+        supabaseVehicles.length,
+        'vehicles from Supabase'
+      );
       res.json(supabaseVehicles);
     } else {
       console.log('🚗 GET /api/vehicles - Returning mock vehicles list');
@@ -989,7 +1029,7 @@ app.post('/api/vehicles', async (req, res) => {
   if (action === 'track-view') {
     return res.json({ success: true });
   }
-  
+
   if (type === 'data') {
     console.log('🚗 POST /api/vehicles?type=data - Updating vehicle data');
     // In a real app, this would save to database
@@ -998,7 +1038,7 @@ app.post('/api/vehicles', async (req, res) => {
       success: true,
       data: req.body,
       message: 'Vehicle data updated successfully',
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
     return;
   }
@@ -1008,15 +1048,13 @@ app.post('/api/vehicles', async (req, res) => {
   // always 404'd for real listings. Delegate to the production marketplace handler.
   if (
     isSupabaseDevConfigured() &&
-    (
-      action === 'refresh' ||
+    (action === 'refresh' ||
       action === 'boost' ||
       action === 'certify' ||
       action === 'feature' ||
       action === 'sold' ||
       action === 'unsold' ||
-      !action
-    )
+      !action)
   ) {
     return delegateToMainHandler(req, res);
   }
@@ -1025,15 +1063,15 @@ app.post('/api/vehicles', async (req, res) => {
   if (action === 'refresh') {
     const { vehicleId, refreshAction, sellerEmail } = req.body;
     const vehicle = mockVehicles.find(v => v.id === vehicleId);
-    
+
     if (!vehicle) {
       return res.status(404).json({ success: false, reason: 'Vehicle not found' });
     }
-    
+
     if (vehicle.sellerEmail !== sellerEmail) {
       return res.status(403).json({ success: false, reason: 'Unauthorized' });
     }
-    
+
     if (refreshAction === 'refresh') {
       vehicle.views = 0;
       vehicle.inquiriesCount = 0;
@@ -1046,19 +1084,19 @@ app.post('/api/vehicles', async (req, res) => {
       vehicle.status = 'published';
       vehicle.listingStatus = 'active';
     }
-    
+
     // Emit real-time update
     if (io) {
       io.emit('vehicles:refreshed', { vehicle });
     }
-    
+
     return res.status(200).json({ success: true, vehicle });
   }
 
   if (action === 'boost') {
     const { vehicleId, packageId, useCredit } = req.body;
     const vehicle = mockVehicles.find(v => v.id === vehicleId);
-    
+
     if (!vehicle) {
       return res.status(404).json({ success: false, reason: 'Vehicle not found' });
     }
@@ -1076,18 +1114,25 @@ app.post('/api/vehicles', async (req, res) => {
       }
     }
 
-    const pkg = boostPackages.find((p) => p.id === packageId);
-    const wantsCredit = useCredit === true || pkg?.paymentMethod === 'credit' || packageId === 'credit_featured_7';
+    const pkg = boostPackages.find(p => p.id === packageId);
+    const wantsCredit =
+      useCredit === true || pkg?.paymentMethod === 'credit' || packageId === 'credit_featured_7';
 
     let remainingCredits;
     if (wantsCredit) {
-      const seller = mockUsers.find((u) => u.email && vehicle.sellerEmail && u.email.toLowerCase() === String(vehicle.sellerEmail).toLowerCase());
+      const seller = mockUsers.find(
+        u =>
+          u.email &&
+          vehicle.sellerEmail &&
+          u.email.toLowerCase() === String(vehicle.sellerEmail).toLowerCase()
+      );
       if (seller) {
         const credits = typeof seller.featuredCredits === 'number' ? seller.featuredCredits : 0;
         if (credits <= 0) {
           return res.status(403).json({
             success: false,
-            reason: 'You have no boost credits remaining. Upgrade your plan or choose a paid boost pack.',
+            reason:
+              'You have no boost credits remaining. Upgrade your plan or choose a paid boost pack.',
             remainingCredits: 0,
           });
         }
@@ -1098,7 +1143,7 @@ app.post('/api/vehicles', async (req, res) => {
 
     const boostType = pkg?.type || 'featured_badge';
     const boostDuration = pkg?.durationDays || 7;
-    
+
     const now = new Date();
     const boostInfo = {
       id: `boost_${Date.now()}`,
@@ -1107,13 +1152,13 @@ app.post('/api/vehicles', async (req, res) => {
       type: boostType,
       startDate: now.toISOString(),
       expiresAt: new Date(now.getTime() + boostDuration * 24 * 60 * 60 * 1000).toISOString(),
-      isActive: true
+      isActive: true,
     };
-    
+
     if (!vehicle.activeBoosts) {
       vehicle.activeBoosts = [];
     }
-    vehicle.activeBoosts = vehicle.activeBoosts.filter((boost) => {
+    vehicle.activeBoosts = vehicle.activeBoosts.filter(boost => {
       if (!boost?.isActive) return false;
       const expiresAt = new Date(boost.expiresAt);
       return !Number.isNaN(expiresAt.getTime()) && expiresAt > now;
@@ -1121,12 +1166,12 @@ app.post('/api/vehicles', async (req, res) => {
     vehicle.activeBoosts.push(boostInfo);
     vehicle.isFeatured = true;
     vehicle.featuredAt = now.toISOString();
-    
+
     // Emit real-time update
     if (io) {
       io.emit('vehicles:boosted', { vehicle });
     }
-    
+
     return res.status(200).json({
       success: true,
       vehicle,
@@ -1137,38 +1182,38 @@ app.post('/api/vehicles', async (req, res) => {
   if (action === 'certify') {
     const { vehicleId } = req.body;
     const vehicle = mockVehicles.find(v => v.id === vehicleId);
-    
+
     if (!vehicle) {
       return res.status(404).json({ success: false, reason: 'Vehicle not found' });
     }
-    
+
     vehicle.certificationStatus = 'requested';
     vehicle.certificationRequestedAt = new Date().toISOString();
-    
+
     // Emit real-time update
     if (io) {
       io.emit('vehicles:certified', { vehicle });
     }
-    
+
     return res.status(200).json({ success: true, vehicle });
   }
 
   if (action === 'feature') {
     const { vehicleId } = req.body;
     const vehicle = mockVehicles.find(v => v.id === vehicleId);
-    
+
     if (!vehicle) {
       return res.status(404).json({ success: false, reason: 'Vehicle not found' });
     }
-    
+
     vehicle.isFeatured = true;
     vehicle.featuredAt = new Date().toISOString();
-    
+
     // Emit real-time update
     if (io) {
       io.emit('vehicles:featured', { vehicle });
     }
-    
+
     return res.status(200).json({ success: true, vehicle });
   }
 
@@ -1178,7 +1223,7 @@ app.post('/api/vehicles', async (req, res) => {
 
     const supabaseVehicle = await markVehicleSoldInSupabase(vehicleId, databaseId);
     if (supabaseVehicle) {
-      const mockIdx = mockVehicles.findIndex((v) => v.id === numericId);
+      const mockIdx = mockVehicles.findIndex(v => v.id === numericId);
       if (mockIdx !== -1) {
         mockVehicles[mockIdx] = { ...mockVehicles[mockIdx], ...supabaseVehicle };
       }
@@ -1188,7 +1233,7 @@ app.post('/api/vehicles', async (req, res) => {
       return res.status(200).json({ success: true, vehicle: supabaseVehicle });
     }
 
-    const vehicle = mockVehicles.find((v) => v.id === numericId);
+    const vehicle = mockVehicles.find(v => v.id === numericId);
 
     if (!vehicle) {
       return res.status(404).json({ success: false, reason: 'Vehicle not found' });
@@ -1212,11 +1257,11 @@ app.post('/api/vehicles', async (req, res) => {
 
     const { vehicleId } = req.body;
     const vehicle = mockVehicles.find(v => v.id === vehicleId);
-    
+
     if (!vehicle) {
       return res.status(404).json({ success: false, reason: 'Vehicle not found' });
     }
-    
+
     const publishGuard = await assertDevSellerCanPublishListing(vehicle.sellerEmail, vehicle);
     if (!publishGuard.ok) {
       return res.status(publishGuard.status).json(publishGuard.body);
@@ -1225,12 +1270,12 @@ app.post('/api/vehicles', async (req, res) => {
     vehicle.status = 'published';
     vehicle.listingStatus = 'active';
     vehicle.soldAt = undefined;
-    
+
     // Emit real-time update
     if (io) {
       io.emit('vehicles:unsold', { vehicle });
     }
-    
+
     return res.status(200).json({ success: true, vehicle });
   }
 
@@ -1243,7 +1288,11 @@ app.post('/api/vehicles', async (req, res) => {
   }
   const sellerVehicles = await collectDevSellerVehicles(sellerEmail);
   const planDetails = planDetailsForSeller(createGuard.seller);
-  const limitValidation = validateNewListingCreation(createGuard.seller, sellerVehicles, planDetails);
+  const limitValidation = validateNewListingCreation(
+    createGuard.seller,
+    sellerVehicles,
+    planDetails
+  );
   if (!limitValidation.allowed) {
     return res.status(403).json(listingLimitJson(limitValidation));
   }
@@ -1253,7 +1302,7 @@ app.post('/api/vehicles', async (req, res) => {
     ...req.body,
     status: req.body?.status === 'unpublished' ? 'unpublished' : 'published',
     listingStatus: req.body?.status === 'unpublished' ? 'draft' : 'active',
-    createdAt: new Date().toISOString()
+    createdAt: new Date().toISOString(),
   };
   mockVehicles.unshift(newVehicle);
   if (io) {
@@ -1305,7 +1354,8 @@ app.delete('/api/vehicles', async (req, res) => {
   if (!id) return res.status(400).json({ success: false, reason: 'Vehicle ID is required' });
   const before = mockVehicles.length;
   mockVehicles = mockVehicles.filter(v => v.id !== id);
-  if (before === mockVehicles.length) return res.status(404).json({ success: false, reason: 'Vehicle not found' });
+  if (before === mockVehicles.length)
+    return res.status(404).json({ success: false, reason: 'Vehicle not found' });
   // Emit real-time update
   if (io) {
     io.emit('vehicles:deleted', { vehicleId: id });
@@ -1324,11 +1374,12 @@ app.get('/api/sell-car', (req, res) => {
   let data = [...sellCarSubmissions];
   if (status) data = data.filter(x => x.status === status);
   if (search) {
-    const safeLower = (val) => (typeof val === 'string' ? val.toLowerCase() : '');
-    data = data.filter(x =>
-      safeLower(x.make).includes(search) ||
-      safeLower(x.model).includes(search) ||
-      safeLower(x.registration).includes(search)
+    const safeLower = val => (typeof val === 'string' ? val.toLowerCase() : '');
+    data = data.filter(
+      x =>
+        safeLower(x.make).includes(search) ||
+        safeLower(x.model).includes(search) ||
+        safeLower(x.registration).includes(search)
     );
   }
 
@@ -1340,9 +1391,13 @@ app.get('/api/sell-car', (req, res) => {
 app.post('/api/sell-car', (req, res) => {
   // Basic validation to ensure critical fields exist to prevent later crashes
   const required = ['registration', 'make', 'model'];
-  const missing = required.filter(f => !req.body || typeof req.body[f] !== 'string' || !req.body[f].trim());
+  const missing = required.filter(
+    f => !req.body || typeof req.body[f] !== 'string' || !req.body[f].trim()
+  );
   if (missing.length) {
-    return res.status(400).json({ success: false, error: `Missing required fields: ${missing.join(', ')}` });
+    return res
+      .status(400)
+      .json({ success: false, error: `Missing required fields: ${missing.join(', ')}` });
   }
 
   const doc = {
@@ -1351,10 +1406,12 @@ app.post('/api/sell-car', (req, res) => {
     status: 'pending',
     adminNotes: '',
     estimatedPrice: undefined,
-    ...req.body
+    ...req.body,
   };
   sellCarSubmissions.unshift(doc);
-  res.status(201).json({ success: true, id: doc._id, message: 'Car details submitted successfully' });
+  res
+    .status(201)
+    .json({ success: true, id: doc._id, message: 'Car details submitted successfully' });
 });
 
 app.put('/api/sell-car', (req, res) => {
@@ -1376,7 +1433,8 @@ app.delete('/api/sell-car', (req, res) => {
   if (!id) return res.status(400).json({ success: false, error: 'id is required' });
   const before = sellCarSubmissions.length;
   sellCarSubmissions = sellCarSubmissions.filter(x => x._id !== id);
-  if (before === sellCarSubmissions.length) return res.status(404).json({ success: false, error: 'submission not found' });
+  if (before === sellCarSubmissions.length)
+    return res.status(404).json({ success: false, error: 'submission not found' });
   res.json({ success: true, message: 'Deleted successfully' });
 });
 
@@ -1393,35 +1451,35 @@ app.post('/api/vehicle-data', (req, res) => {
     success: true,
     data: req.body,
     message: 'Vehicle data updated successfully',
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 });
 
 // Vehicle Data Management API (Admin Database)
 app.get('/api/vehicle-data-management', (req, res) => {
   console.log('🚗 GET /api/vehicle-data-management - Returning vehicle data from admin database');
-  
+
   const { category, make, model } = req.query;
   let filteredData = mockVehicleDataDb;
-  
+
   if (category && category !== 'ALL') {
     filteredData = filteredData.filter(item => item.category === category);
   }
-  
+
   if (make) {
     filteredData = filteredData.filter(item => item.make === make);
   }
-  
+
   if (model) {
     filteredData = filteredData.filter(item => item.model === model);
   }
-  
+
   // Transform data to match expected format
   const transformedData = filteredData.reduce((acc, item) => {
     if (!acc[item.category]) {
       acc[item.category] = [];
     }
-    
+
     const existingMake = acc[item.category].find(make => make.name === item.make);
     if (existingMake) {
       const existingModel = existingMake.models.find(model => model.name === item.model);
@@ -1430,19 +1488,21 @@ app.get('/api/vehicle-data-management', (req, res) => {
       } else {
         existingMake.models.push({
           name: item.model,
-          variants: item.variants
+          variants: item.variants,
         });
       }
     } else {
       acc[item.category].push({
         name: item.make,
-        models: [{
-          name: item.model,
-          variants: item.variants
-        }]
+        models: [
+          {
+            name: item.model,
+            variants: item.variants,
+          },
+        ],
       });
     }
-    
+
     return acc;
   }, {});
 
@@ -1450,36 +1510,36 @@ app.get('/api/vehicle-data-management', (req, res) => {
     success: true,
     data: transformedData,
     source: 'admin-database',
-    count: filteredData.length
+    count: filteredData.length,
   });
 });
 
 app.post('/api/vehicle-data-management', (req, res) => {
   console.log('🚗 POST /api/vehicle-data-management - Creating vehicle data in admin database');
-  
+
   const { category, make, model, variants } = req.body;
-  
+
   if (!category || !make || !model || !variants) {
     return res.status(400).json({
       success: false,
-      error: 'Missing required fields: category, make, model, variants'
+      error: 'Missing required fields: category, make, model, variants',
     });
   }
-  
+
   // Check if combination already exists
-  const existing = mockVehicleDataDb.find(item => 
-    item.category === category && item.make === make && item.model === model
+  const existing = mockVehicleDataDb.find(
+    item => item.category === category && item.make === make && item.model === model
   );
-  
+
   if (existing) {
     // Update existing record with new variants
     existing.variants = [...new Set([...existing.variants, ...variants])];
     existing.updatedAt = new Date();
-    
+
     res.json({
       success: true,
       message: 'Vehicle data updated successfully',
-      data: existing
+      data: existing,
     });
   } else {
     // Create new record
@@ -1490,101 +1550,101 @@ app.post('/api/vehicle-data-management', (req, res) => {
       model,
       variants: Array.isArray(variants) ? variants : [variants],
       createdAt: new Date(),
-      updatedAt: new Date()
+      updatedAt: new Date(),
     };
-    
+
     mockVehicleDataDb.push(newItem);
-    
+
     // Emit real-time update
     if (io) {
       io.emit('vehicle-data:created', { data: newItem });
     }
-    
+
     res.status(201).json({
       success: true,
       message: 'Vehicle data created successfully',
-      data: newItem
+      data: newItem,
     });
   }
 });
 
 app.put('/api/vehicle-data-management', (req, res) => {
   console.log('🚗 PUT /api/vehicle-data-management - Updating vehicle data in admin database');
-  
+
   const { id } = req.query;
   const { category, make, model, variants } = req.body;
-  
+
   if (!id) {
     return res.status(400).json({
       success: false,
-      error: 'Vehicle data ID is required'
+      error: 'Vehicle data ID is required',
     });
   }
-  
+
   const itemIndex = mockVehicleDataDb.findIndex(item => item._id === id);
-  
+
   if (itemIndex === -1) {
     return res.status(404).json({
       success: false,
-      error: 'Vehicle data not found'
+      error: 'Vehicle data not found',
     });
   }
-  
+
   const updateData = {
-    updatedAt: new Date()
+    updatedAt: new Date(),
   };
-  
+
   if (category) updateData.category = category;
   if (make) updateData.make = make;
   if (model) updateData.model = model;
   if (variants) updateData.variants = Array.isArray(variants) ? variants : [variants];
-  
+
   mockVehicleDataDb[itemIndex] = { ...mockVehicleDataDb[itemIndex], ...updateData };
-  
+
   // Emit real-time update
   if (io) {
     io.emit('vehicle-data:updated', { data: mockVehicleDataDb[itemIndex] });
   }
-  
+
   res.json({
     success: true,
     message: 'Vehicle data updated successfully',
-    data: mockVehicleDataDb[itemIndex]
+    data: mockVehicleDataDb[itemIndex],
   });
 });
 
 app.delete('/api/vehicle-data-management', (req, res) => {
   console.log('🚗 DELETE /api/vehicle-data-management - Deleting vehicle data from admin database');
-  
+
   const { id } = req.query;
-  
+
   if (!id) {
     return res.status(400).json({
       success: false,
-      error: 'Vehicle data ID is required'
+      error: 'Vehicle data ID is required',
     });
   }
-  
+
   const itemIndex = mockVehicleDataDb.findIndex(item => item._id === id);
-  
+
   if (itemIndex === -1) {
     return res.status(404).json({
       success: false,
-      error: 'Vehicle data not found'
+      error: 'Vehicle data not found',
     });
   }
-  
+
   const deletedItem = mockVehicleDataDb[itemIndex];
   mockVehicleDataDb.splice(itemIndex, 1);
-  
+
   // Emit real-time update
   if (io) {
     io.emit('vehicle-data:deleted', { id });
   }
-  
+
   res.json({
     success: true,
-    message: 'Vehicle data deleted successfully'
+    message: 'Vehicle data deleted successfully',
   });
 });
 
@@ -1624,7 +1684,7 @@ const E2E_DEV_MOCK_USERS = [
   },
 ];
 for (const u of E2E_DEV_MOCK_USERS) {
-  if (!mockUsers.some((m) => m.email === u.email)) mockUsers.push({ ...u });
+  if (!mockUsers.some(m => m.email === u.email)) mockUsers.push({ ...u });
 }
 // Mock service providers store (keyed by uid)
 const mockServiceProviders = {};
@@ -1646,7 +1706,7 @@ let mockServices = [
     icon_name: 'calendar',
     active: true,
     display_order: 1,
-    metadata: {}
+    metadata: {},
   },
   {
     id: 'ac-service',
@@ -1660,7 +1720,7 @@ let mockServices = [
     icon_name: 'snowflake',
     active: true,
     display_order: 2,
-    metadata: {}
+    metadata: {},
   },
   {
     id: 'car-scan',
@@ -1674,7 +1734,7 @@ let mockServices = [
     icon_name: 'magnifying-glass',
     active: true,
     display_order: 3,
-    metadata: {}
+    metadata: {},
   },
   {
     id: 'wheel-care',
@@ -1688,7 +1748,7 @@ let mockServices = [
     icon_name: 'gear',
     active: true,
     display_order: 4,
-    metadata: {}
+    metadata: {},
   },
   {
     id: 'interior-clean',
@@ -1702,7 +1762,7 @@ let mockServices = [
     icon_name: 'broom',
     active: true,
     display_order: 5,
-    metadata: {}
+    metadata: {},
   },
   {
     id: 'engine-care',
@@ -1716,13 +1776,13 @@ let mockServices = [
     icon_name: 'wrench',
     active: true,
     display_order: 6,
-    metadata: {}
-  }
+    metadata: {},
+  },
 ];
 
 // Helper to pick uid from headers/query (fallback to a fixed dev uid).
 // Accept both legacy x-dev-uid and newer x-mock-provider-id used by dashboard calls.
-const getDevUid = (req) => {
+const getDevUid = req => {
   const jwtPayload = getSupabaseJwtPayload(req.headers.authorization);
   const jwtSession = sessionFromJwtPayload(jwtPayload);
   if (jwtSession?.id) {
@@ -1735,7 +1795,7 @@ const getDevUid = (req) => {
 };
 
 /** Supabase Bearer JWT sub when present; otherwise x-dev-uid / query / dev default (service-requests parity). */
-const getRequestActorId = (req) => {
+const getRequestActorId = req => {
   const payload = getSupabaseJwtPayload(req.headers.authorization);
   const session = sessionFromJwtPayload(payload);
   if (session?.id) return String(session.id);
@@ -1745,7 +1805,7 @@ const getRequestActorId = (req) => {
 // GET /api/users
 app.get('/api/users', async (req, res) => {
   const { action, email, role } = req.query;
-  
+
   if (action === 'trust-score' && email) {
     const user = mockUsers.find(u => u.email === email);
     if (!user) {
@@ -1765,27 +1825,32 @@ app.get('/api/users', async (req, res) => {
       try {
         const { supabaseUserService } = await import('./services/supabase-user-service.ts');
         const rows = await supabaseUserService.findByRole(role);
-        const base = rows.map((user) =>
+        const base = rows.map(user =>
           toPublicDirectoryUser({
             ...user,
             city: user.location,
             dealershipName: user.dealershipName || user.name,
-          }),
+          })
         );
         if (role === 'service_provider') {
-          const { enrichPublicServiceProviderUsers } = await import('./services/provider-trust-stats.ts');
+          const { enrichPublicServiceProviderUsers } =
+            await import('./services/provider-trust-stats.ts');
           return res.json(await enrichPublicServiceProviderUsers(base));
         }
         return res.json(base);
       } catch (err) {
-        console.warn('Supabase directory fetch failed (dev-api), using mock fallback:', err?.message || err);
+        console.warn(
+          'Supabase directory fetch failed (dev-api), using mock fallback:',
+          err?.message || err
+        );
       }
     }
 
-    const base = mockUsers.filter((u) => u.role === role).map(toPublicDirectoryUser);
+    const base = mockUsers.filter(u => u.role === role).map(toPublicDirectoryUser);
     if (role === 'service_provider') {
       try {
-        const { enrichPublicServiceProviderUsers } = await import('./services/provider-trust-stats.ts');
+        const { enrichPublicServiceProviderUsers } =
+          await import('./services/provider-trust-stats.ts');
         const enriched = await enrichPublicServiceProviderUsers(base);
         return res.json(enriched);
       } catch (err) {
@@ -1794,8 +1859,8 @@ app.get('/api/users', async (req, res) => {
     }
     return res.json(base);
   }
-  
-  res.json(mockUsers.map((u) => toPublicDirectoryUser(u)));
+
+  res.json(mockUsers.map(u => toPublicDirectoryUser(u)));
 });
 
 // POST /api/users (login, register, etc.)
@@ -1816,7 +1881,7 @@ app.post('/api/users', (req, res) => {
   ) {
     return delegateToMainHandler(req, res);
   }
-  
+
   if (action === 'login') {
     const { email, password, role } = req.body;
     const user = mockUsers.find(u => u.email === email && u.password === password);
@@ -1826,9 +1891,9 @@ app.post('/api/users', (req, res) => {
     }
     // Validate role if provided
     if (role && user.role !== role) {
-      return res.status(403).json({ 
-        success: false, 
-        reason: `User is not a registered ${role}.` 
+      return res.status(403).json({
+        success: false,
+        reason: `User is not a registered ${role}.`,
       });
     }
     return respondWithAuthUser(res, user);
@@ -1840,10 +1905,13 @@ app.post('/api/users', (req, res) => {
   }
 
   if (action === 'save-web-push-subscription') {
-    console.log('🌐 mock save-web-push-subscription', String(req.body?.subscription?.endpoint || '').slice(0, 48) + '…');
+    console.log(
+      '🌐 mock save-web-push-subscription',
+      String(req.body?.subscription?.endpoint || '').slice(0, 48) + '…'
+    );
     return res.json({ success: true });
   }
-  
+
   if (action === 'register') {
     const { email, password, name, mobile, role } = req.body;
     if (mockUsers.find(u => u.email === email)) {
@@ -1859,12 +1927,12 @@ app.post('/api/users', (req, res) => {
       status: 'active',
       isVerified: false,
       subscriptionPlan: 'free',
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
     mockUsers.push(newUser);
     return respondWithAuthUser(res, newUser, 201);
   }
-  
+
   if (action === 'oauth-login') {
     const { firebaseUid, email, name, mobile, role, authProvider, avatarUrl } = req.body;
 
@@ -1892,7 +1960,8 @@ app.post('/api/users', (req, res) => {
     if (role === 'admin') {
       return res.status(403).json({
         success: false,
-        reason: 'Admin accounts cannot be created via OAuth. Admin accounts must be provisioned internally.',
+        reason:
+          'Admin accounts cannot be created via OAuth. Admin accounts must be provisioned internally.',
       });
     }
     const allowedOauthRoles = ['customer', 'seller'];
@@ -1904,7 +1973,9 @@ app.post('/api/users', (req, res) => {
     }
 
     const tokenEmail = session.email || '';
-    const bodyEmail = String(email || '').toLowerCase().trim();
+    const bodyEmail = String(email || '')
+      .toLowerCase()
+      .trim();
     const derivedPhoneEmail =
       !tokenEmail && session.phone
         ? `${String(session.phone).replace(/\D/g, '')}@phone.reride.co.in`.toLowerCase()
@@ -1943,7 +2014,7 @@ app.post('/api/users', (req, res) => {
         status: 'active',
         isVerified: true,
         subscriptionPlan: 'free',
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
       };
       mockUsers.push(user);
     } else {
@@ -1964,7 +2035,7 @@ app.post('/api/users', (req, res) => {
       }
       user.isVerified = true;
     }
-    
+
     return respondWithAuthUser(res, user);
   }
 
@@ -1988,7 +2059,9 @@ app.post('/api/users', (req, res) => {
     }
 
     const tokenEmail = session.email || '';
-    const bodyEmail = String(email || '').toLowerCase().trim();
+    const bodyEmail = String(email || '')
+      .toLowerCase()
+      .trim();
     const derivedPhoneEmail =
       !tokenEmail && session.phone
         ? `${String(session.phone).replace(/\D/g, '')}@phone.reride.co.in`.toLowerCase()
@@ -2007,7 +2080,9 @@ app.post('/api/users', (req, res) => {
       });
     }
 
-    const normalizedEmail = (tokenEmail || derivedPhoneEmail || bodyEmail || '').toLowerCase().trim();
+    const normalizedEmail = (tokenEmail || derivedPhoneEmail || bodyEmail || '')
+      .toLowerCase()
+      .trim();
     if (!normalizedEmail) {
       return res.status(400).json({ success: false, reason: 'OAuth data incomplete.' });
     }
@@ -2036,8 +2111,11 @@ app.post('/api/users', (req, res) => {
       provider: { uid: session.id, id: session.id, ...rec },
     });
   }
-  
-  res.status(400).json({ success: false, reason: 'Invalid action. Use action: login, register, oauth-login, or oauth-service-provider' });
+
+  res.status(400).json({
+    success: false,
+    reason: 'Invalid action. Use action: login, register, oauth-login, or oauth-service-provider',
+  });
 });
 
 // --- Service Providers (dev mock) ---
@@ -2054,9 +2132,9 @@ app.get('/api/service-providers', (req, res) => {
     const jwtSession = sessionFromJwtPayload(jwtPayload);
     provider = {
       name:
-        (jwtSession?.email && jwtSession.email.includes('@')
+        jwtSession?.email && jwtSession.email.includes('@')
           ? jwtSession.email.split('@')[0]
-          : 'Service Provider'),
+          : 'Service Provider',
       email: jwtSession?.email || `${uid}@example.com`,
       phone: jwtSession?.phone || '0000000000',
       city: '',
@@ -2114,19 +2192,24 @@ app.get('/api/provider-services', async (req, res) => {
           .from('service_providers')
           .select('id, metadata');
         if (!error && Array.isArray(allProviders)) {
-          const result = allProviders.flatMap((provider) => {
+          const result = allProviders.flatMap(provider => {
             const services = provider.metadata?.services || {};
             return Object.entries(services).map(([serviceType, payload]) => ({
               providerId: provider.id,
               serviceType,
               ...(payload || {}),
-              includedServices: Array.isArray(payload?.includedServices) ? payload.includedServices : [],
+              includedServices: Array.isArray(payload?.includedServices)
+                ? payload.includedServices
+                : [],
             }));
           });
           return res.json(result);
         }
       } catch (err) {
-        console.warn('Supabase provider-services public fetch failed (dev-api):', err?.message || err);
+        console.warn(
+          'Supabase provider-services public fetch failed (dev-api):',
+          err?.message || err
+        );
       }
     }
 
@@ -2136,7 +2219,7 @@ app.get('/api/provider-services', async (req, res) => {
         serviceType,
         ...payload,
         includedServices: Array.isArray(payload.includedServices) ? payload.includedServices : [],
-      })),
+      }))
     );
     return res.json(flattened);
   }
@@ -2156,9 +2239,17 @@ app.get('/api/provider-services', async (req, res) => {
 
 app.patch('/api/provider-services', (req, res) => {
   const uid = getDevUid(req);
-  const { serviceType, price, description, etaMinutes, active = true, includedServices } = req.body || {};
+  const {
+    serviceType,
+    price,
+    description,
+    etaMinutes,
+    active = true,
+    includedServices,
+  } = req.body || {};
   if (!serviceType) return res.status(400).json({ error: 'Missing serviceType' });
-  if (!isValidServiceType(serviceType)) return res.status(400).json({ error: 'Invalid serviceType' });
+  if (!isValidServiceType(serviceType))
+    return res.status(400).json({ error: 'Invalid serviceType' });
   const normalizedServiceType = String(serviceType).trim();
   mockProviderServices[uid] = mockProviderServices[uid] || {};
   const existing = mockProviderServices[uid][normalizedServiceType] || {};
@@ -2209,31 +2300,37 @@ app.post('/api/service-providers/register', async (req, res) => {
   const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key || String(key).includes('your_')) {
-    return res.status(404).json({ error: 'Service provider register is not available in this dev setup' });
+    return res
+      .status(404)
+      .json({ error: 'Service provider register is not available in this dev setup' });
   }
 
   const body = req.body || {};
   const name = String(body.name || '').trim();
-  const email = String(body.email || '').toLowerCase().trim();
+  const email = String(body.email || '')
+    .toLowerCase()
+    .trim();
   const password = String(body.password || '');
   const phone = String(body.phone || '').trim();
   const city = String(body.city || '').trim();
   const workshops = Array.isArray(body.workshops)
-    ? body.workshops.map((s) => String(s).trim()).filter(Boolean)
+    ? body.workshops.map(s => String(s).trim()).filter(Boolean)
     : String(body.workshops || '')
         .split(',')
-        .map((s) => s.trim())
+        .map(s => s.trim())
         .filter(Boolean);
   const skills = Array.isArray(body.skills)
-    ? body.skills.map((s) => String(s).trim()).filter(Boolean)
+    ? body.skills.map(s => String(s).trim()).filter(Boolean)
     : String(body.skills || '')
         .split(',')
-        .map((s) => s.trim())
+        .map(s => s.trim())
         .filter(Boolean);
   const availability = String(body.availability || 'weekdays').trim() || 'weekdays';
 
   if (!name || !email || !password || !phone || !city) {
-    return res.status(400).json({ error: 'Missing required fields: name, email, password, phone, city' });
+    return res
+      .status(400)
+      .json({ error: 'Missing required fields: name, email, password, phone, city' });
   }
   if (password.length < 6) {
     return res.status(400).json({ error: 'Password must be at least 6 characters' });
@@ -2246,17 +2343,30 @@ app.post('/api/service-providers/register', async (req, res) => {
     });
 
     const emailKey = devEmailToKey(email);
-    const { data: existingById } = await supabase.from('users').select('id').eq('id', emailKey).maybeSingle();
-    const { data: existingByEmail } = await supabase.from('users').select('id').eq('email', email).maybeSingle();
+    const { data: existingById } = await supabase
+      .from('users')
+      .select('id')
+      .eq('id', emailKey)
+      .maybeSingle();
+    const { data: existingByEmail } = await supabase
+      .from('users')
+      .select('id')
+      .eq('email', email)
+      .maybeSingle();
     const { data: authUsersPage, error: authUsersErr } = await supabase.auth.admin.listUsers({
       page: 1,
       perPage: 1000,
     });
     if (authUsersErr) {
-      return res.status(500).json({ error: `Failed to verify existing auth users: ${authUsersErr.message}` });
+      return res
+        .status(500)
+        .json({ error: `Failed to verify existing auth users: ${authUsersErr.message}` });
     }
     const hasAuthUser = (authUsersPage?.users || []).some(
-      (u) => String(u.email || '').toLowerCase().trim() === email,
+      u =>
+        String(u.email || '')
+          .toLowerCase()
+          .trim() === email
     );
 
     if ((existingById || existingByEmail) && hasAuthUser) {
@@ -2271,11 +2381,17 @@ app.post('/api/service-providers/register', async (req, res) => {
         .delete()
         .or(`id.eq.${emailKey},email.eq.${email}`);
       if (staleDeleteError) {
-        return res.status(500).json({ error: `Failed to clean stale users row: ${staleDeleteError.message}` });
+        return res
+          .status(500)
+          .json({ error: `Failed to clean stale users row: ${staleDeleteError.message}` });
       }
     }
 
-    const { data: spRow } = await supabase.from('service_providers').select('id').eq('email', email).maybeSingle();
+    const { data: spRow } = await supabase
+      .from('service_providers')
+      .select('id')
+      .eq('email', email)
+      .maybeSingle();
     if (spRow) {
       return res.status(409).json({
         error: 'An account with this email already exists. Please sign in or use Forgot password.',
@@ -2293,7 +2409,10 @@ app.post('/api/service-providers/register', async (req, res) => {
       const msg = authError?.message || 'Failed to create auth account';
       const lower = msg.toLowerCase();
       if (lower.includes('already') || lower.includes('registered') || lower.includes('exists')) {
-        return res.status(409).json({ error: 'An account with this email already exists. Please sign in or use Forgot password.' });
+        return res.status(409).json({
+          error:
+            'An account with this email already exists. Please sign in or use Forgot password.',
+        });
       }
       return res.status(400).json({ error: msg });
     }
@@ -2350,7 +2469,9 @@ app.post('/api/service-providers/register', async (req, res) => {
       .maybeSingle();
     const { error: userSyncError } = existingUserRow
       ? await supabase.from('users').update(userRow).eq('id', existingUserRow.id)
-      : await supabase.from('users').insert({ id: emailKey, created_at: new Date().toISOString(), ...userRow });
+      : await supabase
+          .from('users')
+          .insert({ id: emailKey, created_at: new Date().toISOString(), ...userRow });
 
     if (userSyncError) {
       console.error('service provider register: users sync failed:', userSyncError.message);
@@ -2398,7 +2519,11 @@ app.post('/api/service-providers', (req, res) => {
     return res.status(400).json({ error: 'Missing required fields: name, email, phone, city' });
   }
   const normalizedCategories = sanitizeServiceCategories(serviceCategories);
-  if (Array.isArray(serviceCategories) && serviceCategories.length > 0 && normalizedCategories.length === 0) {
+  if (
+    Array.isArray(serviceCategories) &&
+    serviceCategories.length > 0 &&
+    normalizedCategories.length === 0
+  ) {
     return res.status(400).json({ error: 'Invalid serviceCategories' });
   }
   const uid = getDevUid(req) || `provider-${Date.now()}`;
@@ -2440,22 +2565,22 @@ app.get('/api/services', (req, res) => {
   // Development server - return all services (admin panel needs to see all)
   // In production, the actual api/services.ts will handle filtering
   let services = [...mockServices];
-  
+
   // Sort by display_order
   services.sort((a, b) => a.display_order - b.display_order);
-  
+
   return res.json(services);
 });
 
 app.post('/api/services', (req, res) => {
   // Development server - allow requests without auth
   // In production, the actual api/services.ts will handle auth
-  
+
   const service = req.body;
   if (!service.name || !service.display_name) {
     return res.status(400).json({ error: 'Missing required fields: name, display_name' });
   }
-  
+
   const newService = {
     id: service.id || service.name.toLowerCase().replace(/\s+/g, '-'),
     name: service.name,
@@ -2468,9 +2593,9 @@ app.post('/api/services', (req, res) => {
     icon_name: service.icon_name || '',
     active: service.active !== false,
     display_order: service.display_order || mockServices.length + 1,
-    metadata: service.metadata || {}
+    metadata: service.metadata || {},
   };
-  
+
   mockServices.push(newService);
   return res.status(201).json(newService);
 });
@@ -2478,17 +2603,17 @@ app.post('/api/services', (req, res) => {
 app.patch('/api/services', (req, res) => {
   // Development server - allow requests without auth
   // In production, the actual api/services.ts will handle auth
-  
+
   const { id, ...updates } = req.body;
   if (!id) {
     return res.status(400).json({ error: 'Missing service id' });
   }
-  
+
   const index = mockServices.findIndex(s => s.id === id);
   if (index === -1) {
     return res.status(404).json({ error: 'Service not found' });
   }
-  
+
   mockServices[index] = { ...mockServices[index], ...updates };
   return res.json(mockServices[index]);
 });
@@ -2496,17 +2621,17 @@ app.patch('/api/services', (req, res) => {
 app.delete('/api/services', (req, res) => {
   // Development server - allow requests without auth
   // In production, the actual api/services.ts will handle auth
-  
+
   const { id } = req.query;
   if (!id) {
     return res.status(400).json({ error: 'Missing service id' });
   }
-  
+
   const index = mockServices.findIndex(s => s.id === id);
   if (index === -1) {
     return res.status(404).json({ error: 'Service not found' });
   }
-  
+
   // Soft delete by setting active to false
   mockServices[index].active = false;
   return res.json(mockServices[index]);
@@ -2515,10 +2640,15 @@ app.delete('/api/services', (req, res) => {
 app.patch('/api/service-providers', (req, res) => {
   const uid = getDevUid(req);
   if (!uid) return res.status(401).json({ error: 'Not authenticated' });
-  const bodyEmail = String(req.body?.email || '').toLowerCase().trim();
+  const bodyEmail = String(req.body?.email || '')
+    .toLowerCase()
+    .trim();
   const emailMatchedUid = bodyEmail
     ? Object.keys(mockServiceProviders).find(
-        (id) => String(mockServiceProviders[id]?.email || '').toLowerCase().trim() === bodyEmail
+        id =>
+          String(mockServiceProviders[id]?.email || '')
+            .toLowerCase()
+            .trim() === bodyEmail
       )
     : null;
   const resolvedUid = emailMatchedUid || uid;
@@ -2529,9 +2659,9 @@ app.patch('/api/service-providers', (req, res) => {
     const jwtSession = sessionFromJwtPayload(jwtPayload);
     existing = {
       name:
-        (jwtSession?.email && jwtSession.email.includes('@')
+        jwtSession?.email && jwtSession.email.includes('@')
           ? jwtSession.email.split('@')[0]
-          : 'Service Provider'),
+          : 'Service Provider',
       email: jwtSession?.email || `${uid}@example.com`,
       phone: jwtSession?.phone || '0000000000',
       city: '',
@@ -2543,9 +2673,10 @@ app.patch('/api/service-providers', (req, res) => {
     mockServiceProviders[resolvedUid] = existing;
   }
 
-  const { skills, workshops, availability, name, phone, city, state, district, serviceCategories } = req.body || {};
+  const { skills, workshops, availability, name, phone, city, state, district, serviceCategories } =
+    req.body || {};
   const updates = { ...existing };
-  
+
   if (skills !== undefined) updates.skills = skills;
   if (workshops !== undefined) updates.workshops = workshops;
   if (availability !== undefined) updates.availability = availability;
@@ -2556,7 +2687,11 @@ app.patch('/api/service-providers', (req, res) => {
   if (district !== undefined) updates.district = district;
   if (serviceCategories !== undefined) {
     const normalizedCategories = sanitizeServiceCategories(serviceCategories);
-    if (Array.isArray(serviceCategories) && serviceCategories.length > 0 && normalizedCategories.length === 0) {
+    if (
+      Array.isArray(serviceCategories) &&
+      serviceCategories.length > 0 &&
+      normalizedCategories.length === 0
+    ) {
       return res.status(400).json({ error: 'Invalid serviceCategories' });
     }
     updates.serviceCategories = normalizedCategories;
@@ -2573,8 +2708,7 @@ app.get('/api/service-requests', serviceRequestsListRateLimit, (req, res) => {
 
   if (scope === 'open') {
     const rawCity = (req.query.city || '').toString().trim();
-    const cityFilter =
-      rawCity.toLowerCase() === 'pending setup' ? '' : rawCity.toLowerCase();
+    const cityFilter = rawCity.toLowerCase() === 'pending setup' ? '' : rawCity.toLowerCase();
     const serviceTypeFilter = req.query.serviceType || '';
     const jwtPayload = getSupabaseJwtPayload(req.headers.authorization);
     const jwtSession = sessionFromJwtPayload(jwtPayload);
@@ -2589,7 +2723,7 @@ app.get('/api/service-requests', serviceRequestsListRateLimit, (req, res) => {
       const candidateOk =
         !Array.isArray(cands) ||
         cands.length === 0 ||
-        cands.some((id) => String(id) === String(actorId));
+        cands.some(id => String(id) === String(actorId));
       if (!cityMatches) rejCity += 1;
       if (!serviceMatches) rejSvc += 1;
       if (!candidateOk) rejCand += 1;
@@ -2744,16 +2878,19 @@ app.patch('/api/service-requests', serviceRequestsMutationRateLimit, (req, res) 
   if (action === 'claim') {
     const cands = existing.candidateProviderIds;
     const uidOk =
-      !Array.isArray(cands) ||
-      cands.length === 0 ||
-      cands.some((id) => String(id) === String(uid));
+      !Array.isArray(cands) || cands.length === 0 || cands.some(id => String(id) === String(uid));
     if (!uidOk) {
       return res.status(403).json({ error: 'This request is not assigned to your workshop' });
     }
     if (existing.status !== 'open' || existing.providerId) {
       return res.status(409).json({ error: 'Request already claimed' });
     }
-    mockServiceRequests[idx] = { ...existing, providerId: uid, status: 'accepted', claimedAt: new Date().toISOString() };
+    mockServiceRequests[idx] = {
+      ...existing,
+      providerId: uid,
+      status: 'accepted',
+      claimedAt: new Date().toISOString(),
+    };
     return res.json(mockServiceRequests[idx]);
   }
 
@@ -2768,57 +2905,57 @@ app.patch('/api/service-requests', serviceRequestsMutationRateLimit, (req, res) 
 // PUT /api/users - Update user (THIS IS THE MISSING ENDPOINT!)
 app.put('/api/users', (req, res) => {
   const { email, ...updateData } = req.body;
-  
+
   if (!email) {
     return res.status(400).json({ success: false, reason: 'Email is required for update.' });
   }
-  
+
   console.log('🔄 PUT /api/users - Updating user:', { email, fields: Object.keys(updateData) });
-  
+
   const userIndex = mockUsers.findIndex(u => u.email === email);
-  
+
   if (userIndex === -1) {
     // If user doesn't exist in mock store, create it (for development)
     const newUser = {
       id: Date.now(),
       email,
       ...updateData,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
     mockUsers.push(newUser);
     console.log('✅ Created new mock user:', email);
-    return res.json({ 
-      success: true, 
-      user: { ...newUser, password: undefined } 
+    return res.json({
+      success: true,
+      user: { ...newUser, password: undefined },
     });
   }
-  
+
   // Update existing user
   const updatedUser = {
     ...mockUsers[userIndex],
     ...updateData,
-    updatedAt: new Date().toISOString()
+    updatedAt: new Date().toISOString(),
   };
-  
+
   // Don't update email
   updatedUser.email = email;
-  
+
   mockUsers[userIndex] = updatedUser;
-  
+
   console.log('✅ Updated mock user:', email);
-  
+
   // Emit real-time update
   if (io) {
     const { password, ...userWithoutPassword } = updatedUser;
     io.emit('users:updated', { user: userWithoutPassword });
   }
-  
+
   // Return user without password
   const { password, ...userWithoutPassword } = updatedUser;
-  
-  return res.json({ 
-    success: true, 
-    user: userWithoutPassword 
+
+  return res.json({
+    success: true,
+    user: userWithoutPassword,
   });
 });
 
@@ -2828,19 +2965,19 @@ app.delete('/api/users', (req, res) => {
   if (!email) {
     return res.status(400).json({ success: false, reason: 'Email is required.' });
   }
-  
+
   const before = mockUsers.length;
   mockUsers = mockUsers.filter(u => u.email !== email);
-  
+
   if (before === mockUsers.length) {
     return res.status(404).json({ success: false, reason: 'User not found.' });
   }
-  
+
   // Emit real-time update
   if (io) {
     io.emit('users:deleted', { email });
   }
-  
+
   res.json({ success: true, email });
 });
 
@@ -2850,162 +2987,162 @@ let mockFaqs = [];
 // GET /api/faqs
 app.get('/api/faqs', (req, res) => {
   const { category } = req.query;
-  
+
   let filteredFaqs = [...mockFaqs];
-  
+
   if (category && category !== 'all') {
     filteredFaqs = filteredFaqs.filter(faq => faq.category === category);
   }
-  
+
   // Transform to match expected format
   const transformedFaqs = filteredFaqs.map((faq, index) => ({
     id: faq.id || (faq._id ? parseInt(faq._id.toString().slice(-8), 16) : index + 1),
     question: faq.question || '',
     answer: faq.answer || '',
     category: faq.category || 'General',
-    _id: faq._id || faq.id?.toString()
+    _id: faq._id || faq.id?.toString(),
   }));
-  
+
   console.log('❓ GET /api/faqs - Returning FAQs:', transformedFaqs.length);
   res.json({
     success: true,
     faqs: transformedFaqs,
-    count: transformedFaqs.length
+    count: transformedFaqs.length,
   });
 });
 
 // POST /api/faqs
 app.post('/api/faqs', (req, res) => {
   const { question, answer, category } = req.body;
-  
+
   if (!question || !answer || !category) {
     return res.status(400).json({
       success: false,
-      error: 'Missing required fields: question, answer, category'
+      error: 'Missing required fields: question, answer, category',
     });
   }
-  
+
   const newFaq = {
     _id: Date.now().toString(),
     id: Date.now(),
     question,
     answer,
     category: category || 'General',
-    createdAt: new Date().toISOString()
+    createdAt: new Date().toISOString(),
   };
-  
+
   mockFaqs.push(newFaq);
-  
+
   const createdFaq = {
     id: newFaq.id,
     question: newFaq.question,
     answer: newFaq.answer,
     category: newFaq.category,
-    _id: newFaq._id
+    _id: newFaq._id,
   };
-  
+
   // Emit real-time update
   if (io) {
     io.emit('faqs:created', { faq: createdFaq });
   }
-  
+
   console.log('➕ POST /api/faqs - Created new FAQ');
   res.status(201).json({
     success: true,
     message: 'FAQ created successfully',
-    faq: createdFaq
+    faq: createdFaq,
   });
 });
 
 // PUT /api/content?type=faqs&id=...
 app.put('/api/content', (req, res) => {
   const { type, id } = req.query;
-  
+
   if (type !== 'faqs') {
     return res.status(400).json({
       success: false,
-      error: 'Invalid content type. Use ?type=faqs'
+      error: 'Invalid content type. Use ?type=faqs',
     });
   }
-  
+
   if (!id) {
     return res.status(400).json({
       success: false,
-      error: 'FAQ ID is required'
+      error: 'FAQ ID is required',
     });
   }
-  
+
   const faqIndex = mockFaqs.findIndex(faq => faq._id === id || faq.id?.toString() === id);
-  
+
   if (faqIndex === -1) {
     return res.status(404).json({
       success: false,
-      error: 'FAQ not found'
+      error: 'FAQ not found',
     });
   }
-  
+
   const { question, answer, category } = req.body;
   const updateData = {};
   if (question) updateData.question = question;
   if (answer) updateData.answer = answer;
   if (category) updateData.category = category;
-  
+
   mockFaqs[faqIndex] = {
     ...mockFaqs[faqIndex],
     ...updateData,
-    updatedAt: new Date().toISOString()
+    updatedAt: new Date().toISOString(),
   };
-  
+
   // Emit real-time update
   if (io) {
     io.emit('faqs:updated', { faq: mockFaqs[faqIndex] });
   }
-  
+
   console.log('✏️ PUT /api/content?type=faqs - Updated FAQ');
   res.json({
     success: true,
     message: 'FAQ updated successfully',
-    faq: mockFaqs[faqIndex]
+    faq: mockFaqs[faqIndex],
   });
 });
 
 // DELETE /api/content?type=faqs&id=...
 app.delete('/api/content', (req, res) => {
   const { type, id } = req.query;
-  
+
   if (type !== 'faqs') {
     return res.status(400).json({
       success: false,
-      error: 'Invalid content type. Use ?type=faqs'
+      error: 'Invalid content type. Use ?type=faqs',
     });
   }
-  
+
   if (!id) {
     return res.status(400).json({
       success: false,
-      error: 'FAQ ID is required'
+      error: 'FAQ ID is required',
     });
   }
-  
+
   const before = mockFaqs.length;
   mockFaqs = mockFaqs.filter(faq => faq._id !== id && faq.id?.toString() !== id);
-  
+
   if (before === mockFaqs.length) {
     return res.status(404).json({
       success: false,
-      error: 'FAQ not found'
+      error: 'FAQ not found',
     });
   }
-  
+
   // Emit real-time update
   if (io) {
     io.emit('faqs:deleted', { faqId: id });
   }
-  
+
   console.log('🗑️ DELETE /api/content?type=faqs - Deleted FAQ');
   res.json({
     success: true,
-    message: 'FAQ deleted successfully'
+    message: 'FAQ deleted successfully',
   });
 });
 
@@ -3038,31 +3175,33 @@ let mockPaymentRequests = [];
 
 app.get('/api/payments', (req, res) => {
   const { action, sellerEmail, adminEmail, status } = req.query;
-  
+
   if (action === 'status') {
     // Get payment status for a seller
     if (!sellerEmail) {
-      return res.status(400).json({ 
-        success: false, 
-        reason: 'Seller email is required' 
+      return res.status(400).json({
+        success: false,
+        reason: 'Seller email is required',
       });
     }
-    
+
     // Find the most recent payment request for this seller
     const sellerPayment = mockPaymentRequests
       .filter(p => p.sellerEmail === sellerEmail)
-      .sort((a, b) => new Date(b.createdAt || b.requestedAt) - new Date(a.createdAt || a.requestedAt))[0];
-    
+      .sort(
+        (a, b) => new Date(b.createdAt || b.requestedAt) - new Date(a.createdAt || a.requestedAt)
+      )[0];
+
     // If no payment request exists, return null (component handles this)
     if (!sellerPayment) {
       console.log('💳 GET /api/payments?action=status - No payment request found');
       return res.json({
         success: true,
         paymentRequest: null,
-        paymentStatus: null
+        paymentStatus: null,
       });
     }
-    
+
     // Return payment request in the expected format
     const paymentRequest = {
       id: sellerPayment.id?.toString() || Date.now().toString(),
@@ -3075,57 +3214,66 @@ app.get('/api/payments', (req, res) => {
       requestedAt: sellerPayment.createdAt || sellerPayment.requestedAt || new Date().toISOString(),
       approvedAt: sellerPayment.approvedAt,
       rejectedAt: sellerPayment.rejectedAt,
-      rejectionReason: sellerPayment.rejectionReason
+      rejectionReason: sellerPayment.rejectionReason,
     };
-    
+
     console.log('💳 GET /api/payments?action=status - Returning payment request');
     return res.json({
       success: true,
       paymentRequest,
-      paymentStatus: paymentRequest
+      paymentStatus: paymentRequest,
     });
   }
-  
+
   if (action === 'list') {
     // Get all payment requests (admin view)
     let filtered = [...mockPaymentRequests];
-    
+
     if (status) {
       filtered = filtered.filter(p => p.status === status);
     }
-    
+
     console.log('💳 GET /api/payments?action=list - Returning payment requests');
     return res.json({
       success: true,
-      paymentRequests: filtered
+      paymentRequests: filtered,
     });
   }
-  
+
   // Default: return all payment requests (admin)
   let filtered = [...mockPaymentRequests];
   if (status) {
-    filtered = filtered.filter((p) => p.status === status);
+    filtered = filtered.filter(p => p.status === status);
   }
   res.json({
     success: true,
-    paymentRequests: filtered
+    paymentRequests: filtered,
   });
 });
 
 app.post('/api/payments', async (req, res) => {
   const { action } = req.query;
-  
+
   if (action === 'create') {
-    const { sellerEmail, amount, plan, planId, packageId, paymentProof, paymentMethod, transactionId } = req.body;
+    const {
+      sellerEmail,
+      amount,
+      plan,
+      planId,
+      packageId,
+      paymentProof,
+      paymentMethod,
+      transactionId,
+    } = req.body;
     const planVal = plan || planId;
-    
+
     if (!sellerEmail || !amount || !planVal) {
-      return res.status(400).json({ 
-        success: false, 
-        reason: 'Seller email, amount, and plan (or planId) are required' 
+      return res.status(400).json({
+        success: false,
+        reason: 'Seller email, amount, and plan (or planId) are required',
       });
     }
-    
+
     const paymentRequest = {
       id: Date.now().toString(), // Store as string for consistency with API responses
       sellerEmail,
@@ -3138,21 +3286,21 @@ app.post('/api/payments', async (req, res) => {
       transactionId,
       status: 'pending',
       requestedAt: new Date().toISOString(),
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
-    
+
     mockPaymentRequests.push(paymentRequest);
-    
+
     // Emit real-time update
     if (io) {
       io.emit('payments:created', { paymentRequest });
     }
-    
+
     console.log('💳 POST /api/payments?action=create - Created payment request');
     return res.status(201).json({
       success: true,
       paymentRequest,
-      message: 'Payment request created successfully'
+      message: 'Payment request created successfully',
     });
   }
 
@@ -3167,7 +3315,9 @@ app.post('/api/payments', async (req, res) => {
     }
     const { amountPaise, planId, sellerEmail } = req.body;
     if (amountPaise == null || !planId || !sellerEmail) {
-      return res.status(400).json({ success: false, reason: 'amountPaise, planId, and sellerEmail are required' });
+      return res
+        .status(400)
+        .json({ success: false, reason: 'amountPaise, planId, and sellerEmail are required' });
     }
     const auth = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
     return fetch('https://api.razorpay.com/v1/orders', {
@@ -3180,7 +3330,7 @@ app.post('/api/payments', async (req, res) => {
         notes: { planId: String(planId), sellerEmail: String(sellerEmail) },
       }),
     })
-      .then(async (rzRes) => {
+      .then(async rzRes => {
         const rzJson = await rzRes.json().catch(() => ({}));
         if (!rzRes.ok) {
           return res.status(502).json({
@@ -3196,8 +3346,10 @@ app.post('/api/payments', async (req, res) => {
           keyId,
         });
       })
-      .catch((e) =>
-        res.status(500).json({ success: false, reason: e instanceof Error ? e.message : 'Order error' })
+      .catch(e =>
+        res
+          .status(500)
+          .json({ success: false, reason: e instanceof Error ? e.message : 'Order error' })
       );
   }
 
@@ -3207,11 +3359,29 @@ app.post('/api/payments', async (req, res) => {
     if (!keySecret) {
       return res.status(503).json({ success: false, reason: 'RAZORPAY_KEY_SECRET not set' });
     }
-    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, planId, sellerEmail, amount } = req.body;
-    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature || !planId || !sellerEmail) {
-      return res.status(400).json({ success: false, reason: 'Missing Razorpay confirmation fields' });
+    const {
+      razorpay_order_id,
+      razorpay_payment_id,
+      razorpay_signature,
+      planId,
+      sellerEmail,
+      amount,
+    } = req.body;
+    if (
+      !razorpay_order_id ||
+      !razorpay_payment_id ||
+      !razorpay_signature ||
+      !planId ||
+      !sellerEmail
+    ) {
+      return res
+        .status(400)
+        .json({ success: false, reason: 'Missing Razorpay confirmation fields' });
     }
-    const expected = crypto.createHmac('sha256', keySecret).update(`${razorpay_order_id}|${razorpay_payment_id}`).digest('hex');
+    const expected = crypto
+      .createHmac('sha256', keySecret)
+      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+      .digest('hex');
     if (expected !== razorpay_signature) {
       return res.status(400).json({ success: false, reason: 'Invalid payment signature' });
     }
@@ -3232,17 +3402,17 @@ app.post('/api/payments', async (req, res) => {
     mockPaymentRequests.push(paymentRequest);
     return res.status(201).json({ success: true, paymentRequest });
   }
-  
+
   if (action === 'approve') {
     const { paymentRequestId } = req.body;
-    
+
     if (!paymentRequestId) {
-      return res.status(400).json({ 
-        success: false, 
-        reason: 'Payment request ID is required' 
+      return res.status(400).json({
+        success: false,
+        reason: 'Payment request ID is required',
       });
     }
-    
+
     // Compare as strings to handle both string and number IDs
     const payment = mockPaymentRequests.find(p => String(p.id) === String(paymentRequestId));
     if (payment) {
@@ -3256,7 +3426,7 @@ app.post('/api/payments', async (req, res) => {
       const allowedPlans = new Set(['free', 'pro', 'premium']);
       if (sellerEmail && allowedPlans.has(normalizedPlan)) {
         const userIndex = mockUsers.findIndex(
-          (u) => u.email?.toLowerCase?.().trim() === String(sellerEmail).toLowerCase().trim()
+          u => u.email?.toLowerCase?.().trim() === String(sellerEmail).toLowerCase().trim()
         );
         if (userIndex >= 0) {
           const expiry = new Date();
@@ -3269,32 +3439,32 @@ app.post('/api/payments', async (req, res) => {
           };
         }
       }
-      
+
       // Emit real-time update
       if (io) {
         io.emit('payments:approved', { paymentRequest: payment });
       }
     }
-    
+
     console.log('💳 POST /api/payments?action=approve - Approved payment request');
     return res.json({
       success: true,
       message: 'Payment request approved successfully',
-      paymentRequestId
+      paymentRequestId,
     });
   }
-  
+
   if (action === 'reject') {
     const { paymentRequestId, rejectionReason, reason } = req.body;
     const rejectReason = rejectionReason || reason;
-    
+
     if (!paymentRequestId) {
-      return res.status(400).json({ 
-        success: false, 
-        reason: 'Payment request ID is required' 
+      return res.status(400).json({
+        success: false,
+        reason: 'Payment request ID is required',
       });
     }
-    
+
     // Compare as strings to handle both string and number IDs
     const payment = mockPaymentRequests.find(p => String(p.id) === String(paymentRequestId));
     if (payment) {
@@ -3302,31 +3472,33 @@ app.post('/api/payments', async (req, res) => {
       payment.rejectedAt = new Date().toISOString();
       payment.rejectionReason = rejectReason || 'No reason provided';
       payment.rejectedBy = req.body?.adminEmail;
-      
+
       // Emit real-time update
       if (io) {
         io.emit('payments:rejected', { paymentRequest: payment });
       }
     }
-    
+
     console.log('💳 POST /api/payments?action=reject - Rejected payment request');
     return res.json({
       success: true,
       message: 'Payment request rejected',
       paymentRequestId,
-      reason: rejectReason || 'No reason provided'
+      reason: rejectReason || 'No reason provided',
     });
   }
-  
-  res.status(400).json({ 
-    success: false, 
-    reason: 'Action parameter is required. Valid actions: create, approve, reject' 
+
+  res.status(400).json({
+    success: false,
+    reason: 'Action parameter is required. Valid actions: create, approve, reject',
   });
 });
 
 // Gemini AI API endpoint (mock handler for development)
 app.post('/api/gemini', (_req, res) => {
-  res.status(410).json({ success: false, reason: 'AI features have been removed from this platform.' });
+  res
+    .status(410)
+    .json({ success: false, reason: 'AI features have been removed from this platform.' });
 });
 
 // CarQuery vehicle specs proxy (avoids browser CORS on carqueryapi.com)
@@ -3474,7 +3646,9 @@ app.all('/api/parking', async (req, res) => {
 });
 
 app.post('/api/ai-inspection', (_req, res) => {
-  res.status(410).json({ success: false, reason: 'AI features have been removed from this platform.' });
+  res
+    .status(410)
+    .json({ success: false, reason: 'AI features have been removed from this platform.' });
 });
 
 // Support chat API (Supabase-backed — replaces legacy MongoDB api/chat.js)
@@ -3513,7 +3687,7 @@ let generateBotResponse = null;
 //   try {
 //     const chatWebSocketModule = await import('./api/chat-websocket.js');
 //     setupChatWebSocket = chatWebSocketModule.setupChatWebSocket;
-//     
+//
 //     if (setupChatWebSocket && io) {
 //       setupChatWebSocket(io);
 //     }
@@ -3527,32 +3701,43 @@ let generateBotResponse = null;
 if (io) {
   // Track conversation rooms (which users are in which conversations)
   const conversationRooms = new Map(); // conversationId -> Set of socket IDs
-  
-  io.on('connection', (socket) => {
+
+  io.on('connection', socket => {
     const userEmail = socket.handshake.query?.userEmail || socket.handshake.auth?.userEmail;
     const userRole = socket.handshake.query?.userRole || socket.handshake.auth?.userRole;
-    
+
     console.log(`🔌 Client connected: ${socket.id} (${userEmail}, ${userRole})`);
     console.log(`📡 Total connected clients: ${io.sockets.sockets.size}`);
-    
+
     // Handle conversation:message - Send message in a conversation
-    socket.on('conversation:message', async (data) => {
+    socket.on('conversation:message', async data => {
       try {
-        console.log('📨 Received message from client:', { socketId: socket.id, data: { conversationId: data.conversationId, messageId: data.message?.id } });
-        
+        console.log('📨 Received message from client:', {
+          socketId: socket.id,
+          data: { conversationId: data.conversationId, messageId: data.message?.id },
+        });
+
         const { conversationId, message, userEmail: senderEmail, userRole: senderRole } = data;
-        
+
         if (!conversationId || !message) {
-          console.error('❌ Missing conversationId or message:', { conversationId, hasMessage: !!message });
+          console.error('❌ Missing conversationId or message:', {
+            conversationId,
+            hasMessage: !!message,
+          });
           socket.emit('error', { message: 'conversationId and message are required' });
           return;
         }
-        
+
         // CRITICAL FIX: Normalize sender email for consistent matching
         const normalizedSenderEmail = (senderEmail || '').toLowerCase().trim();
-        
-        console.log('✅ Processing message:', { conversationId, messageId: message.id, sender: message.sender, senderEmail: normalizedSenderEmail });
-        
+
+        console.log('✅ Processing message:', {
+          conversationId,
+          messageId: message.id,
+          sender: message.sender,
+          senderEmail: normalizedSenderEmail,
+        });
+
         // If MongoDB is available, save to database
         if (Conversation) {
           await ensureConnection();
@@ -3560,7 +3745,7 @@ if (io) {
           if (conversation) {
             conversation.messages.push(message);
             conversation.lastMessageAt = message.timestamp || new Date().toISOString();
-            
+
             // Update read status
             if (message.sender === 'seller') {
               conversation.isReadBySeller = true;
@@ -3569,28 +3754,31 @@ if (io) {
               conversation.isReadByCustomer = true;
               conversation.isReadBySeller = false;
             }
-            
+
             await conversation.save();
           }
         }
-        
+
         // Get full conversation data for broadcast (so recipients can add it to state if missing)
         // Try to fetch from Supabase API first, then fallback to MongoDB if available
         let fullConversationData = null;
-        
+
         // Try Supabase API first (primary database)
         try {
           const apiUrl = process.env.API_BASE_URL || 'http://localhost:3000';
-          const response = await fetch(`${apiUrl}/api/conversations?conversationId=${conversationId}`, {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-              // Forward auth if available
-              ...(senderEmail ? { 'x-user-email': senderEmail } : {}),
-              ...(senderRole ? { 'x-user-role': senderRole } : {})
+          const response = await fetch(
+            `${apiUrl}/api/conversations?conversationId=${conversationId}`,
+            {
+              method: 'GET',
+              headers: {
+                'Content-Type': 'application/json',
+                // Forward auth if available
+                ...(senderEmail ? { 'x-user-email': senderEmail } : {}),
+                ...(senderRole ? { 'x-user-role': senderRole } : {}),
+              },
             }
-          });
-          
+          );
+
           if (response.ok) {
             const result = await response.json();
             if (result.success && result.data) {
@@ -3607,7 +3795,7 @@ if (io) {
                 vehiclePrice: conv.vehiclePrice,
                 lastMessageAt: message.timestamp,
                 isReadBySeller: message.sender === 'seller',
-                isReadByCustomer: message.sender === 'user'
+                isReadByCustomer: message.sender === 'user',
               };
               console.log('✅ Fetched conversation data from Supabase API:', conversationId);
             }
@@ -3615,7 +3803,7 @@ if (io) {
         } catch (error) {
           console.warn('⚠️ Could not fetch conversation from Supabase API:', error.message);
         }
-        
+
         // Fallback to MongoDB if Supabase failed and MongoDB is available
         if (!fullConversationData && Conversation) {
           try {
@@ -3634,7 +3822,7 @@ if (io) {
                 vehiclePrice: dbConversation.vehiclePrice,
                 lastMessageAt: message.timestamp,
                 isReadBySeller: message.sender === 'seller',
-                isReadByCustomer: message.sender === 'user'
+                isReadByCustomer: message.sender === 'user',
               };
               console.log('✅ Fetched conversation data from MongoDB:', conversationId);
             }
@@ -3642,10 +3830,10 @@ if (io) {
             console.warn('⚠️ Could not fetch full conversation data from MongoDB:', error.message);
           }
         }
-        
+
         // Broadcast to all clients in this conversation room
         const roomName = `conversation:${conversationId}`;
-        
+
         // Always include conversation data, even if minimal
         // CRITICAL FIX: Use normalized sender email
         const conversationData = fullConversationData || {
@@ -3655,48 +3843,53 @@ if (io) {
           isReadByCustomer: message.sender === 'user',
           // Try to extract from message if available (from sender's context)
           customerId: message.sender === 'user' ? normalizedSenderEmail : undefined,
-          sellerId: message.sender === 'seller' ? normalizedSenderEmail : undefined
+          sellerId: message.sender === 'seller' ? normalizedSenderEmail : undefined,
         };
-        
+
         const messageData = {
           conversationId,
           message,
-          conversation: conversationData
+          conversation: conversationData,
         };
-        
+
         if (!fullConversationData) {
-          console.warn('⚠️ Broadcasting message without full conversation data. Recipients may need to fetch from database.');
+          console.warn(
+            '⚠️ Broadcasting message without full conversation data. Recipients may need to fetch from database.'
+          );
         }
-        
+
         // Primary: Broadcast to room (most efficient)
         const roomClients = io.sockets.adapter.rooms.get(roomName);
         const roomSize = roomClients ? roomClients.size : 0;
-        
+
         if (process.env.NODE_ENV === 'development') {
           console.log(`🔧 Broadcasting to room "${roomName}" (${roomSize} clients)`);
         }
-        
+
         io.to(roomName).emit('conversation:new-message', messageData);
-        
+
         // Fallback: Also try to get conversation participants and broadcast directly
         // This ensures delivery even if room joining failed or user hasn't joined yet
         // Use the conversation data we already fetched (fullConversationData) or try to fetch again
         let conversation = fullConversationData;
-        
+
         // If we don't have conversation data yet, try to fetch it
         if (!conversation) {
           // Try Supabase API first
           try {
             const apiUrl = process.env.API_BASE_URL || 'http://localhost:3000';
-            const response = await fetch(`${apiUrl}/api/conversations?conversationId=${conversationId}`, {
-              method: 'GET',
-              headers: {
-                'Content-Type': 'application/json',
-                ...(senderEmail ? { 'x-user-email': senderEmail } : {}),
-                ...(senderRole ? { 'x-user-role': senderRole } : {})
+            const response = await fetch(
+              `${apiUrl}/api/conversations?conversationId=${conversationId}`,
+              {
+                method: 'GET',
+                headers: {
+                  'Content-Type': 'application/json',
+                  ...(senderEmail ? { 'x-user-email': senderEmail } : {}),
+                  ...(senderRole ? { 'x-user-role': senderRole } : {}),
+                },
               }
-            });
-            
+            );
+
             if (response.ok) {
               const result = await response.json();
               if (result.success && result.data) {
@@ -3711,44 +3904,60 @@ if (io) {
                 conversation = await Conversation.findOne({ id: conversationId });
               } catch (mongoError) {
                 if (process.env.NODE_ENV === 'development') {
-                  console.warn('Could not fetch conversation for fallback broadcast:', mongoError.message);
+                  console.warn(
+                    'Could not fetch conversation for fallback broadcast:',
+                    mongoError.message
+                  );
                 }
               }
             }
           }
         }
-        
+
         // Fallback broadcast: If we have conversation data, broadcast to matching users
         // Otherwise, broadcast to all sockets and let clients filter (less efficient but ensures delivery)
         if (conversation) {
           // CRITICAL FIX: Normalize conversation participant emails
           const normalizedCustomerId = (conversation.customerId || '').toLowerCase().trim();
           const normalizedSellerId = (conversation.sellerId || '').toLowerCase().trim();
-          
+
           // Broadcast to all connected sockets that match the recipient
           let fallbackCount = 0;
-          io.sockets.sockets.forEach((socket) => {
-            const socketUserEmail = (socket.handshake.query?.userEmail || socket.handshake.auth?.userEmail || '').toLowerCase().trim();
-            const socketUserRole = socket.handshake.query?.userRole || socket.handshake.auth?.userRole;
-            
+          io.sockets.sockets.forEach(socket => {
+            const socketUserEmail = (
+              socket.handshake.query?.userEmail ||
+              socket.handshake.auth?.userEmail ||
+              ''
+            )
+              .toLowerCase()
+              .trim();
+            const socketUserRole =
+              socket.handshake.query?.userRole || socket.handshake.auth?.userRole;
+
             // CRITICAL FIX: Better recipient matching logic
             // If this socket belongs to the recipient (customer or seller), send them the message
-            const isRecipient = 
-              (message.sender === 'user' && socketUserEmail === normalizedSellerId && socketUserRole === 'seller') ||
-              (message.sender === 'seller' && socketUserEmail === normalizedCustomerId && socketUserRole === 'customer');
-            
+            const isRecipient =
+              (message.sender === 'user' &&
+                socketUserEmail === normalizedSellerId &&
+                socketUserRole === 'seller') ||
+              (message.sender === 'seller' &&
+                socketUserEmail === normalizedCustomerId &&
+                socketUserRole === 'customer');
+
             // CRITICAL FIX: Also check if socket is already in the room (avoid duplicate)
             const isInRoom = socket.rooms.has(roomName);
-            
+
             if (isRecipient && !isInRoom) {
               socket.emit('conversation:new-message', messageData);
               fallbackCount++;
               if (process.env.NODE_ENV === 'development') {
-                console.log(`🔧 Fallback broadcast to recipient: ${socketUserEmail} (${socketUserRole})`);
+                console.log(
+                  `🔧 Fallback broadcast to recipient: ${socketUserEmail} (${socketUserRole})`
+                );
               }
             }
           });
-          
+
           if (process.env.NODE_ENV === 'development' && fallbackCount > 0) {
             console.log(`✅ Fallback delivered to ${fallbackCount} recipient(s)`);
           }
@@ -3760,15 +3969,15 @@ if (io) {
           io.emit('conversation:new-message', messageData);
           console.log('✅ Broadcasted to all sockets as fallback');
         }
-        
+
         // Emit message status progression (sent → delivered → read)
         // First, confirm message was sent
         socket.emit('message:status', {
           messageId: message.id,
           conversationId,
-          status: 'sent'
+          status: 'sent',
         });
-        
+
         // Then, mark as delivered to recipient's device (if they're online)
         // roomName is already declared above (line 2048), reuse it
         const deliveryRoomClients = io.sockets.adapter.rooms.get(roomName);
@@ -3778,11 +3987,11 @@ if (io) {
             io.to(roomName).emit('message:status', {
               messageId: message.id,
               conversationId,
-              status: 'delivered'
+              status: 'delivered',
             });
           }, 100);
         }
-        
+
         if (process.env.NODE_ENV === 'development') {
           console.log('🔧 Real-time message broadcast:', { conversationId, messageId: message.id });
         }
@@ -3791,83 +4000,83 @@ if (io) {
         socket.emit('error', { message: 'Failed to send message' });
       }
     });
-    
+
     // Handle conversation:typing - Typing indicator
-    socket.on('conversation:typing', (data) => {
+    socket.on('conversation:typing', data => {
       try {
         const { conversationId, userRole, isTyping } = data;
-        
+
         if (!conversationId || userRole === undefined) {
           return;
         }
-        
+
         // Broadcast typing status to other users in the conversation
         const roomName = `conversation:${conversationId}`;
         socket.to(roomName).emit('conversation:typing', {
           conversationId,
           userRole,
-          isTyping
+          isTyping,
         });
       } catch (error) {
         console.error('Error in conversation:typing WebSocket:', error);
       }
     });
-    
+
     // Handle conversation:mark-read - Mark messages as read
-    socket.on('conversation:mark-read', (data) => {
+    socket.on('conversation:mark-read', data => {
       try {
         const { conversationId, messageIds, readBy } = data;
-        
+
         if (!conversationId || !readBy) {
           return;
         }
-        
+
         // Broadcast read receipt to other users in the conversation
         const roomName = `conversation:${conversationId}`;
         socket.to(roomName).emit('conversation:read', {
           conversationId,
           messageIds: messageIds || [],
-          readBy
+          readBy,
         });
       } catch (error) {
         console.error('Error in conversation:mark-read WebSocket:', error);
       }
     });
-    
+
     // Handle conversation:join - Join a conversation room
-    socket.on('conversation:join', (data) => {
+    socket.on('conversation:join', data => {
       try {
         const { conversationId } = data;
-        
+
         if (!conversationId) {
           console.warn('⚠️ conversation:join called without conversationId');
           return;
         }
-        
+
         const roomName = `conversation:${conversationId}`;
         socket.join(roomName);
-        
+
         // Track room membership
         if (!conversationRooms.has(conversationId)) {
           conversationRooms.set(conversationId, new Set());
         }
         conversationRooms.get(conversationId).add(socket.id);
-        
+
         const roomSize = io.sockets.adapter.rooms.get(roomName)?.size || 0;
         console.log(`✅ Socket ${socket.id} joined room "${roomName}" (${roomSize} clients)`, {
           userEmail,
           userRole,
-          conversationId
+          conversationId,
         });
-        
+
         // Broadcast user online status to room
         socket.to(roomName).emit('user:presence', {
           conversationId,
           userEmail,
           userRole,
-          isOnline: true
+          isOnline: true,
         });
-        
+
         if (process.env.NODE_ENV === 'development') {
           console.log(`🔧 Socket ${socket.id} joined conversation: ${conversationId}`);
         }
@@ -3875,19 +4084,19 @@ if (io) {
         console.error('Error in conversation:join WebSocket:', error);
       }
     });
-    
+
     // Handle conversation:leave - Leave a conversation room
-    socket.on('conversation:leave', (data) => {
+    socket.on('conversation:leave', data => {
       try {
         const { conversationId } = data;
-        
+
         if (!conversationId) {
           return;
         }
-        
+
         const roomName = `conversation:${conversationId}`;
         socket.leave(roomName);
-        
+
         // Remove from room tracking
         if (conversationRooms.has(conversationId)) {
           conversationRooms.get(conversationId).delete(socket.id);
@@ -3895,7 +4104,7 @@ if (io) {
             conversationRooms.delete(conversationId);
           }
         }
-        
+
         if (process.env.NODE_ENV === 'development') {
           console.log(`🔧 Socket ${socket.id} left conversation: ${conversationId}`);
         }
@@ -3903,27 +4112,27 @@ if (io) {
         console.error('Error in conversation:leave WebSocket:', error);
       }
     });
-    
+
     // Handle disconnect - Clean up room memberships
     socket.on('disconnect', () => {
       console.log(`🔌 Client disconnected: ${socket.id}`);
-      
+
       const lastSeen = new Date().toISOString();
-      
+
       // Remove socket from all conversation rooms and broadcast offline status
       for (const [conversationId, socketSet] of conversationRooms.entries()) {
         const roomName = `conversation:${conversationId}`;
         socketSet.delete(socket.id);
-        
+
         // Broadcast user offline status
         io.to(roomName).emit('user:presence', {
           conversationId,
           userEmail,
           userRole,
           isOnline: false,
-          lastSeen
+          lastSeen,
         });
-        
+
         if (socketSet.size === 0) {
           conversationRooms.delete(conversationId);
         }
@@ -3939,19 +4148,19 @@ if (io) {
 //     const chatMessageModule = await import('./lib/models/ChatMessage.js');
 //     const chatSessionModule = await import('./lib/models/ChatSession.js');
 //     const chatWebSocketModule = await import('./api/chat-websocket.js');
-//     
+//
 //     ChatMessage = chatMessageModule.ChatMessage;
 //     ChatSession = chatSessionModule.ChatSession;
 //     generateBotResponse = chatWebSocketModule.generateBotResponse;
-//   
-//   const wss = new WebSocketServer({ 
+//
+//   const wss = new WebSocketServer({
 //     server,
 //     path: '/chat'
 //   });
 //
 //   wss.on('connection', async (ws, req) => {
 //     console.log('🔌 Native WebSocket client connected');
-//     
+//
 //     let currentSessionId = null;
 //     let currentUserId = null;
 //     let currentUserName = 'Guest';
@@ -3959,15 +4168,15 @@ if (io) {
 //     ws.on('message', async (data) => {
 //       try {
 //         await ensureConnection();
-//         
+//
 //         const message = JSON.parse(data.toString());
-//         
+//
 //         if (message.type === 'init') {
 //           currentUserId = message.userId || undefined;
 //           currentUserName = message.userName || 'Guest';
-//           currentSessionId = message.sessionId || 
+//           currentSessionId = message.sessionId ||
 //             (currentUserId ? `user_${currentUserId}_${Date.now()}` : `anon_${Date.now()}_${randomBytes(6).toString('hex')}`);
-//           
+//
 //           // Create/update session
 //           await ChatSession.findOneAndUpdate(
 //             { sessionId: currentSessionId },
@@ -3980,13 +4189,13 @@ if (io) {
 //             },
 //             { upsert: true, new: true }
 //           );
-//           
+//
 //           // Load history
 //           const messages = await ChatMessage.find({ sessionId: currentSessionId })
 //             .sort({ timestamp: 1 })
 //             .limit(100)
 //             .lean();
-//           
+//
 //           ws.send(JSON.stringify({
 //             type: 'history',
 //             messages: messages.map(msg => ({
@@ -3997,7 +4206,7 @@ if (io) {
 //               isRead: msg.isRead || false
 //             }))
 //           }));
-//           
+//
 //           ws.send(JSON.stringify({ type: 'session', sessionId: currentSessionId }));
 //         } else if (message.type === 'message' && currentSessionId) {
 //           // Save user message
@@ -4011,16 +4220,16 @@ if (io) {
 //             isRead: false
 //           });
 //           await userMsg.save();
-//           
+//
 //           // Update session
 //           await ChatSession.findOneAndUpdate(
 //             { sessionId: currentSessionId },
 //             { lastMessageAt: new Date(), $inc: { messageCount: 1 } }
 //           );
-//           
+//
 //           // Generate bot response
 //           const botResponse = await generateBotResponse(message.text, currentUserName);
-//           
+//
 //           // Save bot message
 //           const botMsg = new ChatMessage({
 //             sessionId: currentSessionId,
@@ -4032,7 +4241,7 @@ if (io) {
 //             isRead: false
 //           });
 //           await botMsg.save();
-//           
+//
 //           // Send bot response
 //           ws.send(JSON.stringify({
 //             type: 'message',
@@ -4047,12 +4256,12 @@ if (io) {
 //         ws.send(JSON.stringify({ type: 'error', message: 'Failed to process message' }));
 //       }
 //     });
-//     
+//
 //     ws.on('close', () => {
 //       console.log('🔌 Native WebSocket client disconnected');
 //     });
 //   });
-//   
+//
 //     console.log('✅ Native WebSocket server setup');
 //   } catch (error) {
 //     console.warn('⚠️ Native WebSocket server not available (this is OK for dev server):', error.message);
@@ -4071,7 +4280,7 @@ app.get('/api/health', (req, res) => {
     status: 'ok',
     message: 'API server is running',
     timestamp: new Date().toISOString(),
-      endpoints: {
+    endpoints: {
       plans: '/api/plans',
       admin: '/api/admin',
       vehicles: '/api/vehicles',
@@ -4093,18 +4302,18 @@ app.get('/api/health', (req, res) => {
       auditLog: '/api/audit-log',
       csrfToken: '/api/csrf-token',
       // chat: '/api/chat', // Disabled - Firebase handles chat in production
-      health: '/api/health'
-    }
+      health: '/api/health',
+    },
   });
 });
 
 // Start server with WebSocket support
-server.on('error', (err) => {
+server.on('error', err => {
   if (err && err.code === 'EADDRINUSE') {
     console.error(
       `\n❌ Port ${PORT} is already in use — an old dev-api-server is still running.\n` +
         `   Stop it (Windows: netstat -ano | findstr :${PORT} then taskkill /PID <pid> /F)\n` +
-        `   then run "npm run dev" again. Without a fresh API server, login returns invalid tokens and admin/seller APIs return 401.\n`,
+        `   then run "npm run dev" again. Without a fresh API server, login returns invalid tokens and admin/seller APIs return 401.\n`
     );
     process.exit(1);
   }
@@ -4117,11 +4326,15 @@ server.listen(PORT, DEV_API_BIND_HOST, () => {
       '\n⚠️  Dev API is listening on all interfaces (DEV_API_BIND_HOST=0.0.0.0). ' +
         'Do not expose port ' +
         PORT +
-        ' to the public internet. Set DEV_API_BIND_HOST=127.0.0.1 for local-only binding.\n',
+        ' to the public internet. Set DEV_API_BIND_HOST=127.0.0.1 for local-only binding.\n'
     );
   }
-  console.log(`🚀 Development API server running on http://${DEV_API_BIND_HOST === '0.0.0.0' ? 'localhost' : DEV_API_BIND_HOST}:${PORT}`);
-  console.log(`   Android emulator: http://10.0.2.2:${PORT} (localhost in the emulator is not your PC)`);
+  console.log(
+    `🚀 Development API server running on http://${DEV_API_BIND_HOST === '0.0.0.0' ? 'localhost' : DEV_API_BIND_HOST}:${PORT}`
+  );
+  console.log(
+    `   Android emulator: http://10.0.2.2:${PORT} (localhost in the emulator is not your PC)`
+  );
   console.log(`📡 Socket.io server ready for real-time chat`);
   console.log(`📋 Available endpoints:`);
   console.log(`   - GET  /api/plans - Get all plans`);
@@ -4137,7 +4350,9 @@ server.listen(PORT, DEV_API_BIND_HOST, () => {
   console.log(`   - PUT  /api/vehicle-data-management - Update vehicle data in admin database`);
   console.log(`   - DELETE /api/vehicle-data-management - Delete vehicle data from admin database`);
   console.log(`   - GET  /api/users - Get all users`);
-  console.log(`   - POST /api/send-sms-hook - Supabase Auth Send SMS hook (Standard Webhooks + Karix/MessageBot)`);
+  console.log(
+    `   - POST /api/send-sms-hook - Supabase Auth Send SMS hook (Standard Webhooks + Karix/MessageBot)`
+  );
   console.log(`   - POST /api/users - Login/Register/OAuth (action: login|register|oauth-login)`);
   console.log(`   - PUT  /api/users - Update user`);
   console.log(`   - DELETE /api/users - Delete user`);
@@ -4149,8 +4364,12 @@ server.listen(PORT, DEV_API_BIND_HOST, () => {
   console.log(`   - POST /api/services - Create new service (admin only)`);
   console.log(`   - PATCH /api/services - Update service (admin only)`);
   console.log(`   - DELETE /api/services?id=... - Delete service (admin only)`);
-  console.log(`   - GET/POST/PUT/PATCH/DELETE /api/conversations - Supabase chat (via api/main.ts)`);
-  console.log(`   - GET/POST/PUT/DELETE /api/notifications - Supabase notifications (via api/platform.ts)`);
+  console.log(
+    `   - GET/POST/PUT/PATCH/DELETE /api/conversations - Supabase chat (via api/main.ts)`
+  );
+  console.log(
+    `   - GET/POST/PUT/DELETE /api/notifications - Supabase notifications (via api/platform.ts)`
+  );
   console.log(`   - GET  /api/payments?action=status - Get payment status`);
   console.log(`   - GET  /api/payments?action=list - List payment requests`);
   console.log(`   - POST /api/payments?action=create - Create payment request`);
@@ -4169,8 +4388,12 @@ server.listen(PORT, DEV_API_BIND_HOST, () => {
   console.log(`   - GET  /api/health - Server health check`);
   console.log(`   - POST /api/vehicle-trust?action=vahan-verify - VAHAN RC verification`);
   if (!process.env.SUREPASS_API_TOKEN?.trim()) {
-    console.log(`\n⚠️  SUREPASS_API_TOKEN is not set — VAHAN verify will save RC only (no govt lookup).`);
-    console.log(`   Add to .env.local: SUREPASS_API_TOKEN=your_token from https://surepass.io/get-api-key/`);
+    console.log(
+      `\n⚠️  SUREPASS_API_TOKEN is not set — VAHAN verify will save RC only (no govt lookup).`
+    );
+    console.log(
+      `   Add to .env.local: SUREPASS_API_TOKEN=your_token from https://surepass.io/get-api-key/`
+    );
   }
   console.log(`\n🔗 Test the API:`);
   console.log(`   curl http://localhost:${PORT}/api/plans`);
@@ -4186,7 +4409,7 @@ app.use((err, req, res, next) => {
   res.status(500).json({
     success: false,
     error: 'Internal server error',
-    message: process.env.NODE_ENV === 'development' ? err.message : 'An error occurred'
+    message: process.env.NODE_ENV === 'development' ? err.message : 'An error occurred',
   });
 });
 
@@ -4195,6 +4418,6 @@ app.use((req, res) => {
   res.status(404).json({
     success: false,
     error: 'Route not found',
-    path: req.path
+    path: req.path,
   });
 });

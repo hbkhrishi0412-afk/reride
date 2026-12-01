@@ -35,8 +35,8 @@ export const MobileComparison: React.FC<MobileComparisonProps> = ({
 }) => {
   const { t, i18n } = useTranslation();
   const comparisonVehicles = useMemo(
-    () => vehicles.filter((v) => comparisonList.includes(v.id)),
-    [vehicles, comparisonList],
+    () => vehicles.filter(v => comparisonList.includes(v.id)),
+    [vehicles, comparisonList]
   );
 
   const formatCurrency = (value: number) =>
@@ -48,38 +48,38 @@ export const MobileComparison: React.FC<MobileComparisonProps> = ({
     }).format(value);
 
   const specs = useMemo((): SpecRow[] => {
-    const minMileage = Math.min(...comparisonVehicles.map((v) => v.mileage));
-    const maxYear = Math.max(...comparisonVehicles.map((v) => v.year));
+    const minMileage = Math.min(...comparisonVehicles.map(v => v.mileage));
+    const maxYear = Math.max(...comparisonVehicles.map(v => v.year));
 
     return [
       {
         label: t('compare.field.year'),
         key: 'year',
-        format: (v) => v.year.toString(),
-        highlightBest: () => (v) => v.year === maxYear,
+        format: v => v.year.toString(),
+        highlightBest: () => v => v.year === maxYear,
       },
       {
         label: t('vehicle.detail.mileageLabel'),
         key: 'mileage',
-        format: (v) => `${v.mileage.toLocaleString('en-IN')} ${t('vehicle.unit.km')}`,
-        highlightBest: () => (v) => v.mileage === minMileage,
+        format: v => `${v.mileage.toLocaleString('en-IN')} ${t('vehicle.unit.km')}`,
+        highlightBest: () => v => v.mileage === minMileage,
       },
-      { label: t('compare.field.fuelType'), key: 'fuelType', format: (v) => v.fuelType },
-      { label: t('compare.field.transmission'), key: 'transmission', format: (v) => v.transmission },
+      { label: t('compare.field.fuelType'), key: 'fuelType', format: v => v.fuelType },
+      { label: t('compare.field.transmission'), key: 'transmission', format: v => v.transmission },
       {
         label: t('compare.field.engine'),
         key: 'engine',
-        format: (v) => v.engine || t('compare.notAvailable'),
+        format: v => v.engine || t('compare.notAvailable'),
       },
       {
         label: t('compare.field.color'),
         key: 'color',
-        format: (v) => v.color || t('compare.notAvailable'),
+        format: v => v.color || t('compare.notAvailable'),
       },
       {
         label: t('compare.field.noOfOwners'),
         key: 'noOfOwners',
-        format: (v) => (v.noOfOwners || 1).toString(),
+        format: v => (v.noOfOwners || 1).toString(),
       },
     ];
   }, [t, i18n.language, comparisonVehicles]);
@@ -93,24 +93,36 @@ export const MobileComparison: React.FC<MobileComparisonProps> = ({
   const gridMinWidth = colCount > 2 ? 92 + colCount * 140 : undefined;
 
   const pageHeader = (
-    <div className="shrink-0 bg-white border-b border-gray-200 px-3 py-3">
+    <div className="shrink-0 border-b border-gray-200 bg-white px-3 py-3">
       <div className="flex items-center gap-2">
         {onBack && (
           <button
             type="button"
             onClick={onBack}
-            className="flex shrink-0 items-center justify-center w-10 h-10 -ml-1 rounded-full active:bg-gray-100"
+            className="-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full active:bg-gray-100"
             aria-label={t('compare.backToListings')}
           >
-            <svg className="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            <svg
+              className="h-6 w-6 text-gray-700"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 19l-7-7 7-7"
+              />
             </svg>
           </button>
         )}
-        <div className="flex-1 min-w-0">
-          <h1 className="text-lg font-bold text-gray-900 leading-tight truncate">{t('compare.pageTitle')}</h1>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-lg font-bold leading-tight text-gray-900">
+            {t('compare.pageTitle')}
+          </h1>
           {comparisonCategory && (
-            <p className="text-xs font-medium text-orange-700 mt-0.5 truncate">
+            <p className="mt-0.5 truncate text-xs font-medium text-orange-700">
               {getCategoryDisplayName(comparisonCategory)}
             </p>
           )}
@@ -119,7 +131,7 @@ export const MobileComparison: React.FC<MobileComparisonProps> = ({
           <button
             type="button"
             onClick={onClearCompare}
-            className="shrink-0 text-sm font-semibold text-orange-500 px-2 py-2 rounded-lg active:bg-orange-50"
+            className="shrink-0 rounded-lg px-2 py-2 text-sm font-semibold text-orange-500 active:bg-orange-50"
           >
             {t('compare.clearAll')}
           </button>
@@ -130,12 +142,12 @@ export const MobileComparison: React.FC<MobileComparisonProps> = ({
 
   if (comparisonVehicles.length === 0) {
     return (
-      <div className="flex flex-1 flex-col min-h-0 w-full bg-gray-50">
+      <div className="flex min-h-0 w-full flex-1 flex-col bg-gray-50">
         {pageHeader}
         <div className="flex flex-1 items-center justify-center px-4 py-12">
-          <div className="text-center max-w-xs">
+          <div className="max-w-xs text-center">
             <svg
-              className="w-16 h-16 text-gray-300 mx-auto mb-4"
+              className="mx-auto mb-4 h-16 w-16 text-gray-300"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -148,8 +160,10 @@ export const MobileComparison: React.FC<MobileComparisonProps> = ({
                 d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"
               />
             </svg>
-            <h2 className="text-lg font-bold text-gray-900 mb-2">{t('compare.mobile.emptyTitle')}</h2>
-            <p className="text-sm text-gray-600 mb-6">{t('compare.mobile.emptyHint')}</p>
+            <h2 className="mb-2 text-lg font-bold text-gray-900">
+              {t('compare.mobile.emptyTitle')}
+            </h2>
+            <p className="mb-6 text-sm text-gray-600">{t('compare.mobile.emptyHint')}</p>
             {onBack && (
               <button
                 type="button"
@@ -167,17 +181,19 @@ export const MobileComparison: React.FC<MobileComparisonProps> = ({
 
   const isRowDifferent = (key: string) => {
     if (comparisonVehicles.length <= 1) return false;
-    const first = JSON.stringify((comparisonVehicles[0] as unknown as Record<string, unknown>)[key]);
-    return comparisonVehicles.slice(1).some(
-      (v) => JSON.stringify((v as unknown as Record<string, unknown>)[key]) !== first,
+    const first = JSON.stringify(
+      (comparisonVehicles[0] as unknown as Record<string, unknown>)[key]
     );
+    return comparisonVehicles
+      .slice(1)
+      .some(v => JSON.stringify((v as unknown as Record<string, unknown>)[key]) !== first);
   };
 
   return (
-    <div className="flex flex-1 flex-col min-h-0 w-full bg-gray-50">
+    <div className="flex min-h-0 w-full flex-1 flex-col bg-gray-50">
       {pageHeader}
 
-      <div className="flex-1 min-h-0 overflow-auto overscroll-contain">
+      <div className="min-h-0 flex-1 overflow-auto overscroll-contain">
         <div
           className="w-full"
           style={{
@@ -187,10 +203,13 @@ export const MobileComparison: React.FC<MobileComparisonProps> = ({
           }}
         >
           {/* Sticky row-label gutter */}
-          <div className="sticky left-0 z-20 bg-gray-50 border-b border-r border-gray-200" aria-hidden />
+          <div
+            className="sticky left-0 z-20 border-b border-r border-gray-200 bg-gray-50"
+            aria-hidden
+          />
 
           {/* Vehicle cards — same columns as spec rows below */}
-          {comparisonVehicles.map((vehicle) => (
+          {comparisonVehicles.map(vehicle => (
             <div
               key={`card-${vehicle.id}`}
               className="border-b border-r border-gray-200 bg-white p-2.5 last:border-r-0"
@@ -199,11 +218,22 @@ export const MobileComparison: React.FC<MobileComparisonProps> = ({
                 <button
                   type="button"
                   onClick={() => onRemoveFromCompare(vehicle.id)}
-                  className="absolute top-1 right-1 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/50 text-white active:bg-black/70"
+                  className="absolute right-1 top-1 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/50 text-white active:bg-black/70"
                   aria-label={t('compare.removeVehicle', { defaultValue: 'Remove from compare' })}
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  <svg
+                    className="h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M6 18L18 6M6 6l12 12"
+                    />
                   </svg>
                 </button>
                 <button
@@ -214,18 +244,20 @@ export const MobileComparison: React.FC<MobileComparisonProps> = ({
                   <img
                     src={getFirstValidImage(vehicle.images, vehicle.id)}
                     alt={`${vehicle.make} ${vehicle.model}`}
-                    className="w-full aspect-[4/3] object-cover rounded-lg mb-2"
+                    className="mb-2 aspect-[4/3] w-full rounded-lg object-cover"
                     loading="lazy"
                     decoding="async"
-                    onError={(e) => swapToPlaceholderOnError(e.currentTarget)}
+                    onError={e => swapToPlaceholderOnError(e.currentTarget)}
                   />
-                  <p className="text-sm font-semibold text-gray-900 leading-snug line-clamp-2">
+                  <p className="line-clamp-2 text-sm font-semibold leading-snug text-gray-900">
                     {vehicle.year} {vehicle.make} {vehicle.model}
                   </p>
                   {vehicle.variant && (
-                    <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">{vehicle.variant}</p>
+                    <p className="mt-0.5 line-clamp-1 text-xs text-gray-500">{vehicle.variant}</p>
                   )}
-                  <p className="text-base font-bold text-orange-500 mt-1.5">{formatCurrency(vehicle.price)}</p>
+                  <p className="mt-1.5 text-base font-bold text-orange-500">
+                    {formatCurrency(vehicle.price)}
+                  </p>
                 </button>
               </div>
             </div>
@@ -239,11 +271,13 @@ export const MobileComparison: React.FC<MobileComparisonProps> = ({
             return (
               <React.Fragment key={spec.key}>
                 <div
-                  className={`sticky left-0 z-10 border-b border-r border-gray-200 px-3 py-3 flex items-center ${rowBg}`}
+                  className={`sticky left-0 z-10 flex items-center border-b border-r border-gray-200 px-3 py-3 ${rowBg}`}
                 >
-                  <p className="text-xs font-semibold text-gray-700 leading-snug break-words">{spec.label}</p>
+                  <p className="break-words text-xs font-semibold leading-snug text-gray-700">
+                    {spec.label}
+                  </p>
                 </div>
-                {comparisonVehicles.map((vehicle) => {
+                {comparisonVehicles.map(vehicle => {
                   const isBest = spec.highlightBest?.(comparisonVehicles)(vehicle) ?? false;
                   return (
                     <div
@@ -253,7 +287,7 @@ export const MobileComparison: React.FC<MobileComparisonProps> = ({
                       }`}
                     >
                       <p
-                        className={`text-sm leading-snug break-words ${
+                        className={`break-words text-sm leading-snug ${
                           isBest ? 'font-semibold text-orange-600' : 'text-gray-900'
                         }`}
                       >
@@ -269,13 +303,13 @@ export const MobileComparison: React.FC<MobileComparisonProps> = ({
       </div>
 
       {/* Features — stacked cards (clearer on narrow screens than a wide grid) */}
-      {comparisonVehicles.some((v) => v.features && v.features.length > 0) && (
-        <div className="shrink-0 bg-white border-t border-gray-200 p-4 max-h-[40vh] overflow-y-auto">
-          <h2 className="text-base font-bold text-gray-900 mb-3">{t('compare.featuresSection')}</h2>
+      {comparisonVehicles.some(v => v.features && v.features.length > 0) && (
+        <div className="max-h-[40vh] shrink-0 overflow-y-auto border-t border-gray-200 bg-white p-4">
+          <h2 className="mb-3 text-base font-bold text-gray-900">{t('compare.featuresSection')}</h2>
           <div className="space-y-4">
-            {comparisonVehicles.map((vehicle) => (
+            {comparisonVehicles.map(vehicle => (
               <div key={`features-${vehicle.id}`} className="rounded-xl border border-gray-200 p-3">
-                <h3 className="text-sm font-semibold text-gray-900 mb-2">
+                <h3 className="mb-2 text-sm font-semibold text-gray-900">
                   {vehicle.year} {vehicle.make} {vehicle.model}
                 </h3>
                 {vehicle.features && vehicle.features.length > 0 ? (
@@ -283,7 +317,7 @@ export const MobileComparison: React.FC<MobileComparisonProps> = ({
                     {vehicle.features.map((feature, idx) => (
                       <li key={idx} className="flex items-start gap-2 text-sm text-gray-700">
                         <svg
-                          className="w-4 h-4 text-green-500 shrink-0 mt-0.5"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-green-500"
                           fill="currentColor"
                           viewBox="0 0 20 20"
                           aria-hidden

@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import type { Vehicle, User } from '../types';
-import {
-  getDaysUntilExpiry,
-  isListingExpired,
-} from '../services/listingLifecycleService';
+import { getDaysUntilExpiry, isListingExpired } from '../services/listingLifecycleService';
 
 interface ListingLifecycleIndicatorProps {
   vehicle: Vehicle;
@@ -22,22 +19,24 @@ const ListingLifecycleIndicator: React.FC<ListingLifecycleIndicatorProps> = ({
 }) => {
   // Real-time update state for expiry dates
   const [currentTime, setCurrentTime] = useState(new Date());
-  
+
   // Update current time every minute for real-time expiry calculations
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentTime(new Date());
     }, 60000); // Update every minute
-    
+
     return () => clearInterval(interval);
   }, []);
-  
+
   // Pass seller plan info to consider Premium plan expiry
-  const sellerPlan = seller ? {
-    subscriptionPlan: seller.subscriptionPlan,
-    planExpiryDate: seller.planExpiryDate
-  } : undefined;
-  
+  const sellerPlan = seller
+    ? {
+        subscriptionPlan: seller.subscriptionPlan,
+        planExpiryDate: seller.planExpiryDate,
+      }
+    : undefined;
+
   // Recalculate expiry based on current time (for real-time updates)
   const daysUntilExpiry = getDaysUntilExpiry(vehicle, sellerPlan, currentTime);
   const isExpired = isListingExpired(vehicle, sellerPlan, currentTime);
@@ -71,12 +70,16 @@ const ListingLifecycleIndicator: React.FC<ListingLifecycleIndicatorProps> = ({
     if (isExpired) return 'Expired';
     if (isUnpublished) return 'Unpublished';
     if (hasNoExpiry) return 'Active (No expiry)';
-    
+
     // For Premium plans, show plan expiry info
-    if (seller?.subscriptionPlan === 'premium' && seller?.planExpiryDate && new Date(seller.planExpiryDate) > new Date()) {
+    if (
+      seller?.subscriptionPlan === 'premium' &&
+      seller?.planExpiryDate &&
+      new Date(seller.planExpiryDate) > new Date()
+    ) {
       return `Active (Plan expires in ${daysUntilExpiry} days)`;
     }
-    
+
     if (isExpiringSoon) return `Expires in ${daysUntilExpiry} days`;
     return `Active (${daysUntilExpiry} days left)`;
   };
@@ -84,7 +87,7 @@ const ListingLifecycleIndicator: React.FC<ListingLifecycleIndicatorProps> = ({
   if (compact) {
     return (
       <div
-        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium"
+        className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium"
         style={{ backgroundColor: colors.bg, color: colors.text }}
       >
         <span>{getStatusIcon()}</span>
@@ -95,10 +98,10 @@ const ListingLifecycleIndicator: React.FC<ListingLifecycleIndicatorProps> = ({
 
   return (
     <div
-      className="p-4 rounded-lg border-2"
+      className="rounded-lg border-2 p-4"
       style={{ backgroundColor: colors.bg, borderColor: colors.border }}
     >
-      <div className="flex items-start justify-between mb-3">
+      <div className="mb-3 flex items-start justify-between">
         <div className="flex items-center gap-2">
           <span className="text-2xl">{getStatusIcon()}</span>
           <div>
@@ -119,7 +122,7 @@ const ListingLifecycleIndicator: React.FC<ListingLifecycleIndicatorProps> = ({
         </div>
 
         {vehicle.listingAutoRenew && (
-          <div className="flex items-center gap-1 px-2 py-1 bg-white/50 rounded text-xs font-medium">
+          <div className="flex items-center gap-1 rounded bg-white/50 px-2 py-1 text-xs font-medium">
             <span>🔄</span>
             <span>Auto-renew ON</span>
           </div>
@@ -127,17 +130,17 @@ const ListingLifecycleIndicator: React.FC<ListingLifecycleIndicatorProps> = ({
       </div>
 
       {vehicle.listingLastRefreshed && (
-        <p className="text-xs mb-3" style={{ color: colors.text, opacity: 0.7 }}>
+        <p className="mb-3 text-xs" style={{ color: colors.text, opacity: 0.7 }}>
           Last refreshed: {new Date(vehicle.listingLastRefreshed).toLocaleDateString()}
         </p>
       )}
 
       {(isExpired || isExpiringSoon) && (
-        <div className="flex gap-2 mt-3">
+        <div className="mt-3 flex gap-2">
           {onRefresh && !isExpired && (
             <button
               onClick={onRefresh}
-              className="flex-1 px-4 py-2 bg-white rounded-lg text-sm font-semibold transition-colors hover:bg-gray-50"
+              className="flex-1 rounded-lg bg-white px-4 py-2 text-sm font-semibold transition-colors hover:bg-gray-50"
               style={{ color: colors.text }}
             >
               🔄 Refresh Now
@@ -146,7 +149,7 @@ const ListingLifecycleIndicator: React.FC<ListingLifecycleIndicatorProps> = ({
           {onRenew && (
             <button
               onClick={onRenew}
-              className="flex-1 px-4 py-2 rounded-lg text-sm font-semibold text-white transition-colors"
+              className="flex-1 rounded-lg px-4 py-2 text-sm font-semibold text-white transition-colors"
               style={{ backgroundColor: colors.text }}
             >
               {isExpired ? '♻️ Renew Listing' : '🔄 Renew Early'}
@@ -156,14 +159,16 @@ const ListingLifecycleIndicator: React.FC<ListingLifecycleIndicatorProps> = ({
       )}
 
       {isExpiringSoon && !isExpired && (
-        <div className="mt-3 p-2 bg-white/50 rounded text-xs" style={{ color: colors.text }}>
+        <div className="mt-3 rounded bg-white/50 p-2 text-xs" style={{ color: colors.text }}>
           <p className="font-medium">💡 Tip: Renew early to maintain visibility!</p>
         </div>
       )}
 
       {isExpired && (
-        <div className="mt-3 p-2 bg-white/50 rounded text-xs" style={{ color: colors.text }}>
-          <p className="font-medium">⚠️ Your listing is not visible to buyers. Renew now to activate it.</p>
+        <div className="mt-3 rounded bg-white/50 p-2 text-xs" style={{ color: colors.text }}>
+          <p className="font-medium">
+            ⚠️ Your listing is not visible to buyers. Renew now to activate it.
+          </p>
         </div>
       )}
     </div>
@@ -171,4 +176,3 @@ const ListingLifecycleIndicator: React.FC<ListingLifecycleIndicatorProps> = ({
 };
 
 export default ListingLifecycleIndicator;
-

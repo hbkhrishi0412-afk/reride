@@ -10,7 +10,9 @@ export interface ConversationDealInfo {
 }
 
 /** Resolve deal linked to a conversation (UUID or client alias). */
-export async function getDealForConversation(conversationId: string): Promise<ConversationDealInfo | null> {
+export async function getDealForConversation(
+  conversationId: string
+): Promise<ConversationDealInfo | null> {
   const supabase = getSupabaseAdminClient();
   const trimmed = String(conversationId || '').trim();
   if (!trimmed) return null;
@@ -75,12 +77,12 @@ export async function canDeleteConversation(conversationId: string): Promise<boo
 
 /** Annotate inbox rows with hasDeal for UI (delete vs archive). */
 export async function enrichConversationsWithDealFlags(
-  conversations: Conversation[],
+  conversations: Conversation[]
 ): Promise<Conversation[]> {
   if (!conversations.length) return conversations;
 
   const supabase = getSupabaseAdminClient();
-  const ids = [...new Set(conversations.map((c) => String(c.id)).filter(Boolean))];
+  const ids = [...new Set(conversations.map(c => String(c.id)).filter(Boolean))];
   if (!ids.length) return conversations;
 
   const { data: deals } = await supabase
@@ -89,10 +91,10 @@ export async function enrichConversationsWithDealFlags(
     .in('conversation_id', ids);
 
   const dealConvIds = new Set(
-    (deals || []).map((d) => String(d.conversation_id || '')).filter(Boolean),
+    (deals || []).map(d => String(d.conversation_id || '')).filter(Boolean)
   );
 
-  return conversations.map((c) => ({
+  return conversations.map(c => ({
     ...c,
     hasDeal: dealConvIds.has(String(c.id)),
   }));

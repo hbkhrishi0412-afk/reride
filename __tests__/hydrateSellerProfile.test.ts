@@ -5,7 +5,9 @@ const real = { id: 'u1', email: 'speedy@auto.com', name: 'Speedy Auto', role: 's
 
 function run(email: string, users: User[], prev: User | null) {
   let state = prev;
-  const set = (v: any) => { state = typeof v === 'function' ? v(state) : v; };
+  const set = (v: any) => {
+    state = typeof v === 'function' ? v(state) : v;
+  };
   hydrateSellerProfile(email, users, set);
   return state as User | null;
 }

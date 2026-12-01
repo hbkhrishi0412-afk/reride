@@ -22,7 +22,7 @@ export const MobileFilterSheet: React.FC<MobileFilterSheetProps> = ({
   onClose,
   title = 'Filters',
   children,
-  footer
+  footer,
 }) => {
   const sheetRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
@@ -80,7 +80,7 @@ export const MobileFilterSheet: React.FC<MobileFilterSheetProps> = ({
       <div
         ref={backdropRef}
         onClick={handleBackdropClick}
-        className="fixed inset-0 bg-black/50 animate-fade-in"
+        className="animate-fade-in fixed inset-0 bg-black/50"
         style={{
           zIndex: Z_INDEX.modalBackdrop,
           animation: 'fade-in 0.2s ease-out',
@@ -102,41 +102,44 @@ export const MobileFilterSheet: React.FC<MobileFilterSheetProps> = ({
         }}
       >
         {/* Handle Bar */}
-        <div className="flex justify-center pt-3 pb-2 shrink-0">
-          <div className="w-12 h-1.5 bg-gray-300 rounded-full" />
+        <div className="flex shrink-0 justify-center pb-2 pt-3">
+          <div className="h-1.5 w-12 rounded-full bg-gray-300" />
         </div>
 
         {/* Header */}
-        <div className="flex items-center justify-between px-4 pb-3 border-b border-gray-200 shrink-0">
+        <div className="flex shrink-0 items-center justify-between border-b border-gray-200 px-4 pb-3">
           <h2 id="mobile-filter-sheet-title" className="native-text-title">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="mobile-tap-target p-2 -mr-2 active:opacity-50"
+            className="mobile-tap-target -mr-2 p-2 active:opacity-50"
             aria-label="Close"
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
         </div>
 
         {/* Content - Scrollable (min-h-0 lets flex child shrink and scroll inside max-h sheet) */}
-        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden native-scroll overscroll-contain px-4 py-4 pb-8">
+        <div className="native-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-4 py-4 pb-8">
           {children}
         </div>
 
         {/* Footer */}
         {footer && (
-          <div className="border-t border-gray-200 px-4 py-3 bg-white shrink-0">
-            {footer}
-          </div>
+          <div className="shrink-0 border-t border-gray-200 bg-white px-4 py-3">{footer}</div>
         )}
       </div>
     </>,
-    portalTarget,
+    portalTarget
   );
 };
 

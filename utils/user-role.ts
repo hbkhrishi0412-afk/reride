@@ -16,7 +16,8 @@ export type AppUserRole = 'customer' | 'seller' | 'admin' | 'service_provider' |
 export function normalizeUserRoleString(raw: unknown): AppUserRole {
   if (raw == null || raw === '') return 'customer';
   let s = String(raw).trim().toLowerCase().replace(/-/g, '_');
-  if (s === 'service provider' || s === 'provider' || s === 'serviceprovider') s = 'service_provider';
+  if (s === 'service provider' || s === 'provider' || s === 'serviceprovider')
+    s = 'service_provider';
   if (CANONICAL.has(s)) return s as AppUserRole;
   return 'customer';
 }

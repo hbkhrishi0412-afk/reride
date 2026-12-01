@@ -21,15 +21,13 @@ function startsWith(buffer: Buffer, signature: number[], offset = 0): boolean {
 }
 
 function isWebp(buffer: Buffer): boolean {
-  return (
-    buffer.length >= 12 &&
-    startsWith(buffer, WEBP_RIFF) &&
-    startsWith(buffer, WEBP_MARKER, 8)
-  );
+  return buffer.length >= 12 && startsWith(buffer, WEBP_RIFF) && startsWith(buffer, WEBP_MARKER, 8);
 }
 
 function isWav(buffer: Buffer): boolean {
-  return buffer.length >= 12 && startsWith(buffer, WAV) && buffer.toString('ascii', 8, 12) === 'WAVE';
+  return (
+    buffer.length >= 12 && startsWith(buffer, WAV) && buffer.toString('ascii', 8, 12) === 'WAVE'
+  );
 }
 
 function isMp4Family(buffer: Buffer): boolean {
@@ -58,12 +56,15 @@ export function detectBufferContentType(buffer: Buffer): string | null {
 export function isDetectedMimeAllowed(
   detected: string,
   allowedImageMime: string[],
-  allowedAudioMime: string[],
+  allowedAudioMime: string[]
 ): boolean {
   if (allowedImageMime.includes(detected)) return true;
   if (allowedAudioMime.includes(detected)) return true;
   // audio/mp4 covers m4a containers
-  if (detected === 'audio/mp4' && allowedAudioMime.some((m) => m.includes('mp4') || m.includes('m4a'))) {
+  if (
+    detected === 'audio/mp4' &&
+    allowedAudioMime.some(m => m.includes('mp4') || m.includes('m4a'))
+  ) {
     return true;
   }
   return false;

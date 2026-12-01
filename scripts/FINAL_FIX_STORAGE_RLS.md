@@ -1,12 +1,15 @@
 # Final Fix for Storage RLS Policy Error
 
 ## Current Status ✅
+
 - ✅ Bucket "Images" exists and is correctly named
 - ✅ Bucket is public
 - ✅ INSERT policy exists in Supabase
 
 ## The Problem
+
 Even though everything looks correct, uploads are still failing. This usually means:
+
 1. **Policy conflict** - Multiple INSERT policies conflicting
 2. **Policy not active** - Policy exists but isn't being applied
 3. **Auth session issue** - `auth.role()` not returning 'authenticated' at upload time
@@ -55,7 +58,7 @@ WITH CHECK (bucket_id = 'Images');
 Run this query to see all INSERT policies:
 
 ```sql
-SELECT 
+SELECT
   policyname,
   cmd,
   roles,
@@ -79,12 +82,13 @@ If you see multiple policies, they might be conflicting. The fix script above wi
 ## Expected Behavior After Fix
 
 After running `fix-rls-issue-now.sql`:
+
 - ✅ Only one INSERT policy should exist
 - ✅ Policy should check: `bucket_id = 'Images' AND auth.role() = 'authenticated'`
 - ✅ Uploads should work for authenticated users
 
 If it still doesn't work, the issue is likely:
+
 - Authentication session not being passed correctly
 - Supabase client not configured properly
 - Browser/network issue
-

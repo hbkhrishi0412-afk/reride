@@ -32,7 +32,10 @@ const TABLET_VIEWPORTS = [
 
 test.describe('Responsive layout — static pages', () => {
   test.beforeEach(async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name.toLowerCase().includes('mobile safari'), 'Desktop viewport tests');
+    test.skip(
+      testInfo.project.name.toLowerCase().includes('mobile safari'),
+      'Desktop viewport tests'
+    );
     await prepareE2EPage(page, testInfo.project.use.baseURL);
   });
 
@@ -69,7 +72,10 @@ test.describe('Responsive layout — static pages', () => {
 
 test.describe('Responsive layout — tablet header', () => {
   test.beforeEach(async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name.toLowerCase().includes('mobile'), 'Desktop/tablet viewport tests');
+    test.skip(
+      testInfo.project.name.toLowerCase().includes('mobile'),
+      'Desktop/tablet viewport tests'
+    );
     await prepareE2EPage(page, testInfo.project.use.baseURL);
   });
 
@@ -85,7 +91,9 @@ test.describe('Responsive layout — tablet header', () => {
   test('desktop nav visible at 1280px', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await gotoAndSettle(page, '/');
-    await expect(page.getByRole('navigation').getByRole('button', { name: /dealers/i })).toBeVisible({
+    await expect(
+      page.getByRole('navigation').getByRole('button', { name: /dealers/i })
+    ).toBeVisible({
       timeout: 15_000,
     });
   });
@@ -117,7 +125,10 @@ test.describe('Responsive layout — tablet header', () => {
 
 test.describe('Responsive layout — admin queues', () => {
   test.beforeEach(async ({ page, baseURL }, testInfo) => {
-    test.skip(testInfo.project.name.toLowerCase().includes('mobile safari'), 'Admin responsive tests');
+    test.skip(
+      testInfo.project.name.toLowerCase().includes('mobile safari'),
+      'Admin responsive tests'
+    );
     await page.setViewportSize({ width: 1280, height: 800 });
     await loginAsAdmin(page, baseURL);
     await expect(page).toHaveURL(/\/admin/, { timeout: 30_000 });

@@ -42,7 +42,7 @@ export const SellerSalesHistoryView: React.FC<{
           <table className="min-w-full">
             <thead>
               <tr style={{ background: 'rgba(28,25,23,0.03)' }}>
-                {['Vehicle', 'Sold price', 'Action'].map((label) => (
+                {['Vehicle', 'Sold price', 'Action'].map(label => (
                   <th
                     key={label}
                     className="px-4 py-3 text-left text-[10.5px] font-semibold uppercase tracking-[0.14em] text-stone-400"
@@ -53,7 +53,7 @@ export const SellerSalesHistoryView: React.FC<{
               </tr>
             </thead>
             <tbody>
-              {paginatedSoldListings.map((v) => (
+              {paginatedSoldListings.map(v => (
                 <tr
                   key={v.id}
                   onClick={() => {
@@ -70,15 +70,18 @@ export const SellerSalesHistoryView: React.FC<{
                   <td className="px-4 py-3.5 text-[14px] font-semibold tabular-nums text-stone-800">
                     ₹{v.price.toLocaleString('en-IN')}
                   </td>
-                  <td className="px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
+                  <td className="px-4 py-3.5" onClick={e => e.stopPropagation()}>
                     <button
                       type="button"
-                      onClick={(e) => {
+                      onClick={e => {
                         e.stopPropagation();
                         onMarkAsUnsold(v.id);
                       }}
                       className="rounded-lg px-3 py-1.5 text-[11px] font-semibold text-emerald-800 transition hover:brightness-95"
-                      style={{ background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.25)' }}
+                      style={{
+                        background: 'rgba(16,185,129,0.12)',
+                        border: '1px solid rgba(16,185,129,0.25)',
+                      }}
                     >
                       Mark as unsold
                     </button>
@@ -88,7 +91,10 @@ export const SellerSalesHistoryView: React.FC<{
             </tbody>
           </table>
           {totalSoldPages > 1 && (
-            <div className="flex items-center justify-between gap-3 border-t px-4 py-3" style={{ borderColor: 'rgba(28,25,23,0.08)' }}>
+            <div
+              className="flex items-center justify-between gap-3 border-t px-4 py-3"
+              style={{ borderColor: 'rgba(28,25,23,0.08)' }}
+            >
               <div className="text-[12px] text-stone-500">
                 Showing {(soldPage - 1) * soldPageSize + 1}
                 {' – '}
@@ -97,7 +103,7 @@ export const SellerSalesHistoryView: React.FC<{
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => onSoldPageChange((p) => Math.max(1, p - 1))}
+                  onClick={() => onSoldPageChange(p => Math.max(1, p - 1))}
                   disabled={soldPage === 1}
                   className="rounded-lg px-3 py-1.5 text-[12px] font-semibold text-stone-700 disabled:opacity-40"
                   style={sellerPremiumGhostBtnStyle}
@@ -109,7 +115,7 @@ export const SellerSalesHistoryView: React.FC<{
                 </span>
                 <button
                   type="button"
-                  onClick={() => onSoldPageChange((p) => Math.min(totalSoldPages, p + 1))}
+                  onClick={() => onSoldPageChange(p => Math.min(totalSoldPages, p + 1))}
                   disabled={soldPage === totalSoldPages}
                   className="rounded-lg px-3 py-1.5 text-[12px] font-semibold text-stone-700 disabled:opacity-40"
                   style={sellerPremiumGhostBtnStyle}
@@ -121,7 +127,10 @@ export const SellerSalesHistoryView: React.FC<{
           )}
         </div>
       ) : (
-        <p className="rounded-xl px-4 py-10 text-center text-sm text-stone-500" style={{ border: '1px dashed rgba(28,25,23,0.14)' }}>
+        <p
+          className="rounded-xl px-4 py-10 text-center text-sm text-stone-500"
+          style={{ border: '1px dashed rgba(28,25,23,0.14)' }}
+        >
           You have not sold any vehicles yet.
         </p>
       )}

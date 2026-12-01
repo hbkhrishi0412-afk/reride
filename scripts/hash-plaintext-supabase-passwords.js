@@ -40,7 +40,7 @@ async function hashPlaintextPasswords() {
     process.exit(1);
   }
 
-  const toHash = (users || []).filter((u) => u.password && !isBcryptHash(u.password));
+  const toHash = (users || []).filter(u => u.password && !isBcryptHash(u.password));
 
   if (toHash.length === 0) {
     console.log('No plain-text passwords found. Nothing to do.');
@@ -77,7 +77,7 @@ async function hashPlaintextPasswords() {
   console.log(`\nDone. Updated: ${updated}, Failed: ${failed}`);
 }
 
-hashPlaintextPasswords().catch((err) => {
+hashPlaintextPasswords().catch(err => {
   console.error(err);
   process.exit(1);
 });

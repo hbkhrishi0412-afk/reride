@@ -18,29 +18,41 @@ import { logDebug } from '../utils/logger';
 import { getSellers, readCachedDealerDirectory } from '../services/userService';
 
 let lastSellerFetchEmail = '';
-const sameEmail = (u: User | null | undefined, email: string) => u?.email?.toLowerCase().trim() === email;
+const sameEmail = (u: User | null | undefined, email: string) =>
+  u?.email?.toLowerCase().trim() === email;
 
 /** Seller for /seller/:email — app users, then cached dealer directory, then a placeholder refreshed from the public API. */
 export function hydrateSellerProfile(
   email: string,
   users: User[],
-  setPublicSellerProfile: Dispatch<SetStateAction<User | null>>,
+  setPublicSellerProfile: Dispatch<SetStateAction<User | null>>
 ) {
-  const known = users.find((u) => sameEmail(u, email)) ?? readCachedDealerDirectory().find((u) => sameEmail(u, email));
-  setPublicSellerProfile((prev) =>
+  const known =
+    users.find(u => sameEmail(u, email)) ??
+    readCachedDealerDirectory().find(u => sameEmail(u, email));
+  setPublicSellerProfile(prev =>
     sameEmail(prev, email) && prev?.id
       ? prev
-      : known ??
+      : (known ??
         (sameEmail(prev, email)
           ? prev
-          : ({ email, name: 'Seller', mobile: '', role: 'seller', location: '', status: 'active', createdAt: new Date().toISOString() } as User)),
+          : ({
+              email,
+              name: 'Seller',
+              mobile: '',
+              role: 'seller',
+              location: '',
+              status: 'active',
+              createdAt: new Date().toISOString(),
+            } as User)))
   );
   if (known || lastSellerFetchEmail === email) return;
   lastSellerFetchEmail = email;
   void getSellers()
-    .then((list) => {
-      const match = list.find((u) => sameEmail(u, email));
-      if (match) setPublicSellerProfile((prev) => (sameEmail(prev, email) && !prev?.id ? match : prev));
+    .then(list => {
+      const match = list.find(u => sameEmail(u, email));
+      if (match)
+        setPublicSellerProfile(prev => (sameEmail(prev, email) && !prev?.id ? match : prev));
     })
     .catch(() => {});
 }
@@ -144,11 +156,7 @@ export function useAppLocationSync(args: UseAppLocationSyncArgs) {
       return;
     }
 
-    if (
-      currentUser &&
-      loginOnlyViews.has(newView) &&
-      !loginOnlyViews.has(viewNow)
-    ) {
+    if (currentUser && loginOnlyViews.has(newView) && !loginOnlyViews.has(viewNow)) {
       return;
     }
 
@@ -261,7 +269,7 @@ export function useAppLocationSync(args: UseAppLocationSyncArgs) {
       const vehicleId = routerState?.selectedVehicleId;
       if (vehicleId != null && Number.isFinite(Number(vehicleId))) {
         const numericId = Number(vehicleId);
-        const vehicleToRestore = vehicles.find((v) => vehicleIdsEqual(v.id, numericId));
+        const vehicleToRestore = vehicles.find(v => vehicleIdsEqual(v.id, numericId));
         if (vehicleToRestore) setSelectedVehicle(vehicleToRestore);
         else trySessionStorageForPath();
       } else if (path.includes('/vehicle/')) {
@@ -330,5 +338,12 @@ export function useAppLocationSync(args: UseAppLocationSyncArgs) {
     } catch {
       /* ignore */
     }
-  }, [currentView, location?.pathname, location?.hash, vehicles, selectedVehicle?.id, selectedVehicle?.databaseId]);
+  }, [
+    currentView,
+    location?.pathname,
+    location?.hash,
+    vehicles,
+    selectedVehicle?.id,
+    selectedVehicle?.databaseId,
+  ]);
 }

@@ -23,7 +23,11 @@ async function handleAI(req: VercelRequest, res: VercelResponse, _options: core.
 }
 
 // Content handler - consolidates content.ts
-async function handleContent(req: VercelRequest, res: VercelResponse, _options: core.HandlerOptions) {
+async function handleContent(
+  req: VercelRequest,
+  res: VercelResponse,
+  _options: core.HandlerOptions
+) {
   if (!core.USE_SUPABASE) {
     return res.status(503).json({
       success: false,
@@ -33,21 +37,25 @@ async function handleContent(req: VercelRequest, res: VercelResponse, _options: 
 
   try {
     const { type } = req.query;
-    
+
     switch (type) {
       case 'faqs':
         return await handleFAQs(req, res);
       case 'support-tickets':
         return await handleSupportTickets(req, res);
       default:
-        return res.status(400).json({ 
-          success: false, 
-          error: 'Invalid content type. Use ?type=faqs or ?type=support-tickets' 
+        return res.status(400).json({
+          success: false,
+          error: 'Invalid content type. Use ?type=faqs or ?type=support-tickets',
         });
     }
   } catch (error) {
     console.error('Content API Error:', error);
-    return core.respondServiceUnavailable(res, error, 'Content service is temporarily unavailable.');
+    return core.respondServiceUnavailable(
+      res,
+      error,
+      'Content service is temporarily unavailable.'
+    );
   }
 }
 
@@ -72,21 +80,23 @@ async function handleFAQs(req: VercelRequest, res: VercelResponse) {
 async function handleGetFAQs(req: VercelRequest, res: VercelResponse, faqsPath: string) {
   try {
     const { category } = req.query;
-    
+
     const allFaqs = await core.adminReadAll<Record<string, unknown>>(faqsPath);
     // CRITICAL: Spread data first, then set id to preserve string ID from key
     let faqs = Object.entries(allFaqs).map(([id, data]) => ({ ...data, id }));
-    
+
     if (category && category !== 'all' && typeof category === 'string') {
       // Sanitize category
       const sanitizedCategory = await core.sanitizeString(category);
-      faqs = faqs.filter(faq => ((faq as Record<string, unknown>).category as string) === sanitizedCategory);
+      faqs = faqs.filter(
+        faq => ((faq as Record<string, unknown>).category as string) === sanitizedCategory
+      );
     }
-    
+
     return res.status(200).json({
       success: true,
       faqs,
-      count: faqs.length
+      count: faqs.length,
     });
   } catch (error) {
     console.error('Error fetching FAQs:', error);
@@ -109,7 +119,7 @@ async function handleCreateFAQ(req: VercelRequest, res: VercelResponse, faqsPath
     if (!rawQuestion || !rawAnswer || !rawCategory) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: question, answer, category'
+        error: 'Missing required fields: question, answer, category',
       });
     }
 
@@ -126,7 +136,7 @@ async function handleCreateFAQ(req: VercelRequest, res: VercelResponse, faqsPath
       answer,
       category,
       createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     await core.adminCreate(faqsPath, faq, id);
@@ -134,13 +144,13 @@ async function handleCreateFAQ(req: VercelRequest, res: VercelResponse, faqsPath
     return res.status(201).json({
       success: true,
       message: 'FAQ created successfully',
-      faq
+      faq,
     });
   } catch (error) {
     console.error('Error creating FAQ:', error);
     return res.status(500).json({
       success: false,
-      error: 'Failed to create FAQ'
+      error: 'Failed to create FAQ',
     });
   }
 }
@@ -158,7 +168,7 @@ async function handleUpdateFAQ(req: VercelRequest, res: VercelResponse, faqsPath
     if (!id) {
       return res.status(400).json({
         success: false,
-        error: 'FAQ ID is required'
+        error: 'FAQ ID is required',
       });
     }
 
@@ -166,7 +176,7 @@ async function handleUpdateFAQ(req: VercelRequest, res: VercelResponse, faqsPath
     if (!existing) {
       return res.status(404).json({
         success: false,
-        error: 'FAQ not found'
+        error: 'FAQ not found',
       });
     }
 
@@ -174,26 +184,30 @@ async function handleUpdateFAQ(req: VercelRequest, res: VercelResponse, faqsPath
       updatedAt: new Date().toISOString(),
     };
     if (typeof updateData.question === 'string' && updateData.question.trim()) {
-      sanitizedUpdate.question = await core.sanitizeString(updateData.question.trim().slice(0, 500));
+      sanitizedUpdate.question = await core.sanitizeString(
+        updateData.question.trim().slice(0, 500)
+      );
     }
     if (typeof updateData.answer === 'string' && updateData.answer.trim()) {
       sanitizedUpdate.answer = await core.sanitizeString(updateData.answer.trim().slice(0, 5000));
     }
     if (typeof updateData.category === 'string' && updateData.category.trim()) {
-      sanitizedUpdate.category = await core.sanitizeString(updateData.category.trim().slice(0, 100));
+      sanitizedUpdate.category = await core.sanitizeString(
+        updateData.category.trim().slice(0, 100)
+      );
     }
 
     await core.adminUpdate(faqsPath, String(id), sanitizedUpdate);
 
     return res.status(200).json({
       success: true,
-      message: 'FAQ updated successfully'
+      message: 'FAQ updated successfully',
     });
   } catch (error) {
     console.error('Error updating FAQ:', error);
     return res.status(500).json({
       success: false,
-      error: 'Failed to update FAQ'
+      error: 'Failed to update FAQ',
     });
   }
 }
@@ -210,7 +224,7 @@ async function handleDeleteFAQ(req: VercelRequest, res: VercelResponse, faqsPath
     if (!id) {
       return res.status(400).json({
         success: false,
-        error: 'FAQ ID is required'
+        error: 'FAQ ID is required',
       });
     }
 
@@ -218,13 +232,13 @@ async function handleDeleteFAQ(req: VercelRequest, res: VercelResponse, faqsPath
 
     return res.status(200).json({
       success: true,
-      message: 'FAQ deleted successfully'
+      message: 'FAQ deleted successfully',
     });
   } catch (error) {
     console.error('Error deleting FAQ:', error);
     return res.status(500).json({
       success: false,
-      error: 'Failed to delete FAQ'
+      error: 'Failed to delete FAQ',
     });
   }
 }
@@ -241,7 +255,7 @@ async function handleSupportTickets(req: VercelRequest, res: VercelResponse) {
     res.status(401).json({
       success: false,
       reason: auth.error || 'Authentication required.',
-      error: 'Invalid or expired authentication token'
+      error: 'Invalid or expired authentication token',
     });
     return;
   }
@@ -270,28 +284,32 @@ async function handleGetSupportTickets(
     const { userEmail, status } = req.query;
     const normalizedAuthEmail = core.normalizeAuthActorEmail(auth);
     const isAdmin = auth.user?.role === 'admin';
-    
+
     const allTickets = await core.adminReadAll<Record<string, unknown>>(ticketsPath);
     // CRITICAL: Spread data first, then set id to preserve string ID from key
     let tickets = Object.entries(allTickets).map(([id, data]) => ({ ...data, id }));
-    
+
     if (userEmail && typeof userEmail === 'string') {
       // Sanitize email
       const sanitizedEmail = await core.sanitizeString(userEmail);
       if (!isAdmin && normalizedAuthEmail !== sanitizedEmail.toLowerCase().trim()) {
         return res.status(200).json({ success: true, tickets: [], count: 0 });
       }
-      tickets = tickets.filter(ticket => ((ticket as Record<string, unknown>).userEmail as string)?.toLowerCase().trim() === sanitizedEmail.toLowerCase().trim());
+      tickets = tickets.filter(
+        ticket =>
+          ((ticket as Record<string, unknown>).userEmail as string)?.toLowerCase().trim() ===
+          sanitizedEmail.toLowerCase().trim()
+      );
     } else if (!isAdmin) {
       // For authenticated non-admin users, default to their own tickets when no userEmail is provided.
       // This prevents noisy 403s from dashboard polling calls that omit userEmail.
       tickets = tickets.filter(
-        (ticket) =>
+        ticket =>
           ((ticket as Record<string, unknown>).userEmail as string)?.toLowerCase().trim() ===
-          normalizedAuthEmail,
+          normalizedAuthEmail
       );
     }
-    
+
     if (status && typeof status === 'string') {
       // Validate status is one of allowed values
       const allowedStatuses = ['Open', 'In Progress', 'Resolved', 'Closed'];
@@ -302,21 +320,25 @@ async function handleGetSupportTickets(
 
     // Sort by createdAt descending
     tickets = tickets.sort((a, b) => {
-      const aTime = (a as Record<string, unknown>).createdAt ? new Date((a as Record<string, unknown>).createdAt as string).getTime() : 0;
-      const bTime = (b as Record<string, unknown>).createdAt ? new Date((b as Record<string, unknown>).createdAt as string).getTime() : 0;
+      const aTime = (a as Record<string, unknown>).createdAt
+        ? new Date((a as Record<string, unknown>).createdAt as string).getTime()
+        : 0;
+      const bTime = (b as Record<string, unknown>).createdAt
+        ? new Date((b as Record<string, unknown>).createdAt as string).getTime()
+        : 0;
       return bTime - aTime;
     });
-    
+
     return res.status(200).json({
       success: true,
       tickets,
-      count: tickets.length
+      count: tickets.length,
     });
   } catch (error) {
     console.error('Error fetching support tickets:', error);
-    return res.status(500).json({ 
+    return res.status(500).json({
       success: false,
-      error: 'Failed to fetch support tickets' 
+      error: 'Failed to fetch support tickets',
     });
   }
 }
@@ -331,17 +353,26 @@ async function handleCreateSupportTicket(
     const ticketData = req.body;
     const normalizedAuthEmail = core.normalizeAuthActorEmail(auth);
     const isAdmin = auth.user?.role === 'admin';
-    
-    if (!ticketData.userEmail || !ticketData.userName || !ticketData.subject || !ticketData.message) {
+
+    if (
+      !ticketData.userEmail ||
+      !ticketData.userName ||
+      !ticketData.subject ||
+      !ticketData.message
+    ) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userEmail, userName, subject, message'
+        error: 'Missing required fields: userEmail, userName, subject, message',
       });
     }
 
-    const sanitizedEmail = (await core.sanitizeString(String(ticketData.userEmail))).toLowerCase().trim();
+    const sanitizedEmail = (await core.sanitizeString(String(ticketData.userEmail)))
+      .toLowerCase()
+      .trim();
     if (!isAdmin && sanitizedEmail !== normalizedAuthEmail) {
-      return res.status(403).json({ success: false, error: 'Unauthorized support ticket creation' });
+      return res
+        .status(403)
+        .json({ success: false, error: 'Unauthorized support ticket creation' });
     }
 
     const [sanitizedUserName, sanitizedSubject, sanitizedMessage] = await Promise.all([
@@ -353,7 +384,7 @@ async function handleCreateSupportTicket(
     if (!sanitizedUserName.trim() || !sanitizedSubject.trim() || !sanitizedMessage.trim()) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userEmail, userName, subject, message'
+        error: 'Missing required fields: userEmail, userName, subject, message',
       });
     }
 
@@ -384,13 +415,13 @@ async function handleCreateSupportTicket(
     return res.status(201).json({
       success: true,
       message: 'Support ticket created successfully',
-      ticket
+      ticket,
     });
   } catch (error) {
     console.error('Error creating support ticket:', error);
     return res.status(500).json({
       success: false,
-      error: 'Failed to create support ticket'
+      error: 'Failed to create support ticket',
     });
   }
 }
@@ -423,20 +454,22 @@ async function notifyAdminsOfSupportTicket(ticket: Record<string, unknown>): Pro
     const requester = String(ticket.userName || ticket.userEmail || 'A user');
     const ticketId = String(ticket.id || '');
 
-    await insertAppNotifications(adminEmails.map((email: string) => ({
-      recipientEmail: email,
-      type: 'general_admin',
-      title: 'New support ticket',
-      message: `${requester} opened: ${subject}`,
-      metadata: {
-        targetType: 'general_admin',
-        targetId: ticketId,
-        ticketId,
-        subject,
-        userEmail: ticket.userEmail,
-        userName: ticket.userName,
-      },
-    })));
+    await insertAppNotifications(
+      adminEmails.map((email: string) => ({
+        recipientEmail: email,
+        type: 'general_admin',
+        title: 'New support ticket',
+        message: `${requester} opened: ${subject}`,
+        metadata: {
+          targetType: 'general_admin',
+          targetId: ticketId,
+          ticketId,
+          subject,
+          userEmail: ticket.userEmail,
+          userName: ticket.userName,
+        },
+      }))
+    );
   } catch (err) {
     core.logWarn('notifyAdminsOfSupportTicket: unexpected error', err);
   }
@@ -457,7 +490,7 @@ async function handleUpdateSupportTicket(
     if (!id) {
       return res.status(400).json({
         success: false,
-        error: 'Support ticket ID is required'
+        error: 'Support ticket ID is required',
       });
     }
 
@@ -465,11 +498,12 @@ async function handleUpdateSupportTicket(
     if (!existing) {
       return res.status(404).json({
         success: false,
-        error: 'Support ticket not found'
+        error: 'Support ticket not found',
       });
     }
 
-    const existingOwnerEmail = ((existing as Record<string, unknown>).userEmail as string)?.toLowerCase().trim() || '';
+    const existingOwnerEmail =
+      ((existing as Record<string, unknown>).userEmail as string)?.toLowerCase().trim() || '';
     if (!isAdmin && existingOwnerEmail !== normalizedAuthEmail) {
       return res.status(403).json({ success: false, error: 'Unauthorized support ticket update' });
     }
@@ -511,18 +545,18 @@ async function handleUpdateSupportTicket(
 
     await core.adminUpdate(ticketsPath, String(id), {
       ...safeUpdate,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return res.status(200).json({
       success: true,
-      message: 'Support ticket updated successfully'
+      message: 'Support ticket updated successfully',
     });
   } catch (error) {
     console.error('Error updating support ticket:', error);
     return res.status(500).json({
       success: false,
-      error: 'Failed to update support ticket'
+      error: 'Failed to update support ticket',
     });
   }
 }
@@ -535,13 +569,13 @@ async function handleDeleteSupportTicket(
 ) {
   try {
     const { id } = req.query;
-      const normalizedAuthEmail = core.normalizeAuthActorEmail(auth);
+    const normalizedAuthEmail = core.normalizeAuthActorEmail(auth);
     const isAdmin = auth.user?.role === 'admin';
 
     if (!id) {
       return res.status(400).json({
         success: false,
-        error: 'Support ticket ID is required'
+        error: 'Support ticket ID is required',
       });
     }
 
@@ -550,22 +584,25 @@ async function handleDeleteSupportTicket(
       return res.status(404).json({ success: false, error: 'Support ticket not found' });
     }
 
-    const existingOwnerEmail = ((existing as Record<string, unknown>).userEmail as string)?.toLowerCase().trim() || '';
+    const existingOwnerEmail =
+      ((existing as Record<string, unknown>).userEmail as string)?.toLowerCase().trim() || '';
     if (!isAdmin && existingOwnerEmail !== normalizedAuthEmail) {
-      return res.status(403).json({ success: false, error: 'Unauthorized support ticket deletion' });
+      return res
+        .status(403)
+        .json({ success: false, error: 'Unauthorized support ticket deletion' });
     }
 
     await core.adminDelete(ticketsPath, String(id));
 
     return res.status(200).json({
       success: true,
-      message: 'Support ticket deleted successfully'
+      message: 'Support ticket deleted successfully',
     });
   } catch (error) {
     console.error('Error deleting support ticket:', error);
     return res.status(500).json({
       success: false,
-      error: 'Failed to delete support ticket'
+      error: 'Failed to delete support ticket',
     });
   }
 }
@@ -583,7 +620,7 @@ const DEFAULT_PLATFORM_SETTINGS = {
 async function handlePlatformSettings(
   req: VercelRequest,
   res: VercelResponse,
-  _options: core.HandlerOptions,
+  _options: core.HandlerOptions
 ) {
   if (!core.USE_SUPABASE) {
     if (req.method === 'GET') {
@@ -619,9 +656,10 @@ async function handlePlatformSettings(
       const settings = data
         ? {
             listingFee: Number(data.listingFee ?? DEFAULT_PLATFORM_SETTINGS.listingFee),
-            siteAnnouncement: typeof data.siteAnnouncement === 'string'
-              ? data.siteAnnouncement
-              : (DEFAULT_PLATFORM_SETTINGS.siteAnnouncement as string),
+            siteAnnouncement:
+              typeof data.siteAnnouncement === 'string'
+                ? data.siteAnnouncement
+                : (DEFAULT_PLATFORM_SETTINGS.siteAnnouncement as string),
             updatedAt: data.updatedAt || null,
             updatedBy: data.updatedBy || null,
           }
@@ -638,11 +676,12 @@ async function handlePlatformSettings(
       const rawFee = body.listingFee;
       const rawAnnouncement = body.siteAnnouncement;
 
-      const feeNum = typeof rawFee === 'number'
-        ? rawFee
-        : typeof rawFee === 'string' && rawFee.trim() !== ''
-          ? Number(rawFee)
-          : undefined;
+      const feeNum =
+        typeof rawFee === 'number'
+          ? rawFee
+          : typeof rawFee === 'string' && rawFee.trim() !== ''
+            ? Number(rawFee)
+            : undefined;
 
       const payload: Record<string, unknown> = {
         id: PLATFORM_SETTINGS_ID,
@@ -679,7 +718,9 @@ async function handlePlatformSettings(
 
       if (error) {
         core.logError('platform_settings upsert failed:', error.message);
-        return res.status(500).json({ success: false, reason: 'Failed to update platform settings.' });
+        return res
+          .status(500)
+          .json({ success: false, reason: 'Failed to update platform settings.' });
       }
 
       return res.status(200).json({
@@ -687,9 +728,10 @@ async function handlePlatformSettings(
         settings: data
           ? {
               listingFee: Number(data.listingFee ?? DEFAULT_PLATFORM_SETTINGS.listingFee),
-              siteAnnouncement: typeof data.siteAnnouncement === 'string'
-                ? data.siteAnnouncement
-                : (DEFAULT_PLATFORM_SETTINGS.siteAnnouncement as string),
+              siteAnnouncement:
+                typeof data.siteAnnouncement === 'string'
+                  ? data.siteAnnouncement
+                  : (DEFAULT_PLATFORM_SETTINGS.siteAnnouncement as string),
               updatedAt: data.updatedAt || null,
               updatedBy: data.updatedBy || null,
             }
@@ -718,7 +760,7 @@ async function handlePlatformSettings(
 async function handleAuditLog(
   req: VercelRequest,
   res: VercelResponse,
-  _options: core.HandlerOptions,
+  _options: core.HandlerOptions
 ) {
   if (!core.USE_SUPABASE) {
     if (req.method === 'GET') {
@@ -754,7 +796,7 @@ async function handleAuditLog(
         return res.status(200).json({ success: true, entries: [] });
       }
 
-      const entries = (data || []).map((row) => ({
+      const entries = (data || []).map(row => ({
         id: typeof row.id === 'number' ? row.id : Number(row.id),
         timestamp: row.timestamp,
         actor: row.actor,
@@ -771,7 +813,9 @@ async function handleAuditLog(
       const rawEntries = Array.isArray(body.entries)
         ? (body.entries as Record<string, unknown>[])
         : [body];
-      const actorFromToken = String(admin.user?.email || '').toLowerCase().trim();
+      const actorFromToken = String(admin.user?.email || '')
+        .toLowerCase()
+        .trim();
       const nowIso = new Date().toISOString();
 
       // Append-only: ignore client id/actor/timestamp so history cannot be overwritten or spoofed.
@@ -790,14 +834,18 @@ async function handleAuditLog(
             details,
           };
         })
-        .filter((row): row is {
-          id: number;
-          timestamp: string;
-          actor: string;
-          action: string;
-          target: string;
-          details: string | null;
-        } => row !== null);
+        .filter(
+          (
+            row
+          ): row is {
+            id: number;
+            timestamp: string;
+            actor: string;
+            action: string;
+            target: string;
+            details: string | null;
+          } => row !== null
+        );
 
       if (rows.length === 0) {
         return res.status(400).json({
@@ -828,14 +876,18 @@ async function handleAuditLog(
 }
 
 // Business handler - consolidates business.ts (payments and plans)
-async function handleBusiness(req: VercelRequest, res: VercelResponse, _options: core.HandlerOptions) {
+async function handleBusiness(
+  req: VercelRequest,
+  res: VercelResponse,
+  _options: core.HandlerOptions
+) {
   try {
     const url = new URL(req.url || '', `http://${req.headers.host}`);
     const pathname = url.pathname || '';
-    
+
     // Preferred: explicit query (?type=payments|plans)
     let type = (req.query.type as string) || '';
-    
+
     // Backward/alternate compatibility: infer from path
     if (!type) {
       if (pathname.includes('/payments')) {
@@ -844,16 +896,16 @@ async function handleBusiness(req: VercelRequest, res: VercelResponse, _options:
         type = 'plans';
       }
     }
-    
+
     switch (type) {
       case 'payments':
         return await handlePayments(req, res, _options);
       case 'plans':
         return await handlePlans(req, res, _options);
       default:
-        return res.status(400).json({ 
-          success: false, 
-          error: 'Invalid business type. Use ?type=payments or ?type=plans' 
+        return res.status(400).json({
+          success: false,
+          error: 'Invalid business type. Use ?type=payments or ?type=plans',
         });
     }
   } catch (error) {
@@ -864,12 +916,16 @@ async function handleBusiness(req: VercelRequest, res: VercelResponse, _options:
 }
 
 // Payments Handler
-async function handlePayments(req: VercelRequest, res: VercelResponse, _options: core.HandlerOptions) {
+async function handlePayments(
+  req: VercelRequest,
+  res: VercelResponse,
+  _options: core.HandlerOptions
+) {
   try {
     if (!core.USE_SUPABASE) {
       return res.status(503).json({
         success: false,
-        reason: 'Supabase is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.'
+        reason: 'Supabase is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.',
       });
     }
 
@@ -898,13 +954,15 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
         const plan = planRaw as string;
 
         if (!sellerEmail || amount == null || !plan) {
-          return res.status(400).json({ 
-            success: false, 
-            reason: 'Seller email, amount, and plan (or planId) are required' 
+          return res.status(400).json({
+            success: false,
+            reason: 'Seller email, amount, and plan (or planId) are required',
           });
         }
 
-        const authedEmail = createAuth.user?.email ? createAuth.user.email.toLowerCase().trim() : '';
+        const authedEmail = createAuth.user?.email
+          ? createAuth.user.email.toLowerCase().trim()
+          : '';
         const normSeller = String(sellerEmail).toLowerCase().trim();
         if (createAuth.user?.role !== 'admin' && authedEmail !== normSeller) {
           return res.status(403).json({
@@ -941,7 +999,7 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
           status: 'pending',
           createdAt: now,
           requestedAt: now,
-          updatedAt: now
+          updatedAt: now,
         };
 
         await core.adminCreate(paymentRequestsPath, paymentRequest, String(paymentRequest.id));
@@ -949,9 +1007,8 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
         return res.status(201).json({
           success: true,
           paymentRequest,
-          message: 'Payment request created successfully'
+          message: 'Payment request created successfully',
         });
-
       } catch (error) {
         return res.status(500).json({
           success: false,
@@ -981,7 +1038,9 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
         const authedEmail = orderAuth.user?.email ? orderAuth.user.email.toLowerCase().trim() : '';
         const normSeller = String(sellerEmail).toLowerCase().trim();
         if (orderAuth.user?.role !== 'admin' && authedEmail !== normSeller) {
-          return res.status(403).json({ success: false, reason: 'You can only create orders for your own account.' });
+          return res
+            .status(403)
+            .json({ success: false, reason: 'You can only create orders for your own account.' });
         }
 
         const order = await createRazorpayOrder(String(planId), normSeller);
@@ -1019,14 +1078,23 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
         const planId = b.planId;
         const sellerEmail = b.sellerEmail;
 
-        if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature || !planId || !sellerEmail) {
+        if (
+          !razorpay_order_id ||
+          !razorpay_payment_id ||
+          !razorpay_signature ||
+          !planId ||
+          !sellerEmail
+        ) {
           return res.status(400).json({
             success: false,
-            reason: 'razorpay_order_id, razorpay_payment_id, razorpay_signature, planId, and sellerEmail are required',
+            reason:
+              'razorpay_order_id, razorpay_payment_id, razorpay_signature, planId, and sellerEmail are required',
           });
         }
 
-        const authedEmail = confirmAuth.user?.email ? confirmAuth.user.email.toLowerCase().trim() : '';
+        const authedEmail = confirmAuth.user?.email
+          ? confirmAuth.user.email.toLowerCase().trim()
+          : '';
         const normSeller = String(sellerEmail).toLowerCase().trim();
         if (confirmAuth.user?.role !== 'admin' && authedEmail !== normSeller) {
           return res.status(403).json({ success: false, reason: 'Forbidden' });
@@ -1068,7 +1136,8 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
         // Boosts / deal-assist use other confirmation paths — only record payment here.
         let updatedUser: Record<string, unknown> | null = null;
         const planLowerCandidate = planStr.toLowerCase();
-        const normalizedPlanCandidate = planLowerCandidate === 'basic' ? 'free' : planLowerCandidate;
+        const normalizedPlanCandidate =
+          planLowerCandidate === 'basic' ? 'free' : planLowerCandidate;
         const isBoostPlan = planLowerCandidate.startsWith('boost');
         const isDealAssistPlan = planLowerCandidate.startsWith('deal_assist');
         const ALLOWED_SUBSCRIPTION_PLANS = new Set(['free', 'pro', 'premium']);
@@ -1082,7 +1151,9 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
               reason: 'Seller account not found. Payment was not applied.',
             });
           }
-          if (String((existingUser as { lastPaymentId?: string }).lastPaymentId || '') === paymentId) {
+          if (
+            String((existingUser as { lastPaymentId?: string }).lastPaymentId || '') === paymentId
+          ) {
             return res.status(200).json({
               success: true,
               paymentRequest,
@@ -1095,7 +1166,7 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
             const expiry = computeStackedPlanExpiry(
               (existingUser as { planExpiryDate?: string }).planExpiryDate,
               planDurationDays,
-              nowDate,
+              nowDate
             );
             const userUpdate: Record<string, unknown> = {
               subscriptionPlan: normalizedPlanCandidate,
@@ -1104,7 +1175,10 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
               lastPaymentId: paymentId,
             };
             await core.userService.update(normSeller, userUpdate);
-            updatedUser = { ...(existingUser as unknown as Record<string, unknown>), ...userUpdate };
+            updatedUser = {
+              ...(existingUser as unknown as Record<string, unknown>),
+              ...userUpdate,
+            };
           } catch (planUpgradeErr) {
             core.logWarn('Failed to auto-upgrade plan after Razorpay confirm:', planUpgradeErr);
             return res.status(500).json({
@@ -1113,7 +1187,10 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
             });
           }
         } else if (!isBoostPlan && !isDealAssistPlan && !isKnownPlan) {
-          core.logWarn('confirm-razorpay-payment: unknown plan id, skipping user upgrade:', planStr);
+          core.logWarn(
+            'confirm-razorpay-payment: unknown plan id, skipping user upgrade:',
+            planStr
+          );
         }
 
         if (!(await claimRazorpayPayment(paymentRequest))) {
@@ -1151,15 +1228,17 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
         }
 
         const { sellerEmail } = req.query;
-        
+
         if (!sellerEmail) {
-          return res.status(400).json({ 
-            success: false, 
-            reason: 'Seller email is required' 
+          return res.status(400).json({
+            success: false,
+            reason: 'Seller email is required',
           });
         }
 
-        const authedEmail = statusAuth.user?.email ? statusAuth.user.email.toLowerCase().trim() : '';
+        const authedEmail = statusAuth.user?.email
+          ? statusAuth.user.email.toLowerCase().trim()
+          : '';
         const normSeller = String(sellerEmail).toLowerCase().trim();
         if (statusAuth.user?.role !== 'admin' && authedEmail !== normSeller) {
           return res.status(403).json({
@@ -1170,7 +1249,12 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
 
         const allRequests = await core.adminReadAll<Record<string, unknown>>(paymentRequestsPath);
         const sellerRequests = Object.values(allRequests)
-          .filter((r) => String(r.sellerEmail || '').toLowerCase().trim() === String(sellerEmail).toLowerCase().trim())
+          .filter(
+            r =>
+              String(r.sellerEmail || '')
+                .toLowerCase()
+                .trim() === String(sellerEmail).toLowerCase().trim()
+          )
           .sort((a, b) => {
             const aTime = a.createdAt ? new Date(String(a.createdAt)).getTime() : 0;
             const bTime = b.createdAt ? new Date(String(b.createdAt)).getTime() : 0;
@@ -1183,26 +1267,25 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
               sellerEmail: String(latest.sellerEmail || sellerEmail),
               status: String(latest.status || 'pending'),
               lastPayment: latest,
-              nextDue: null
+              nextDue: null,
             }
           : {
               sellerEmail: sellerEmail as string,
               status: 'none',
               lastPayment: null,
-              nextDue: null
+              nextDue: null,
             };
 
         return res.status(200).json({
           success: true,
           paymentRequest: latest || null,
-          paymentStatus
+          paymentStatus,
         });
-
       } catch (error) {
         return res.status(500).json({
           success: false,
           reason: 'Failed to get payment status',
-          error: error instanceof Error ? error.message : 'Unknown error'
+          error: error instanceof Error ? error.message : 'Unknown error',
         });
       }
     }
@@ -1219,11 +1302,11 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
         }
 
         const { paymentRequestId } = req.body;
-        
+
         if (!paymentRequestId) {
-          return res.status(400).json({ 
-            success: false, 
-            reason: 'Payment request ID is required' 
+          return res.status(400).json({
+            success: false,
+            reason: 'Payment request ID is required',
           });
         }
 
@@ -1238,7 +1321,9 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
           });
         }
 
-        const currentStatus = String(existing.status || '').toLowerCase().trim();
+        const currentStatus = String(existing.status || '')
+          .toLowerCase()
+          .trim();
         if (currentStatus !== 'pending') {
           return res.status(409).json({
             success: false,
@@ -1247,22 +1332,32 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
         }
 
         const planRaw = existing.planId ?? existing.plan;
-        const sellerEmail = String(existing.sellerEmail || '').toLowerCase().trim();
+        const sellerEmail = String(existing.sellerEmail || '')
+          .toLowerCase()
+          .trim();
         const planLower = String(planRaw || '').toLowerCase();
         const normalizedPlan = planLower === 'basic' ? 'free' : planLower;
         const ALLOWED_SUBSCRIPTION_PLANS = new Set(['free', 'pro', 'premium']);
         const catalog = planRaw ? await resolveRazorpayProductPrice(String(planRaw)) : null;
         const storedAmount = Number(existing.amount);
-        if (catalog && Number.isFinite(storedAmount) && Math.round(storedAmount) !== Math.round(catalog.priceInr)) {
+        if (
+          catalog &&
+          Number.isFinite(storedAmount) &&
+          Math.round(storedAmount) !== Math.round(catalog.priceInr)
+        ) {
           return res.status(400).json({
             success: false,
-            reason: 'Stored payment amount does not match the current plan price. Reject and recreate the request.',
+            reason:
+              'Stored payment amount does not match the current plan price. Reject and recreate the request.',
           });
         }
 
         const nowDate = new Date();
         const now = nowDate.toISOString();
-        const adminEmail = String(approveAdmin.user?.email || '').toLowerCase().trim() || undefined;
+        const adminEmail =
+          String(approveAdmin.user?.email || '')
+            .toLowerCase()
+            .trim() || undefined;
         let updatedUser: Record<string, unknown> | null = null;
 
         if (sellerEmail && ALLOWED_SUBSCRIPTION_PLANS.has(normalizedPlan)) {
@@ -1273,7 +1368,7 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
               const expiry = computeStackedPlanExpiry(
                 (existingUser as { planExpiryDate?: string }).planExpiryDate,
                 durationDays,
-                nowDate,
+                nowDate
               );
               const userUpdate: Record<string, unknown> = {
                 subscriptionPlan: normalizedPlan,
@@ -1281,7 +1376,10 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
                 planUpdatedAt: now,
               };
               await core.userService.update(sellerEmail, userUpdate);
-              updatedUser = { ...(existingUser as unknown as Record<string, unknown>), ...userUpdate };
+              updatedUser = {
+                ...(existingUser as unknown as Record<string, unknown>),
+                ...userUpdate,
+              };
             }
           } catch (planUpgradeErr) {
             core.logWarn('Failed to upgrade plan after manual payment approval:', planUpgradeErr);
@@ -1308,7 +1406,6 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
           paymentRequestId,
           user: updatedUser,
         });
-
       } catch {
         return res.status(500).json({
           success: false,
@@ -1329,22 +1426,24 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
         }
 
         const { paymentRequestId, rejectionReason } = req.body;
-        
+
         if (!paymentRequestId) {
-          return res.status(400).json({ 
-            success: false, 
-            reason: 'Payment request ID is required' 
+          return res.status(400).json({
+            success: false,
+            reason: 'Payment request ID is required',
           });
         }
 
         const existing = await core.adminRead<Record<string, unknown>>(
           paymentRequestsPath,
-          String(paymentRequestId),
+          String(paymentRequestId)
         );
         if (!existing) {
           return res.status(404).json({ success: false, reason: 'Payment request not found' });
         }
-        const currentStatus = String(existing.status || '').toLowerCase().trim();
+        const currentStatus = String(existing.status || '')
+          .toLowerCase()
+          .trim();
         if (currentStatus !== 'pending') {
           return res.status(409).json({
             success: false,
@@ -1355,7 +1454,10 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
           });
         }
 
-        const adminEmail = String(rejectAdmin.user?.email || '').toLowerCase().trim() || undefined;
+        const adminEmail =
+          String(rejectAdmin.user?.email || '')
+            .toLowerCase()
+            .trim() || undefined;
         await core.adminUpdate(paymentRequestsPath, String(paymentRequestId), {
           status: 'rejected',
           rejectedAt: new Date().toISOString(),
@@ -1370,9 +1472,8 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
           success: true,
           message: 'Payment request rejected',
           paymentRequestId,
-          reason: rejectionReason || 'No reason provided'
+          reason: rejectionReason || 'No reason provided',
         });
-
       } catch {
         return res.status(500).json({
           success: false,
@@ -1395,8 +1496,11 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
 
         if (status && typeof status === 'string') {
           const normalizedStatus = status.toLowerCase().trim();
-          paymentRequests = paymentRequests.filter((request) =>
-            String(request.status || '').toLowerCase().trim() === normalizedStatus
+          paymentRequests = paymentRequests.filter(
+            request =>
+              String(request.status || '')
+                .toLowerCase()
+                .trim() === normalizedStatus
           );
         }
 
@@ -1405,39 +1509,39 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
           const bTime = b.createdAt ? new Date(String(b.createdAt)).getTime() : 0;
           return bTime - aTime;
         });
-        
+
         return res.status(200).json({
           success: true,
-          paymentRequests
+          paymentRequests,
         });
-
       } catch (error) {
         return res.status(500).json({
           success: false,
           reason: 'Failed to get payment requests',
-          error: error instanceof Error ? error.message : 'Unknown error'
+          error: error instanceof Error ? error.message : 'Unknown error',
         });
       }
     }
 
     // Handle invalid or missing action parameter
     if (!action) {
-      return res.status(400).json({ 
-        success: false, 
-        reason: 'Action parameter is required. Valid actions: create, create-razorpay-order, confirm-razorpay-payment, status, approve, reject' 
+      return res.status(400).json({
+        success: false,
+        reason:
+          'Action parameter is required. Valid actions: create, create-razorpay-order, confirm-razorpay-payment, status, approve, reject',
       });
     }
 
     // If action doesn't match any known action, return 400 instead of 500
-    return res.status(400).json({ 
-      success: false, 
-      reason: `Invalid payment action: ${action}. Valid actions: create, create-razorpay-order, confirm-razorpay-payment, status, approve, reject` 
+    return res.status(400).json({
+      success: false,
+      reason: `Invalid payment action: ${action}. Valid actions: create, create-razorpay-order, confirm-razorpay-payment, status, approve, reject`,
     });
   } catch (error) {
     console.error('Payments Handler Error:', error);
     // Ensure we always return JSON
     res.setHeader('Content-Type', 'application/json');
-    
+
     if (
       error instanceof Error &&
       (error.message.includes('SUPABASE') ||
@@ -1448,10 +1552,10 @@ async function handlePayments(req: VercelRequest, res: VercelResponse, _options:
       return res.status(503).json({
         success: false,
         reason: 'Database is currently unavailable. Please try again later.',
-        fallback: true
+        fallback: true,
       });
     }
-    
+
     return res.status(500).json({
       success: false,
       reason: 'Payments handler failed',
@@ -1466,7 +1570,9 @@ async function insertConversationMessageNotification(params: {
   messageText: string;
   conversationId: string;
 }): Promise<void> {
-  const recipientEmail = String(params.recipientEmail || '').toLowerCase().trim();
+  const recipientEmail = String(params.recipientEmail || '')
+    .toLowerCase()
+    .trim();
   if (!recipientEmail || !recipientEmail.includes('@')) {
     return;
   }
@@ -1477,17 +1583,19 @@ async function insertConversationMessageNotification(params: {
       ? `New message from ${senderName}: ${messageText.substring(0, 50)}...`
       : `New message from ${senderName}: ${messageText}`;
   try {
-    await insertAppNotifications([{
-      recipientEmail,
-      type: 'conversation',
-      title: 'New message',
-      message: notificationMessage,
-      metadata: {
-        conversationId: String(params.conversationId),
-        targetType: 'conversation',
-        targetId: String(params.conversationId),
+    await insertAppNotifications([
+      {
+        recipientEmail,
+        type: 'conversation',
+        title: 'New message',
+        message: notificationMessage,
+        metadata: {
+          conversationId: String(params.conversationId),
+          targetType: 'conversation',
+          targetId: String(params.conversationId),
+        },
       },
-    }]);
+    ]);
   } catch (notifErr) {
     console.warn(' API: Failed to create message notification (non-fatal):', notifErr);
   }
@@ -1499,7 +1607,7 @@ async function insertConversationMessageNotification(params: {
  */
 function restrictParticipantConversationUpdate(
   existing: Conversation,
-  body: Record<string, unknown>,
+  body: Record<string, unknown>
 ): Partial<Conversation> {
   const updates: Partial<Conversation> = {};
   if (typeof body.isReadBySeller === 'boolean') updates.isReadBySeller = body.isReadBySeller;
@@ -1508,9 +1616,9 @@ function restrictParticipantConversationUpdate(
     const incoming = new Map(
       (body.messages as Array<Partial<ChatMessage> | null>)
         .filter((m): m is Partial<ChatMessage> => !!m && m.id != null)
-        .map((m) => [String(m.id), m]),
+        .map(m => [String(m.id), m])
     );
-    updates.messages = (existing.messages || []).map((m) => {
+    updates.messages = (existing.messages || []).map(m => {
       const next = incoming.get(String(m.id));
       if (!next) return m;
       const payload =
@@ -1518,8 +1626,12 @@ function restrictParticipantConversationUpdate(
           ? {
               ...m.payload,
               ...(next.payload.status !== undefined ? { status: next.payload.status } : {}),
-              ...(next.payload.offerPrice !== undefined ? { offerPrice: next.payload.offerPrice } : {}),
-              ...(next.payload.counterPrice !== undefined ? { counterPrice: next.payload.counterPrice } : {}),
+              ...(next.payload.offerPrice !== undefined
+                ? { offerPrice: next.payload.offerPrice }
+                : {}),
+              ...(next.payload.counterPrice !== undefined
+                ? { counterPrice: next.payload.counterPrice }
+                : {}),
             }
           : m.payload;
       return { ...m, isRead: typeof next.isRead === 'boolean' ? next.isRead : m.isRead, payload };
@@ -1528,12 +1640,17 @@ function restrictParticipantConversationUpdate(
   return updates;
 }
 
-async function handleConversations(req: VercelRequest, res: VercelResponse, _options: core.HandlerOptions) {
+async function handleConversations(
+  req: VercelRequest,
+  res: VercelResponse,
+  _options: core.HandlerOptions
+) {
   try {
     if (!core.USE_SUPABASE) {
       return res.status(503).json({
         success: false,
-        reason: 'Supabase is not configured. Please set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.',
+        reason:
+          'Supabase is not configured. Please set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.',
       });
     }
 
@@ -1543,12 +1660,14 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
     let normalizedAuthEmail = '';
     let normalizedAuthUserId = '';
     let isAdmin = false;
-    
+
     if (req.method === 'GET') {
       auth = await core.authenticateRequestDual(req);
       if (auth.isValid && auth.user) {
         normalizedAuthEmail = core.normalizeAuthActorEmail(auth);
-        normalizedAuthUserId = auth.user.userId ? String(auth.user.userId).toLowerCase().trim() : '';
+        normalizedAuthUserId = auth.user.userId
+          ? String(auth.user.userId).toLowerCase().trim()
+          : '';
         isAdmin = auth.user.role === 'admin';
       }
     } else {
@@ -1566,16 +1685,12 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
       isAdmin = auth.user.role === 'admin';
     }
     const isAuthParticipant = (participantId: string): boolean =>
-      core.participantIdMatchesAppUser(
-        participantId,
-        normalizedAuthEmail,
-        normalizedAuthUserId,
-      );
+      core.participantIdMatchesAppUser(participantId, normalizedAuthEmail, normalizedAuthUserId);
 
     // GET - Retrieve conversations
     if (req.method === 'GET') {
       const { customerId, sellerId, conversationId } = req.query;
-      
+
       if (conversationId) {
         // Get single conversation
         const conversation = await core.conversationService.findById(String(conversationId));
@@ -1583,18 +1698,26 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
           // 200 + null avoids noisy console 404s during open-thread polling before sync completes.
           return res.status(200).json({ success: true, data: null });
         }
-        const normalizedCustomerId = String(conversation.customerId || '').toLowerCase().trim();
-        const normalizedSellerId = String(conversation.sellerId || '').toLowerCase().trim();
+        const normalizedCustomerId = String(conversation.customerId || '')
+          .toLowerCase()
+          .trim();
+        const normalizedSellerId = String(conversation.sellerId || '')
+          .toLowerCase()
+          .trim();
         // If not authenticated, return empty payload (don't reveal conversation exists)
         if (!auth || !auth.isValid) {
           return res.status(200).json({ success: true, data: null });
         }
-        if (!isAdmin && !isAuthParticipant(normalizedCustomerId) && !isAuthParticipant(normalizedSellerId)) {
+        if (
+          !isAdmin &&
+          !isAuthParticipant(normalizedCustomerId) &&
+          !isAuthParticipant(normalizedSellerId)
+        ) {
           return res.status(200).json({ success: true, data: null });
         }
         return res.status(200).json({ success: true, data: conversation });
       }
-      
+
       let conversations;
       if (customerId) {
         const normalizedCustomerId = String(customerId).toLowerCase().trim();
@@ -1618,13 +1741,13 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
         // CRITICAL: Pass normalized sellerId to service for consistent matching
         // The service will also normalize internally, but passing normalized ensures consistency
         conversations = await core.conversationService.findBySellerId(normalizedSellerId);
-        
+
         // Log for debugging in development
         if (process.env.NODE_ENV === 'development') {
           core.logInfo(' API: Fetching conversations for seller', {
             originalSellerId: String(sellerId),
             normalizedSellerId,
-            foundCount: conversations?.length || 0
+            foundCount: conversations?.length || 0,
           });
         }
       } else {
@@ -1635,7 +1758,7 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
         }
         conversations = await core.conversationService.findAll();
       }
-      
+
       // Sort by lastMessageAt descending
       conversations = conversations.sort((a, b) => {
         const aTime = a.lastMessageAt ? new Date(a.lastMessageAt).getTime() : 0;
@@ -1644,19 +1767,20 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
       });
 
       try {
-        const { enrichConversationsWithDealFlags } = await import('../handlers/conversation-lifecycle.js');
+        const { enrichConversationsWithDealFlags } =
+          await import('../handlers/conversation-lifecycle.js');
         conversations = await enrichConversationsWithDealFlags(conversations);
       } catch (enrichErr) {
         core.logWarn(' Failed to enrich conversations with deal flags (non-fatal):', enrichErr);
       }
-      
+
       return res.status(200).json({ success: true, data: conversations });
     }
 
     // POST - Create or update conversation
     if (req.method === 'POST') {
       const conversationData = { ...(req.body || {}) } as Record<string, unknown>;
-      
+
       if (!conversationData.id) {
         return res.status(400).json({ success: false, reason: 'Conversation ID is required' });
       }
@@ -1666,15 +1790,21 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
       if (!existing && conversationData.vehicleId != null && conversationData.customerId) {
         existing = await core.conversationService.findByVehicleAndCustomer(
           String(conversationData.vehicleId),
-          String(conversationData.customerId).toLowerCase().trim(),
+          String(conversationData.customerId).toLowerCase().trim()
         );
       }
       if (existing) {
         // Authorize against the stored participants, never the request body.
-        const storedCustomer = String(existing.customerId || '').toLowerCase().trim();
-        const storedSeller = String(existing.sellerId || '').toLowerCase().trim();
+        const storedCustomer = String(existing.customerId || '')
+          .toLowerCase()
+          .trim();
+        const storedSeller = String(existing.sellerId || '')
+          .toLowerCase()
+          .trim();
         if (!isAdmin && !isAuthParticipant(storedCustomer) && !isAuthParticipant(storedSeller)) {
-          return res.status(403).json({ success: false, reason: 'Unauthorized conversation update' });
+          return res
+            .status(403)
+            .json({ success: false, reason: 'Unauthorized conversation update' });
         }
         const updates = isAdmin
           ? conversationData
@@ -1699,7 +1829,9 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
                 databaseId: conversationData.vehicleDatabaseId,
               });
               if (mutation.ok) {
-                sellerFromListing = String(mutation.vehicle.sellerEmail || '').toLowerCase().trim();
+                sellerFromListing = String(mutation.vehicle.sellerEmail || '')
+                  .toLowerCase()
+                  .trim();
               }
             } catch {
               /* fall through */
@@ -1715,10 +1847,20 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
           conversationData.messages = [];
         }
 
-        const normalizedCustomerId = String(conversationData.customerId || '').toLowerCase().trim();
-        const normalizedSellerId = String(conversationData.sellerId || '').toLowerCase().trim();
-        if (!isAdmin && !isAuthParticipant(normalizedCustomerId) && !isAuthParticipant(normalizedSellerId)) {
-          return res.status(403).json({ success: false, reason: 'Unauthorized conversation update' });
+        const normalizedCustomerId = String(conversationData.customerId || '')
+          .toLowerCase()
+          .trim();
+        const normalizedSellerId = String(conversationData.sellerId || '')
+          .toLowerCase()
+          .trim();
+        if (
+          !isAdmin &&
+          !isAuthParticipant(normalizedCustomerId) &&
+          !isAuthParticipant(normalizedSellerId)
+        ) {
+          return res
+            .status(403)
+            .json({ success: false, reason: 'Unauthorized conversation update' });
         }
 
         const conversation = await core.conversationService.create(conversationData as never);
@@ -1731,7 +1873,9 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
             });
             if (mutation.ok) {
               const currentInquiries =
-                typeof mutation.vehicle.inquiriesCount === 'number' ? mutation.vehicle.inquiriesCount : 0;
+                typeof mutation.vehicle.inquiriesCount === 'number'
+                  ? mutation.vehicle.inquiriesCount
+                  : 0;
               // Optimistic lock: only bump if count is unchanged (avoids lost updates under concurrency).
               const supabase = core.getSupabaseAdminClient();
               const { error: incErr } = await supabase
@@ -1772,14 +1916,24 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
         return res.status(404).json({ success: false, reason: 'Conversation not found' });
       }
 
-      const normalizedCustomerId = String(conversation.customerId || '').toLowerCase().trim();
-      const normalizedSellerId = String(conversation.sellerId || '').toLowerCase().trim();
-      if (!isAdmin && !isAuthParticipant(normalizedCustomerId) && !isAuthParticipant(normalizedSellerId)) {
+      const normalizedCustomerId = String(conversation.customerId || '')
+        .toLowerCase()
+        .trim();
+      const normalizedSellerId = String(conversation.sellerId || '')
+        .toLowerCase()
+        .trim();
+      if (
+        !isAdmin &&
+        !isAuthParticipant(normalizedCustomerId) &&
+        !isAuthParticipant(normalizedSellerId)
+      ) {
         return res.status(403).json({ success: false, reason: 'Unauthorized conversation update' });
       }
 
       if (!message || typeof message !== 'object') {
-        return res.status(400).json({ success: false, reason: 'Conversation ID and message are required' });
+        return res
+          .status(400)
+          .json({ success: false, reason: 'Conversation ID and message are required' });
       }
 
       // Sender/id/type/timestamp are server-authored — never trust the client for these.
@@ -1806,23 +1960,28 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
       }
 
       try {
-        core.logInfo('API: Adding message to conversation:', { conversationId, messageId: message?.id });
+        core.logInfo('API: Adding message to conversation:', {
+          conversationId,
+          messageId: message?.id,
+        });
         await core.conversationService.addMessage(String(conversationId), message);
         const updatedConversation = await core.conversationService.findById(String(conversationId));
-        
+
         if (!updatedConversation) {
           console.error('API: Conversation not found after adding message:', conversationId);
-          return res.status(500).json({ success: false, reason: 'Failed to retrieve updated conversation' });
+          return res
+            .status(500)
+            .json({ success: false, reason: 'Failed to retrieve updated conversation' });
         }
-        
+
         // Create notification for the recipient (other party) so they get notified even when app is closed
         const actingAsCustomer = isAuthParticipant(normalizedCustomerId);
         const recipientEmail = actingAsCustomer
           ? String(updatedConversation.sellerId || normalizedSellerId)
           : String(updatedConversation.customerId || normalizedCustomerId);
         const senderName = actingAsCustomer
-          ? (conversation.customerName || 'Customer')
-          : (conversation.sellerName || 'Seller');
+          ? conversation.customerName || 'Customer'
+          : conversation.sellerName || 'Seller';
         const messageText = typeof message.text === 'string' ? message.text : '';
         await insertConversationMessageNotification({
           recipientEmail,
@@ -1839,21 +1998,29 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
             .toLowerCase()
             .trim();
           const isSellerRecipient =
-            actingAsCustomer && sellerRecipientEmail && recipientEmail.toLowerCase().trim() === sellerRecipientEmail;
+            actingAsCustomer &&
+            sellerRecipientEmail &&
+            recipientEmail.toLowerCase().trim() === sellerRecipientEmail;
           if (isSellerRecipient && sellerRecipientEmail) {
             const vehicleTitle = String(conversation.vehicleName || 'your listing');
-            const preview = messageText.length > 140 ? `${messageText.substring(0, 140)}…` : messageText;
-            void core.sendInquiryNotificationToSeller(
-              sellerRecipientEmail,
-              senderName || 'A buyer',
-              vehicleTitle,
-              preview || '(new message)',
-            ).catch((mailErr) => {
-              console.warn('API: inquiry email failed (non-fatal):', mailErr);
-            });
+            const preview =
+              messageText.length > 140 ? `${messageText.substring(0, 140)}…` : messageText;
+            void core
+              .sendInquiryNotificationToSeller(
+                sellerRecipientEmail,
+                senderName || 'A buyer',
+                vehicleTitle,
+                preview || '(new message)'
+              )
+              .catch(mailErr => {
+                console.warn('API: inquiry email failed (non-fatal):', mailErr);
+              });
 
             const msgType = typeof message.type === 'string' ? message.type : 'text';
-            const payload = message.payload && typeof message.payload === 'object' ? message.payload as Record<string, unknown> : {};
+            const payload =
+              message.payload && typeof message.payload === 'object'
+                ? (message.payload as Record<string, unknown>)
+                : {};
             void Promise.resolve(
               core.notifySellerInquiryChannels({
                 sellerEmail: recipientEmail,
@@ -1864,8 +2031,8 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
                 isTestDrive: msgType === 'test_drive_request',
                 testDriveDate: typeof payload.date === 'string' ? payload.date : undefined,
                 testDriveTime: typeof payload.time === 'string' ? payload.time : undefined,
-              }),
-            ).catch((mailErr) => {
+              })
+            ).catch(mailErr => {
               console.warn('API: seller inquiry alerts failed (non-fatal):', mailErr);
             });
           }
@@ -1873,7 +2040,11 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
           console.warn('API: seller inquiry alerts failed (non-fatal):', mailErr);
         }
 
-        core.logInfo('API: Message added successfully:', { conversationId, messageId: message?.id, messageCount: updatedConversation.messages?.length });
+        core.logInfo('API: Message added successfully:', {
+          conversationId,
+          messageId: message?.id,
+          messageCount: updatedConversation.messages?.length,
+        });
         return res.status(200).json({ success: true, data: updatedConversation });
       } catch (error) {
         console.error('API: Error adding message:', {
@@ -1881,9 +2052,9 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
           messageId: message?.id,
           error: error instanceof Error ? error.message : 'Unknown error',
         });
-        return res.status(500).json({ 
-          success: false, 
-          reason: 'Failed to add message to conversation' 
+        return res.status(500).json({
+          success: false,
+          reason: 'Failed to add message to conversation',
         });
       }
     }
@@ -1918,9 +2089,17 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
         return res.status(404).json({ success: false, reason: 'Conversation not found' });
       }
 
-      const normalizedCustomerId = String(conversation.customerId || '').toLowerCase().trim();
-      const normalizedSellerId = String(conversation.sellerId || '').toLowerCase().trim();
-      if (!isAdmin && !isAuthParticipant(normalizedCustomerId) && !isAuthParticipant(normalizedSellerId)) {
+      const normalizedCustomerId = String(conversation.customerId || '')
+        .toLowerCase()
+        .trim();
+      const normalizedSellerId = String(conversation.sellerId || '')
+        .toLowerCase()
+        .trim();
+      if (
+        !isAdmin &&
+        !isAuthParticipant(normalizedCustomerId) &&
+        !isAuthParticipant(normalizedSellerId)
+      ) {
         return res.status(403).json({ success: false, reason: 'Unauthorized conversation update' });
       }
 
@@ -1930,22 +2109,29 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
           : [];
       const doClear = Boolean(body && typeof body === 'object' && body.clearMessages);
       const hasArchiveFlag = body && typeof body === 'object' && typeof body.archive === 'boolean';
-      const archiveState = hasArchiveFlag ? Boolean((body as { archive?: boolean }).archive) : undefined;
+      const archiveState = hasArchiveFlag
+        ? Boolean((body as { archive?: boolean }).archive)
+        : undefined;
       const threadReadBy =
         body &&
         typeof body === 'object' &&
         (body.threadReadBy === 'customer' || body.threadReadBy === 'seller')
           ? body.threadReadBy
           : undefined;
-      const hasThreadReadState = body && typeof body === 'object' && typeof body.threadReadState === 'boolean';
-      const threadReadState = hasThreadReadState ? Boolean((body as { threadReadState?: boolean }).threadReadState) : undefined;
+      const hasThreadReadState =
+        body && typeof body === 'object' && typeof body.threadReadState === 'boolean';
+      const threadReadState = hasThreadReadState
+        ? Boolean((body as { threadReadState?: boolean }).threadReadState)
+        : undefined;
 
       try {
         if (doClear) {
           const clearedAsCustomer = isAuthParticipant(normalizedCustomerId);
           const clearedAsSeller = isAuthParticipant(normalizedSellerId);
           if (!clearedAsCustomer && !clearedAsSeller && !isAdmin) {
-            return res.status(403).json({ success: false, reason: 'Unauthorized conversation update' });
+            return res
+              .status(403)
+              .json({ success: false, reason: 'Unauthorized conversation update' });
           }
           const role: 'customer' | 'seller' = clearedAsCustomer ? 'customer' : 'seller';
           await core.conversationService.clearHistoryForParticipant(String(conversation.id), role);
@@ -1953,13 +2139,15 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
           const archivedAsCustomer = isAuthParticipant(normalizedCustomerId);
           const archivedAsSeller = isAuthParticipant(normalizedSellerId);
           if (!archivedAsCustomer && !archivedAsSeller && !isAdmin) {
-            return res.status(403).json({ success: false, reason: 'Unauthorized conversation update' });
+            return res
+              .status(403)
+              .json({ success: false, reason: 'Unauthorized conversation update' });
           }
           const role: 'customer' | 'seller' = archivedAsCustomer ? 'customer' : 'seller';
           await core.conversationService.setArchivedForParticipant(
             String(conversation.id),
             role,
-            archiveState!,
+            archiveState!
           );
         } else if (threadReadBy && hasThreadReadState) {
           if (!isAdmin) {
@@ -1969,24 +2157,33 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
               (threadReadBy === 'customer' && canUpdateCustomerReadState) ||
               (threadReadBy === 'seller' && canUpdateSellerReadState);
             if (!isAuthorizedForRequestedReadState) {
-              return res.status(403).json({ success: false, reason: 'Unauthorized read-state update' });
+              return res
+                .status(403)
+                .json({ success: false, reason: 'Unauthorized read-state update' });
             }
           }
           await core.conversationService.update(String(conversation.id), {
-            isReadBySeller: threadReadBy === 'seller' ? threadReadState : conversation.isReadBySeller,
-            isReadByCustomer: threadReadBy === 'customer' ? threadReadState : conversation.isReadByCustomer,
+            isReadBySeller:
+              threadReadBy === 'seller' ? threadReadState : conversation.isReadBySeller,
+            isReadByCustomer:
+              threadReadBy === 'customer' ? threadReadState : conversation.isReadByCustomer,
           });
         } else if (markIds.length > 0) {
           await core.conversationService.markMessagesRead(String(conversation.id), markIds);
         } else {
           return res.status(400).json({
             success: false,
-            reason: 'Provide clearMessages, archive, markReadMessageIds, or threadReadBy/threadReadState.',
+            reason:
+              'Provide clearMessages, archive, markReadMessageIds, or threadReadBy/threadReadState.',
           });
         }
-        const updatedConversation = await core.conversationService.findById(String(conversation.id));
+        const updatedConversation = await core.conversationService.findById(
+          String(conversation.id)
+        );
         if (!updatedConversation) {
-          return res.status(500).json({ success: false, reason: 'Failed to load conversation after update' });
+          return res
+            .status(500)
+            .json({ success: false, reason: 'Failed to load conversation after update' });
         }
         return res.status(200).json({ success: true, data: updatedConversation });
       } catch (error) {
@@ -2001,7 +2198,7 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
     // DELETE - Delete conversation
     if (req.method === 'DELETE') {
       const { conversationId } = req.query;
-      
+
       if (!conversationId) {
         return res.status(400).json({ success: false, reason: 'Conversation ID is required' });
       }
@@ -2011,10 +2208,20 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
         return res.status(404).json({ success: false, reason: 'Conversation not found' });
       }
 
-      const normalizedCustomerId = String(conversation.customerId || '').toLowerCase().trim();
-      const normalizedSellerId = String(conversation.sellerId || '').toLowerCase().trim();
-      if (!isAdmin && !isAuthParticipant(normalizedCustomerId) && !isAuthParticipant(normalizedSellerId)) {
-        return res.status(403).json({ success: false, reason: 'Unauthorized conversation deletion' });
+      const normalizedCustomerId = String(conversation.customerId || '')
+        .toLowerCase()
+        .trim();
+      const normalizedSellerId = String(conversation.sellerId || '')
+        .toLowerCase()
+        .trim();
+      if (
+        !isAdmin &&
+        !isAuthParticipant(normalizedCustomerId) &&
+        !isAuthParticipant(normalizedSellerId)
+      ) {
+        return res
+          .status(403)
+          .json({ success: false, reason: 'Unauthorized conversation deletion' });
       }
 
       const { getDealForConversation } = await import('../handlers/conversation-lifecycle.js');
@@ -2044,7 +2251,7 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
       requestUrl: req.url,
       queryParams: req.query,
     };
-    
+
     if (error instanceof Error) {
       errorDetails.stack = error.stack;
       errorDetails.name = error.name;
@@ -2063,34 +2270,43 @@ async function handleConversations(req: VercelRequest, res: VercelResponse, _opt
     } else {
       errorDetails.rawValue = String(error);
     }
-    
+
     core.logError('Conversations Handler Error:', errorDetails);
-    
+
     // Check if it's a database connection error
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    if (errorMessage.includes('FIREBASE') || errorMessage.includes('Firebase') || errorMessage.includes('connect')) {
+    if (
+      errorMessage.includes('FIREBASE') ||
+      errorMessage.includes('Firebase') ||
+      errorMessage.includes('connect')
+    ) {
       return res.status(503).json({
         success: false,
         reason: 'Database is currently unavailable. Please try again later.',
-        fallback: true
+        fallback: true,
       });
     }
-    
+
     return res.status(500).json({
       success: false,
       reason: 'Failed to process conversation request',
-      error: errorMessage
+      error: errorMessage,
     });
   }
 }
 
 // Notifications Handler
-async function handleNotifications(req: VercelRequest, res: VercelResponse, _options: core.HandlerOptions) {
+async function handleNotifications(
+  req: VercelRequest,
+  res: VercelResponse,
+  _options: core.HandlerOptions
+) {
   try {
     if (!core.USE_SUPABASE) {
       return res.status(503).json({
         success: false,
-        reason: 'Supabase is not configured. Please set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.',
+        reason:
+          'Supabase is not configured. Please set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.',
       });
     }
 
@@ -2100,14 +2316,16 @@ async function handleNotifications(req: VercelRequest, res: VercelResponse, _opt
     let normalizedAuthEmail = '';
     let normalizedAuthUserId = '';
     let isAdmin = false;
-    
+
     if (req.method === 'GET') {
       // Try to authenticate with either legacy app JWT or a Supabase access token,
       // but don't fail if no token (preserves existing "return empty for unauthed" UX).
       auth = await core.authenticateRequestDual(req);
       if (auth.isValid && auth.user) {
         normalizedAuthEmail = core.normalizeAuthActorEmail(auth);
-        normalizedAuthUserId = auth.user.userId ? String(auth.user.userId).toLowerCase().trim() : '';
+        normalizedAuthUserId = auth.user.userId
+          ? String(auth.user.userId).toLowerCase().trim()
+          : '';
         isAdmin = auth.user.role === 'admin';
       }
       // If auth fails, continue with empty auth (will return empty array for non-admin)
@@ -2130,49 +2348,62 @@ async function handleNotifications(req: VercelRequest, res: VercelResponse, _opt
     // GET - Retrieve notifications
     if (req.method === 'GET') {
       const { recipientEmail, isRead, notificationId } = req.query;
-      
+
       if (notificationId) {
         // Get single notification from Supabase
         // If not authenticated, return 404 (don't reveal notification exists)
         if (!auth || !auth.isValid) {
           return res.status(404).json({ success: false, reason: 'Notification not found' });
         }
-        
+
         const supabase = core.getSupabaseAdminClient();
         const { data: notification, error } = await supabase
           .from('notifications')
           .select('*')
           .eq('id', String(notificationId))
           .single();
-        
+
         if (error || !notification) {
           return res.status(404).json({ success: false, reason: 'Notification not found' });
         }
-        
-        const recipient = (notification.recipient_email || notification.user_id || '').toString().toLowerCase().trim();
+
+        const recipient = (notification.recipient_email || notification.user_id || '')
+          .toString()
+          .toLowerCase()
+          .trim();
         if (
           !isAdmin &&
           recipient &&
           !core.participantIdMatchesAppUser(recipient, normalizedAuthEmail, normalizedAuthUserId)
         ) {
-          return res.status(403).json({ success: false, reason: 'Unauthorized access to notification' });
+          return res
+            .status(403)
+            .json({ success: false, reason: 'Unauthorized access to notification' });
         }
         return res.status(200).json({ success: true, data: notification });
       }
-      
+
       if (!auth || !auth.isValid) {
         return res.status(200).json({ success: true, data: [] });
       }
 
       const supabase = core.getSupabaseAdminClient();
-      let query = supabase.from('notifications').select('*').order('created_at', { ascending: false }).limit(200);
+      let query = supabase
+        .from('notifications')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(200);
 
       if (recipientEmail) {
         const emailValue = Array.isArray(recipientEmail) ? recipientEmail[0] : recipientEmail;
         const normalizedEmail = String(emailValue).toLowerCase().trim();
         if (
           !isAdmin &&
-          !core.participantIdMatchesAppUser(normalizedEmail, normalizedAuthEmail, normalizedAuthUserId)
+          !core.participantIdMatchesAppUser(
+            normalizedEmail,
+            normalizedAuthEmail,
+            normalizedAuthUserId
+          )
         ) {
           return res.status(200).json({ success: true, data: [] });
         }
@@ -2213,26 +2444,35 @@ async function handleNotifications(req: VercelRequest, res: VercelResponse, _opt
     // POST - Create notification
     if (req.method === 'POST') {
       const notificationData = req.body;
-      
+
       if (!notificationData.id || !notificationData.recipientEmail) {
-        return res.status(400).json({ success: false, reason: 'Notification ID and recipient email are required' });
+        return res
+          .status(400)
+          .json({ success: false, reason: 'Notification ID and recipient email are required' });
       }
 
       // Normalize email
       const normalizedEmail = notificationData.recipientEmail.toLowerCase().trim();
       if (!isAdmin && normalizedEmail !== normalizedAuthEmail) {
-        return res.status(403).json({ success: false, reason: 'Unauthorized notification creation' });
+        return res
+          .status(403)
+          .json({ success: false, reason: 'Unauthorized notification creation' });
       }
-      
+
       // Create notification in Supabase
       const supabase = core.getSupabaseAdminClient();
-      const { data: userRow } = await supabase.from('users').select('id').eq('email', normalizedEmail).maybeSingle();
+      const { data: userRow } = await supabase
+        .from('users')
+        .select('id')
+        .eq('email', normalizedEmail)
+        .maybeSingle();
       const numericId = Number(notificationData.id);
       const notificationRecord: Record<string, unknown> = {
         user_id: userRow?.id ? String(userRow.id) : null,
         recipient_email: normalizedEmail,
         type: notificationData.targetType || 'general',
-        title: notificationData.title || notificationData.message?.substring(0, 50) || 'Notification',
+        title:
+          notificationData.title || notificationData.message?.substring(0, 50) || 'Notification',
         message: notificationData.message || '',
         read: notificationData.isRead || false,
         is_read: notificationData.isRead || false,
@@ -2240,26 +2480,29 @@ async function handleNotifications(req: VercelRequest, res: VercelResponse, _opt
         metadata: notificationData,
       };
       if (Number.isSafeInteger(numericId) && numericId > 0) notificationRecord.id = numericId;
-      
+
       const { data: created, error: createError } = await supabase
         .from('notifications')
         .insert(notificationRecord)
         .select()
         .single();
-      
+
       if (createError) {
         core.logError(' Failed to create notification:', createError);
         return res.status(500).json({ success: false, reason: 'Failed to create notification' });
       }
-      
+
       return res.status(201).json({ success: true, data: created });
     }
 
     // PUT - Update notification (mark as read, etc.)
     if (req.method === 'PUT') {
-      const body = (req.body || {}) as { notificationId?: unknown; updates?: Record<string, unknown> };
+      const body = (req.body || {}) as {
+        notificationId?: unknown;
+        updates?: Record<string, unknown>;
+      };
       const { notificationId, updates } = body;
-      
+
       if (!notificationId) {
         return res.status(400).json({ success: false, reason: 'Notification ID is required' });
       }
@@ -2274,12 +2517,15 @@ async function handleNotifications(req: VercelRequest, res: VercelResponse, _opt
         .select('*')
         .eq('id', String(notificationId))
         .single();
-      
+
       if (fetchError || !existing) {
         return res.status(404).json({ success: false, reason: 'Notification not found' });
       }
-      
-      const recipient = (existing.recipient_email || existing.user_id || '').toString().toLowerCase().trim();
+
+      const recipient = (existing.recipient_email || existing.user_id || '')
+        .toString()
+        .toLowerCase()
+        .trim();
       if (
         !isAdmin &&
         (!recipient ||
@@ -2290,9 +2536,9 @@ async function handleNotifications(req: VercelRequest, res: VercelResponse, _opt
 
       // Update notification in Supabase
       const updateData: Record<string, unknown> = {
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       };
-      
+
       // Keep read + is_read in sync — GET maps both columns.
       if (updates.isRead !== undefined || updates.read !== undefined) {
         const readVal = Boolean(updates.isRead ?? updates.read);
@@ -2301,26 +2547,26 @@ async function handleNotifications(req: VercelRequest, res: VercelResponse, _opt
       }
       if (updates.message !== undefined) updateData.message = updates.message;
       if (updates.title !== undefined) updateData.title = updates.title;
-      
+
       const { data: updated, error: updateError } = await supabase
         .from('notifications')
         .update(updateData)
         .eq('id', String(notificationId))
         .select()
         .single();
-      
+
       if (updateError) {
         core.logError('Failed to update notification:', updateError);
         return res.status(500).json({ success: false, reason: 'Failed to update notification' });
       }
-      
+
       return res.status(200).json({ success: true, data: updated });
     }
 
     // DELETE - Delete notification
     if (req.method === 'DELETE') {
       const { notificationId } = req.query;
-      
+
       if (!notificationId) {
         return res.status(400).json({ success: false, reason: 'Notification ID is required' });
       }
@@ -2331,18 +2577,23 @@ async function handleNotifications(req: VercelRequest, res: VercelResponse, _opt
         .select('*')
         .eq('id', String(notificationId))
         .single();
-      
+
       if (fetchError || !existing) {
         return res.status(404).json({ success: false, reason: 'Notification not found' });
       }
-      
-      const recipient = (existing.recipient_email || existing.user_id || '').toString().toLowerCase().trim();
+
+      const recipient = (existing.recipient_email || existing.user_id || '')
+        .toString()
+        .toLowerCase()
+        .trim();
       if (
         !isAdmin &&
         (!recipient ||
           !core.participantIdMatchesAppUser(recipient, normalizedAuthEmail, normalizedAuthUserId))
       ) {
-        return res.status(403).json({ success: false, reason: 'Unauthorized notification deletion' });
+        return res
+          .status(403)
+          .json({ success: false, reason: 'Unauthorized notification deletion' });
       }
 
       // Delete notification from Supabase
@@ -2350,12 +2601,12 @@ async function handleNotifications(req: VercelRequest, res: VercelResponse, _opt
         .from('notifications')
         .delete()
         .eq('id', String(notificationId));
-      
+
       if (deleteError) {
         core.logError('Failed to delete notification:', deleteError);
         return res.status(500).json({ success: false, reason: 'Failed to delete notification' });
       }
-      
+
       return res.status(200).json({ success: true, message: 'Notification deleted successfully' });
     }
 
@@ -2369,7 +2620,7 @@ async function handleNotifications(req: VercelRequest, res: VercelResponse, _opt
       requestUrl: req.url,
       queryParams: req.query,
     };
-    
+
     if (error instanceof Error) {
       errorDetails.stack = error.stack;
       errorDetails.name = error.name;
@@ -2388,23 +2639,27 @@ async function handleNotifications(req: VercelRequest, res: VercelResponse, _opt
     } else {
       errorDetails.rawValue = String(error);
     }
-    
+
     core.logError('Notifications Handler Error:', errorDetails);
-    
+
     // Check if it's a database connection error
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    if (errorMessage.includes('FIREBASE') || errorMessage.includes('Firebase') || errorMessage.includes('connect')) {
+    if (
+      errorMessage.includes('FIREBASE') ||
+      errorMessage.includes('Firebase') ||
+      errorMessage.includes('connect')
+    ) {
       return res.status(503).json({
         success: false,
         reason: 'Database is currently unavailable. Please try again later.',
-        fallback: true
+        fallback: true,
       });
     }
-    
+
     return res.status(500).json({
       success: false,
       reason: 'Failed to process notification request',
-      error: errorMessage
+      error: errorMessage,
     });
   }
 }
@@ -2413,7 +2668,7 @@ async function handleNotifications(req: VercelRequest, res: VercelResponse, _opt
 async function handleContentReports(
   req: VercelRequest,
   res: VercelResponse,
-  _options: core.HandlerOptions,
+  _options: core.HandlerOptions
 ) {
   if (req.method !== 'POST') {
     return res.status(405).json({ success: false, reason: 'Method not allowed' });
@@ -2425,12 +2680,9 @@ async function handleContentReports(
   try {
     const body = (req.body || {}) as Record<string, unknown>;
     const reportedBy = auth.user.email.toLowerCase().trim();
-    const targetType =
-      typeof body.targetType === 'string' ? body.targetType.slice(0, 64) : '';
-    const targetId =
-      body.targetId != null ? String(body.targetId).slice(0, 255) : '';
-    const reason =
-      typeof body.reason === 'string' ? body.reason.slice(0, 2000) : '';
+    const targetType = typeof body.targetType === 'string' ? body.targetType.slice(0, 64) : '';
+    const targetId = body.targetId != null ? String(body.targetId).slice(0, 255) : '';
+    const reason = typeof body.reason === 'string' ? body.reason.slice(0, 2000) : '';
     if (!targetType || !targetId) {
       return res.status(400).json({
         success: false,
@@ -2474,7 +2726,8 @@ async function handlePlans(req: VercelRequest, res: VercelResponse, _options: co
     if (!core.USE_SUPABASE) {
       return res.status(503).json({
         success: false,
-        reason: 'Supabase is not configured. Please set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.',
+        reason:
+          'Supabase is not configured. Please set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.',
       });
     }
     const plansPath = 'plans';
@@ -2484,7 +2737,10 @@ async function handlePlans(req: VercelRequest, res: VercelResponse, _options: co
       return Number.isFinite(n) ? n : fallback;
     };
 
-    const toListingLimit = (value: unknown, fallback: number | 'unlimited'): number | 'unlimited' => {
+    const toListingLimit = (
+      value: unknown,
+      fallback: number | 'unlimited'
+    ): number | 'unlimited' => {
       if (value === 'unlimited' || String(value).toLowerCase() === 'unlimited') {
         return 'unlimited';
       }
@@ -2508,17 +2764,28 @@ async function handlePlans(req: VercelRequest, res: VercelResponse, _options: co
         price: toNumber(row.price, basePlan?.price ?? 0),
         durationDays: toDurationDays(
           row.duration_days ?? row.durationDays ?? metadata.durationDays,
-          basePlan?.durationDays ?? 30,
+          basePlan?.durationDays ?? 30
         ),
         // Prefer DB features when set so admin Plan Management edits reach seller dashboards.
         features:
           Array.isArray(row.features) && row.features.length > 0
             ? row.features.map(String)
-            : (basePlan?.features || []),
-        listingLimit: toListingLimit(row.listingLimit ?? metadata.listingLimit, basePlan?.listingLimit ?? 0),
-        featuredCredits: toNumber(row.featuredCredits ?? metadata.featuredCredits, basePlan?.featuredCredits ?? 0),
-        freeCertifications: toNumber(row.freeCertifications ?? metadata.freeCertifications, basePlan?.freeCertifications ?? 0),
-        isMostPopular: Boolean(row.isMostPopular ?? metadata.isMostPopular ?? basePlan?.isMostPopular ?? false),
+            : basePlan?.features || [],
+        listingLimit: toListingLimit(
+          row.listingLimit ?? metadata.listingLimit,
+          basePlan?.listingLimit ?? 0
+        ),
+        featuredCredits: toNumber(
+          row.featuredCredits ?? metadata.featuredCredits,
+          basePlan?.featuredCredits ?? 0
+        ),
+        freeCertifications: toNumber(
+          row.freeCertifications ?? metadata.freeCertifications,
+          basePlan?.freeCertifications ?? 0
+        ),
+        isMostPopular: Boolean(
+          row.isMostPopular ?? metadata.isMostPopular ?? basePlan?.isMostPopular ?? false
+        ),
       };
     };
 
@@ -2526,7 +2793,7 @@ async function handlePlans(req: VercelRequest, res: VercelResponse, _options: co
       case 'GET': {
         const allRows = await core.adminReadAll<Record<string, unknown>>(plansPath);
         const fromDb = Object.entries(allRows).map(([id, row]) => toPlanDetails(id, row));
-        const presentIds = new Set(fromDb.map((plan) => String(plan.id)));
+        const presentIds = new Set(fromDb.map(plan => String(plan.id)));
 
         // Ensure base plans always exist in response
         const basePlans = Object.entries(core.PLAN_DETAILS)
@@ -2598,23 +2865,37 @@ async function handlePlans(req: VercelRequest, res: VercelResponse, _options: co
         const basePlan = core.PLAN_DETAILS[updatePlanId as keyof typeof core.PLAN_DETAILS];
         const nextFeatures = Array.isArray(updateData.features)
           ? updateData.features
-          : (Array.isArray(existing?.features)
+          : Array.isArray(existing?.features)
             ? existing.features
-            : (basePlan?.features || []));
+            : basePlan?.features || [];
         const merged = {
           ...(existing || {}),
           id: updatePlanId,
           name: String(updateData.name ?? existing?.name ?? basePlan?.name ?? 'Plan'),
           price: toNumber(updateData.price ?? existing?.price, basePlan?.price ?? 0),
           duration_days: toDurationDays(
-            updateData.durationDays ?? updateData.duration_days ?? existing?.duration_days ?? existing?.durationDays,
-            basePlan?.durationDays ?? 30,
+            updateData.durationDays ??
+              updateData.duration_days ??
+              existing?.duration_days ??
+              existing?.durationDays,
+            basePlan?.durationDays ?? 30
           ),
           features: nextFeatures,
-          listingLimit: toListingLimit(updateData.listingLimit ?? existing?.listingLimit, basePlan?.listingLimit ?? 0),
-          featuredCredits: toNumber(updateData.featuredCredits ?? existing?.featuredCredits, basePlan?.featuredCredits ?? 0),
-          freeCertifications: toNumber(updateData.freeCertifications ?? existing?.freeCertifications, basePlan?.freeCertifications ?? 0),
-          isMostPopular: Boolean(updateData.isMostPopular ?? existing?.isMostPopular ?? basePlan?.isMostPopular ?? false),
+          listingLimit: toListingLimit(
+            updateData.listingLimit ?? existing?.listingLimit,
+            basePlan?.listingLimit ?? 0
+          ),
+          featuredCredits: toNumber(
+            updateData.featuredCredits ?? existing?.featuredCredits,
+            basePlan?.featuredCredits ?? 0
+          ),
+          freeCertifications: toNumber(
+            updateData.freeCertifications ?? existing?.freeCertifications,
+            basePlan?.freeCertifications ?? 0
+          ),
+          isMostPopular: Boolean(
+            updateData.isMostPopular ?? existing?.isMostPopular ?? basePlan?.isMostPopular ?? false
+          ),
           isCustom: !basePlan,
           updatedAt: new Date().toISOString(),
         };
@@ -2622,7 +2903,11 @@ async function handlePlans(req: VercelRequest, res: VercelResponse, _options: co
         if (existing) {
           await core.adminUpdate(plansPath, updatePlanId, merged);
         } else {
-          await core.adminCreate(plansPath, { ...merged, createdAt: new Date().toISOString() }, updatePlanId);
+          await core.adminCreate(
+            plansPath,
+            { ...merged, createdAt: new Date().toISOString() },
+            updatePlanId
+          );
         }
 
         core.invalidateSellerPlanCache();
@@ -2651,7 +2936,7 @@ async function handlePlans(req: VercelRequest, res: VercelResponse, _options: co
     }
   } catch (error) {
     console.error('Plans Handler Error:', error);
-    return res.status(500).json({ 
+    return res.status(500).json({
       error: 'Internal server error',
       message: 'Failed to process plans request',
     });

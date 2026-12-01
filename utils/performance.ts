@@ -11,14 +11,14 @@ export const measurePerformance = <T extends (...args: unknown[]) => unknown>(
   return ((...args: Parameters<T>) => {
     const start = performance.now();
     const result = fn(...args);
-    
+
     if (result instanceof Promise) {
       return result.finally(() => {
         const end = performance.now();
         logInfo(`⚡ ${label}: ${(end - start).toFixed(2)}ms`);
       });
     }
-    
+
     const end = performance.now();
     logInfo(`⚡ ${label}: ${(end - start).toFixed(2)}ms`);
     return result;
@@ -36,14 +36,14 @@ export const reportWebVitals = (onPerfEntry?: (metric: PerformanceEntry) => void
     if (typeof window !== 'undefined' && 'performance' in window) {
       // Use PerformanceObserver for basic metrics
       try {
-        const observer = new PerformanceObserver((list) => {
+        const observer = new PerformanceObserver(list => {
           for (const entry of list.getEntries()) {
             onPerfEntry(entry);
           }
         });
-        
+
         observer.observe({ entryTypes: ['navigation', 'paint', 'largest-contentful-paint'] });
-        
+
         // Return cleanup function
         return () => {
           try {
@@ -69,7 +69,7 @@ export const debounce = <T extends (...args: unknown[]) => unknown>(
   wait: number
 ): ((...args: Parameters<T>) => void) => {
   let timeout: ReturnType<typeof setTimeout> | null = null;
-  
+
   return (...args: Parameters<T>) => {
     if (timeout) clearTimeout(timeout);
     timeout = setTimeout(() => func(...args), wait);
@@ -84,7 +84,7 @@ export const throttle = <T extends (...args: unknown[]) => unknown>(
   limit: number
 ): ((...args: Parameters<T>) => void) => {
   let inThrottle: boolean;
-  
+
   return (...args: Parameters<T>) => {
     if (!inThrottle) {
       func(...args);
@@ -97,23 +97,26 @@ export const throttle = <T extends (...args: unknown[]) => unknown>(
 /**
  * Memoize function results for performance
  */
-export const memoize = <T extends (...args: unknown[]) => unknown>(fn: T, maxCacheSize: number = 100): T => {
+export const memoize = <T extends (...args: unknown[]) => unknown>(
+  fn: T,
+  maxCacheSize: number = 100
+): T => {
   const cache = new Map();
-  
+
   return ((...args: Parameters<T>) => {
     const key = JSON.stringify(args);
     if (cache.has(key)) {
       return cache.get(key);
     }
-    
+
     const result = fn(...args);
-    
+
     // Prevent memory leaks by limiting cache size
     if (cache.size >= maxCacheSize) {
       const firstKey = cache.keys().next().value;
       cache.delete(firstKey);
     }
-    
+
     cache.set(key, result);
     return result;
   }) as T;
@@ -128,7 +131,7 @@ export const logPerformanceMetrics = () => {
     const pageLoadTime = perfData.loadEventEnd - perfData.navigationStart;
     const connectTime = perfData.responseEnd - perfData.requestStart;
     const renderTime = perfData.domComplete - perfData.domLoading;
-    
+
     console.group('📊 Performance Metrics');
     logInfo(`Page Load Time: ${pageLoadTime}ms`);
     logInfo(`Connect Time: ${connectTime}ms`);
@@ -148,7 +151,9 @@ interface NetworkInformation {
 export const isSlowConnection = (): boolean => {
   if ('connection' in navigator) {
     const conn = (navigator as Navigator & { connection?: NetworkInformation }).connection;
-    return conn ? !!(conn.saveData || conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g') : false;
+    return conn
+      ? !!(conn.saveData || conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g')
+      : false;
   }
   return false;
 };
@@ -164,4 +169,3 @@ export const preloadResource = (href: string, as: string, type?: string) => {
   if (type) link.type = type;
   document.head.appendChild(link);
 };
-

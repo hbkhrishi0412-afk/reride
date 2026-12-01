@@ -28,7 +28,10 @@ function parseAccessTokenFromSessionJson(raw: string | null): string | null {
 }
 
 function refreshSupabaseAccessTokenCache(key: string, raw: string | null): void {
-  if (!key.includes('auth-token') && !LEGACY_SUPABASE_KEYS.includes(key as (typeof LEGACY_SUPABASE_KEYS)[number])) {
+  if (
+    !key.includes('auth-token') &&
+    !LEGACY_SUPABASE_KEYS.includes(key as (typeof LEGACY_SUPABASE_KEYS)[number])
+  ) {
     return;
   }
   cachedSupabaseAccessToken = parseAccessTokenFromSessionJson(raw);
@@ -128,7 +131,7 @@ export async function clearSupabaseSecureAuthStorage(): Promise<void> {
   const keys = new Set<string>([...LEGACY_SUPABASE_KEYS]);
   const projectKey = supabaseAuthKeyFromProjectUrl();
   if (projectKey) keys.add(projectKey);
-  await Promise.all([...keys].map((key) => secureSet(key, null)));
+  await Promise.all([...keys].map(key => secureSet(key, null)));
 }
 
 /** Warm access-token cache after boot (Capacitor init). */

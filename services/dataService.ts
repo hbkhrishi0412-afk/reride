@@ -10,16 +10,46 @@ import {
 import { ensureCsrfToken } from '../utils/authenticatedFetch.js';
 import { getBrowserAccessTokenForApi } from '../utils/authStorage.js';
 import { userRolesEqual } from '../utils/user-role.js';
-import { currentUserForLocalSession, currentUserForLocalSessionJson } from '../utils/userLocalStorageSnapshot.js';
+import {
+  currentUserForLocalSession,
+  currentUserForLocalSessionJson,
+} from '../utils/userLocalStorageSnapshot.js';
 import { migrateVehicleListCache, normalizeVehiclesList } from '../utils/vehicleIdentity.js';
 import { filterVehiclesBySellerEmail } from '../utils/sellerVehicleFilter.js';
 import { mergeVehicleCatalog } from '../utils/mergeVehicleCatalog.js';
 
 /** Local-only accounts when reRideUsers is empty. Same emails as server dev mock login. */
 const LOCAL_DEV_USERS: User[] = [
-  { email: 'admin@test.com', name: 'Test Admin', password: 'password', mobile: '9999999999', role: 'admin', location: 'Test City', status: 'active', createdAt: '2020-01-01T00:00:00.000Z' },
-  { email: 'seller@test.com', name: 'Test Seller', password: 'password', mobile: '9999999998', role: 'seller', location: 'Test City', status: 'active', createdAt: '2020-01-01T00:00:00.000Z' },
-  { email: 'customer@test.com', name: 'Test Customer', password: 'password', mobile: '9999999997', role: 'customer', location: 'Test City', status: 'active', createdAt: '2020-01-01T00:00:00.000Z' },
+  {
+    email: 'admin@test.com',
+    name: 'Test Admin',
+    password: 'password',
+    mobile: '9999999999',
+    role: 'admin',
+    location: 'Test City',
+    status: 'active',
+    createdAt: '2020-01-01T00:00:00.000Z',
+  },
+  {
+    email: 'seller@test.com',
+    name: 'Test Seller',
+    password: 'password',
+    mobile: '9999999998',
+    role: 'seller',
+    location: 'Test City',
+    status: 'active',
+    createdAt: '2020-01-01T00:00:00.000Z',
+  },
+  {
+    email: 'customer@test.com',
+    name: 'Test Customer',
+    password: 'password',
+    mobile: '9999999997',
+    role: 'customer',
+    location: 'Test City',
+    status: 'active',
+    createdAt: '2020-01-01T00:00:00.000Z',
+  },
 ];
 
 function formatServiceUnavailableMessage(errorData: {
@@ -46,7 +76,10 @@ function logServiceUnavailableDetails(errorData: {
   requiredActions?: string[];
   diagnostic?: string;
 }): void {
-  console.error('❌ CRITICAL: Service unavailable error when fetching users:', errorData.reason || 'Unknown error');
+  console.error(
+    '❌ CRITICAL: Service unavailable error when fetching users:',
+    errorData.reason || 'Unknown error'
+  );
   if (errorData.diagnostic) {
     console.error('   Diagnostic:', errorData.diagnostic);
   }
@@ -91,7 +124,7 @@ class DataService {
       // Safe check for import.meta.env
       // In Jest/CJS environments import.meta might not exist or have env
       const meta = (typeof import.meta !== 'undefined' ? import.meta : {}) as any;
-      
+
       if (meta && meta.env) {
         if (meta.env.VITE_FORCE_API === 'true') {
           return false;
@@ -100,12 +133,11 @@ class DataService {
           return true;
         }
       }
-      
+
       const hostname = typeof window !== 'undefined' ? (window.location?.hostname ?? '') : '';
-      const isLocalhost = hostname === 'localhost' ||
-        hostname === '127.0.0.1' ||
-        hostname.includes('localhost');
-      
+      const isLocalhost =
+        hostname === 'localhost' || hostname === '127.0.0.1' || hostname.includes('localhost');
+
       const protocol = typeof window !== 'undefined' ? (window.location?.protocol ?? '') : '';
 
       return isLocalhost || protocol === 'file:';
@@ -124,7 +156,7 @@ class DataService {
   }
 
   private async makeApiRequest<T>(
-    endpoint: string, 
+    endpoint: string,
     options: RequestInit = {},
     priority: number = 5
   ): Promise<T> {
@@ -138,284 +170,289 @@ class DataService {
     // Bypass the sequential queue for catalog reads so open is not stalled behind
     // the request stagger. Auth POSTs (/users login/signup) stay queued so concurrent
     // attempts cannot bypass client-side rate limiting.
-    const bypassQueue =
-      method === 'GET' && (isCapacitorNative() || endpoint.includes('/vehicles'));
+    const bypassQueue = method === 'GET' && (isCapacitorNative() || endpoint.includes('/vehicles'));
 
     const doRequest = async () => {
-        let csrfHeader: string | undefined;
-        if (method === 'POST' || method === 'PUT' || method === 'DELETE') {
-          const t = await ensureCsrfToken();
-          if (t) csrfHeader = t;
-        }
+      let csrfHeader: string | undefined;
+      if (method === 'POST' || method === 'PUT' || method === 'DELETE') {
+        const t = await ensureCsrfToken();
+        if (t) csrfHeader = t;
+      }
 
-        const headersRecord: Record<string, string> = {
-          Accept: 'application/json',
-          ...(shouldSendJson ? { 'Content-Type': 'application/json' } : {}),
-          ...(csrfHeader ? { 'X-CSRF-Token': csrfHeader } : {}),
-          ...(isCapacitorNative() ? { 'X-App-Client': 'capacitor' } : {}),
-          ...this.getAuthHeaders(),
-          ...((options.headers || {}) as Record<string, string>)
-        };
+      const headersRecord: Record<string, string> = {
+        Accept: 'application/json',
+        ...(shouldSendJson ? { 'Content-Type': 'application/json' } : {}),
+        ...(csrfHeader ? { 'X-CSRF-Token': csrfHeader } : {}),
+        ...(isCapacitorNative() ? { 'X-App-Client': 'capacitor' } : {}),
+        ...this.getAuthHeaders(),
+        ...((options.headers || {}) as Record<string, string>),
+      };
 
-        // Capacitor WebView origin is https://localhost — credentialed cross-origin + third-party cookies
-        // often fail; API uses JWT headers and server skips CSRF for X-App-Client: capacitor.
-        const credentialsMode: RequestCredentials = isCapacitorNative() ? 'omit' : 'include';
+      // Capacitor WebView origin is https://localhost — credentialed cross-origin + third-party cookies
+      // often fail; API uses JWT headers and server skips CSRF for X-App-Client: capacitor.
+      const credentialsMode: RequestCredentials = isCapacitorNative() ? 'omit' : 'include';
 
-        const fetchOptions: RequestInit = {
-          ...options,
-          method,
-          headers: headersRecord,
-          credentials: credentialsMode
-        };
+      const fetchOptions: RequestInit = {
+        ...options,
+        method,
+        headers: headersRecord,
+        credentials: credentialsMode,
+      };
 
-        // Check cache for GET requests (never cache per-user authenticated inventory or admin /users)
-        const isUserScopedGet =
-          endpoint.includes('action=seller-mine') ||
-          endpoint.includes('action=admin-all') ||
-          endpoint === '/users' ||
-          (endpoint.startsWith('/users?') &&
-            !endpoint.includes('role=seller') &&
-            !endpoint.includes('role=service_provider'));
-        const authFingerprint = isUserScopedGet
-          ? (this.getAuthHeaders().Authorization || 'anon')
-          : '';
-        const cacheKey = isUserScopedGet
-          ? `${endpoint}_${authFingerprint}_${JSON.stringify(options)}`
-          : `${endpoint}_${JSON.stringify(options)}`;
-        if (method !== 'GET' && method !== 'HEAD' && endpoint.includes('/vehicles')) {
-          this.invalidatePublicVehicleReads();
-        }
-        const vehicleCatalogRead =
-          method === 'GET' &&
-          !isUserScopedGet &&
-          endpoint.includes('/vehicles') &&
-          !endpoint.includes('type=data');
-        if (method === 'GET' && !isUserScopedGet) {
-          const cached = this.cache.get(cacheKey);
-          const ttl = vehicleCatalogRead ? this.VEHICLE_CATALOG_CACHE_MS : this.CACHE_DURATION;
-          if (cached && Date.now() - cached.timestamp < ttl) {
-            // Return cached data immediately to avoid redundant API calls
-            if (process.env.NODE_ENV === 'development') {
-              logInfo(`✅ Using cached data for ${endpoint}`);
-            }
-            return cached.data;
+      // Check cache for GET requests (never cache per-user authenticated inventory or admin /users)
+      const isUserScopedGet =
+        endpoint.includes('action=seller-mine') ||
+        endpoint.includes('action=admin-all') ||
+        endpoint === '/users' ||
+        (endpoint.startsWith('/users?') &&
+          !endpoint.includes('role=seller') &&
+          !endpoint.includes('role=service_provider'));
+      const authFingerprint = isUserScopedGet ? this.getAuthHeaders().Authorization || 'anon' : '';
+      const cacheKey = isUserScopedGet
+        ? `${endpoint}_${authFingerprint}_${JSON.stringify(options)}`
+        : `${endpoint}_${JSON.stringify(options)}`;
+      if (method !== 'GET' && method !== 'HEAD' && endpoint.includes('/vehicles')) {
+        this.invalidatePublicVehicleReads();
+      }
+      const vehicleCatalogRead =
+        method === 'GET' &&
+        !isUserScopedGet &&
+        endpoint.includes('/vehicles') &&
+        !endpoint.includes('type=data');
+      if (method === 'GET' && !isUserScopedGet) {
+        const cached = this.cache.get(cacheKey);
+        const ttl = vehicleCatalogRead ? this.VEHICLE_CATALOG_CACHE_MS : this.CACHE_DURATION;
+        if (cached && Date.now() - cached.timestamp < ttl) {
+          // Return cached data immediately to avoid redundant API calls
+          if (process.env.NODE_ENV === 'development') {
+            logInfo(`✅ Using cached data for ${endpoint}`);
           }
+          return cached.data;
         }
+      }
 
-        // Helper: perform fetch with timeout so we can retry after token refresh
-        const performFetch = async (): Promise<Response> => {
-          let timeoutId: NodeJS.Timeout | null = null;
-          const primaryUrl = this.resolveDataApiUrl(endpoint);
-          let fallbackUrl: string | null = null;
-          try {
-            const altOrigin = getAlternateApiOriginForFallback();
-            if (altOrigin) {
-              const pu = new URL(primaryUrl);
-              const candidate = `${altOrigin}${pu.pathname}${pu.search}${pu.hash}`;
-              const normalized = normalizeRerideApiHostToWww(candidate);
-              if (normalized !== primaryUrl) {
-                fallbackUrl = normalized;
-              }
+      // Helper: perform fetch with timeout so we can retry after token refresh
+      const performFetch = async (): Promise<Response> => {
+        let timeoutId: NodeJS.Timeout | null = null;
+        const primaryUrl = this.resolveDataApiUrl(endpoint);
+        let fallbackUrl: string | null = null;
+        try {
+          const altOrigin = getAlternateApiOriginForFallback();
+          if (altOrigin) {
+            const pu = new URL(primaryUrl);
+            const candidate = `${altOrigin}${pu.pathname}${pu.search}${pu.hash}`;
+            const normalized = normalizeRerideApiHostToWww(candidate);
+            if (normalized !== primaryUrl) {
+              fallbackUrl = normalized;
             }
-          } catch {
-            fallbackUrl = null;
           }
-          const fetchTimeoutMs = isCapacitorNative()
-            ? (endpoint.includes('/vehicles') ? 10000 : 15000)
-            : (endpoint.includes('/vehicles') ? 6000 : 7000);
-          try {
-            const controller = new AbortController();
-            timeoutId = setTimeout(() => controller.abort(), fetchTimeoutMs);
+        } catch {
+          fallbackUrl = null;
+        }
+        const fetchTimeoutMs = isCapacitorNative()
+          ? endpoint.includes('/vehicles')
+            ? 10000
+            : 15000
+          : endpoint.includes('/vehicles')
+            ? 6000
+            : 7000;
+        try {
+          const controller = new AbortController();
+          timeoutId = setTimeout(() => controller.abort(), fetchTimeoutMs);
 
-            // Only log vehicle API URL diagnostics in development
-            if (this.isDevelopment && endpoint.includes('/vehicles')) {
-              logInfo('VEHICLES_API_URLS', { primaryUrl, fallbackUrl });
+          // Only log vehicle API URL diagnostics in development
+          if (this.isDevelopment && endpoint.includes('/vehicles')) {
+            logInfo('VEHICLES_API_URLS', { primaryUrl, fallbackUrl });
+          }
+
+          const resp = await fetch(primaryUrl, {
+            ...fetchOptions,
+            signal: controller.signal,
+          });
+
+          if (timeoutId) {
+            clearTimeout(timeoutId);
+            timeoutId = null;
+          }
+
+          return resp;
+        } catch (fetchError) {
+          if (timeoutId) {
+            clearTimeout(timeoutId);
+            timeoutId = null;
+          }
+
+          if (
+            fetchError instanceof Error &&
+            (fetchError.name === 'AbortError' || fetchError.message.includes('aborted'))
+          ) {
+            throw new Error('API request timeout');
+          }
+          // Best-effort fallback for cases where only one hostname works (common on some networks/DNS).
+          // If the fallback also fails, we throw the same user-facing network error.
+          if (fetchError instanceof Error) {
+            // This will show up in logcat and helps diagnose the exact failure.
+            // eslint-disable-next-line no-console
+            const shouldDebugVehicles = endpoint.includes('/vehicles');
+            if (shouldDebugVehicles) {
+              console.warn('API fetch failed (network). Retrying with fallback if available:', {
+                message: fetchError.message,
+                name: fetchError.name,
+                primaryUrl,
+                fallbackUrl,
+              });
             }
+          }
 
-            const resp = await fetch(primaryUrl, {
-              ...fetchOptions,
-              signal: controller.signal
-            });
+          const fallbackFetchUrl = fallbackUrl;
 
-            if (timeoutId) {
-              clearTimeout(timeoutId);
-              timeoutId = null;
-            }
-
-            return resp;
-          } catch (fetchError) {
-            if (timeoutId) {
-              clearTimeout(timeoutId);
-              timeoutId = null;
-            }
-
-            if (fetchError instanceof Error && (fetchError.name === 'AbortError' || fetchError.message.includes('aborted'))) {
-              throw new Error('API request timeout');
-            }
-            // Best-effort fallback for cases where only one hostname works (common on some networks/DNS).
-            // If the fallback also fails, we throw the same user-facing network error.
-            if (fetchError instanceof Error) {
-              // This will show up in logcat and helps diagnose the exact failure.
-              // eslint-disable-next-line no-console
+          if (fallbackFetchUrl) {
+            try {
               const shouldDebugVehicles = endpoint.includes('/vehicles');
               if (shouldDebugVehicles) {
-                console.warn('API fetch failed (network). Retrying with fallback if available:', {
-                  message: fetchError.message,
-                  name: fetchError.name,
-                  primaryUrl,
-                  fallbackUrl,
-                });
+                // eslint-disable-next-line no-console
+                console.warn('VEHICLES_API_TRY_FALLBACK_URL', fallbackFetchUrl);
+              }
+              const controller2 = new AbortController();
+              const timeoutId2 = setTimeout(() => controller2.abort(), fetchTimeoutMs);
+              const resp2 = await fetch(fallbackFetchUrl, {
+                ...fetchOptions,
+                signal: controller2.signal,
+              });
+              clearTimeout(timeoutId2);
+              if (endpoint.includes('/vehicles')) {
+                // eslint-disable-next-line no-console
+                console.warn('VEHICLES_API_FALLBACK_RESPONDED', resp2.status);
+              }
+              return resp2;
+            } catch {
+              // Swallow and throw the primary network error below.
+              if (endpoint.includes('/vehicles')) {
+                // eslint-disable-next-line no-console
+                console.warn('VEHICLES_API_FALLBACK_FAILED_NETWORK');
               }
             }
-
-            const fallbackFetchUrl = fallbackUrl;
-
-            if (fallbackFetchUrl) {
-              try {
-                const shouldDebugVehicles = endpoint.includes('/vehicles');
-                if (shouldDebugVehicles) {
-                  // eslint-disable-next-line no-console
-                  console.warn('VEHICLES_API_TRY_FALLBACK_URL', fallbackFetchUrl);
-                }
-                const controller2 = new AbortController();
-                const timeoutId2 = setTimeout(() => controller2.abort(), fetchTimeoutMs);
-                const resp2 = await fetch(fallbackFetchUrl, {
-                  ...fetchOptions,
-                  signal: controller2.signal,
-                });
-                clearTimeout(timeoutId2);
-                if (endpoint.includes('/vehicles')) {
-                  // eslint-disable-next-line no-console
-                  console.warn('VEHICLES_API_FALLBACK_RESPONDED', resp2.status);
-                }
-                return resp2;
-              } catch {
-                // Swallow and throw the primary network error below.
-                if (endpoint.includes('/vehicles')) {
-                  // eslint-disable-next-line no-console
-                  console.warn('VEHICLES_API_FALLBACK_FAILED_NETWORK');
-                }
-              }
-            }
-
-            throw new Error('Network error: Unable to reach API server');
           }
-        };
 
-        let response: Response = await performFetch();
-
-        // If the access token expired, try one refresh + retry before failing
-        if (response.status === 401) {
-          try {
-            const { refreshAccessToken } = await import('./userService');
-            const refreshResult = await refreshAccessToken();
-            if (refreshResult.success && refreshResult.accessToken) {
-              headersRecord['Authorization'] = `Bearer ${refreshResult.accessToken}`;
-              response = await performFetch();
-            }
-          } catch (authError) {
-            console.warn('⚠️ Token refresh during API request failed:', authError);
-          }
+          throw new Error('Network error: Unable to reach API server');
         }
+      };
 
-        if (!response.ok) {
-          // Handle rate limiting (429) specially
-          if (response.status === 429) {
-            const errorText = await response.text();
-            let errorMessage = 'Too many requests. Please wait a moment and try again.';
-            let retryAfter: number | undefined;
-            
-            try {
-              const errorData = JSON.parse(errorText);
-              errorMessage = errorData.reason || errorData.error || errorMessage;
-              if (typeof errorData.retryAfter === 'number') {
-                retryAfter = errorData.retryAfter;
-              }
-            } catch {
-              // Use default error message if JSON parsing fails
-            }
+      let response: Response = await performFetch();
 
-            const { parseRetryAfterSeconds } = await import('../utils/rateLimitClient.js');
-            retryAfter = retryAfter ?? parseRetryAfterSeconds(response) ?? undefined;
-            
-            const error: any = new Error(errorMessage);
-            error.status = 429;
-            error.code = 429;
-            if (retryAfter != null) error.retryAfter = retryAfter;
-            throw error;
+      // If the access token expired, try one refresh + retry before failing
+      if (response.status === 401) {
+        try {
+          const { refreshAccessToken } = await import('./userService');
+          const refreshResult = await refreshAccessToken();
+          if (refreshResult.success && refreshResult.accessToken) {
+            headersRecord['Authorization'] = `Bearer ${refreshResult.accessToken}`;
+            response = await performFetch();
           }
-          
-          // Handle 503 Service Unavailable errors (configuration / security prerequisites)
-          if (response.status === 503) {
-            const errorText = await response.text();
-            let errorMessage = 'Service temporarily unavailable. Please try again later.';
-            let errorData: any = {};
-            
-            try {
-              errorData = JSON.parse(errorText);
-              errorMessage = formatServiceUnavailableMessage(errorData);
-            } catch {
-              // Use default error message if JSON parsing fails
-            }
-            
-            // Throw error with status code and preserve error data
-            const error: any = new Error(errorMessage);
-            error.status = 503;
-            error.code = 503;
-            error.errorData = errorData; // Preserve full error object for detailed logging
-            throw error;
-          }
-          
-          // For 404 errors in development, fail silently and let fallback handle it
-          if (response.status === 404 && this.isDevelopment) {
-            throw new Error('API endpoint not found (expected in development)');
-          }
-          
+        } catch (authError) {
+          console.warn('⚠️ Token refresh during API request failed:', authError);
+        }
+      }
+
+      if (!response.ok) {
+        // Handle rate limiting (429) specially
+        if (response.status === 429) {
           const errorText = await response.text();
-          let errorMessage = `API Error: ${response.status} - ${response.statusText}`;
-          
+          let errorMessage = 'Too many requests. Please wait a moment and try again.';
+          let retryAfter: number | undefined;
+
           try {
             const errorData = JSON.parse(errorText);
-            errorMessage = errorData.error || errorData.reason || errorMessage;
+            errorMessage = errorData.reason || errorData.error || errorMessage;
+            if (typeof errorData.retryAfter === 'number') {
+              retryAfter = errorData.retryAfter;
+            }
           } catch {
             // Use default error message if JSON parsing fails
           }
-          
-          throw new Error(errorMessage);
+
+          const { parseRetryAfterSeconds } = await import('../utils/rateLimitClient.js');
+          retryAfter = retryAfter ?? parseRetryAfterSeconds(response) ?? undefined;
+
+          const error: any = new Error(errorMessage);
+          error.status = 429;
+          error.code = 429;
+          if (retryAfter != null) error.retryAfter = retryAfter;
+          throw error;
         }
 
-        const contentType = response.headers.get('content-type') || '';
-        if (!contentType.includes('application/json')) {
-          const text = await response.text();
-          console.error('Unexpected non-JSON response from API:', text.slice(0, 300));
-          if (text.includes('Authentication Required') || text.includes('Vercel Authentication')) {
-            throw new Error('Authentication is required to access the API. Please ensure the deployment protection bypass cookie is set.');
+        // Handle 503 Service Unavailable errors (configuration / security prerequisites)
+        if (response.status === 503) {
+          const errorText = await response.text();
+          let errorMessage = 'Service temporarily unavailable. Please try again later.';
+          let errorData: any = {};
+
+          try {
+            errorData = JSON.parse(errorText);
+            errorMessage = formatServiceUnavailableMessage(errorData);
+          } catch {
+            // Use default error message if JSON parsing fails
           }
-          throw new Error('Unexpected response from server. Expected JSON but received a different format.');
+
+          // Throw error with status code and preserve error data
+          const error: any = new Error(errorMessage);
+          error.status = 503;
+          error.code = 503;
+          error.errorData = errorData; // Preserve full error object for detailed logging
+          throw error;
         }
 
-        const data = await response.json();
-        
-        // Cache GET requests (public catalog only — never cache per-user inventory)
-        if (method === 'GET' && !isUserScopedGet) {
-          this.cache.set(cacheKey, { data, timestamp: Date.now() });
+        // For 404 errors in development, fail silently and let fallback handle it
+        if (response.status === 404 && this.isDevelopment) {
+          throw new Error('API endpoint not found (expected in development)');
         }
-        
-        return data;
+
+        const errorText = await response.text();
+        let errorMessage = `API Error: ${response.status} - ${response.statusText}`;
+
+        try {
+          const errorData = JSON.parse(errorText);
+          errorMessage = errorData.error || errorData.reason || errorMessage;
+        } catch {
+          // Use default error message if JSON parsing fails
+        }
+
+        throw new Error(errorMessage);
+      }
+
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        const text = await response.text();
+        console.error('Unexpected non-JSON response from API:', text.slice(0, 300));
+        if (text.includes('Authentication Required') || text.includes('Vercel Authentication')) {
+          throw new Error(
+            'Authentication is required to access the API. Please ensure the deployment protection bypass cookie is set.'
+          );
+        }
+        throw new Error(
+          'Unexpected response from server. Expected JSON but received a different format.'
+        );
+      }
+
+      const data = await response.json();
+
+      // Cache GET requests (public catalog only — never cache per-user inventory)
+      if (method === 'GET' && !isUserScopedGet) {
+        this.cache.set(cacheKey, { data, timestamp: Date.now() });
+      }
+
+      return data;
     };
 
     if (bypassQueue) {
       return doRequest();
     }
 
-    return queueRequest(
-      doRequest,
-      {
-        priority: requestPriority,
-        id: `${method}_${endpoint}`,
-        maxRetries: method === 'GET' ? 2 : 1
-      }
-    );
+    return queueRequest(doRequest, {
+      priority: requestPriority,
+      id: `${method}_${endpoint}`,
+      maxRetries: method === 'GET' ? 2 : 1,
+    });
   }
 
   private getAuthHeaders(): Record<string, string> {
@@ -467,7 +504,7 @@ class DataService {
   private clearOldData(): void {
     const keysToKeep = ['reRideCurrentUser', 'wishlist', 'comparisonList'];
     const allKeys = Object.keys(localStorage);
-    
+
     for (const key of allKeys) {
       if (!keysToKeep.includes(key) && key.startsWith('reRide')) {
         localStorage.removeItem(key);
@@ -532,10 +569,27 @@ class DataService {
 
   /** Normalize GET /vehicles response (array or paginated envelope). */
   private extractVehiclesFromApiResponse(
-    response: Vehicle[] | { vehicles?: Vehicle[]; pagination?: { page?: number; limit?: number; total?: number; pages?: number; hasMore?: boolean } }
+    response:
+      | Vehicle[]
+      | {
+          vehicles?: Vehicle[];
+          pagination?: {
+            page?: number;
+            limit?: number;
+            total?: number;
+            pages?: number;
+            hasMore?: boolean;
+          };
+        }
   ): {
     vehicles: Vehicle[];
-    pagination?: { page?: number; limit?: number; total?: number; pages?: number; hasMore?: boolean };
+    pagination?: {
+      page?: number;
+      limit?: number;
+      total?: number;
+      pages?: number;
+      hasMore?: boolean;
+    };
   } {
     if (Array.isArray(response)) {
       return { vehicles: response };
@@ -554,7 +608,18 @@ class DataService {
    * (Public published listing only — admin-all returns a full array in one response.)
    */
   private async expandPublishedVehiclesIfPaginated(
-    firstResponse: Vehicle[] | { vehicles?: Vehicle[]; pagination?: { page?: number; limit?: number; total?: number; pages?: number; hasMore?: boolean } },
+    firstResponse:
+      | Vehicle[]
+      | {
+          vehicles?: Vehicle[];
+          pagination?: {
+            page?: number;
+            limit?: number;
+            total?: number;
+            pages?: number;
+            hasMore?: boolean;
+          };
+        },
     includeAllStatuses: boolean,
     isNativeWebView: boolean
   ): Promise<Vehicle[]> {
@@ -586,8 +651,14 @@ class DataService {
     const maxPages = 100;
 
     while (hasMore && page <= maxPages) {
-      const endpoint = this.buildPublishedVehiclesEndpoint(page, limit, this.publishedCatalogCursor.filters);
-      const nextRaw = await this.makeApiRequest<Vehicle[] | { vehicles: Vehicle[]; pagination?: typeof pagination }>(endpoint);
+      const endpoint = this.buildPublishedVehiclesEndpoint(
+        page,
+        limit,
+        this.publishedCatalogCursor.filters
+      );
+      const nextRaw = await this.makeApiRequest<
+        Vehicle[] | { vehicles: Vehicle[]; pagination?: typeof pagination }
+      >(endpoint);
       const next = this.extractVehiclesFromApiResponse(nextRaw);
       merged.push(...next.vehicles);
       if (next.vehicles.length === 0) {
@@ -605,9 +676,13 @@ class DataService {
     }
 
     if (hasMore && page > maxPages) {
-      console.warn(`⚠️ Vehicle pagination stopped at ${maxPages} pages (safety cap). Loaded ${merged.length} vehicles.`);
+      console.warn(
+        `⚠️ Vehicle pagination stopped at ${maxPages} pages (safety cap). Loaded ${merged.length} vehicles.`
+      );
     } else if (merged.length > vehicles.length) {
-      logInfo(`✅ Expanded paginated vehicle listing: ${merged.length} total (was ${vehicles.length} on first page)`);
+      logInfo(
+        `✅ Expanded paginated vehicle listing: ${merged.length} total (was ${vehicles.length} on first page)`
+      );
     }
     return merged;
   }
@@ -648,7 +723,7 @@ class DataService {
 
   /** Normalize list filters into stable query-string params. */
   private normalizePublishedFilters(
-    filters?: Record<string, string | number | undefined | null> | null,
+    filters?: Record<string, string | number | undefined | null> | null
   ): Record<string, string> {
     if (!filters) return {};
     const out: Record<string, string> = {};
@@ -672,7 +747,7 @@ class DataService {
   private buildPublishedVehiclesEndpoint(
     page: number,
     limit: number,
-    filters: Record<string, string> = this.publishedCatalogCursor.filters,
+    filters: Record<string, string> = this.publishedCatalogCursor.filters
   ): string {
     const params = new URLSearchParams();
     params.set('limit', String(limit));
@@ -685,9 +760,15 @@ class DataService {
   }
 
   private rememberPublishedCursor(
-    pagination?: { page?: number; limit?: number; total?: number; pages?: number; hasMore?: boolean },
+    pagination?: {
+      page?: number;
+      limit?: number;
+      total?: number;
+      pages?: number;
+      hasMore?: boolean;
+    },
     pageVehiclesLength = 0,
-    filters: Record<string, string> = this.publishedCatalogCursor.filters,
+    filters: Record<string, string> = this.publishedCatalogCursor.filters
   ): void {
     if (!pagination) {
       this.publishedCatalogCursor = {
@@ -720,13 +801,23 @@ class DataService {
    * Fetch page 1 under the given filters (replaces cursor). Used when city/filters change.
    */
   async fetchPublishedVehiclesWithFilters(
-    filters?: Record<string, string | number | undefined | null> | null,
+    filters?: Record<string, string | number | undefined | null> | null
   ): Promise<{ vehicles: Vehicle[]; hasMore: boolean; total: number; reset: true }> {
     const nextFilters = this.normalizePublishedFilters(filters);
     const limit = this.publishedCatalogCursor.limit || this.getWebVehiclesPageSize();
     const endpoint = this.buildPublishedVehiclesEndpoint(1, limit, nextFilters);
     const raw = await this.makeApiRequest<
-      Vehicle[] | { vehicles?: Vehicle[]; pagination?: { page?: number; limit?: number; total?: number; pages?: number; hasMore?: boolean } }
+      | Vehicle[]
+      | {
+          vehicles?: Vehicle[];
+          pagination?: {
+            page?: number;
+            limit?: number;
+            total?: number;
+            pages?: number;
+            hasMore?: boolean;
+          };
+        }
     >(endpoint);
     const { vehicles, pagination } = this.extractVehiclesFromApiResponse(raw);
     this.rememberPublishedCursor(pagination, vehicles.length, nextFilters);
@@ -752,7 +843,7 @@ class DataService {
    * If `filters` differ from the current cursor, resets to page 1 under those filters.
    */
   async fetchNextPublishedVehiclePage(
-    filters?: Record<string, string | number | undefined | null> | null,
+    filters?: Record<string, string | number | undefined | null> | null
   ): Promise<{
     vehicles: Vehicle[];
     hasMore: boolean;
@@ -780,7 +871,17 @@ class DataService {
     const limit = this.publishedCatalogCursor.limit;
     const endpoint = this.buildPublishedVehiclesEndpoint(nextPage, limit, nextFilters);
     const raw = await this.makeApiRequest<
-      Vehicle[] | { vehicles?: Vehicle[]; pagination?: { page?: number; limit?: number; total?: number; pages?: number; hasMore?: boolean } }
+      | Vehicle[]
+      | {
+          vehicles?: Vehicle[];
+          pagination?: {
+            page?: number;
+            limit?: number;
+            total?: number;
+            pages?: number;
+            hasMore?: boolean;
+          };
+        }
     >(endpoint);
     const { vehicles, pagination } = this.extractVehiclesFromApiResponse(raw);
     this.rememberPublishedCursor(pagination, vehicles.length, nextFilters);
@@ -808,7 +909,18 @@ class DataService {
    * return page-1 quickly, then optionally hydrate remaining pages in the background.
    */
   private hydrateRemainingVehiclePagesInBackground(
-    firstResponse: Vehicle[] | { vehicles?: Vehicle[]; pagination?: { page?: number; limit?: number; total?: number; pages?: number; hasMore?: boolean } },
+    firstResponse:
+      | Vehicle[]
+      | {
+          vehicles?: Vehicle[];
+          pagination?: {
+            page?: number;
+            limit?: number;
+            total?: number;
+            pages?: number;
+            hasMore?: boolean;
+          };
+        },
     includeAllStatuses: boolean,
     isNativeWebView: boolean,
     cacheKey: string
@@ -820,21 +932,27 @@ class DataService {
         window.dispatchEvent(
           new CustomEvent('vehiclesBackgroundHydration', {
             detail: { status: 'done', count: vehicles.length, deferred: true },
-          }),
+          })
         );
       }
       return;
     }
 
     if (typeof window !== 'undefined' && window.dispatchEvent) {
-      window.dispatchEvent(new CustomEvent('vehiclesBackgroundHydration', { detail: { status: 'start' } }));
+      window.dispatchEvent(
+        new CustomEvent('vehiclesBackgroundHydration', { detail: { status: 'start' } })
+      );
     }
 
     this.expandPublishedVehiclesIfPaginated(firstResponse, includeAllStatuses, isNativeWebView)
-      .then((fullVehicles) => {
+      .then(fullVehicles => {
         if (!Array.isArray(fullVehicles) || fullVehicles.length === 0) {
           if (typeof window !== 'undefined' && window.dispatchEvent) {
-            window.dispatchEvent(new CustomEvent('vehiclesBackgroundHydration', { detail: { status: 'done', count: 0 } }));
+            window.dispatchEvent(
+              new CustomEvent('vehiclesBackgroundHydration', {
+                detail: { status: 'done', count: 0 },
+              })
+            );
           }
           return;
         }
@@ -847,14 +965,22 @@ class DataService {
           filters: {},
         };
         if (typeof window !== 'undefined' && window.dispatchEvent) {
-          window.dispatchEvent(new CustomEvent('vehiclesCacheUpdated', { detail: { vehicles: fullVehicles } }));
-          window.dispatchEvent(new CustomEvent('vehiclesBackgroundHydration', { detail: { status: 'done', count: fullVehicles.length } }));
+          window.dispatchEvent(
+            new CustomEvent('vehiclesCacheUpdated', { detail: { vehicles: fullVehicles } })
+          );
+          window.dispatchEvent(
+            new CustomEvent('vehiclesBackgroundHydration', {
+              detail: { status: 'done', count: fullVehicles.length },
+            })
+          );
         }
       })
-      .catch((error) => {
+      .catch(error => {
         console.warn('Background vehicle page hydration failed:', error);
         if (typeof window !== 'undefined' && window.dispatchEvent) {
-          window.dispatchEvent(new CustomEvent('vehiclesBackgroundHydration', { detail: { status: 'error' } }));
+          window.dispatchEvent(
+            new CustomEvent('vehiclesBackgroundHydration', { detail: { status: 'error' } })
+          );
         }
       });
   }
@@ -879,30 +1005,52 @@ class DataService {
    * Returns null if unavailable, still in flight with no data, or invalid.
    */
   private async tryConsumeEarlyVehiclesPrefetch(): Promise<
-    Vehicle[] | { vehicles?: Vehicle[]; pagination?: { page?: number; limit?: number; total?: number; pages?: number; hasMore?: boolean } } | null
+    | Vehicle[]
+    | {
+        vehicles?: Vehicle[];
+        pagination?: {
+          page?: number;
+          limit?: number;
+          total?: number;
+          pages?: number;
+          hasMore?: boolean;
+        };
+      }
+    | null
   > {
     if (typeof window === 'undefined') return null;
-    const early = (window as Window & { __RERIDE_EARLY_VEHICLES__?: Promise<unknown> }).__RERIDE_EARLY_VEHICLES__;
+    const early = (window as Window & { __RERIDE_EARLY_VEHICLES__?: Promise<unknown> })
+      .__RERIDE_EARLY_VEHICLES__;
     if (!early || typeof early.then !== 'function') return null;
     // Never block catalog init on a hung/slow boot prefetch (was awaiting for minutes).
     const PREFETCH_WAIT_MS = 4500;
     try {
       const raw = await Promise.race([
         early,
-        new Promise<null>((resolve) => {
+        new Promise<null>(resolve => {
           setTimeout(() => resolve(null), PREFETCH_WAIT_MS);
         }),
       ]);
       // Clear so a late-resolving hung promise cannot be awaited again.
       try {
-        delete (window as Window & { __RERIDE_EARLY_VEHICLES__?: Promise<unknown> }).__RERIDE_EARLY_VEHICLES__;
+        delete (window as Window & { __RERIDE_EARLY_VEHICLES__?: Promise<unknown> })
+          .__RERIDE_EARLY_VEHICLES__;
       } catch {
         /* ignore */
       }
       if (!raw) return null;
       if (Array.isArray(raw)) return raw;
       if (typeof raw === 'object' && raw !== null && 'vehicles' in raw) {
-        return raw as { vehicles?: Vehicle[]; pagination?: { page?: number; limit?: number; total?: number; pages?: number; hasMore?: boolean } };
+        return raw as {
+          vehicles?: Vehicle[];
+          pagination?: {
+            page?: number;
+            limit?: number;
+            total?: number;
+            pages?: number;
+            hasMore?: boolean;
+          };
+        };
       }
     } catch {
       /* fall through to normal fetch */
@@ -924,7 +1072,8 @@ class DataService {
     }
     const legacyFull =
       typeof import.meta !== 'undefined' &&
-      String((import.meta as any).env?.VITE_VEHICLES_LEGACY_FULL_FETCH || '').toLowerCase() === 'true' &&
+      String((import.meta as any).env?.VITE_VEHICLES_LEGACY_FULL_FETCH || '').toLowerCase() ===
+        'true' &&
       (import.meta as any).env?.MODE !== 'production' &&
       (import.meta as any).env?.PROD !== true;
     if (legacyFull) {
@@ -935,7 +1084,10 @@ class DataService {
   }
 
   // Vehicle operations
-  async getVehicles(includeAllStatuses: boolean = false, forceRefresh: boolean = false): Promise<Vehicle[]> {
+  async getVehicles(
+    includeAllStatuses: boolean = false,
+    forceRefresh: boolean = false
+  ): Promise<Vehicle[]> {
     const useApiInDev =
       this.isDevelopment &&
       typeof import.meta !== 'undefined' &&
@@ -952,7 +1104,12 @@ class DataService {
       return existing;
     }
 
-    const run = this.executeGetVehicles(includeAllStatuses, forceRefresh, useApiInDev, isNativeWebView);
+    const run = this.executeGetVehicles(
+      includeAllStatuses,
+      forceRefresh,
+      useApiInDev,
+      isNativeWebView
+    );
     this.vehiclesFetchInflight.set(inflightKey, run);
     void run.finally(() => {
       if (this.vehiclesFetchInflight.get(inflightKey) === run) {
@@ -963,14 +1120,17 @@ class DataService {
   }
 
   /** Full published listing by canonical id (includes sellerDisclosureChecklist). */
-  async getPublishedVehicleDetail(id: number | string, databaseId?: string): Promise<Vehicle | null> {
+  async getPublishedVehicleDetail(
+    id: number | string,
+    databaseId?: string
+  ): Promise<Vehicle | null> {
     const pk = String(databaseId || id || '').trim();
     if (!pk) return null;
     try {
       const vehicle = await this.makeApiRequest<Vehicle | { success?: boolean; reason?: string }>(
         `/vehicles?action=detail&id=${encodeURIComponent(pk)}`,
         { method: 'GET' },
-        12,
+        12
       );
       if (!vehicle || typeof vehicle !== 'object' || Array.isArray(vehicle)) return null;
       if ('success' in vehicle && vehicle.success === false) return null;
@@ -999,7 +1159,9 @@ class DataService {
       return this.finalizeVehicleList(filterVehiclesBySellerEmail(all, normalizedEmail));
     }
 
-    const vehicles = await this.makeApiRequest<Vehicle[]>('/vehicles?action=seller-mine', { method: 'GET' });
+    const vehicles = await this.makeApiRequest<Vehicle[]>('/vehicles?action=seller-mine', {
+      method: 'GET',
+    });
     if (!Array.isArray(vehicles)) {
       throw new Error('Invalid response format: expected array');
     }
@@ -1047,17 +1209,18 @@ class DataService {
         nativeVehiclesPageLimit
       );
       this.makeApiRequest<Vehicle[] | { vehicles: Vehicle[]; pagination?: any }>(endpoint)
-        .then(async (response) => {
+        .then(async response => {
           try {
             // Storefront: refresh page 1 only — do not re-expand the full catalog in the background.
-            const { vehicles: pageVehicles, pagination } = this.extractVehiclesFromApiResponse(response);
+            const { vehicles: pageVehicles, pagination } =
+              this.extractVehiclesFromApiResponse(response);
             this.rememberPublishedCursor(pagination, pageVehicles.length, {});
             let vehicles = pageVehicles;
             if (includeAllStatuses || this.shouldFullHydratePublishedCatalog()) {
               vehicles = await this.expandPublishedVehiclesIfPaginated(
                 response,
                 includeAllStatuses,
-                isNativeWebView,
+                isNativeWebView
               );
             }
             if (Array.isArray(vehicles) && vehicles.length >= 0) {
@@ -1071,11 +1234,15 @@ class DataService {
                 authoritative,
               });
               this.setLocalStorageData(cacheKey, toStore);
-              logInfo(`✅ Background refresh: Updated cache with ${toStore.length} vehicles (page refresh)`);
+              logInfo(
+                `✅ Background refresh: Updated cache with ${toStore.length} vehicles (page refresh)`
+              );
               if (typeof window !== 'undefined' && window.dispatchEvent) {
-                window.dispatchEvent(new CustomEvent('vehiclesCacheUpdated', {
-                  detail: { vehicles: toStore, authoritative },
-                }));
+                window.dispatchEvent(
+                  new CustomEvent('vehiclesCacheUpdated', {
+                    detail: { vehicles: toStore, authoritative },
+                  })
+                );
               }
             } else if (vehicles.length === 0) {
               console.warn('⚠️ Background refresh returned 0 vehicles. Keeping cached data.');
@@ -1084,7 +1251,7 @@ class DataService {
             console.warn('⚠️ Invalid background refresh response format:', parseErr);
           }
         })
-        .catch((error) => {
+        .catch(error => {
           console.warn('Background vehicle refresh failed (using cache):', error);
         });
 
@@ -1106,27 +1273,27 @@ class DataService {
         }
       }
       if (!response) {
-        response = await this.makeApiRequest<Vehicle[] | { vehicles?: Vehicle[]; pagination?: any }>(endpoint);
+        response = await this.makeApiRequest<
+          Vehicle[] | { vehicles?: Vehicle[]; pagination?: any }
+        >(endpoint);
       }
       // Paint page 1 immediately on web AND native — never sequentially expand 100 pages on open.
       const shouldFastPaintFirstPage =
-        !includeAllStatuses &&
-        !forceRefresh &&
-        !this.shouldFullHydratePublishedCatalog();
+        !includeAllStatuses && !forceRefresh && !this.shouldFullHydratePublishedCatalog();
 
       let vehicles: Vehicle[];
       if (shouldFastPaintFirstPage) {
-        const { vehicles: firstPageVehicles, pagination } = this.extractVehiclesFromApiResponse(response);
+        const { vehicles: firstPageVehicles, pagination } =
+          this.extractVehiclesFromApiResponse(response);
         vehicles = firstPageVehicles;
         this.rememberPublishedCursor(pagination, firstPageVehicles.length, {});
 
         const hasMorePages =
           !!pagination?.hasMore &&
-          (
-            (typeof pagination.pages === 'number' && (Number(pagination.page) || 1) < pagination.pages) ||
+          ((typeof pagination.pages === 'number' &&
+            (Number(pagination.page) || 1) < pagination.pages) ||
             (typeof pagination.total === 'number' && firstPageVehicles.length < pagination.total) ||
-            (pagination.pages === undefined && pagination.total === undefined)
-          );
+            (pagination.pages === undefined && pagination.total === undefined));
 
         if (hasMorePages && this.shouldFullHydratePublishedCatalog()) {
           this.hydrateRemainingVehiclePagesInBackground(
@@ -1138,7 +1305,8 @@ class DataService {
         }
       } else if (!includeAllStatuses && forceRefresh && !this.shouldFullHydratePublishedCatalog()) {
         // Soft force-refresh: page 1 only (realtime/poll) — avoid full expand.
-        const { vehicles: firstPageVehicles, pagination } = this.extractVehiclesFromApiResponse(response);
+        const { vehicles: firstPageVehicles, pagination } =
+          this.extractVehiclesFromApiResponse(response);
         vehicles = firstPageVehicles;
         this.rememberPublishedCursor(pagination, firstPageVehicles.length, {});
       } else {
@@ -1209,14 +1377,16 @@ class DataService {
       }
 
       if (cachedVehicles.length > 0) {
-        console.warn(`⚠️ Using stale cached data (${cachedVehicles.length} vehicles) due to API failure`);
+        console.warn(
+          `⚠️ Using stale cached data (${cachedVehicles.length} vehicles) due to API failure`
+        );
         return this.finalizeVehicleList(cachedVehicles);
       }
 
       console.error('❌ No cached production data available. API error details:', {
         message: errorMessage,
         endpoint: includeAllStatuses ? '/vehicles?action=admin-all' : '/vehicles',
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       });
 
       if (typeof window !== 'undefined') {
@@ -1260,10 +1430,12 @@ class DataService {
   }
 
   private async getVehiclesLocal(): Promise<Vehicle[]> {
-    const fallbackVehicles: Vehicle[] = import.meta.env.PROD ? [] : (await import('../constants/fallback.js')).FALLBACK_VEHICLES;
+    const fallbackVehicles: Vehicle[] = import.meta.env.PROD
+      ? []
+      : (await import('../constants/fallback.js')).FALLBACK_VEHICLES;
 
     let vehicles = this.getLocalStorageData<Vehicle[]>('reRideVehicles', []);
-    
+
     if (vehicles.length === 0) {
       try {
         // Try to load mock data from constants
@@ -1283,7 +1455,7 @@ class DataService {
   async addVehicle(vehicleData: Vehicle): Promise<Vehicle> {
     // Apply production enhancements (validation, quality scoring, timestamps)
     const enhancedVehicle = this.applyProductionEnhancements(vehicleData);
-    
+
     if (this.isDevelopment) {
       return this.addVehicleLocal(enhancedVehicle);
     }
@@ -1293,7 +1465,7 @@ class DataService {
         method: 'POST',
         body: JSON.stringify(enhancedVehicle),
       });
-      
+
       // Update local cache (use production cache key in production)
       if (this.isDevelopment) {
         const vehicles = await this.getVehiclesLocal();
@@ -1304,24 +1476,28 @@ class DataService {
         cachedVehicles.unshift(vehicle);
         this.setLocalStorageData('reRideVehicles_prod', cachedVehicles);
       }
-      
+
       logInfo('✅ Vehicle added successfully via API:', vehicle.id);
       return vehicle;
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       console.error('❌ Failed to add vehicle via API:', errorMessage);
-      
+
       // In production, don't silently fall back to local storage
       // This would create a mismatch between Firebase and local storage
-      if (errorMessage.includes('Authentication') || errorMessage.includes('401') || errorMessage.includes('403')) {
+      if (
+        errorMessage.includes('Authentication') ||
+        errorMessage.includes('401') ||
+        errorMessage.includes('403')
+      ) {
         throw new Error('Authentication required. Please log in and try again.');
       }
-      
+
       // For other errors, still throw to show the error to the user
       throw new Error(`Failed to add vehicle: ${errorMessage}`);
     }
   }
-  
+
   /**
    * Apply production enhancements to vehicle data before saving
    * This ensures all vehicles get quality scoring, proper timestamps, etc.
@@ -1329,7 +1505,7 @@ class DataService {
   private applyProductionEnhancements(vehicleData: Vehicle): Vehicle {
     const now = new Date().toISOString();
     const imageCount = vehicleData.images?.length || 0;
-    
+
     // Calculate listing quality score
     let qualityScore = 0;
     // Photos (30 points)
@@ -1354,7 +1530,7 @@ class DataService {
     if ((vehicleData.features?.length || 0) >= 3) qualityScore += 10;
     if (vehicleData.city || vehicleData.state) qualityScore += 5;
     if (vehicleData.rto) qualityScore += 5;
-    
+
     return {
       ...vehicleData,
       // Ensure required fields have defaults
@@ -1380,7 +1556,9 @@ class DataService {
       createdAt: vehicleData.createdAt || now,
       updatedAt: now,
       // Set listing expiry (30 days from now)
-      listingExpiresAt: vehicleData.listingExpiresAt || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+      listingExpiresAt:
+        vehicleData.listingExpiresAt ||
+        new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
     };
   }
 
@@ -1396,13 +1574,14 @@ class DataService {
   async updateVehicle(vehicleData: Vehicle): Promise<Vehicle> {
     // Apply production enhancements to updated vehicle data
     const enhancedVehicle = this.applyProductionEnhancements(vehicleData);
-    
+
     if (this.isDevelopment) {
       return this.updateVehicleLocal(enhancedVehicle);
     }
 
     try {
-      const { getCanonicalPrimaryKey, VehicleMutationIdentityError } = await import('../utils/vehicleIdentity');
+      const { getCanonicalPrimaryKey, VehicleMutationIdentityError } =
+        await import('../utils/vehicleIdentity');
       const databaseId = getCanonicalPrimaryKey(enhancedVehicle);
       if (!databaseId) {
         throw new VehicleMutationIdentityError();
@@ -1416,29 +1595,33 @@ class DataService {
         method: 'PUT',
         body: JSON.stringify(putPayload),
       });
-      
+
       // Update local cache (use production cache key in production)
       if (this.isDevelopment) {
         const vehicles = await this.getVehiclesLocal();
-        const updatedVehicles = vehicles.map(v => v.id === vehicleData.id ? vehicle : v);
+        const updatedVehicles = vehicles.map(v => (v.id === vehicleData.id ? vehicle : v));
         this.setLocalStorageData('reRideVehicles', updatedVehicles);
       } else {
         const cachedVehicles = this.getLocalStorageData<Vehicle[]>('reRideVehicles_prod', []);
-        const updatedVehicles = cachedVehicles.map(v => v.id === vehicleData.id ? vehicle : v);
+        const updatedVehicles = cachedVehicles.map(v => (v.id === vehicleData.id ? vehicle : v));
         this.setLocalStorageData('reRideVehicles_prod', updatedVehicles);
       }
-      
+
       logInfo('✅ Vehicle updated successfully via API:', vehicle.id);
       return vehicle;
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       console.error('❌ Failed to update vehicle via API:', errorMessage);
-      
+
       // In production, don't silently fall back to local storage
-      if (errorMessage.includes('Authentication') || errorMessage.includes('401') || errorMessage.includes('403')) {
+      if (
+        errorMessage.includes('Authentication') ||
+        errorMessage.includes('401') ||
+        errorMessage.includes('403')
+      ) {
         throw new Error('Authentication required. Please log in and try again.');
       }
-      
+
       throw new Error(`Failed to update vehicle: ${errorMessage}`);
     }
   }
@@ -1447,25 +1630,30 @@ class DataService {
     // Use production cache key in production, dev key in development
     const cacheKey = this.isDevelopment ? 'reRideVehicles' : 'reRideVehicles_prod';
     const vehicles = this.getLocalStorageData<Vehicle[]>(cacheKey, []);
-    const updatedVehicles = vehicles.map(v => v.id === vehicleData.id ? vehicleData : v);
+    const updatedVehicles = vehicles.map(v => (v.id === vehicleData.id ? vehicleData : v));
     this.setLocalStorageData(cacheKey, updatedVehicles);
     return vehicleData;
   }
 
-  async deleteVehicle(vehicleId: number, databaseId?: string): Promise<{ success: boolean, id: number }> {
+  async deleteVehicle(
+    vehicleId: number,
+    databaseId?: string
+  ): Promise<{ success: boolean; id: number }> {
     if (this.isDevelopment) {
       return this.deleteVehicleLocal(vehicleId);
     }
 
     try {
-      const result = await this.makeApiRequest<{ success: boolean, id: number }>('/vehicles', {
+      const result = await this.makeApiRequest<{ success: boolean; id: number }>('/vehicles', {
         method: 'DELETE',
         body: JSON.stringify({
           id: vehicleId,
-          ...(databaseId && String(databaseId).trim() !== '' ? { databaseId: String(databaseId).trim() } : {}),
+          ...(databaseId && String(databaseId).trim() !== ''
+            ? { databaseId: String(databaseId).trim() }
+            : {}),
         }),
       });
-      
+
       // Update local cache (use production cache key in production)
       if (this.isDevelopment) {
         const vehicles = await this.getVehiclesLocal();
@@ -1476,23 +1664,27 @@ class DataService {
         const filteredVehicles = cachedVehicles.filter(v => v.id !== vehicleId);
         this.setLocalStorageData('reRideVehicles_prod', filteredVehicles);
       }
-      
+
       logInfo('✅ Vehicle deleted successfully via API:', vehicleId);
       return result;
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       console.error('❌ Failed to delete vehicle via API:', errorMessage);
-      
+
       // In production, don't silently fall back to local storage
-      if (errorMessage.includes('Authentication') || errorMessage.includes('401') || errorMessage.includes('403')) {
+      if (
+        errorMessage.includes('Authentication') ||
+        errorMessage.includes('401') ||
+        errorMessage.includes('403')
+      ) {
         throw new Error('Authentication required. Please log in and try again.');
       }
-      
+
       throw new Error(`Failed to delete vehicle: ${errorMessage}`);
     }
   }
 
-  private async deleteVehicleLocal(vehicleId: number): Promise<{ success: boolean, id: number }> {
+  private async deleteVehicleLocal(vehicleId: number): Promise<{ success: boolean; id: number }> {
     // Use production cache key in production, dev key in development
     const cacheKey = this.isDevelopment ? 'reRideVehicles' : 'reRideVehicles_prod';
     const vehicles = this.getLocalStorageData<Vehicle[]>(cacheKey, []);
@@ -1510,16 +1702,27 @@ class DataService {
     // CRITICAL FIX: For admin operations, bypass cache and fetch fresh data
     const cacheKey = 'reRideUsers_prod';
     const cachedUsers = this.getLocalStorageData<User[]>(cacheKey, []);
-    
+
     // If we have cached data and NOT forcing refresh, return it immediately and fetch fresh data in background
     if (cachedUsers.length > 0 && !forceRefresh) {
       // Fetch fresh data in background (don't await)
-      this.makeApiRequest<User[] | { users?: User[]; data?: User[]; success?: boolean; reason?: string; diagnostic?: string }>('/users')
+      this.makeApiRequest<
+        | User[]
+        | { users?: User[]; data?: User[]; success?: boolean; reason?: string; diagnostic?: string }
+      >('/users')
         .then(async rawResponse => {
           // Non-admin sessions can legitimately get /users errors; fall back to public sellers
           // so seller profile metadata (e.g. partnerBanks) still refreshes in the catalog.
-          if (rawResponse && typeof rawResponse === 'object' && 'success' in rawResponse && rawResponse.success === false) {
-            console.warn('⚠️ Background user refresh returned error; retrying with public sellers:', rawResponse.reason);
+          if (
+            rawResponse &&
+            typeof rawResponse === 'object' &&
+            'success' in rawResponse &&
+            rawResponse.success === false
+          ) {
+            console.warn(
+              '⚠️ Background user refresh returned error; retrying with public sellers:',
+              rawResponse.reason
+            );
           }
 
           const users = await this.resolveProductionUsersFromApi(rawResponse);
@@ -1536,7 +1739,7 @@ class DataService {
         .catch(error => {
           console.warn('Background user refresh failed (using cache):', error);
         });
-      
+
       // Return cached data immediately
       logInfo(`✅ Returning ${cachedUsers.length} cached users instantly`);
       return cachedUsers;
@@ -1563,37 +1766,52 @@ class DataService {
         }
 
         if (!accessToken) {
-          console.warn('⚠️ No access token found. Will attempt unauthenticated API call (public endpoints like sellers still work).');
+          console.warn(
+            '⚠️ No access token found. Will attempt unauthenticated API call (public endpoints like sellers still work).'
+          );
         }
       }
 
       logInfo('📊 getUsers: Making API request to /api/users...');
-      const rawResponse = await this.makeApiRequest<User[] | { users?: User[]; data?: User[]; success?: boolean; reason?: string; diagnostic?: string }>('/users');
-      
+      const rawResponse = await this.makeApiRequest<
+        | User[]
+        | { users?: User[]; data?: User[]; success?: boolean; reason?: string; diagnostic?: string }
+      >('/users');
+
       // Check if response indicates an error (503 or other error format)
-      if (rawResponse && typeof rawResponse === 'object' && 'success' in rawResponse && rawResponse.success === false) {
+      if (
+        rawResponse &&
+        typeof rawResponse === 'object' &&
+        'success' in rawResponse &&
+        rawResponse.success === false
+      ) {
         const errorReason = rawResponse.reason || 'Unknown error';
         const errorDiagnostic = rawResponse.diagnostic || '';
-        
+
         // Store error message in localStorage for UI to display
         const errorInfo = {
           reason: errorReason,
           diagnostic: errorDiagnostic,
-          timestamp: Date.now()
+          timestamp: Date.now(),
         };
         if (typeof window !== 'undefined') {
           localStorage.setItem('reRideUsers_error', JSON.stringify(errorInfo));
         }
-        
+
         // Check if it's a 503/configuration error
-        if (errorReason.includes('SUPABASE_SERVICE_ROLE_KEY') || errorReason.includes('Service temporarily unavailable') || errorReason.includes('Production security prerequisites') || errorDiagnostic.includes('Service role key')) {
+        if (
+          errorReason.includes('SUPABASE_SERVICE_ROLE_KEY') ||
+          errorReason.includes('Service temporarily unavailable') ||
+          errorReason.includes('Production security prerequisites') ||
+          errorDiagnostic.includes('Service role key')
+        ) {
           logServiceUnavailableDetails({
             reason: errorReason,
             diagnostic: errorDiagnostic,
             issues: (rawResponse as { issues?: string[] }).issues,
             requiredActions: (rawResponse as { requiredActions?: string[] }).requiredActions,
           });
-          
+
           // Throw error with specific message so UI can display it
           const configError: any = new Error(
             formatServiceUnavailableMessage({
@@ -1601,61 +1819,75 @@ class DataService {
               diagnostic: errorDiagnostic,
               issues: (rawResponse as { issues?: string[] }).issues,
               requiredActions: (rawResponse as { requiredActions?: string[] }).requiredActions,
-            }),
+            })
           );
           configError.status = 503;
           configError.code = 503;
           configError.errorData = { reason: errorReason, diagnostic: errorDiagnostic };
           throw configError;
         }
-        
+
         // For other errors, throw with the reason
         throw new Error(errorReason);
       }
-      
+
       const users = await this.resolveProductionUsersFromApi(rawResponse);
 
       // Validate response is an array
       if (!Array.isArray(users)) {
-        console.error('❌ getUsers: Invalid response format - expected array, got:', typeof rawResponse, rawResponse);
+        console.error(
+          '❌ getUsers: Invalid response format - expected array, got:',
+          typeof rawResponse,
+          rawResponse
+        );
         throw new Error('Invalid response format: expected array');
       }
-      
+
       // Clear any previous error messages on success
       if (typeof window !== 'undefined') {
         localStorage.removeItem('reRideUsers_error');
       }
-      
-      logInfo(`✅ getUsers: Successfully fetched ${users.length} users from API${forceRefresh ? ' (forced refresh)' : ''}`);
-      
+
+      logInfo(
+        `✅ getUsers: Successfully fetched ${users.length} users from API${forceRefresh ? ' (forced refresh)' : ''}`
+      );
+
       if (users.length === 0) {
         console.warn('⚠️ getUsers: API returned 0 users. This might indicate:');
         console.warn('   1. No users exist in the database');
         console.warn('   2. Authentication/authorization issue');
         console.warn('   3. Database connection problem');
-        console.warn('   4. SUPABASE_SERVICE_ROLE_KEY might be missing (check Vercel environment variables)');
+        console.warn(
+          '   4. SUPABASE_SERVICE_ROLE_KEY might be missing (check Vercel environment variables)'
+        );
       }
-      
+
       // Cache the API data locally for offline use (use production cache key)
       this.setLocalStorageData('reRideUsers_prod', users);
       return users;
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);
       const errorAny = error as any;
-      
+
       // Check for 503 Service Unavailable errors (configuration / security prerequisites)
-      if (errorAny?.status === 503 || errorAny?.code === 503 || errorMessage.includes('503') || errorMessage.includes('Service temporarily unavailable') || errorMessage.includes('Production security prerequisites')) {
+      if (
+        errorAny?.status === 503 ||
+        errorAny?.code === 503 ||
+        errorMessage.includes('503') ||
+        errorMessage.includes('Service temporarily unavailable') ||
+        errorMessage.includes('Production security prerequisites')
+      ) {
         const detailedError = errorAny?.errorData || {};
         const reason = detailedError.reason || errorMessage;
         const diagnostic = detailedError.diagnostic || '';
-        
+
         logServiceUnavailableDetails({
           reason,
           diagnostic,
           issues: detailedError.issues,
           requiredActions: detailedError.requiredActions,
         });
-        
+
         // Store error so AdminPanel can show the configuration banner (getUsers returns [] so fetchUsers doesn't catch)
         const errorInfo = { reason, diagnostic, timestamp: Date.now() };
         if (typeof window !== 'undefined') {
@@ -1665,17 +1897,23 @@ class DataService {
             // Ignore storage errors
           }
         }
-        
+
         // Don't use cached data for 503 errors - they indicate a configuration problem
         // Return empty array so the UI shows 0 users, which will prompt admin to check configuration
         return [];
       }
-      
+
       console.error('❌ Production API failed to load users:', errorMessage);
-      
+
       // Check if it's an authentication/authorization error
-      if (errorMessage.includes('403') || errorMessage.includes('Forbidden') || errorMessage.includes('Admin access required')) {
-        console.error('❌ Access denied: Admin role required to fetch users. Please ensure you are logged in as an admin.');
+      if (
+        errorMessage.includes('403') ||
+        errorMessage.includes('Forbidden') ||
+        errorMessage.includes('Admin access required')
+      ) {
+        console.error(
+          '❌ Access denied: Admin role required to fetch users. Please ensure you are logged in as an admin.'
+        );
         // Still try to use cached data if available
         const cachedUsers = this.getLocalStorageData<User[]>('reRideUsers_prod', []);
         if (cachedUsers.length > 0) {
@@ -1689,7 +1927,7 @@ class DataService {
         }
         return [];
       }
-      
+
       if (errorMessage.includes('401') || errorMessage.includes('Authentication')) {
         console.error('❌ Authentication failed: Please log in again.');
         // Clear potentially stale tokens
@@ -1700,7 +1938,7 @@ class DataService {
           // Ignore storage errors
         }
       }
-      
+
       // In production, try to use cached API data (not mock data)
       const cachedUsers = this.getLocalStorageData<User[]>('reRideUsers_prod', []);
       if (cachedUsers.length > 0) {
@@ -1724,75 +1962,102 @@ class DataService {
     return users;
   }
 
-  async login(credentials: { email: string; password: string; role?: string }): Promise<{ success: boolean, user?: User, reason?: string }> {
+  async login(credentials: {
+    email: string;
+    password: string;
+    role?: string;
+  }): Promise<{ success: boolean; user?: User; reason?: string }> {
     if (this.isDevelopment) {
       return this.loginLocal(credentials);
     }
 
     try {
-      const result = await this.makeApiRequest<{ success: boolean, user?: User, reason?: string }>('/users', {
-        method: 'POST',
-        body: JSON.stringify({ action: 'login', ...credentials }),
-      });
-      
+      const result = await this.makeApiRequest<{ success: boolean; user?: User; reason?: string }>(
+        '/users',
+        {
+          method: 'POST',
+          body: JSON.stringify({ action: 'login', ...credentials }),
+        }
+      );
+
       if (result.success && result.user) {
         try {
           localStorage.setItem('reRideCurrentUser', currentUserForLocalSessionJson(result.user));
-        } catch { /* storage unavailable */ }
+        } catch {
+          /* storage unavailable */
+        }
       }
-      
+
       return result;
     } catch (error) {
       const reason =
         error instanceof Error
           ? error.message
           : 'Login failed. Please check your connection and try again.';
-      return { success: false, reason: reason || 'Login failed. Please check your connection and try again.' };
+      return {
+        success: false,
+        reason: reason || 'Login failed. Please check your connection and try again.',
+      };
     }
   }
 
-  private async loginLocal(credentials: { email: string; password: string; role?: string }): Promise<{ success: boolean, user?: User, reason?: string }> {
+  private async loginLocal(credentials: {
+    email: string;
+    password: string;
+    role?: string;
+  }): Promise<{ success: boolean; user?: User; reason?: string }> {
     const users = await this.getUsersLocal();
     const devPassword =
       (typeof import.meta !== 'undefined' && import.meta.env?.VITE_MOCK_USER_PASSWORD) ||
       (typeof process !== 'undefined' && process.env?.MOCK_USER_PASSWORD) ||
       '';
-    const user = users.find((u) => {
+    const user = users.find(u => {
       if (u.email !== credentials.email) return false;
       const expected = u.password || devPassword;
       return Boolean(expected) && credentials.password === expected;
     });
-    
+
     if (!user) {
       return { success: false, reason: 'Invalid credentials.' };
     }
-    
+
     if (credentials.role && !userRolesEqual(user.role, credentials.role)) {
       return { success: false, reason: `User is not a registered ${credentials.role}.` };
     }
-    
+
     if (user.status === 'inactive') {
       return { success: false, reason: 'Your account has been deactivated.' };
     }
-    
+
     const userWithoutPassword = currentUserForLocalSession(user);
     try {
       localStorage.setItem('reRideCurrentUser', currentUserForLocalSessionJson(user));
-    } catch { /* storage unavailable */ }
+    } catch {
+      /* storage unavailable */
+    }
     return { success: true, user: userWithoutPassword };
   }
 
-  async register(credentials: { name: string; email: string; password: string; mobile: string; role: string }): Promise<{ success: boolean, user?: User, reason?: string }> {
+  async register(credentials: {
+    name: string;
+    email: string;
+    password: string;
+    mobile: string;
+    role: string;
+  }): Promise<{ success: boolean; user?: User; reason?: string }> {
     if (this.isDevelopment) {
       return this.registerLocal(credentials);
     }
 
     try {
-      const result = await this.makeApiRequest<{ success: boolean, user?: User, reason?: string }>('/users', {
-        method: 'POST',
-        body: JSON.stringify({ action: 'register', ...credentials }),
-      });
-      
+      const result = await this.makeApiRequest<{ success: boolean; user?: User; reason?: string }>(
+        '/users',
+        {
+          method: 'POST',
+          body: JSON.stringify({ action: 'register', ...credentials }),
+        }
+      );
+
       if (result.success && result.user) {
         // Update local cache (use production cache key in production)
         if (this.isDevelopment) {
@@ -1804,29 +2069,41 @@ class DataService {
           cachedUsers.push(result.user as User);
           this.setLocalStorageData('reRideUsers_prod', cachedUsers);
         }
-        
+
         try {
           localStorage.setItem('reRideCurrentUser', currentUserForLocalSessionJson(result.user));
-        } catch { /* storage unavailable */ }
+        } catch {
+          /* storage unavailable */
+        }
       }
-      
+
       return result;
     } catch (error) {
       const reason =
         error instanceof Error
           ? error.message
           : 'Registration failed. Please check your connection and try again.';
-      return { success: false, reason: reason || 'Registration failed. Please check your connection and try again.' };
+      return {
+        success: false,
+        reason: reason || 'Registration failed. Please check your connection and try again.',
+      };
     }
   }
 
-  private async registerLocal(credentials: { name: string; email: string; password: string; mobile: string; role: string; location?: string }): Promise<{ success: boolean, user?: User, reason?: string }> {
+  private async registerLocal(credentials: {
+    name: string;
+    email: string;
+    password: string;
+    mobile: string;
+    role: string;
+    location?: string;
+  }): Promise<{ success: boolean; user?: User; reason?: string }> {
     const users = await this.getUsersLocal();
-    
+
     if (users.find(u => u.email === credentials.email)) {
       return { success: false, reason: 'An account with this email already exists.' };
     }
-    
+
     const newUser: User = {
       ...credentials,
       role: credentials.role as 'seller' | 'customer' | 'admin',
@@ -1837,10 +2114,10 @@ class DataService {
       featuredCredits: credentials.role === 'seller' ? 0 : undefined,
       usedCertifications: credentials.role === 'seller' ? 0 : undefined,
     };
-    
+
     users.push(newUser);
     this.setLocalStorageData('reRideUsers', users);
-    
+
     const userWithoutPassword = currentUserForLocalSession(newUser);
     localStorage.setItem('reRideCurrentUser', currentUserForLocalSessionJson(newUser));
     return { success: true, user: userWithoutPassword };
@@ -1872,11 +2149,11 @@ class DataService {
     const fallbackData: VehicleData = {
       FOUR_WHEELER: [],
       TWO_WHEELER: [],
-      THREE_WHEELER: []
+      THREE_WHEELER: [],
     };
 
     let vehicleData = this.getLocalStorageData<VehicleData>('reRideVehicleData', fallbackData);
-    
+
     if (Object.keys(vehicleData).length === 0) {
       try {
         const { VEHICLE_DATA } = await import('../components/vehicleData.js');
@@ -1902,7 +2179,7 @@ class DataService {
         method: 'POST',
         body: JSON.stringify(data),
       });
-      
+
       this.setLocalStorageData('reRideVehicleData', data);
       return true;
     } catch (error) {
@@ -1915,7 +2192,8 @@ class DataService {
   // Utility methods
   getCurrentUser(): User | null {
     try {
-      const userJson = localStorage.getItem('reRideCurrentUser') || sessionStorage.getItem('currentUser');
+      const userJson =
+        localStorage.getItem('reRideCurrentUser') || sessionStorage.getItem('currentUser');
       return userJson ? JSON.parse(userJson) : null;
     } catch {
       return null;
@@ -1926,7 +2204,9 @@ class DataService {
     try {
       localStorage.removeItem('reRideCurrentUser');
       sessionStorage.removeItem('currentUser');
-    } catch { /* storage unavailable */ }
+    } catch {
+      /* storage unavailable */
+    }
   }
 
   isOnline(): boolean {
@@ -1966,28 +2246,28 @@ class DataService {
   private mergeVehicleData(local: Vehicle[], api: Vehicle[]): Vehicle[] {
     const apiMap = new Map(api.map(v => [v.id, v]));
     const merged = [...api];
-    
+
     // Add local vehicles that don't exist in API
     for (const localVehicle of local) {
       if (!apiMap.has(localVehicle.id)) {
         merged.push(localVehicle);
       }
     }
-    
+
     return merged;
   }
 
   private mergeUserData(local: User[], api: User[]): User[] {
     const apiMap = new Map(api.map(u => [u.email, u]));
     const merged = [...api];
-    
+
     // Add local users that don't exist in API
     for (const localUser of local) {
       if (!apiMap.has(localUser.email)) {
         merged.push(localUser);
       }
     }
-    
+
     return merged;
   }
 }
@@ -1998,10 +2278,10 @@ export const dataService = new DataService();
 // Export individual methods for backward compatibility
 export const getVehicles = () => dataService.getVehicles();
 export const fetchNextPublishedVehiclePage = (
-  filters?: Record<string, string | number | undefined | null> | null,
+  filters?: Record<string, string | number | undefined | null> | null
 ) => dataService.fetchNextPublishedVehiclePage(filters);
 export const fetchPublishedVehiclesWithFilters = (
-  filters?: Record<string, string | number | undefined | null> | null,
+  filters?: Record<string, string | number | undefined | null> | null
 ) => dataService.fetchPublishedVehiclesWithFilters(filters);
 export const getPublishedCatalogHasMore = () => dataService.getPublishedCatalogHasMore();
 export const getPublishedCatalogTotal = () => dataService.getPublishedCatalogTotal();
@@ -2013,8 +2293,15 @@ export const updateVehicle = (vehicleData: Vehicle) => dataService.updateVehicle
 export const deleteVehicle = (vehicleId: number, databaseId?: string) =>
   dataService.deleteVehicle(vehicleId, databaseId);
 export const getUsers = () => dataService.getUsers();
-export const login = (credentials: { email: string; password: string; role?: string }) => dataService.login(credentials);
-export const register = (credentials: { name: string; email: string; password: string; mobile: string; role: string }) => dataService.register(credentials);
+export const login = (credentials: { email: string; password: string; role?: string }) =>
+  dataService.login(credentials);
+export const register = (credentials: {
+  name: string;
+  email: string;
+  password: string;
+  mobile: string;
+  role: string;
+}) => dataService.register(credentials);
 export const getVehicleData = () => dataService.getVehicleData();
 export const saveVehicleData = (data: VehicleData) => dataService.saveVehicleData(data);
 export const getCurrentUser = () => dataService.getCurrentUser();

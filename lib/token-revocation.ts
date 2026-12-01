@@ -37,7 +37,7 @@ function getRedis(): Redis | null {
     if (!redisWarningLogged && process.env.NODE_ENV === 'production') {
       console.warn(
         '⚠️ UPSTASH_REDIS_REST_URL/TOKEN not set — refresh-token revocation falling back to in-memory. ' +
-        'Configure Upstash or Supabase security_kv (run npm run db:apply-security-kv).',
+          'Configure Upstash or Supabase security_kv (run npm run db:apply-security-kv).'
       );
       redisWarningLogged = true;
     }
@@ -92,7 +92,10 @@ async function kvGet(key: string): Promise<string | null> {
   return memoryStore.get(key)?.value ?? null;
 }
 
-export async function revokeRefreshToken(jti: string | undefined, ttlSeconds: number): Promise<void> {
+export async function revokeRefreshToken(
+  jti: string | undefined,
+  ttlSeconds: number
+): Promise<void> {
   if (!jti) return;
   await kvSet(`${REVOKED_PREFIX}${jti}`, '1', ttlSeconds);
 }
@@ -102,13 +105,18 @@ export async function isRefreshTokenRevoked(jti: string | undefined): Promise<bo
   return (await kvGet(`${REVOKED_PREFIX}${jti}`)) !== null;
 }
 
-export const SESSION_REVOKED_ERROR = 'Session was signed out (password changed). Please log in again.';
+export const SESSION_REVOKED_ERROR =
+  'Session was signed out (password changed). Please log in again.';
 
 /** Sign out every session of a user (password change/reset): tokens issued before now are rejected. */
 export async function revokeAllUserSessions(email: string): Promise<void> {
   const key = email.toLowerCase().trim();
   if (!key) return;
-  await kvSet(`${USER_REVOKED_PREFIX}${key}`, String(Math.floor(Date.now() / 1000)), USER_REVOCATION_TTL_SECONDS);
+  await kvSet(
+    `${USER_REVOKED_PREFIX}${key}`,
+    String(Math.floor(Date.now() / 1000)),
+    USER_REVOCATION_TTL_SECONDS
+  );
 }
 
 /**
@@ -116,12 +124,17 @@ export async function revokeAllUserSessions(email: string): Promise<void> {
  * revokeAllUserSessions. Tokens minted in the same second as the revocation stay valid, so the
  * session that changed the password can be handed fresh tokens. Fails open if the store errors.
  */
-export async function isTokenRevokedForUser(token: string | undefined, email: string | undefined): Promise<boolean> {
+export async function isTokenRevokedForUser(
+  token: string | undefined,
+  email: string | undefined
+): Promise<boolean> {
   const key = (email || '').toLowerCase().trim();
   if (!token || !key) return false;
   try {
     const raw = token.startsWith('Bearer ') ? token.slice(7) : token;
-    const iat = Number(JSON.parse(Buffer.from(raw.split('.')[1] || '', 'base64url').toString('utf8')).iat);
+    const iat = Number(
+      JSON.parse(Buffer.from(raw.split('.')[1] || '', 'base64url').toString('utf8')).iat
+    );
     const revokedAt = Number(await kvGet(`${USER_REVOKED_PREFIX}${key}`));
     return Number.isFinite(iat) && revokedAt > 0 && iat < revokedAt;
   } catch {

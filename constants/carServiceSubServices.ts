@@ -23,7 +23,11 @@ const slugify = (value: string): string =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-const mkSub = (name: string, suggestedPrice?: number, suggestedEtaMinutes?: number): SubServiceTemplate => ({
+const mkSub = (
+  name: string,
+  suggestedPrice?: number,
+  suggestedEtaMinutes?: number
+): SubServiceTemplate => ({
   id: slugify(name),
   name,
   suggestedPrice,

@@ -2,7 +2,17 @@ import { logInfo } from '../utils/logger.js';
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { View as ViewEnum } from '../types';
-import { fetchCarDataFromReride, getCarData, getModelsByMake, getVariantsByModel, getIndianStates, getDistrictsByState, getCarYears, getOwnershipOptions, ScrapedCarData } from '../utils/rerideScraper';
+import {
+  fetchCarDataFromReride,
+  getCarData,
+  getModelsByMake,
+  getVariantsByModel,
+  getIndianStates,
+  getDistrictsByState,
+  getCarYears,
+  getOwnershipOptions,
+  ScrapedCarData,
+} from '../utils/rerideScraper';
 import { sellCarAPI } from '../services/sellCarService';
 import { useCamera } from '../hooks/useMobileFeatures';
 import { fetchVehicleSpecs } from '../services/vehicleSpecsService';
@@ -50,14 +60,14 @@ const MobilePickerList: React.FC<MobilePickerListProps> = ({
   const [query, setQuery] = useState('');
   const [portalReady, setPortalReady] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
-  const selectedOption = options.find((opt) => opt.value === value);
+  const selectedOption = options.find(opt => opt.value === value);
 
   const showSearch = options.length >= 10;
 
   const filteredOptions = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return options;
-    return options.filter((o) => o.label.toLowerCase().includes(q));
+    return options.filter(o => o.label.toLowerCase().includes(q));
   }, [options, query]);
 
   useEffect(() => {
@@ -117,13 +127,10 @@ const MobilePickerList: React.FC<MobilePickerListProps> = ({
     portalReady &&
     typeof document !== 'undefined' &&
     createPortal(
-      <div
-        className="fixed inset-0 z-[240] flex flex-col justify-end"
-        role="presentation"
-      >
+      <div className="fixed inset-0 z-[240] flex flex-col justify-end" role="presentation">
         <button
           type="button"
-          className="absolute inset-0 bg-black/45 touch-manipulation"
+          className="absolute inset-0 touch-manipulation bg-black/45"
           aria-label="Close list"
           onClick={() => setIsOpen(false)}
         />
@@ -131,10 +138,10 @@ const MobilePickerList: React.FC<MobilePickerListProps> = ({
           role="dialog"
           aria-modal="true"
           aria-labelledby={`${fieldId}-sheet-title`}
-          className="relative flex max-h-[92vh] min-h-0 flex-col rounded-t-2xl bg-white shadow-[0_-8px_32px_rgba(0,0,0,0.18)] pb-[max(1rem,env(safe-area-inset-bottom,0px))]"
-          onClick={(e) => e.stopPropagation()}
+          className="relative flex max-h-[92vh] min-h-0 flex-col rounded-t-2xl bg-white pb-[max(1rem,env(safe-area-inset-bottom,0px))] shadow-[0_-8px_32px_rgba(0,0,0,0.18)]"
+          onClick={e => e.stopPropagation()}
         >
-          <div className="flex shrink-0 items-center justify-center pt-3 pb-1">
+          <div className="flex shrink-0 items-center justify-center pb-1 pt-3">
             <div className="h-1 w-10 rounded-full bg-gray-300" aria-hidden />
           </div>
           <div className="flex shrink-0 items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
@@ -144,12 +151,22 @@ const MobilePickerList: React.FC<MobilePickerListProps> = ({
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="rounded-full p-2 text-gray-600 active:bg-gray-100 touch-manipulation"
+              className="touch-manipulation rounded-full p-2 text-gray-600 active:bg-gray-100"
               aria-label="Close"
               style={{ minWidth: '44px', minHeight: '44px' }}
             >
-              <svg className="mx-auto h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <svg
+                className="mx-auto h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           </div>
@@ -162,7 +179,7 @@ const MobilePickerList: React.FC<MobilePickerListProps> = ({
                 spellCheck={false}
                 placeholder={`Search ${label.toLowerCase()}…`}
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={e => setQuery(e.target.value)}
                 className="w-full rounded-xl border-2 border-gray-200 px-4 py-3 text-base focus:border-orange-500 focus:outline-none"
               />
             </div>
@@ -172,7 +189,7 @@ const MobilePickerList: React.FC<MobilePickerListProps> = ({
             id={`${fieldId}-options`}
             role="listbox"
             aria-labelledby={`${fieldId}-sheet-title`}
-            className="min-h-0 flex-1 overflow-y-auto overscroll-y-auto touch-pan-y px-1 py-2"
+            className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-y-auto px-1 py-2"
             style={{ WebkitOverflowScrolling: 'touch' }}
           >
             <button
@@ -181,14 +198,24 @@ const MobilePickerList: React.FC<MobilePickerListProps> = ({
               aria-selected={!value}
               data-selected={!value ? 'true' : undefined}
               onClick={() => handleSelect('')}
-              className={`w-full rounded-lg px-4 py-3.5 text-left text-base touch-manipulation flex items-center justify-between ${
+              className={`flex w-full touch-manipulation items-center justify-between rounded-lg px-4 py-3.5 text-left text-base ${
                 !value ? 'bg-orange-50 font-medium text-orange-900' : 'text-gray-500'
               }`}
             >
               <span>{emptyLabel}</span>
               {!value && (
-                <svg className="h-4 w-4 shrink-0 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                <svg
+                  className="h-4 w-4 shrink-0 text-orange-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2.5}
+                    d="M5 13l4 4L19 7"
+                  />
                 </svg>
               )}
             </button>
@@ -200,14 +227,26 @@ const MobilePickerList: React.FC<MobilePickerListProps> = ({
                 aria-selected={value === opt.value}
                 data-selected={value === opt.value ? 'true' : undefined}
                 onClick={() => handleSelect(opt.value)}
-                className={`w-full rounded-lg px-4 py-3.5 text-left text-base touch-manipulation flex items-center justify-between active:bg-gray-50 ${
-                  value === opt.value ? 'bg-orange-50 font-semibold text-orange-900' : 'text-gray-900'
+                className={`flex w-full touch-manipulation items-center justify-between rounded-lg px-4 py-3.5 text-left text-base active:bg-gray-50 ${
+                  value === opt.value
+                    ? 'bg-orange-50 font-semibold text-orange-900'
+                    : 'text-gray-900'
                 }`}
               >
                 <span>{opt.label}</span>
                 {value === opt.value && (
-                  <svg className="h-4 w-4 shrink-0 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                  <svg
+                    className="h-4 w-4 shrink-0 text-orange-600"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2.5}
+                      d="M5 13l4 4L19 7"
+                    />
                   </svg>
                 )}
               </button>
@@ -218,7 +257,7 @@ const MobilePickerList: React.FC<MobilePickerListProps> = ({
           </div>
         </div>
       </div>,
-      document.body,
+      document.body
     );
 
   return (
@@ -234,7 +273,7 @@ const MobilePickerList: React.FC<MobilePickerListProps> = ({
         aria-controls={`${fieldId}-options`}
         disabled={disabled}
         onClick={() => !disabled && setIsOpen(true)}
-        className={`flex w-full items-center justify-between rounded-xl border-2 px-4 py-3.5 text-left text-base transition-colors touch-manipulation ${
+        className={`flex w-full touch-manipulation items-center justify-between rounded-xl border-2 px-4 py-3.5 text-left text-base transition-colors ${
           isOpen
             ? 'border-orange-400 bg-orange-50/60'
             : value
@@ -245,7 +284,12 @@ const MobilePickerList: React.FC<MobilePickerListProps> = ({
         <span className={value ? 'font-medium text-gray-900' : 'text-gray-500'}>
           {selectedOption?.label || emptyLabel}
         </span>
-        <svg className="h-5 w-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg
+          className="h-5 w-5 text-gray-500"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </button>
@@ -264,9 +308,7 @@ const MobilePickerList: React.FC<MobilePickerListProps> = ({
  */
 export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate, addToast }) => {
   /** Last full window.innerHeight before keyboard — some WebViews resize but don’t fire visualViewport. */
-  const baselineInnerHeightRef = useRef(
-    typeof window !== 'undefined' ? window.innerHeight : 0,
-  );
+  const baselineInnerHeightRef = useRef(typeof window !== 'undefined' ? window.innerHeight : 0);
   /** Manual padding when focused in a field (WebViews that report vv height = layout height). */
   const focusInsetRef = useRef(0);
   /** Merged bottom inset: max(visualViewport, window resize delta, focus fallback). */
@@ -279,7 +321,7 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
     if (vv) {
       inset = Math.max(
         inset,
-        Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)),
+        Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
       );
     }
     const resizeDelta = baselineInnerHeightRef.current - window.innerHeight;
@@ -295,10 +337,7 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
     const vv = window.visualViewport;
 
     const syncBaselineIfKeyboardGone = () => {
-      const vvInset =
-        vv != null
-          ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
-          : 0;
+      const vvInset = vv != null ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
       const resizeDelta = baselineInnerHeightRef.current - window.innerHeight;
       if (vvInset < 16 && resizeDelta < 56 && focusInsetRef.current === 0) {
         baselineInnerHeightRef.current = window.innerHeight;
@@ -392,9 +431,16 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
 
   // Photos are not carried over the login redirect (data URLs would exceed sessionStorage quota).
   const [draft] = useState(() =>
-    readSellCarDraft<{ currentStep: number; registrationNumber: string; customerContact: string; carDetails: Record<string, string> }>(),
+    readSellCarDraft<{
+      currentStep: number;
+      registrationNumber: string;
+      customerContact: string;
+      carDetails: Record<string, string>;
+    }>()
   );
-  useEffect(() => { clearSellCarDraft(); }, []);
+  useEffect(() => {
+    clearSellCarDraft();
+  }, []);
   const [currentStep, setCurrentStep] = useState(draft?.currentStep ?? 0);
   const [stepError, setStepError] = useState('');
   const [registrationNumber, setRegistrationNumber] = useState(draft?.registrationNumber ?? '');
@@ -426,9 +472,9 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
         year: carDetails.year,
         kilometers: carDetails.kilometers,
       }),
-    [carDetails.make, carDetails.model, carDetails.variant, carDetails.year, carDetails.kilometers],
+    [carDetails.make, carDetails.model, carDetails.variant, carDetails.year, carDetails.kilometers]
   );
-  
+
   const [carData, setCarData] = useState<ScrapedCarData | null>(null);
   const [availableModels, setAvailableModels] = useState<string[]>([]);
   const [availableVariants, setAvailableVariants] = useState<string[]>([]);
@@ -457,7 +503,7 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
     '50,000 - 75,000 km',
     '75,000 - 1,00,000 km',
     '1,00,000 - 1,50,000 km',
-    '1,50,000+ km'
+    '1,50,000+ km',
   ];
 
   useEffect(() => {
@@ -493,29 +539,29 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
   // Auto-fetch vehicle specs when make, model, and year are selected
   const autoFetchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastFetchedKey = useRef<string>('');
-  
+
   useEffect(() => {
     const { make, model, year } = carDetails;
-    
+
     if (!make || !model || !year) return;
-    
+
     const vehicleKey = `${make}_${model}_${year}`;
     if (lastFetchedKey.current === vehicleKey) return;
-    
+
     // Don't overwrite if user already selected values
     if (carDetails.fuelType && carDetails.transmission) {
       lastFetchedKey.current = vehicleKey;
       return;
     }
-    
+
     if (autoFetchTimeoutRef.current) {
       clearTimeout(autoFetchTimeoutRef.current);
     }
-    
+
     autoFetchTimeoutRef.current = setTimeout(async () => {
       logInfo('🚗 Mobile: Auto-fetching specs for:', { make, model, year });
       lastFetchedKey.current = vehicleKey;
-      
+
       try {
         const specs = await fetchVehicleSpecs(make, model, parseInt(year, 10));
         if (specs) {
@@ -530,7 +576,7 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
         console.error('Failed to auto-fetch specs:', error);
       }
     }, 500);
-    
+
     return () => {
       if (autoFetchTimeoutRef.current) {
         clearTimeout(autoFetchTimeoutRef.current);
@@ -683,11 +729,12 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
       let imagesForSubmit: string[] = [];
       if (vehicleImages.length > 0) {
         imagesForSubmit = await Promise.all(
-          vehicleImages.map((img) => compress(img, 1200, 1200, 0.72)),
+          vehicleImages.map(img => compress(img, 1200, 1200, 0.72))
         );
         const approxBytes = imagesForSubmit.reduce((sum, img) => sum + img.length, 0);
         if (approxBytes > 12 * 1024 * 1024) {
-          const message = 'Photos are too large to submit. Remove a few photos or retake at lower resolution.';
+          const message =
+            'Photos are too large to submit. Remove a few photos or retake at lower resolution.';
           setSubmitError(message);
           addToast?.(message, 'error');
           return;
@@ -710,8 +757,12 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
         sellerType: 'individual',
         ...(carDetails.condition ? { condition: carDetails.condition } : {}),
         ...(expectedPriceNum && expectedPriceNum > 0 ? { expectedPrice: expectedPriceNum } : {}),
-        ...(carDetails.engineNumber?.trim() ? { engineNumber: carDetails.engineNumber.trim() } : {}),
-        ...(carDetails.chassisNumber?.trim() ? { chassisNumber: carDetails.chassisNumber.trim() } : {}),
+        ...(carDetails.engineNumber?.trim()
+          ? { engineNumber: carDetails.engineNumber.trim() }
+          : {}),
+        ...(carDetails.chassisNumber?.trim()
+          ? { chassisNumber: carDetails.chassisNumber.trim() }
+          : {}),
         ...(imagesForSubmit.length > 0 ? { vehicleImages: imagesForSubmit } : {}),
       });
       if (result.success) {
@@ -756,48 +807,50 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
   const handleRegistrationSubmit = async () => {
     setRegistrationError('');
     const trimmed = registrationNumber.trim().toUpperCase();
-    
+
     if (!trimmed) {
       setRegistrationError('Please enter a registration number');
       return;
     }
-    
+
     if (!validateRegistration(trimmed)) {
       setRegistrationError('Please enter a valid registration number (e.g., MH01AB1234)');
       return;
     }
-    
+
     setIsVerifying(true);
     try {
       const hasAuth = Boolean(getBrowserAccessTokenForApi());
       if (hasAuth) {
         const result = await verifyVahanRegistration(trimmed);
-        setCarDetails((prev) => ({
+        setCarDetails(prev => ({
           ...prev,
           registration: trimmed,
           ...(result.snapshot?.manufacturer ? { make: result.snapshot.manufacturer } : {}),
           ...(result.snapshot?.model ? { model: result.snapshot.model } : {}),
           ...(result.snapshot?.fuelType ? { fuelType: result.snapshot.fuelType } : {}),
-          ...(result.snapshot?.ownerCount != null ? { noOfOwners: String(result.snapshot.ownerCount) } : {}),
+          ...(result.snapshot?.ownerCount != null
+            ? { noOfOwners: String(result.snapshot.ownerCount) }
+            : {}),
         }));
         if (result.verified) {
           addToast?.(result.message || 'Registration verified with Vahan', 'success');
         } else {
           addToast?.(
             result.message || 'Could not auto-verify RC. Continue and fill details manually.',
-            'info',
+            'info'
           );
         }
       } else {
-        setCarDetails((prev) => ({ ...prev, registration: trimmed }));
+        setCarDetails(prev => ({ ...prev, registration: trimmed }));
         addToast?.(
           'Sign in later to verify this RC with Vahan. You can continue filling details now.',
-          'info',
+          'info'
         );
       }
       handleNextStep();
     } catch (error) {
-      setCarDetails((prev) => ({ ...prev, registration: trimmed }));
+      setCarDetails(prev => ({ ...prev, registration: trimmed }));
       const message = error instanceof Error ? error.message : 'Verification unavailable';
       addToast?.(`${message}. Continue and fill details manually.`, 'info');
       handleNextStep();
@@ -811,40 +864,68 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
       case 0: // Seller Type Selection
         return (
           <div className="space-y-4">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">
+            <h2 className="mb-2 text-2xl font-bold text-gray-900">
               <AutoT i18nKey="sellCar.mobile.step0.title" />
             </h2>
             <button
               type="button"
               onClick={handleSelectIndividual}
-              className="w-full p-6 bg-white rounded-xl border-2 border-gray-200 text-left active:scale-[0.98] transition-transform"
+              className="w-full rounded-xl border-2 border-gray-200 bg-white p-6 text-left transition-transform active:scale-[0.98]"
             >
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center flex-shrink-0">
-                  <svg className="w-6 h-6 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-orange-100">
+                  <svg
+                    className="h-6 w-6 text-orange-500"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                    />
                   </svg>
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900"><AutoT i18nKey="sellCar.mobile.individual.title" /></h3>
-                  <p className="text-sm text-gray-600"><AutoT i18nKey="sellCar.mobile.individual.desc" as="span" /></p>
+                  <h3 className="font-semibold text-gray-900">
+                    <AutoT i18nKey="sellCar.mobile.individual.title" />
+                  </h3>
+                  <p className="text-sm text-gray-600">
+                    <AutoT i18nKey="sellCar.mobile.individual.desc" as="span" />
+                  </p>
                 </div>
               </div>
             </button>
             <button
               type="button"
               onClick={handleSelectDealer}
-              className="w-full p-6 bg-white rounded-xl border-2 border-gray-200 text-left active:scale-[0.98] transition-transform"
+              className="w-full rounded-xl border-2 border-gray-200 bg-white p-6 text-left transition-transform active:scale-[0.98]"
             >
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-                  <svg className="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-blue-100">
+                  <svg
+                    className="h-6 w-6 text-blue-500"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+                    />
                   </svg>
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900"><AutoT i18nKey="sellCar.mobile.dealer.title" /></h3>
-                  <p className="text-sm text-gray-600"><AutoT i18nKey="sellCar.mobile.dealer.desc" as="span" /></p>
+                  <h3 className="font-semibold text-gray-900">
+                    <AutoT i18nKey="sellCar.mobile.dealer.title" />
+                  </h3>
+                  <p className="text-sm text-gray-600">
+                    <AutoT i18nKey="sellCar.mobile.dealer.desc" as="span" />
+                  </p>
                 </div>
               </div>
             </button>
@@ -854,35 +935,35 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
       case 1: // Registration Number
         return (
           <div className="space-y-4">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Enter Registration Number</h2>
-            <p className="text-gray-600 mb-4">We&apos;ll fetch your car details automatically</p>
+            <h2 className="mb-2 text-2xl font-bold text-gray-900">Enter Registration Number</h2>
+            <p className="mb-4 text-gray-600">We&apos;ll fetch your car details automatically</p>
             <div>
               <input
                 type="text"
                 placeholder="e.g., MH01AB1234"
                 value={registrationNumber}
-                onChange={(e) => {
+                onChange={e => {
                   setRegistrationNumber(e.target.value.toUpperCase());
                   setRegistrationError('');
                 }}
-                onFocus={(e) => {
+                onFocus={e => {
                   activateInputKeyboardPadding();
                   scrollFieldIntoComfortableView(e.currentTarget);
                 }}
                 onBlur={deactivateInputKeyboardPadding}
-                onKeyDown={(e) => {
+                onKeyDown={e => {
                   if (e.key === 'Enter' && registrationNumber.trim() && !isVerifying) {
                     e.preventDefault();
                     void handleRegistrationSubmit();
                   }
                 }}
                 enterKeyHint="next"
-                className="w-full px-4 py-4 text-lg rounded-xl border-2 border-gray-200 focus:border-orange-500 focus:outline-none"
+                className="w-full rounded-xl border-2 border-gray-200 px-4 py-4 text-lg focus:border-orange-500 focus:outline-none"
                 style={{ minHeight: '56px' }}
                 autoCapitalize="characters"
               />
               {registrationError && (
-                <p className="text-red-500 text-sm mt-2">{registrationError}</p>
+                <p className="mt-2 text-sm text-red-500">{registrationError}</p>
               )}
             </div>
           </div>
@@ -891,22 +972,40 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
       case 2: // Vahan Verification Details
         return (
           <div className="space-y-4">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Vehicle Verification Details</h2>
-            <p className="text-gray-600 mb-4">Enter details from your RC book for Vahan verification</p>
-            
+            <h2 className="mb-2 text-2xl font-bold text-gray-900">Vehicle Verification Details</h2>
+            <p className="mb-4 text-gray-600">
+              Enter details from your RC book for Vahan verification
+            </p>
+
             {/* Info Banner */}
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-start gap-3">
-              <svg className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <div className="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4">
+              <svg
+                className="mt-0.5 h-5 w-5 flex-shrink-0 text-blue-600"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
               <div>
-                <p className="text-sm text-blue-800 font-medium">Why we need this?</p>
-                <p className="text-sm text-blue-700 mt-1">These details help buyers verify your vehicle authenticity through official Vahan records. Verified listings get more inquiries!</p>
+                <p className="text-sm font-medium text-blue-800">Why we need this?</p>
+                <p className="mt-1 text-sm text-blue-700">
+                  These details help buyers verify your vehicle authenticity through official Vahan
+                  records. Verified listings get more inquiries!
+                </p>
               </div>
             </div>
 
             <div>
-              <label htmlFor="sell-engine-number" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="sell-engine-number"
+                className="mb-2 block text-sm font-medium text-gray-700"
+              >
                 Engine Number <span className="text-gray-400">(from RC book)</span>
               </label>
               <input
@@ -914,20 +1013,25 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
                 type="text"
                 placeholder="e.g., K10B1234567"
                 value={carDetails.engineNumber}
-                onChange={(e) => setCarDetails(prev => ({ ...prev, engineNumber: e.target.value.toUpperCase() }))}
-                onFocus={(e) => {
+                onChange={e =>
+                  setCarDetails(prev => ({ ...prev, engineNumber: e.target.value.toUpperCase() }))
+                }
+                onFocus={e => {
                   activateInputKeyboardPadding();
                   scrollFieldIntoComfortableView(e.currentTarget);
                 }}
                 onBlur={deactivateInputKeyboardPadding}
-                className="w-full px-4 py-4 text-lg rounded-xl border-2 border-gray-200 focus:border-orange-500 focus:outline-none"
+                className="w-full rounded-xl border-2 border-gray-200 px-4 py-4 text-lg focus:border-orange-500 focus:outline-none"
                 style={{ minHeight: '56px' }}
                 autoCapitalize="characters"
               />
             </div>
 
             <div>
-              <label htmlFor="sell-chassis-number" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="sell-chassis-number"
+                className="mb-2 block text-sm font-medium text-gray-700"
+              >
                 Chassis Number <span className="text-gray-400">(from RC book)</span>
               </label>
               <input
@@ -935,13 +1039,15 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
                 type="text"
                 placeholder="e.g., MA3EYUE1S00123456"
                 value={carDetails.chassisNumber}
-                onChange={(e) => setCarDetails(prev => ({ ...prev, chassisNumber: e.target.value.toUpperCase() }))}
-                onFocus={(e) => {
+                onChange={e =>
+                  setCarDetails(prev => ({ ...prev, chassisNumber: e.target.value.toUpperCase() }))
+                }
+                onFocus={e => {
                   activateInputKeyboardPadding();
                   scrollFieldIntoComfortableView(e.currentTarget);
                 }}
                 onBlur={deactivateInputKeyboardPadding}
-                className="w-full px-4 py-4 text-lg rounded-xl border-2 border-gray-200 focus:border-orange-500 focus:outline-none"
+                className="w-full rounded-xl border-2 border-gray-200 px-4 py-4 text-lg focus:border-orange-500 focus:outline-none"
                 style={{ minHeight: '56px' }}
                 autoCapitalize="characters"
               />
@@ -951,7 +1057,7 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
             <button
               type="button"
               onClick={handleNextStep}
-              className="w-full text-center text-gray-500 text-sm py-2 hover:text-gray-700"
+              className="w-full py-2 text-center text-sm text-gray-500 hover:text-gray-700"
             >
               Skip for now (can add later)
             </button>
@@ -961,14 +1067,14 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
       case 3: // Car Details - Make/Model
         return (
           <div className="space-y-4">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Car Details</h2>
+            <h2 className="mb-2 text-2xl font-bold text-gray-900">Car Details</h2>
             <MobilePickerList
               fieldId="sell-make"
               label="Make"
               value={carDetails.make}
               emptyLabel="Select Make"
-              options={(carData?.makes ?? []).map((m) => ({ value: m.name, label: m.name }))}
-              onChange={(v) => setCarDetails((prev) => ({ ...prev, make: v }))}
+              options={(carData?.makes ?? []).map(m => ({ value: m.name, label: m.name }))}
+              onChange={v => setCarDetails(prev => ({ ...prev, make: v }))}
             />
             {availableModels.length > 0 && (
               <MobilePickerList
@@ -976,8 +1082,8 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
                 label="Model"
                 value={carDetails.model}
                 emptyLabel="Select Model"
-                options={availableModels.map((m) => ({ value: m, label: m }))}
-                onChange={(v) => setCarDetails((prev) => ({ ...prev, model: v }))}
+                options={availableModels.map(m => ({ value: m, label: m }))}
+                onChange={v => setCarDetails(prev => ({ ...prev, model: v }))}
               />
             )}
             {availableVariants.length > 0 && (
@@ -986,8 +1092,8 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
                 label="Variant"
                 value={carDetails.variant}
                 emptyLabel="Select Variant"
-                options={availableVariants.map((v) => ({ value: v, label: v }))}
-                onChange={(v) => setCarDetails((prev) => ({ ...prev, variant: v }))}
+                options={availableVariants.map(v => ({ value: v, label: v }))}
+                onChange={v => setCarDetails(prev => ({ ...prev, variant: v }))}
               />
             )}
             <MobilePickerList
@@ -995,8 +1101,8 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
               label="Year"
               value={carDetails.year}
               emptyLabel="Select Year"
-              options={years.map((y) => ({ value: String(y), label: String(y) }))}
-              onChange={(v) => setCarDetails((prev) => ({ ...prev, year: v }))}
+              options={years.map(y => ({ value: String(y), label: String(y) }))}
+              onChange={v => setCarDetails(prev => ({ ...prev, year: v }))}
             />
           </div>
         );
@@ -1004,14 +1110,14 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
       case 4: // Location & Ownership
         return (
           <div className="space-y-4">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Location & Ownership</h2>
+            <h2 className="mb-2 text-2xl font-bold text-gray-900">Location & Ownership</h2>
             <MobilePickerList
               fieldId="sell-state"
               label="State / UT"
               value={carDetails.state}
               emptyLabel="Select State"
-              options={indianStates.map((st) => ({ value: st, label: st }))}
-              onChange={(v) => setCarDetails((prev) => ({ ...prev, state: v, district: '' }))}
+              options={indianStates.map(st => ({ value: st, label: st }))}
+              onChange={v => setCarDetails(prev => ({ ...prev, state: v, district: '' }))}
             />
             <MobilePickerList
               key={carDetails.state || 'district'}
@@ -1019,8 +1125,8 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
               label="District"
               value={carDetails.district}
               emptyLabel={carDetails.state ? 'Select District' : 'Select state first'}
-              options={districtsForSelectedState.map((d) => ({ value: d, label: d }))}
-              onChange={(v) => setCarDetails((prev) => ({ ...prev, district: v }))}
+              options={districtsForSelectedState.map(d => ({ value: d, label: d }))}
+              onChange={v => setCarDetails(prev => ({ ...prev, district: v }))}
               disabled={!carDetails.state}
             />
             <MobilePickerList
@@ -1028,8 +1134,8 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
               label="Number of Owners"
               value={carDetails.noOfOwners}
               emptyLabel="Select"
-              options={ownershipOptions.map((o) => ({ value: o, label: o }))}
-              onChange={(v) => setCarDetails((prev) => ({ ...prev, noOfOwners: v }))}
+              options={ownershipOptions.map(o => ({ value: o, label: o }))}
+              onChange={v => setCarDetails(prev => ({ ...prev, noOfOwners: v }))}
             />
           </div>
         );
@@ -1037,30 +1143,30 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
       case 5: // Kilometers & Fuel
         return (
           <div className="space-y-4">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Usage & Fuel</h2>
+            <h2 className="mb-2 text-2xl font-bold text-gray-900">Usage & Fuel</h2>
             <MobilePickerList
               fieldId="sell-km"
               label="Kilometers Driven"
               value={carDetails.kilometers}
               emptyLabel="Select Range"
-              options={kilometerRanges.map((r) => ({ value: r, label: r }))}
-              onChange={(v) => setCarDetails((prev) => ({ ...prev, kilometers: v }))}
+              options={kilometerRanges.map(r => ({ value: r, label: r }))}
+              onChange={v => setCarDetails(prev => ({ ...prev, kilometers: v }))}
             />
             <MobilePickerList
               fieldId="sell-fuel"
               label="Fuel Type"
               value={carDetails.fuelType}
               emptyLabel="Select Fuel Type"
-              options={fuelTypes.map((t) => ({ value: t, label: t }))}
-              onChange={(v) => setCarDetails((prev) => ({ ...prev, fuelType: v }))}
+              options={fuelTypes.map(t => ({ value: t, label: t }))}
+              onChange={v => setCarDetails(prev => ({ ...prev, fuelType: v }))}
             />
             <MobilePickerList
               fieldId="sell-trans"
               label="Transmission"
               value={carDetails.transmission}
               emptyLabel="Select Transmission"
-              options={transmissionTypes.map((t) => ({ value: t, label: t }))}
-              onChange={(v) => setCarDetails((prev) => ({ ...prev, transmission: v }))}
+              options={transmissionTypes.map(t => ({ value: t, label: t }))}
+              onChange={v => setCarDetails(prev => ({ ...prev, transmission: v }))}
             />
           </div>
         );
@@ -1068,7 +1174,7 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
       case 6: // Condition & Price
         return (
           <div className="space-y-4 pb-4">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Condition & Pricing</h2>
+            <h2 className="mb-2 text-2xl font-bold text-gray-900">Condition & Pricing</h2>
             <MobilePickerList
               fieldId="sell-condition"
               label="Condition"
@@ -1081,10 +1187,13 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
                 { value: 'Fair', label: 'Fair' },
                 { value: 'Needs Repair', label: 'Needs Repair' },
               ]}
-              onChange={(v) => setCarDetails((prev) => ({ ...prev, condition: v }))}
+              onChange={v => setCarDetails(prev => ({ ...prev, condition: v }))}
             />
             <div className="scroll-mt-6 pb-8">
-              <label htmlFor="sell-expected-price" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="sell-expected-price"
+                className="mb-2 block text-sm font-medium text-gray-700"
+              >
                 Expected Price (₹)
               </label>
               <input
@@ -1094,17 +1203,17 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
                 enterKeyHint="done"
                 placeholder="e.g. 5,00,000"
                 value={formatIndianPriceInput(carDetails.expectedPrice)}
-                onChange={(e) => {
+                onChange={e => {
                   const digits = parsePriceDigits(e.target.value);
                   setCarDetails(prev => ({ ...prev, expectedPrice: digits }));
                   setStepError('');
                 }}
-                onFocus={(e) => {
+                onFocus={e => {
                   activateInputKeyboardPadding();
                   scrollFieldIntoComfortableView(e.currentTarget);
                 }}
                 onBlur={deactivateInputKeyboardPadding}
-                className="w-full px-4 py-4 text-lg rounded-xl border-2 border-gray-200 focus:border-orange-500 focus:outline-none"
+                className="w-full rounded-xl border-2 border-gray-200 px-4 py-4 text-lg focus:border-orange-500 focus:outline-none"
                 style={{ minHeight: '56px' }}
               />
               {fairPriceRange ? (
@@ -1115,16 +1224,20 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
                   <span>
                     Estimated market range:{' '}
                     <strong className="text-slate-900">
-                      ₹{fairPriceRange.low.toLocaleString('en-IN')} – ₹{fairPriceRange.high.toLocaleString('en-IN')}
+                      ₹{fairPriceRange.low.toLocaleString('en-IN')} – ₹
+                      {fairPriceRange.high.toLocaleString('en-IN')}
                     </strong>
                   </span>
                   <button
                     type="button"
                     onClick={() => {
-                      setCarDetails(prev => ({ ...prev, expectedPrice: String(fairPriceRange.mid) }));
+                      setCarDetails(prev => ({
+                        ...prev,
+                        expectedPrice: String(fairPriceRange.mid),
+                      }));
                       setStepError('');
                     }}
-                    className="shrink-0 rounded-lg bg-white px-2.5 py-1 font-semibold text-orange-700 border border-orange-200 hover:bg-orange-100"
+                    className="shrink-0 rounded-lg border border-orange-200 bg-white px-2.5 py-1 font-semibold text-orange-700 hover:bg-orange-100"
                   >
                     Use ₹{fairPriceRange.mid.toLocaleString('en-IN')}
                   </button>
@@ -1137,17 +1250,24 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
       case 7: // Photos
         return (
           <div className="space-y-4">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Add Photos</h2>
-            <p className="text-gray-600 mb-4">Add up to 10 photos of your vehicle</p>
-            
+            <h2 className="mb-2 text-2xl font-bold text-gray-900">Add Photos</h2>
+            <p className="mb-4 text-gray-600">Add up to 10 photos of your vehicle</p>
+
             {/* Photo Grid */}
-            <div className="grid grid-cols-3 gap-3 mb-4">
+            <div className="mb-4 grid grid-cols-3 gap-3">
               {vehicleImages.map((image, index) => (
-                <div key={index} className="relative aspect-square rounded-lg overflow-hidden bg-gray-100">
-                  <img src={image} alt={`Vehicle ${index + 1}`} className="w-full h-full object-cover" />
+                <div
+                  key={index}
+                  className="relative aspect-square overflow-hidden rounded-lg bg-gray-100"
+                >
+                  <img
+                    src={image}
+                    alt={`Vehicle ${index + 1}`}
+                    className="h-full w-full object-cover"
+                  />
                   <button
                     onClick={() => setVehicleImages(prev => prev.filter((_, i) => i !== index))}
-                    className="absolute top-1 right-1 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center text-xs"
+                    className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-xs text-white"
                     style={{ minWidth: '24px', minHeight: '24px' }}
                   >
                     ×
@@ -1157,7 +1277,9 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
               {vehicleImages.length < 10 && (
                 <button
                   onClick={async () => {
-                    const photos = await captureMultiple(10 - vehicleImages.length, { sourceType: 'both' });
+                    const photos = await captureMultiple(10 - vehicleImages.length, {
+                      sourceType: 'both',
+                    });
                     if (photos && photos.length > 0) {
                       // Compress images
                       const compressedPhotos = await Promise.all(
@@ -1167,15 +1289,25 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
                     }
                   }}
                   disabled={isCapturing}
-                  className="aspect-square rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center bg-gray-50 active:scale-[0.98] transition-transform"
+                  className="flex aspect-square flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 transition-transform active:scale-[0.98]"
                   style={{ minHeight: '100px' }}
                 >
                   {isCapturing ? (
-                    <div className="w-6 h-6 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" />
+                    <div className="h-6 w-6 animate-spin rounded-full border-2 border-orange-500 border-t-transparent" />
                   ) : (
                     <>
-                      <svg className="w-8 h-8 text-gray-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                      <svg
+                        className="mb-1 h-8 w-8 text-gray-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M12 4v16m8-8H4"
+                        />
                       </svg>
                       <span className="text-xs text-gray-500">Add Photo</span>
                     </>
@@ -1194,12 +1326,22 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
                   }
                 }}
                 disabled={isCapturing || vehicleImages.length >= 10}
-                className="flex-1 py-3 bg-orange-500 text-white rounded-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-orange-500 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                 style={{ minHeight: '56px' }}
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
+                  />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
                 </svg>
                 Camera
               </button>
@@ -1212,17 +1354,22 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
                   }
                 }}
                 disabled={isCapturing || vehicleImages.length >= 10}
-                className="flex-1 py-3 bg-gray-200 text-gray-700 rounded-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gray-200 py-3 font-semibold text-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
                 style={{ minHeight: '56px' }}
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                  />
                 </svg>
                 Gallery
               </button>
             </div>
             {vehicleImages.length === 0 && (
-              <p className="text-sm text-orange-600 mt-2">⚠️ At least one photo is recommended</p>
+              <p className="mt-2 text-sm text-orange-600">⚠️ At least one photo is recommended</p>
             )}
           </div>
         );
@@ -1233,14 +1380,17 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
             id="mobile-sell-contact-form"
             className="space-y-4 pb-8"
             noValidate
-            onSubmit={(e) => {
+            onSubmit={e => {
               e.preventDefault();
               void handleContactSubmit();
             }}
           >
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Contact Information</h2>
+            <h2 className="mb-2 text-2xl font-bold text-gray-900">Contact Information</h2>
             <div>
-              <label htmlFor="sell-contact-phone" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="sell-contact-phone"
+                className="mb-2 block text-sm font-medium text-gray-700"
+              >
                 Phone Number
               </label>
               <input
@@ -1253,42 +1403,52 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
                 autoComplete="tel"
                 placeholder="10-digit mobile (starts with 6–9)"
                 value={customerContact}
-                onChange={(e) => {
+                onChange={e => {
                   const v = e.target.value.replace(/\D/g, '').slice(0, 10);
                   setCustomerContact(v);
                   setContactError('');
                 }}
-                onFocus={(e) => {
+                onFocus={e => {
                   activateInputKeyboardPadding();
                   scrollFieldIntoComfortableView(e.currentTarget);
                 }}
                 onBlur={deactivateInputKeyboardPadding}
-                className={`w-full px-4 py-4 text-lg rounded-xl border-2 focus:outline-none ${
+                className={`w-full rounded-xl border-2 px-4 py-4 text-lg focus:outline-none ${
                   contactError ? 'border-red-400' : 'border-gray-200 focus:border-orange-500'
                 }`}
                 style={{ minHeight: '56px' }}
               />
-              {contactError ? (
-                <p className="text-red-600 text-sm mt-2">{contactError}</p>
-              ) : null}
+              {contactError ? <p className="mt-2 text-sm text-red-600">{contactError}</p> : null}
             </div>
-            <p className="text-sm text-gray-600">Our team will contact you to complete the listing process.</p>
+            <p className="text-sm text-gray-600">
+              Our team will contact you to complete the listing process.
+            </p>
           </form>
         );
 
       case 9: // Success
         return (
-          <div className="text-center py-8">
-            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+          <div className="py-8 text-center">
+            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-green-100">
+              <svg
+                className="h-10 w-10 text-green-500"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M5 13l4 4L19 7"
+                />
               </svg>
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Details Submitted!</h2>
-            <p className="text-gray-600 mb-6">Our team will review and contact you shortly.</p>
+            <h2 className="mb-2 text-2xl font-bold text-gray-900">Details Submitted!</h2>
+            <p className="mb-6 text-gray-600">Our team will review and contact you shortly.</p>
             <button
               onClick={() => onNavigate(ViewEnum.HOME)}
-              className="w-full py-4 bg-orange-500 text-white rounded-xl font-semibold"
+              className="w-full rounded-xl bg-orange-500 py-4 font-semibold text-white"
               style={{ minHeight: '56px' }}
             >
               Go to Home
@@ -1311,7 +1471,7 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
             type="button"
             onClick={handleRegistrationSubmit}
             disabled={isVerifying || !registrationNumber.trim()}
-            className="w-full py-4 bg-orange-500 text-white rounded-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.99] touch-manipulation"
+            className="w-full touch-manipulation rounded-xl bg-orange-500 py-4 font-semibold text-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
             style={{ minHeight: '56px' }}
           >
             {isVerifying ? 'Fetching Details...' : 'Continue'}
@@ -1319,7 +1479,7 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
           <button
             type="button"
             onClick={handleFillManually}
-            className="w-full py-3 text-center text-sm font-medium text-gray-600 underline decoration-gray-400 underline-offset-4 active:text-orange-600 touch-manipulation"
+            className="w-full touch-manipulation py-3 text-center text-sm font-medium text-gray-600 underline decoration-gray-400 underline-offset-4 active:text-orange-600"
             style={{ minHeight: '44px' }}
           >
             Fill Details Manually
@@ -1332,7 +1492,7 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
       return (
         <div className="mt-6 space-y-3">
           {submitError ? (
-            <p className="text-red-600 text-sm text-center px-1" role="alert">
+            <p className="px-1 text-center text-sm text-red-600" role="alert">
               {submitError}
             </p>
           ) : null}
@@ -1340,7 +1500,7 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
             type="submit"
             form="mobile-sell-contact-form"
             disabled={isSubmitting}
-            className="w-full py-4 bg-orange-500 text-white rounded-xl font-semibold disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.99] touch-manipulation"
+            className="w-full touch-manipulation rounded-xl bg-orange-500 py-4 font-semibold text-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             style={{ minHeight: '56px' }}
           >
             {isSubmitting ? 'Submitting…' : 'Submit'}
@@ -1352,14 +1512,14 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
     return (
       <div className="mt-6 space-y-3">
         {stepError ? (
-          <p className="text-red-600 text-sm text-center px-1" role="alert">
+          <p className="px-1 text-center text-sm text-red-600" role="alert">
             {stepError}
           </p>
         ) : null}
         <button
           type="button"
           onClick={handleContinueStep}
-          className="w-full py-4 bg-orange-500 text-white rounded-xl font-semibold active:scale-[0.99] touch-manipulation"
+          className="w-full touch-manipulation rounded-xl bg-orange-500 py-4 font-semibold text-white active:scale-[0.99]"
           style={{ minHeight: '56px' }}
         >
           Continue
@@ -1369,35 +1529,49 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
   };
 
   return (
-    <div className="bg-gray-50 flex min-h-0 flex-1 flex-col overflow-hidden">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-gray-50">
       {/* Pinned chrome — does not scroll (fixes Continue + lists hidden behind tab bar on iOS Safari) */}
-      <div className="shrink-0 z-30 bg-white border-b border-gray-200 px-4 py-3 flex items-center gap-3">
+      <div className="z-30 flex shrink-0 items-center gap-3 border-b border-gray-200 bg-white px-4 py-3">
         {currentStep > 0 && (
           <button
             type="button"
             onClick={handlePrevStep}
-            className="p-2 -ml-1"
+            className="-ml-1 p-2"
             style={{ minWidth: '44px', minHeight: '44px' }}
           >
-            <svg className="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            <svg
+              className="h-6 w-6 text-gray-700"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 19l-7-7 7-7"
+              />
             </svg>
           </button>
         )}
-        <h1 className="text-lg font-bold text-gray-900 flex-1">
+        <h1 className="flex-1 text-lg font-bold text-gray-900">
           <AutoT i18nKey="sellCar.mobile.title" />
         </h1>
       </div>
 
       {currentStep < 9 && (
-        <div className="shrink-0 bg-white border-b border-gray-200 px-4 py-3">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-gray-600">Step {currentStep + 1} of {totalSteps - 1}</span>
-            <span className="text-sm font-semibold text-gray-900">{Math.round(((currentStep + 1) / (totalSteps - 1)) * 100)}%</span>
+        <div className="shrink-0 border-b border-gray-200 bg-white px-4 py-3">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="text-sm text-gray-600">
+              Step {currentStep + 1} of {totalSteps - 1}
+            </span>
+            <span className="text-sm font-semibold text-gray-900">
+              {Math.round(((currentStep + 1) / (totalSteps - 1)) * 100)}%
+            </span>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-2">
+          <div className="h-2 w-full rounded-full bg-gray-200">
             <div
-              className="bg-orange-500 h-2 rounded-full transition-all duration-300"
+              className="h-2 rounded-full bg-orange-500 transition-all duration-300"
               style={{ width: `${((currentStep + 1) / (totalSteps - 1)) * 100}%` }}
             />
           </div>
@@ -1407,7 +1581,7 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
       {/* Step body + actions scroll together — buttons sit directly below inputs */}
       <div
         id="mobile-sell-car-step-scroll"
-        className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 py-6 overscroll-y-auto touch-pan-y"
+        className="min-h-0 flex-1 touch-pan-y overflow-y-auto overflow-x-hidden overscroll-y-auto px-4 py-6"
         key={`sell-step-${currentStep}`}
         style={
           keyboardBottomInset > 0
@@ -1423,4 +1597,3 @@ export const MobileSellCarPage: React.FC<MobileSellCarPageProps> = ({ onNavigate
 };
 
 export default MobileSellCarPage;
-

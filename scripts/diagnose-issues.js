@@ -28,41 +28,46 @@ function logSection(title) {
 
 async function checkApiServer() {
   logSection('1. Checking API Server');
-  
-  return new Promise((resolve) => {
-    const req = http.request({
-      hostname: 'localhost',
-      port: 3001,
-      path: '/api/vehicles',
-      method: 'GET',
-      timeout: 3000
-    }, (res) => {
-      let data = '';
-      res.on('data', (chunk) => { data += chunk; });
-      res.on('end', () => {
-        if (res.statusCode === 200) {
-          try {
-            const vehicles = JSON.parse(data);
-            if (Array.isArray(vehicles)) {
-              log(`✅ API server is running on port 3001`, 'green');
-              log(`   Found ${vehicles.length} vehicles`, 'green');
-              resolve({ success: true, vehicleCount: vehicles.length });
-            } else {
-              log(`⚠️ API server responded but returned invalid format`, 'yellow');
-              resolve({ success: false, error: 'Invalid response format' });
-            }
-          } catch (e) {
-            log(`⚠️ API server responded but response is not JSON`, 'yellow');
-            resolve({ success: false, error: 'Invalid JSON response' });
-          }
-        } else {
-          log(`⚠️ API server returned status ${res.statusCode}`, 'yellow');
-          resolve({ success: false, error: `Status ${res.statusCode}` });
-        }
-      });
-    });
 
-    req.on('error', (err) => {
+  return new Promise(resolve => {
+    const req = http.request(
+      {
+        hostname: 'localhost',
+        port: 3001,
+        path: '/api/vehicles',
+        method: 'GET',
+        timeout: 3000,
+      },
+      res => {
+        let data = '';
+        res.on('data', chunk => {
+          data += chunk;
+        });
+        res.on('end', () => {
+          if (res.statusCode === 200) {
+            try {
+              const vehicles = JSON.parse(data);
+              if (Array.isArray(vehicles)) {
+                log(`✅ API server is running on port 3001`, 'green');
+                log(`   Found ${vehicles.length} vehicles`, 'green');
+                resolve({ success: true, vehicleCount: vehicles.length });
+              } else {
+                log(`⚠️ API server responded but returned invalid format`, 'yellow');
+                resolve({ success: false, error: 'Invalid response format' });
+              }
+            } catch (e) {
+              log(`⚠️ API server responded but response is not JSON`, 'yellow');
+              resolve({ success: false, error: 'Invalid JSON response' });
+            }
+          } else {
+            log(`⚠️ API server returned status ${res.statusCode}`, 'yellow');
+            resolve({ success: false, error: `Status ${res.statusCode}` });
+          }
+        });
+      }
+    );
+
+    req.on('error', err => {
       if (err.code === 'ECONNREFUSED') {
         log(`❌ API server is NOT running on port 3001`, 'red');
         log(`   Start it with: npm run dev:api`, 'yellow');
@@ -84,11 +89,11 @@ async function checkApiServer() {
 
 async function checkEnvironmentVariables() {
   logSection('2. Checking Environment Variables');
-  
+
   const requiredVars = {
     client: ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY'],
     server: ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY'],
-    firebase: ['FIREBASE_PROJECT_ID', 'FIREBASE_CLIENT_EMAIL', 'FIREBASE_PRIVATE_KEY']
+    firebase: ['FIREBASE_PROJECT_ID', 'FIREBASE_CLIENT_EMAIL', 'FIREBASE_PRIVATE_KEY'],
   };
 
   let allGood = true;
@@ -97,24 +102,30 @@ async function checkEnvironmentVariables() {
   log('\n📱 Client-side variables (VITE_*):', 'blue');
   requiredVars.client.forEach(varName => {
     // Note: We can't read .env.local directly in Node, but we can check if it exists
-    log(`   ${varName}: ${process.env[varName] ? '✅ Set' : '❌ Missing'}`, 
-        process.env[varName] ? 'green' : 'red');
+    log(
+      `   ${varName}: ${process.env[varName] ? '✅ Set' : '❌ Missing'}`,
+      process.env[varName] ? 'green' : 'red'
+    );
     if (!process.env[varName]) allGood = false;
   });
 
   // Check server-side vars
   log('\n🖥️  Server-side variables:', 'blue');
   requiredVars.server.forEach(varName => {
-    log(`   ${varName}: ${process.env[varName] ? '✅ Set' : '❌ Missing'}`, 
-        process.env[varName] ? 'green' : 'red');
+    log(
+      `   ${varName}: ${process.env[varName] ? '✅ Set' : '❌ Missing'}`,
+      process.env[varName] ? 'green' : 'red'
+    );
     if (!process.env[varName]) allGood = false;
   });
 
   // Check Firebase vars
   log('\n🔥 Firebase variables:', 'blue');
   requiredVars.firebase.forEach(varName => {
-    log(`   ${varName}: ${process.env[varName] ? '✅ Set' : '❌ Missing'}`, 
-        process.env[varName] ? 'green' : 'red');
+    log(
+      `   ${varName}: ${process.env[varName] ? '✅ Set' : '❌ Missing'}`,
+      process.env[varName] ? 'green' : 'red'
+    );
     if (!process.env[varName]) allGood = false;
   });
 
@@ -128,53 +139,61 @@ async function checkEnvironmentVariables() {
 
 async function testLogin() {
   logSection('3. Testing Login Endpoint');
-  
-  return new Promise((resolve) => {
+
+  return new Promise(resolve => {
     const testCredentials = {
       action: 'login',
       email: 'test@example.com',
       password: 'testpassword',
-      role: 'customer'
+      role: 'customer',
     };
 
     const postData = JSON.stringify(testCredentials);
 
-    const req = http.request({
-      hostname: 'localhost',
-      port: 3001,
-      path: '/api/users',
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Content-Length': Buffer.byteLength(postData)
+    const req = http.request(
+      {
+        hostname: 'localhost',
+        port: 3001,
+        path: '/api/users',
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Content-Length': Buffer.byteLength(postData),
+        },
+        timeout: 5000,
       },
-      timeout: 5000
-    }, (res) => {
-      let data = '';
-      res.on('data', (chunk) => { data += chunk; });
-      res.on('end', () => {
-        try {
-          const result = JSON.parse(data);
-          if (res.statusCode === 401) {
-            log(`✅ Login endpoint is working (returned expected 401 for invalid credentials)`, 'green');
-            resolve({ success: true, message: 'Endpoint working' });
-          } else if (res.statusCode === 200 && result.success) {
-            log(`✅ Login endpoint is working (test login succeeded)`, 'green');
-            resolve({ success: true, message: 'Login working' });
-          } else {
-            log(`⚠️ Login endpoint returned unexpected response`, 'yellow');
-            log(`   Status: ${res.statusCode}, Response: ${data.substring(0, 200)}`, 'yellow');
-            resolve({ success: false, error: 'Unexpected response' });
+      res => {
+        let data = '';
+        res.on('data', chunk => {
+          data += chunk;
+        });
+        res.on('end', () => {
+          try {
+            const result = JSON.parse(data);
+            if (res.statusCode === 401) {
+              log(
+                `✅ Login endpoint is working (returned expected 401 for invalid credentials)`,
+                'green'
+              );
+              resolve({ success: true, message: 'Endpoint working' });
+            } else if (res.statusCode === 200 && result.success) {
+              log(`✅ Login endpoint is working (test login succeeded)`, 'green');
+              resolve({ success: true, message: 'Login working' });
+            } else {
+              log(`⚠️ Login endpoint returned unexpected response`, 'yellow');
+              log(`   Status: ${res.statusCode}, Response: ${data.substring(0, 200)}`, 'yellow');
+              resolve({ success: false, error: 'Unexpected response' });
+            }
+          } catch (e) {
+            log(`⚠️ Login endpoint returned non-JSON response`, 'yellow');
+            log(`   Response: ${data.substring(0, 200)}`, 'yellow');
+            resolve({ success: false, error: 'Invalid JSON' });
           }
-        } catch (e) {
-          log(`⚠️ Login endpoint returned non-JSON response`, 'yellow');
-          log(`   Response: ${data.substring(0, 200)}`, 'yellow');
-          resolve({ success: false, error: 'Invalid JSON' });
-        }
-      });
-    });
+        });
+      }
+    );
 
-    req.on('error', (err) => {
+    req.on('error', err => {
       if (err.code === 'ECONNREFUSED') {
         log(`❌ Cannot test login - API server not running`, 'red');
       } else {
@@ -196,7 +215,7 @@ async function testLogin() {
 
 function checkLocalStorage() {
   logSection('4. Checking Browser LocalStorage (Manual Check)');
-  
+
   log('To check localStorage in your browser:', 'blue');
   log('1. Open browser DevTools (F12)', 'yellow');
   log('2. Go to Application/Storage tab → Local Storage', 'yellow');
@@ -209,7 +228,7 @@ function checkLocalStorage() {
 
 function generateReport(results) {
   logSection('📊 Diagnostic Report');
-  
+
   const issues = [];
   const recommendations = [];
 
@@ -230,7 +249,7 @@ function generateReport(results) {
 
   if (issues.length === 0) {
     log('✅ No critical issues found!', 'green');
-    log('\nIf you\'re still experiencing problems:', 'yellow');
+    log("\nIf you're still experiencing problems:", 'yellow');
     log('1. Check browser console for JavaScript errors', 'yellow');
     log('2. Check Network tab for failed API requests', 'yellow');
     log('3. Verify database has data (vehicles and users)', 'yellow');
@@ -257,7 +276,7 @@ async function main() {
   const results = {
     apiServer: await checkApiServer(),
     env: await checkEnvironmentVariables(),
-    login: await testLogin()
+    login: await testLogin(),
   };
 
   checkLocalStorage();
@@ -270,19 +289,3 @@ main().catch(err => {
   log(`\n❌ Diagnostic script error: ${err.message}`, 'red');
   process.exit(1);
 });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -9,7 +9,7 @@ export const getRatings = (): { [key: string]: number[] } => {
     const ratingsJson = localStorage.getItem(RATING_STORAGE_KEY);
     return ratingsJson ? JSON.parse(ratingsJson) : {};
   } catch (error) {
-    console.error("Failed to parse ratings from localStorage", error);
+    console.error('Failed to parse ratings from localStorage', error);
     return {};
   }
 };
@@ -21,13 +21,13 @@ export const getRatings = (): { [key: string]: number[] } => {
  */
 export const addRating = (vehicleId: number, rating: number) => {
   if (rating < 1 || rating > 5) {
-      console.error("Rating must be between 1 and 5.");
-      return;
+    console.error('Rating must be between 1 and 5.');
+    return;
   }
 
   const allRatings = getRatings();
   const vehicleRatings = allRatings[vehicleId] || [];
-  
+
   // For this implementation, we allow multiple ratings from the same user/session
   // A more advanced implementation might handle unique user ratings
   vehicleRatings.push(rating);
@@ -36,7 +36,7 @@ export const addRating = (vehicleId: number, rating: number) => {
   try {
     localStorage.setItem(RATING_STORAGE_KEY, JSON.stringify(allRatings));
   } catch (error) {
-    console.error("Failed to save ratings to localStorage", error);
+    console.error('Failed to save ratings to localStorage', error);
   }
 };
 
@@ -51,7 +51,7 @@ export const getSellerRatings = (): { [key: string]: number[] } => {
     const ratingsJson = localStorage.getItem(SELLER_RATING_STORAGE_KEY);
     return ratingsJson ? JSON.parse(ratingsJson) : {};
   } catch (error) {
-    console.error("Failed to parse seller ratings from localStorage", error);
+    console.error('Failed to parse seller ratings from localStorage', error);
     return {};
   }
 };
@@ -63,19 +63,19 @@ export const getSellerRatings = (): { [key: string]: number[] } => {
  */
 export const addSellerRating = (sellerEmail: string, rating: number) => {
   if (rating < 1 || rating > 5) {
-      console.error("Rating must be between 1 and 5.");
-      return;
+    console.error('Rating must be between 1 and 5.');
+    return;
   }
 
   const allRatings = getSellerRatings();
   const sellerRatingsList = allRatings[sellerEmail] || [];
-  
+
   sellerRatingsList.push(rating);
   allRatings[sellerEmail] = sellerRatingsList;
 
   try {
     localStorage.setItem(SELLER_RATING_STORAGE_KEY, JSON.stringify(allRatings));
   } catch (error) {
-    console.error("Failed to save seller ratings to localStorage", error);
+    console.error('Failed to save seller ratings to localStorage', error);
   }
 };

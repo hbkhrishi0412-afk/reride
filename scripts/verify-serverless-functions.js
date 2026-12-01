@@ -42,7 +42,9 @@ async function main() {
   const statusIcon = currentCount <= MAX_FUNCTIONS ? '✅' : '❌';
 
   console.log('📊 Results:\n');
-  console.log(`${statusIcon} Serverless Functions: ${currentCount}/${MAX_FUNCTIONS} (Maximum allowed: ${MAX_FUNCTIONS})\n`);
+  console.log(
+    `${statusIcon} Serverless Functions: ${currentCount}/${MAX_FUNCTIONS} (Maximum allowed: ${MAX_FUNCTIONS})\n`
+  );
 
   if (serverlessFunctions.length > 0) {
     console.log('Files in api/ (each counted by Vercel):');
@@ -58,19 +60,22 @@ async function main() {
     const vercelConfig = await readFile(join(__dirname, '..', 'vercel.json'), 'utf-8');
     const config = JSON.parse(vercelConfig);
     const hasMainRewrite = config.rewrites?.some(
-      (r) => r.source === '/api/(.*)' && r.destination === '/api/main.ts'
+      r => r.source === '/api/(.*)' && r.destination === '/api/main.ts'
     );
     const hasSmsHook = config.rewrites?.some(
-      (r) =>
-        r.source === '/api/send-sms-hook' &&
-        String(r.destination || '').includes('send-sms-hook')
+      r =>
+        r.source === '/api/send-sms-hook' && String(r.destination || '').includes('send-sms-hook')
     );
     if (hasMainRewrite) {
       console.log('✅ vercel.json: /api/* → api/main.ts');
       if (hasSmsHook) {
-        console.log('✅ vercel.json: /api/send-sms-hook → dedicated function (raw body for Supabase SMS hook)\n');
+        console.log(
+          '✅ vercel.json: /api/send-sms-hook → dedicated function (raw body for Supabase SMS hook)\n'
+        );
       } else {
-        console.log('⚠️  Optional: add /api/send-sms-hook rewrite if using Supabase Send SMS hook\n');
+        console.log(
+          '⚠️  Optional: add /api/send-sms-hook rewrite if using Supabase Send SMS hook\n'
+        );
       }
     }
   } catch (error) {
@@ -81,11 +86,15 @@ async function main() {
   if (currentCount <= MAX_FUNCTIONS) {
     console.log(`   ✅ You are within the limit (${currentCount}/${MAX_FUNCTIONS} functions)`);
     if (currentCount < MAX_FUNCTIONS) {
-      console.log(`   💡 ${MAX_FUNCTIONS - currentCount} slot(s) remaining. Keep handler code in server/handlers/ to avoid adding to api/`);
+      console.log(
+        `   💡 ${MAX_FUNCTIONS - currentCount} slot(s) remaining. Keep handler code in server/handlers/ to avoid adding to api/`
+      );
     }
   } else {
     console.log(`   ❌ EXCEEDS LIMIT: ${currentCount} functions (maximum: ${MAX_FUNCTIONS})`);
-    console.log('   💡 Move modules out of api/ into server/ or lib/ so only entry points remain in api/');
+    console.log(
+      '   💡 Move modules out of api/ into server/ or lib/ so only entry points remain in api/'
+    );
   }
 
   process.exit(currentCount <= MAX_FUNCTIONS ? 0 : 1);
@@ -95,4 +104,3 @@ main().catch(error => {
   console.error('❌ Error:', error);
   process.exit(1);
 });
-

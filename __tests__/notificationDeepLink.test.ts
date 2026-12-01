@@ -15,21 +15,17 @@ function baseNotification(overrides: Partial<Notification> = {}): Notification {
 
 describe('notificationDeepLink', () => {
   it('uses hash vehicle routes for listing notifications', () => {
-    expect(
-      buildNotificationDeepLinkUrl(baseNotification({ vehicleId: 42 })),
-    ).toBe('/#/vehicle/42');
+    expect(buildNotificationDeepLinkUrl(baseNotification({ vehicleId: 42 }))).toBe('/#/vehicle/42');
   });
 
   it('routes messages to inbox', () => {
-    expect(
-      buildNotificationDeepLinkUrl(baseNotification({ type: 'message' })),
-    ).toBe('/#/inbox');
+    expect(buildNotificationDeepLinkUrl(baseNotification({ type: 'message' }))).toBe('/#/inbox');
   });
 
   it('routes wishlist alerts to wishlist', () => {
-    expect(
-      buildNotificationDeepLinkUrl(baseNotification({ type: 'wishlist' })),
-    ).toBe('/#/wishlist');
+    expect(buildNotificationDeepLinkUrl(baseNotification({ type: 'wishlist' }))).toBe(
+      '/#/wishlist'
+    );
   });
 
   it('routes admin assistance notifications to assistance queue', () => {
@@ -39,8 +35,8 @@ describe('notificationDeepLink', () => {
           targetType: 'deal',
           dealAction: 'view_assistance',
           dealLeadId: 'RR-LD-001',
-        }),
-      ),
+        })
+      )
     ).toBe('/#/admin?tab=assistanceQueue&leadId=RR-LD-001');
   });
 });

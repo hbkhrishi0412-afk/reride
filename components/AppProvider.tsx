@@ -11,7 +11,19 @@ import React, {
 import { useTranslation } from 'react-i18next';
 import { CLIENT_POLL_INTERVALS_MS } from '../utils/clientPolling.js';
 import { useNavigate as useRouterNavigate, useLocation } from 'react-router-dom';
-import type { Vehicle, User, Conversation, Toast as ToastType, PlatformSettings, AuditLogEntry, VehicleData, Notification, VehicleCategory, SupportTicket, FAQItem } from '../types';
+import type {
+  Vehicle,
+  User,
+  Conversation,
+  Toast as ToastType,
+  PlatformSettings,
+  AuditLogEntry,
+  VehicleData,
+  Notification,
+  VehicleCategory,
+  SupportTicket,
+  FAQItem,
+} from '../types';
 import { View } from '../types';
 import {
   computeCompareToggle,
@@ -32,11 +44,7 @@ import {
   fetchSupportTicketsFromSupabase,
 } from '../services/supportTicketService';
 import { dataService } from '../services/dataService';
-import {
-  authenticatedFetch,
-  getAuthHeaders,
-  refreshAuthToken,
-} from '../utils/authenticatedFetch';
+import { authenticatedFetch, getAuthHeaders, refreshAuthToken } from '../utils/authenticatedFetch';
 import { VEHICLE_DATA } from './vehicleData';
 import { showNotification } from '../services/notificationService';
 import { formatSupabaseError } from '../utils/errorUtils';
@@ -47,10 +55,7 @@ import {
   shouldShowOfflineToast,
   resetOfflineToastSession,
 } from '../utils/toastPolicy.js';
-import {
-  vehicleMissingCanonicalId,
-  vehicleIdsEqual,
-} from '../utils/vehicleIdentity';
+import { vehicleMissingCanonicalId, vehicleIdsEqual } from '../utils/vehicleIdentity';
 import { deduplicateRequest } from '../utils/requestDeduplication';
 import { enrichVehicleWithSellerInfo } from '../utils/vehicleEnrichment';
 import { filterVehiclesBySellerEmail } from '../utils/sellerVehicleFilter';
@@ -84,14 +89,9 @@ import { currentUserForLocalSessionJson } from '../utils/userLocalStorageSnapsho
 import { isCapacitorNative } from '../utils/apiConfig';
 import { getNativeMemoryRefreshToken } from '../utils/nativeTokenStorage';
 import { normalizeUserLocationForStorage, primaryLocationLabel } from '../utils/cityMapping';
-import {
-  getBrowserAccessTokenForApi,
-  useHttpOnlyRefreshCookie,
-} from '../utils/authStorage';
+import { getBrowserAccessTokenForApi, useHttpOnlyRefreshCookie } from '../utils/authStorage';
 import { getEffectiveMuteKeys, isStoryMuted } from '../utils/notificationMute';
-import {
-  participantIdMatchesAppUser,
-} from '../utils/conversationParticipants';
+import { participantIdMatchesAppUser } from '../utils/conversationParticipants';
 import {
   ToastProvider,
   useToast,
@@ -101,10 +101,7 @@ import {
   useChat,
 } from '../contexts';
 import { mergeVehicleCatalog } from '../utils/mergeVehicleCatalog';
-import {
-  mergeConversationLists,
-  isAdminUserRole,
-} from './AppProvider/helpers';
+import { mergeConversationLists, isAdminUserRole } from './AppProvider/helpers';
 import type { AppContextType, UserUpdateOptions, VehicleUpdateOptions } from '../types/appContext';
 
 export type { AppContextType, UserUpdateOptions, VehicleUpdateOptions } from '../types/appContext';
@@ -206,30 +203,27 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const leavingDetailUrlCatchUpRef = useRef(false);
   /** Featured carousel fires both touchend + synthetic click — avoid double navigate. */
   const lastVehicleSelectRef = useRef<{ id: number; t: number }>({ id: -1, t: 0 });
-  const setNotificationsRef = useRef<React.Dispatch<React.SetStateAction<Notification[]>>>(() => {});
+  const setNotificationsRef = useRef<React.Dispatch<React.SetStateAction<Notification[]>>>(
+    () => {}
+  );
   const setNotificationsProxy = useCallback((value: React.SetStateAction<Notification[]>) => {
     setNotificationsRef.current(value);
   }, []);
-  const {
-    currentUser,
-    setCurrentUser,
-    handleLogin,
-    handleLogout,
-    handleRegister,
-  } = useAppAuthRuntime({
-    addToast,
-    t,
-    routerNavigate,
-    currentView,
-    setCurrentView,
-    setActiveChat,
-    setConversations,
-    setTypingStatus,
-    setChatPeerOnlineByConversationId,
-    setComparisonList,
-    setWishlist,
-    setNotifications: setNotificationsProxy,
-  });
+  const { currentUser, setCurrentUser, handleLogin, handleLogout, handleRegister } =
+    useAppAuthRuntime({
+      addToast,
+      t,
+      routerNavigate,
+      currentView,
+      setCurrentView,
+      setActiveChat,
+      setConversations,
+      setTypingStatus,
+      setChatPeerOnlineByConversationId,
+      setComparisonList,
+      setWishlist,
+      setNotifications: setNotificationsProxy,
+    });
   const [sellerInventory, setSellerInventory] = useState<Vehicle[]>([]);
   const [sellerInventoryReady, setSellerInventoryReady] = useState(false);
   const sellerInventoryRef = useRef<Vehicle[]>([]);
@@ -276,7 +270,7 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
   // Merge seller phone/name from `users` when the directory loads after opening a listing (production race).
   useEffect(() => {
     if (!Array.isArray(users) || users.length === 0) return;
-    setSelectedVehicle((prev) => {
+    setSelectedVehicle(prev => {
       if (!prev?.sellerEmail) return prev;
       const enriched = enrichVehicleWithSellerInfo(prev, users);
       const prevPhone = (prev.sellerPhone || '').trim();
@@ -309,7 +303,9 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
     return VEHICLE_DATA;
   });
   const [faqItems, setFaqItems] = useState<FAQItem[]>([]);
-  const [supportTickets, setSupportTickets] = useState<SupportTicket[]>(() => getSupportTickets() || []);
+  const [supportTickets, setSupportTickets] = useState<SupportTicket[]>(
+    () => getSupportTickets() || []
+  );
   const { notifications, setNotifications } = useNotificationRuntime(currentUser?.email);
   setNotificationsRef.current = setNotifications;
 
@@ -364,7 +360,9 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
     }
 
     if (eventPayloadUsers && window.dispatchEvent) {
-      window.dispatchEvent(new CustomEvent('usersCacheUpdated', { detail: { users: eventPayloadUsers } }));
+      window.dispatchEvent(
+        new CustomEvent('usersCacheUpdated', { detail: { users: eventPayloadUsers } })
+      );
       window.dispatchEvent(new Event('storage'));
     }
   }, []);
@@ -383,47 +381,53 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
     }
   }, []);
 
-  const syncVehicleCachesById = useCallback((id: number, updater: (vehicle: Vehicle) => Vehicle | null) => {
-    if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
-    const vehicleCacheKeys = ['reRideVehicles', 'reRideVehicles_prod'];
+  const syncVehicleCachesById = useCallback(
+    (id: number, updater: (vehicle: Vehicle) => Vehicle | null) => {
+      if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
+      const vehicleCacheKeys = ['reRideVehicles', 'reRideVehicles_prod'];
 
-    for (const cacheKey of vehicleCacheKeys) {
-      try {
-        const cachedVehiclesJson = localStorage.getItem(cacheKey);
-        if (!cachedVehiclesJson) continue;
-        const cachedVehicles = JSON.parse(cachedVehiclesJson);
-        if (!Array.isArray(cachedVehicles)) continue;
+      for (const cacheKey of vehicleCacheKeys) {
+        try {
+          const cachedVehiclesJson = localStorage.getItem(cacheKey);
+          if (!cachedVehiclesJson) continue;
+          const cachedVehicles = JSON.parse(cachedVehiclesJson);
+          if (!Array.isArray(cachedVehicles)) continue;
 
-        const updatedVehicles = cachedVehicles
-          .map((vehicle: Vehicle) => {
-            if (!vehicle || !vehicleIdsEqual(vehicle.id, id)) return vehicle;
-            return updater(vehicle);
-          })
-          .filter(Boolean);
+          const updatedVehicles = cachedVehicles
+            .map((vehicle: Vehicle) => {
+              if (!vehicle || !vehicleIdsEqual(vehicle.id, id)) return vehicle;
+              return updater(vehicle);
+            })
+            .filter(Boolean);
 
-        localStorage.setItem(cacheKey, JSON.stringify(updatedVehicles));
-      } catch (error) {
-        logWarn(`⚠️ Failed to sync ${cacheKey}:`, error);
-      }
-    }
-
-    try {
-      const selectedVehicleJson = sessionStorage.getItem('selectedVehicle');
-      if (selectedVehicleJson) {
-        const selectedVehicle = JSON.parse(selectedVehicleJson);
-        if (selectedVehicle?.id === id) {
-          const updatedSelected = updater(selectedVehicle);
-          if (updatedSelected) {
-            sessionStorage.setItem('selectedVehicle', stringifyVehicleForSession(updatedSelected));
-          } else {
-            sessionStorage.removeItem('selectedVehicle');
-          }
+          localStorage.setItem(cacheKey, JSON.stringify(updatedVehicles));
+        } catch (error) {
+          logWarn(`⚠️ Failed to sync ${cacheKey}:`, error);
         }
       }
-    } catch (error) {
-      logWarn('⚠️ Failed to sync selectedVehicle cache:', error);
-    }
-  }, []);
+
+      try {
+        const selectedVehicleJson = sessionStorage.getItem('selectedVehicle');
+        if (selectedVehicleJson) {
+          const selectedVehicle = JSON.parse(selectedVehicleJson);
+          if (selectedVehicle?.id === id) {
+            const updatedSelected = updater(selectedVehicle);
+            if (updatedSelected) {
+              sessionStorage.setItem(
+                'selectedVehicle',
+                stringifyVehicleForSession(updatedSelected)
+              );
+            } else {
+              sessionStorage.removeItem('selectedVehicle');
+            }
+          }
+        }
+      } catch (error) {
+        logWarn('⚠️ Failed to sync selectedVehicle cache:', error);
+      }
+    },
+    []
+  );
 
   const updateUserLocation = useCallback((location: string) => {
     const nextLocation = normalizeUserLocationForStorage((location ?? '').trim());
@@ -445,8 +449,8 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
     // PopularCitiesChips / catalog filters treat it as "no city filter"
     // (same as handleBrowseAllIndia).
     if (/^all of india$/i.test(nextLocation)) {
-      setUserLocationState((prev) => (prev === 'All of India' ? prev : 'All of India'));
-      setSelectedCityState((prev) => (prev === '' ? prev : ''));
+      setUserLocationState(prev => (prev === 'All of India' ? prev : 'All of India'));
+      setSelectedCityState(prev => (prev === '' ? prev : ''));
       try {
         localStorage.setItem('reRideUserLocation', 'All of India');
         localStorage.removeItem('reRideSelectedCity');
@@ -478,12 +482,12 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const updateSelectedCity = useCallback((city: string) => {
     const trimmedCity = normalizeUserLocationForStorage((city ?? '').trim());
 
-    setSelectedCityState((prev) => (prev === trimmedCity ? prev : trimmedCity));
+    setSelectedCityState(prev => (prev === trimmedCity ? prev : trimmedCity));
 
     try {
       if (trimmedCity.length > 0) {
         localStorage.setItem('reRideSelectedCity', trimmedCity);
-        setUserLocationState((prev) => (prev === trimmedCity ? prev : trimmedCity));
+        setUserLocationState(prev => (prev === trimmedCity ? prev : trimmedCity));
         localStorage.setItem('reRideUserLocation', trimmedCity);
       } else {
         localStorage.removeItem('reRideSelectedCity');
@@ -513,58 +517,69 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
     updateSelectedCity,
   });
 
-  const refreshVehicles = useCallback(async (options?: { userInitiated?: boolean }) => {
-    const isAdmin = currentUser?.role === 'admin';
-    const userInitiated = Boolean(options?.userInitiated);
-    try {
-      const list = await dataService.getVehicles(isAdmin, true);
-      const next = Array.isArray(list) ? list : [];
-      setVehicles((prev) => mergeVehicleCatalog(prev, next, !!isAdmin));
-      setVehiclesCatalogReady(true);
-    } catch (err) {
-      setVehiclesCatalogReady(true);
-      logWarn('Refresh vehicles failed:', err);
-      const msg = err instanceof Error ? err.message : String(err);
-      if (!userInitiated) {
-        logBackgroundSyncFailure('Vehicle catalog refresh', msg);
-        return;
+  const refreshVehicles = useCallback(
+    async (options?: { userInitiated?: boolean }) => {
+      const isAdmin = currentUser?.role === 'admin';
+      const userInitiated = Boolean(options?.userInitiated);
+      try {
+        const list = await dataService.getVehicles(isAdmin, true);
+        const next = Array.isArray(list) ? list : [];
+        setVehicles(prev => mergeVehicleCatalog(prev, next, !!isAdmin));
+        setVehiclesCatalogReady(true);
+      } catch (err) {
+        setVehiclesCatalogReady(true);
+        logWarn('Refresh vehicles failed:', err);
+        const msg = err instanceof Error ? err.message : String(err);
+        if (!userInitiated) {
+          logBackgroundSyncFailure('Vehicle catalog refresh', msg);
+          return;
+        }
+        const is503OrSupabase =
+          (err as any)?.status === 503 ||
+          (err as any)?.code === 503 ||
+          /supabase|503|service temporarily unavailable/i.test(msg);
+        const toastMsg = is503OrSupabase
+          ? t('toast.serviceUnavailableAdmin')
+          : msg && msg.length < 120
+            ? msg
+            : t('toast.vehiclesLoadFailedShort');
+        addToast(toastMsg, 'error');
       }
-      const is503OrSupabase = (err as any)?.status === 503 || (err as any)?.code === 503 || /supabase|503|service temporarily unavailable/i.test(msg);
-      const toastMsg = is503OrSupabase
-        ? t('toast.serviceUnavailableAdmin')
-        : (msg && msg.length < 120 ? msg : t('toast.vehiclesLoadFailedShort'));
-      addToast(toastMsg, 'error');
-    }
-  }, [currentUser?.role, setVehicles, addToast, t]);
+    },
+    [currentUser?.role, setVehicles, addToast, t]
+  );
 
-  const refreshSellerInventory = useCallback(async (options?: { userInitiated?: boolean }) => {
-    const userInitiated = Boolean(options?.userInitiated);
-    const sellerEmail = currentUser?.email?.toLowerCase().trim();
-    if (currentUser?.role !== 'seller' || !sellerEmail) {
-      setSellerInventory([]);
-      setSellerInventoryReady(true);
-      return;
-    }
-    try {
-      const list = await dataService.getSellerVehicles(sellerEmail);
-      setSellerInventory(filterVehiclesBySellerEmail(list, sellerEmail));
-      setSellerInventoryReady(true);
-    } catch (err) {
-      setSellerInventory([]);
-      setSellerInventoryReady(true);
-      logWarn('Refresh seller inventory failed:', err);
-      if (!userInitiated) {
-        logBackgroundSyncFailure(
-          'Seller inventory refresh',
-          err instanceof Error ? err.message : String(err),
-        );
+  const refreshSellerInventory = useCallback(
+    async (options?: { userInitiated?: boolean }) => {
+      const userInitiated = Boolean(options?.userInitiated);
+      const sellerEmail = currentUser?.email?.toLowerCase().trim();
+      if (currentUser?.role !== 'seller' || !sellerEmail) {
+        setSellerInventory([]);
+        setSellerInventoryReady(true);
         return;
       }
-      const msg = err instanceof Error ? err.message : String(err);
-      const toastMsg = msg && msg.length < 120 ? msg : t('toast.vehiclesLoadFailedShort');
-      addToast(toastMsg, 'error');
-    }
-  }, [currentUser?.role, currentUser?.email, addToast, t]);
+      try {
+        const list = await dataService.getSellerVehicles(sellerEmail);
+        setSellerInventory(filterVehiclesBySellerEmail(list, sellerEmail));
+        setSellerInventoryReady(true);
+      } catch (err) {
+        setSellerInventory([]);
+        setSellerInventoryReady(true);
+        logWarn('Refresh seller inventory failed:', err);
+        if (!userInitiated) {
+          logBackgroundSyncFailure(
+            'Seller inventory refresh',
+            err instanceof Error ? err.message : String(err)
+          );
+          return;
+        }
+        const msg = err instanceof Error ? err.message : String(err);
+        const toastMsg = msg && msg.length < 120 ? msg : t('toast.vehiclesLoadFailedShort');
+        addToast(toastMsg, 'error');
+      }
+    },
+    [currentUser?.role, currentUser?.email, addToast, t]
+  );
 
   useEffect(() => {
     if (currentUser?.role === 'seller' && currentUser.email) {
@@ -589,11 +604,10 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
     if (!currentUser?.email) return;
     if (currentUser.role !== 'seller') return;
     const email = currentUser.email.toLowerCase().trim();
-    const mine = sellerInventory.length > 0
-      ? sellerInventory
-      : vehicles.filter(
-          (v) => v?.sellerEmail && v.sellerEmail.toLowerCase().trim() === email,
-        );
+    const mine =
+      sellerInventory.length > 0
+        ? sellerInventory
+        : vehicles.filter(v => v?.sellerEmail && v.sellerEmail.toLowerCase().trim() === email);
     if (mine.length === 0) return;
     if (!mine.some(vehicleMissingCanonicalId)) return;
     sellerIdentityHealRef.current = true;
@@ -605,7 +619,12 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
   useEffect(() => {
     if (currentUser && currentUser.role) {
       // Only auto-navigate if we're on a login/register page
-      const loginViews = [View.LOGIN_PORTAL, View.SELLER_LOGIN, View.CUSTOMER_LOGIN, View.ADMIN_LOGIN];
+      const loginViews = [
+        View.LOGIN_PORTAL,
+        View.SELLER_LOGIN,
+        View.CUSTOMER_LOGIN,
+        View.ADMIN_LOGIN,
+      ];
       if (loginViews.includes(currentView)) {
         if (currentUser.role === 'seller' && currentView !== View.SELLER_DASHBOARD) {
           logInfo('🔄 Auto-navigating seller to dashboard from login view');
@@ -697,7 +716,7 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
         // For admin users, load all vehicles (including unpublished/sold)
         const isAdmin = currentUser?.role === 'admin';
-        
+
         // For admin users, ensure we fetch users (critical for admin panel)
         if (isAdmin) {
           logDebug('📊 AppProvider: Admin user detected - fetching users for admin panel...');
@@ -706,18 +725,18 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
         // AUTH: Ensure we have an access token before API calls (including dev).
         if (typeof window !== 'undefined') {
           try {
-            const { rehydrateApiCredentials } = await import('../utils/validatePersistedSession.js');
+            const { rehydrateApiCredentials } =
+              await import('../utils/validatePersistedSession.js');
             await rehydrateApiCredentials();
           } catch (error) {
             logWarn('⚠️ Auth rehydration failed in syncLatestData (non-critical):', error);
           }
         }
-        
+
         // Load vehicles and users in PARALLEL — cache-first; dataService SWR refreshes in background.
         const [vehiclesResult, usersResult] = await Promise.allSettled([
-          deduplicateRequest(
-            `vehicles-${isAdmin ? 'admin' : 'user'}-sync-fr0`,
-            () => dataService.getVehicles(isAdmin, false)
+          deduplicateRequest(`vehicles-${isAdmin ? 'admin' : 'user'}-sync-fr0`, () =>
+            dataService.getVehicles(isAdmin, false)
           ),
           isAdmin
             ? deduplicateRequest('users', () => dataService.getUsers(false))
@@ -730,7 +749,7 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
         // Update vehicles if fetch succeeded
         if (vehiclesResult.status === 'fulfilled' && Array.isArray(vehiclesResult.value)) {
-          setVehicles((prev) => mergeVehicleCatalog(prev, vehiclesResult.value, !!isAdmin));
+          setVehicles(prev => mergeVehicleCatalog(prev, vehiclesResult.value, !!isAdmin));
           setVehiclesCatalogReady(true);
           setIsLoading(false);
           // PERFORMANCE: Recommendations are now computed via useMemo from vehicles
@@ -740,7 +759,8 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
           logWarn('Failed to sync vehicles:', vehiclesResult.reason);
           const reason = vehiclesResult.reason as any;
           const status = reason?.status ?? reason?.code;
-          const message = reason instanceof Error ? reason.message : reason?.message ?? String(reason);
+          const message =
+            reason instanceof Error ? reason.message : (reason?.message ?? String(reason));
 
           if (status === 503 || /Supabase|SERVICE_ROLE_KEY|not configured/i.test(message)) {
             if (!hasCachedVehicleCatalog() && currentUser?.role === 'admin') {
@@ -773,13 +793,11 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
           // For admin users, try to use cached data as fallback
           const reason = usersResult.reason as any;
           const status = reason?.status ?? reason?.code;
-          const message = reason instanceof Error ? reason.message : reason?.message ?? String(reason);
+          const message =
+            reason instanceof Error ? reason.message : (reason?.message ?? String(reason));
 
           if (status === 503 || /Supabase|SERVICE_ROLE_KEY|not configured/i.test(message)) {
-            addToast(
-              t('toast.dealersEmptyDbUnavailable'),
-              'error'
-            );
+            addToast(t('toast.dealersEmptyDbUnavailable'), 'error');
           } else if (currentUser?.role === 'admin') {
             addToast(t('toast.usersLoadFailed'), 'error');
           }
@@ -808,18 +826,21 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
         ) {
           try {
             const inboxEmail = currentUser.email.toLowerCase().trim();
-            const { getConversationsFromSupabase } = await import('../services/conversationService');
+            const { getConversationsFromSupabase } =
+              await import('../services/conversationService');
             const convResult =
               currentUser.role === 'seller'
                 ? await getConversationsFromSupabase(undefined, inboxEmail)
                 : await getConversationsFromSupabase(inboxEmail);
             if (convResult.success && convResult.data) {
-              const normalized = convResult.data.map((conv) => ({
+              const normalized = convResult.data.map(conv => ({
                 ...conv,
                 sellerId: conv.sellerId ? conv.sellerId.toLowerCase().trim() : conv.sellerId,
-                customerId: conv.customerId ? conv.customerId.toLowerCase().trim() : conv.customerId,
+                customerId: conv.customerId
+                  ? conv.customerId.toLowerCase().trim()
+                  : conv.customerId,
               }));
-              setConversations((prev) => {
+              setConversations(prev => {
                 const merged = mergeConversationLists(prev, normalized);
                 saveConversations(merged);
                 return merged;
@@ -853,24 +874,28 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
       syncLatestData();
     };
     if (typeof window !== 'undefined') {
-      const ric = (window as unknown as {
-        requestIdleCallback?: (fn: () => void, opts?: { timeout?: number }) => number;
-      }).requestIdleCallback;
+      const ric = (
+        window as unknown as {
+          requestIdleCallback?: (fn: () => void, opts?: { timeout?: number }) => number;
+        }
+      ).requestIdleCallback;
       if (typeof ric === 'function') {
         idleHandle = ric(runSync, { timeout: 1500 });
       } else {
         timeoutHandle = window.setTimeout(runSync, 250);
       }
     } else {
-      timeoutHandle = (setTimeout(runSync, 250) as unknown) as number;
+      timeoutHandle = setTimeout(runSync, 250) as unknown as number;
     }
 
     return () => {
       isSubscribed = false;
       if (idleHandle !== null && typeof window !== 'undefined') {
-        const cic = (window as unknown as {
-          cancelIdleCallback?: (h: number) => void;
-        }).cancelIdleCallback;
+        const cic = (
+          window as unknown as {
+            cancelIdleCallback?: (h: number) => void;
+          }
+        ).cancelIdleCallback;
         if (typeof cic === 'function') cic(idleHandle);
       }
       if (timeoutHandle !== null) {
@@ -888,12 +913,8 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
     }
 
     // Get notifications for current user
-    const userNotifications = notifications.filter((n) =>
-      participantIdMatchesAppUser(
-        n.recipientEmail,
-        currentUser.email,
-        currentUser.id,
-      ),
+    const userNotifications = notifications.filter(n =>
+      participantIdMatchesAppUser(n.recipientEmail, currentUser.email, currentUser.id)
     );
 
     if (userNotifications.length === 0) {
@@ -910,17 +931,16 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
     unreadNotifications.forEach(notification => {
       // Mark as shown
       shownNotificationIdsRef.current.add(notification.id);
-      
+
       if (document.visibilityState === 'hidden') {
-        const title = notification.targetType === 'conversation' 
-          ? 'New Message' 
-          : 'New Notification';
-        
+        const title =
+          notification.targetType === 'conversation' ? 'New Message' : 'New Notification';
+
         showNotification(title, {
           body: notification.message,
           icon: '/icon-192.png',
           tag: `notification-${notification.id}`,
-          requireInteraction: false
+          requireInteraction: false,
         }).catch(err => {
           if (process.env.NODE_ENV === 'development') {
             logWarn('Failed to show browser notification:', err);
@@ -959,19 +979,19 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
       try {
         isProcessing = true;
         const queueStatus = getSyncQueueStatus();
-        
+
         if (queueStatus.pending > 0) {
           logInfo(`🔄 Processing sync queue: ${queueStatus.pending} items pending`);
-          
+
           const result = await processSyncQueue();
-          
+
           if (result.success > 0) {
             logInfo(`✅ Successfully synced ${result.success} items to Supabase`);
             if (process.env.NODE_ENV === 'development') {
               addToast(t('toast.syncedItemsCount', { count: result.success }), 'success');
             }
           }
-          
+
           if (result.failed > 0) {
             logWarn(`⚠️ Failed to sync ${result.failed} items after retries`);
             const remainingStatus = getSyncQueueStatus();
@@ -1020,7 +1040,7 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
         try {
           const list = JSON.parse(e.newValue);
           if (Array.isArray(list)) {
-            setVehicles((prev) => mergeVehicleCatalog(prev, list, false));
+            setVehicles(prev => mergeVehicleCatalog(prev, list, false));
           }
         } catch (error) {
           logError('Failed to parse vehicle catalog from storage event:', error);
@@ -1044,10 +1064,14 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
         try {
           const raw = localStorage.getItem('reRideCurrentUser');
           if (raw) admin = JSON.parse(raw)?.role === 'admin';
-        } catch { /* ignore */ }
-        setVehicles((prev) => mergeVehicleCatalog(prev, detail.vehicles, admin, {
-          authoritative: detail.authoritative === true,
-        }));
+        } catch {
+          /* ignore */
+        }
+        setVehicles(prev =>
+          mergeVehicleCatalog(prev, detail.vehicles, admin, {
+            authoritative: detail.authoritative === true,
+          })
+        );
         logInfo('✅ Vehicle list updated from background refresh');
       }
     };
@@ -1074,7 +1098,9 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
           const user = JSON.parse(savedUser);
           return user?.role === 'admin';
         }
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
       return false;
     })();
     const isNativeWebView = isCapacitorNative();
@@ -1085,28 +1111,30 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
       if (typeof document !== 'undefined' && document.hidden) {
         return;
       }
-      dataService.getVehicles(isAdmin, false)
-        .then((freshVehicles) => {
+      dataService
+        .getVehicles(isAdmin, false)
+        .then(freshVehicles => {
           if (Array.isArray(freshVehicles) && freshVehicles.length >= 0) {
-            setVehicles((prev) => mergeVehicleCatalog(prev, freshVehicles, !!isAdmin));
+            setVehicles(prev => mergeVehicleCatalog(prev, freshVehicles, !!isAdmin));
             logInfo('✅ Vehicle list refreshed from API');
           }
         })
-        .catch((err) => {
+        .catch(err => {
           logWarn('Periodic vehicle list refresh failed:', err);
         });
     }, vehicleRefreshMs);
 
     // Periodic refresh of vehicle data (makes/models etc) from API (every 5 minutes)
     const refreshInterval = setInterval(() => {
-      dataService.getVehicleData()
-        .then((freshData) => {
+      dataService
+        .getVehicleData()
+        .then(freshData => {
           if (freshData) {
             setVehicleData(freshData);
             logInfo('✅ Vehicle data refreshed from API');
           }
         })
-        .catch((error) => {
+        .catch(error => {
           logWarn('Failed to refresh vehicle data:', error);
         });
     }, CLIENT_POLL_INTERVALS_MS.vehicleDataCatalog);
@@ -1230,7 +1258,8 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
   // Reliability: force a conversation sync after resume / reconnect.
   useEffect(() => {
-    if (!currentUser?.email || (currentUser.role !== 'seller' && currentUser.role !== 'customer')) return;
+    if (!currentUser?.email || (currentUser.role !== 'seller' && currentUser.role !== 'customer'))
+      return;
     const email = currentUser.email.toLowerCase().trim();
     const role = currentUser.role;
 
@@ -1242,18 +1271,23 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
             ? await getConversationsFromSupabase(undefined, email)
             : await getConversationsFromSupabase(email);
         if (!result.success || !result.data) return;
-        const normalized = result.data.map((conv) => ({
+        const normalized = result.data.map(conv => ({
           ...conv,
           sellerId: conv.sellerId ? conv.sellerId.toLowerCase().trim() : conv.sellerId,
           customerId: conv.customerId ? conv.customerId.toLowerCase().trim() : conv.customerId,
         }));
-        setConversations((prev) => {
+        setConversations(prev => {
           const merged = mergeConversationLists(prev, normalized);
           const changed =
             prev.length !== merged.length ||
-            merged.some((n) => {
-              const p = prev.find((x) => x && String(x.id) === String(n.id));
-              return !p || (p.messages?.length ?? 0) !== (n.messages?.length ?? 0) || p.isReadBySeller !== n.isReadBySeller || p.isReadByCustomer !== n.isReadByCustomer;
+            merged.some(n => {
+              const p = prev.find(x => x && String(x.id) === String(n.id));
+              return (
+                !p ||
+                (p.messages?.length ?? 0) !== (n.messages?.length ?? 0) ||
+                p.isReadBySeller !== n.isReadBySeller ||
+                p.isReadByCustomer !== n.isReadByCustomer
+              );
             });
           if (!changed) return prev;
           try {
@@ -1340,11 +1374,14 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
       resetOfflineToastSession();
       logInfo('🔄 App came online, syncing data...');
       void processSyncQueue();
-      dataService.syncWhenOnline().then(() => {
-        logInfo('✅ Data sync completed');
-      }).catch((error) => {
-        logBackgroundSyncFailure('Offline data sync', error);
-      });
+      dataService
+        .syncWhenOnline()
+        .then(() => {
+          logInfo('✅ Data sync completed');
+        })
+        .catch(error => {
+          logBackgroundSyncFailure('Offline data sync', error);
+        });
     };
 
     const handleOffline = () => {
@@ -1411,7 +1448,818 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
   const contextValue: AppContextType = useMemo(() => {
     return {
-    // State
+      // State
+      currentView,
+      previousView,
+      selectedVehicle,
+      vehicles,
+      isLoading,
+      vehiclesCatalogReady,
+      sellerInventory,
+      sellerInventoryReady,
+      currentUser,
+      comparisonList,
+      comparisonCategory,
+      ratings,
+      sellerRatings,
+      wishlist,
+      conversations,
+      // Toast UI / typing-presence live in dedicated contexts — stable stubs here
+      // so those updates do not recreate AppContext and re-render the tree.
+      toasts: EMPTY_TOASTS,
+      forgotPasswordRole,
+      typingStatus: null,
+      chatPeerOnlineByConversationId: EMPTY_PEER_ONLINE,
+      selectedCategory,
+      publicSellerProfile,
+      activeChat,
+      isAnnouncementVisible,
+      recommendations,
+      initialSearchQuery,
+      isCommandPaletteOpen,
+      userLocation,
+      selectedCity,
+      users,
+      platformSettings,
+      auditLog,
+      vehicleData,
+      faqItems,
+      supportTickets,
+      // Notification UI reads NotificationContext — keep a stable empty array here.
+      notifications: EMPTY_NOTIFICATIONS,
+
+      // Actions
+      setCurrentView,
+      setPreviousView,
+      setSelectedVehicle,
+      setVehicles: setVehicles as (vehicles: Vehicle[] | ((prev: Vehicle[]) => Vehicle[])) => void,
+      setSellerInventory: setSellerInventory as (
+        vehicles: Vehicle[] | ((prev: Vehicle[]) => Vehicle[])
+      ) => void,
+      setIsLoading,
+      setCurrentUser,
+      setComparisonList: setComparisonList as (
+        list: number[] | ((prev: number[]) => number[])
+      ) => void,
+      setWishlist: setWishlist as (list: number[] | ((prev: number[]) => number[])) => void,
+      setConversations: setConversations as (
+        conversations: Conversation[] | ((prev: Conversation[]) => Conversation[])
+      ) => void,
+      setToasts,
+      setForgotPasswordRole,
+      setTypingStatus,
+      setSelectedCategory,
+      setPublicSellerProfile,
+      setActiveChat,
+      setIsAnnouncementVisible,
+      setInitialSearchQuery,
+      setIsCommandPaletteOpen,
+      setUserLocation: updateUserLocation,
+      setSelectedCity: updateSelectedCity,
+      setUsers,
+      setPlatformSettings,
+      setAuditLog,
+      setVehicleData,
+      setFaqItems,
+      setSupportTickets,
+      setNotifications,
+      setRatings,
+      setSellerRatings: setSellerRatings as (
+        ratings:
+          | { [key: string]: number[] }
+          | ((prev: { [key: string]: number[] }) => { [key: string]: number[] })
+      ) => void,
+
+      // Helper functions
+      addToast,
+      removeToast,
+      askConfirm,
+      runIfConfirmed,
+      handleLogout,
+      handleLogin,
+      handleRegister,
+      navigate,
+      goBack,
+      refreshVehicles,
+      refreshSellerInventory,
+
+      // Admin / platform actions
+      ...adminPlatformActions,
+
+      // Additional functions
+      addRating: (vehicleId: number, rating: number) => {
+        setRatings(prev => ({
+          ...prev,
+          [vehicleId]: [...(prev[vehicleId] || []), rating],
+        }));
+        addToast(t('toast.ratingAdded'), 'success');
+      },
+      addSellerRating: (sellerEmail: string, rating: number) => {
+        setSellerRatings(prev => ({
+          ...prev,
+          [sellerEmail]: [...(prev[sellerEmail] || []), rating],
+        }));
+        addToast(t('toast.sellerRatingAdded'), 'success');
+      },
+      ...messagingActions,
+
+      flagContent: (type: 'vehicle' | 'conversation', id: number | string, reason?: string) => {
+        if (type === 'vehicle') {
+          setVehicles(prev =>
+            Array.isArray(prev)
+              ? prev.map(vehicle =>
+                  vehicle && vehicle.id === id
+                    ? { ...vehicle, isFlagged: true, flagReason: reason }
+                    : vehicle
+                )
+              : []
+          );
+        } else {
+          setConversations(prev =>
+            Array.isArray(prev)
+              ? prev.map(conv =>
+                  conv && conv.id === id ? { ...conv, isFlagged: true, flagReason: reason } : conv
+                )
+              : []
+          );
+        }
+
+        // Persist the report so admins/moderators can review it.
+        try {
+          const reportedBy = currentUser?.email || 'anonymous';
+          const targetType = type === 'vehicle' ? 'vehicle' : 'conversation';
+          createSafetyReport(reportedBy, targetType, id, 'other', reason || 'No reason provided');
+        } catch (error) {
+          logWarn('Failed to persist safety report:', error);
+        }
+
+        // Best-effort: also notify the server so the report survives cross-device.
+        // Endpoint may not exist in all environments; we swallow 404/network errors.
+        try {
+          void authenticatedFetch('/api/content-reports', {
+            method: 'POST',
+            body: JSON.stringify({
+              reportedBy: currentUser?.email || 'anonymous',
+              targetType: type,
+              targetId: id,
+              reason: reason || 'No reason provided',
+              createdAt: new Date().toISOString(),
+            }),
+          }).catch(() => {
+            /* ignore network errors */
+          });
+        } catch {
+          /* ignore */
+        }
+
+        // Audit log
+        try {
+          const actor = currentUser?.name || currentUser?.email || 'Anonymous';
+          const entry = logAction(
+            actor,
+            'Flag Content',
+            String(id),
+            `Flagged ${type}${reason ? ': ' + reason : ''}`
+          );
+          setAuditLog(prev => [entry, ...prev]);
+        } catch {
+          /* ignore */
+        }
+
+        addToast(
+          t('toast.contentFlagged', { reasonSuffix: reason ? ': ' + reason : '' }),
+          'warning'
+        );
+      },
+      updateUser: async (
+        email: string,
+        updates: Partial<User>,
+        options: UserUpdateOptions = {}
+      ) => {
+        try {
+          // CRITICAL: Never allow role to be updated via this function (security)
+          const { currentPassword, ...safeUpdates } = updates as Partial<User> & {
+            currentPassword?: string;
+          };
+          delete safeUpdates.role; // Prevent role changes through profile updates
+          const normalizedTargetEmail = String(email || '')
+            .toLowerCase()
+            .trim();
+
+          // Debug logging for partnerBanks updates
+          if (safeUpdates.partnerBanks !== undefined) {
+            logInfo('💳 Updating partnerBanks:', {
+              email,
+              partnerBanks: safeUpdates.partnerBanks,
+              count: safeUpdates.partnerBanks?.length || 0,
+            });
+          }
+
+          // CRITICAL FIX: Update Supabase FIRST (real-time), then sync to local state/localStorage only on success
+          // This ensures password changes are persisted to Supabase immediately, not just locally
+          try {
+            logInfo('📡 Sending user update request to API (real-time Supabase update)...', {
+              email,
+              hasPassword: !!updates.password,
+            });
+
+            // PROACTIVE TOKEN REFRESH: For critical operations like password updates,
+            // proactively refresh token before making the request to prevent session expiration errors
+            if (updates.password) {
+              try {
+                const { refreshAccessToken } = await import('../services/userService');
+                logInfo('🔄 Proactively refreshing token before password update...');
+                const refreshResult = await refreshAccessToken();
+                if (refreshResult.success && refreshResult.accessToken) {
+                  logInfo('✅ Token refreshed proactively before password update');
+                } else {
+                  logWarn(
+                    '⚠️ Proactive token refresh failed, but continuing with request (will retry on 401)'
+                  );
+                }
+              } catch (refreshError) {
+                logWarn('⚠️ Error during proactive token refresh:', refreshError);
+                // Continue with request - authenticatedFetch will handle 401 and retry
+              }
+            }
+
+            // Use authenticated fetch with automatic token refresh
+            const { authenticatedFetch } = await import('../utils/authenticatedFetch');
+            const response = await authenticatedFetch('/api/users', {
+              method: 'PUT',
+              body: JSON.stringify({
+                email,
+                ...safeUpdates,
+                ...(currentPassword ? { currentPassword } : {}),
+              }),
+            });
+
+            logInfo('📥 API response received:', { status: response.status, ok: response.ok });
+
+            // Use the response handler for consistent error handling
+            const { handleApiResponse } = await import('../utils/authenticatedFetch');
+            const apiResult = await handleApiResponse(response);
+
+            if (!apiResult.success) {
+              logError('❌ API error response:', {
+                status: response.status,
+                error: apiResult.error,
+                reason: apiResult.reason,
+              });
+
+              // Handle 401 Unauthorized - token refresh should have been attempted by authenticatedFetch
+              // If we still get 401, it means token refresh failed - user needs to re-login
+              if (response.status === 401) {
+                logError('❌ 401 Unauthorized - Token refresh failed. Supabase update NOT saved.');
+                const errorReason = apiResult.reason || apiResult.error || 'Authentication expired';
+                // Avoid duplicate "log in again" messages
+                const cleanReason = errorReason.includes('log in again')
+                  ? errorReason
+                  : `${errorReason}. Please log in again and try again.`;
+                if (updates.password) {
+                  addToast(t('toast.passwordUpdateFailedReason', { reason: cleanReason }), 'error');
+                } else {
+                  addToast(t('toast.profileUpdateFailedReason', { reason: cleanReason }), 'error');
+                }
+                // Don't update localStorage - Supabase update failed, so we shouldn't save locally
+                // Throw a specific error that we can check in catch block to avoid duplicate messages
+                throw new Error('AUTH_401_ALREADY_HANDLED');
+              }
+
+              // Handle 500 Internal Server Error - server issue
+              if (response.status === 500) {
+                logError('❌ 500 Server Error - Supabase update failed.');
+                if (updates.password) {
+                  addToast(t('toast.passwordUpdateFailedServer'), 'error');
+                } else {
+                  addToast(t('toast.profileUpdateFailedServer'), 'error');
+                }
+                // Don't update localStorage - Supabase update failed
+                throw new Error('Server error. Please try again.');
+              }
+
+              // For other errors, throw to prevent local update
+              throw new Error(
+                apiResult.reason || apiResult.error || `API call failed: ${response.status}`
+              );
+            }
+
+            const result = apiResult.data || {};
+            logInfo('✅ User updated in Supabase successfully:', {
+              success: result?.success,
+              hasUser: !!result?.user,
+            });
+            // Password change signs out all sessions server-side; keep this one alive with the fresh tokens.
+            if (typeof result?.accessToken === 'string') {
+              const { storeTokens } = await import('../services/userService');
+              await storeTokens(result.accessToken, result.refreshToken);
+            }
+
+            // Supabase update succeeded - NOW update local state and localStorage
+            if (result?.user) {
+              // CRITICAL: Preserve role if not in API response (shouldn't happen, but safety check)
+              // Also ensure partnerBanks and other fields from safeUpdates are included
+              const updatedUserData = {
+                ...result.user,
+                role: result.user.role || currentUser?.role || 'customer', // Preserve existing role
+                // Explicitly include partnerBanks from updates if present (fallback if API response doesn't include it)
+                ...(safeUpdates.partnerBanks !== undefined && {
+                  partnerBanks: safeUpdates.partnerBanks,
+                }),
+                ...(safeUpdates.notificationMuteKeys !== undefined && {
+                  notificationMuteKeys: safeUpdates.notificationMuteKeys,
+                }),
+              };
+
+              // Update React state - ensure partnerBanks is properly merged
+              setUsers(prev => {
+                const source = Array.isArray(prev) ? prev : [];
+                let matched = false;
+                const mapped = source.map(user => {
+                  if (
+                    user &&
+                    String(user.email || '')
+                      .toLowerCase()
+                      .trim() === normalizedTargetEmail
+                  ) {
+                    matched = true;
+                    const merged = { ...user, ...updatedUserData };
+                    // Explicitly ensure partnerBanks is included if it was in the update
+                    if (safeUpdates.partnerBanks !== undefined) {
+                      merged.partnerBanks = safeUpdates.partnerBanks;
+                      logInfo('✅ Updated users array with partnerBanks:', {
+                        email,
+                        partnerBanks: merged.partnerBanks,
+                      });
+                    }
+                    if (safeUpdates.notificationMuteKeys !== undefined) {
+                      merged.notificationMuteKeys = safeUpdates.notificationMuteKeys;
+                    }
+                    return merged;
+                  }
+                  return user;
+                });
+                // Keep seller metadata immediately visible even if the users cache did not include this row yet.
+                return matched ? mapped : [...mapped, updatedUserData as User];
+              });
+
+              if (
+                currentUser &&
+                String(currentUser.email || '')
+                  .toLowerCase()
+                  .trim() === normalizedTargetEmail
+              ) {
+                // CRITICAL: Always preserve role when updating currentUser
+                const mergedUser = {
+                  ...currentUser,
+                  ...updatedUserData,
+                  role: updatedUserData.role || currentUser.role || 'customer', // Ensure role is never lost
+                  // Explicitly ensure partnerBanks is included if it was in the update
+                  ...(safeUpdates.partnerBanks !== undefined && {
+                    partnerBanks: safeUpdates.partnerBanks,
+                  }),
+                  ...(safeUpdates.notificationMuteKeys !== undefined && {
+                    notificationMuteKeys: safeUpdates.notificationMuteKeys,
+                  }),
+                };
+
+                setCurrentUser(mergedUser);
+                // Update localStorage after Supabase success
+                try {
+                  localStorage.setItem(
+                    'reRideCurrentUser',
+                    currentUserForLocalSessionJson(mergedUser)
+                  );
+                  sessionStorage.setItem('currentUser', currentUserForLocalSessionJson(mergedUser));
+                } catch (error) {
+                  logWarn('Failed to update localStorage with API response:', error);
+                }
+              }
+            } else {
+              // Fallback: If API doesn't return user, still update local state with safeUpdates
+              // This ensures partnerBanks and other fields are saved even if API response is incomplete
+              setUsers(prev => {
+                const source = Array.isArray(prev) ? prev : [];
+                let matched = false;
+                const mapped = source.map(user => {
+                  if (
+                    String(user.email || '')
+                      .toLowerCase()
+                      .trim() === normalizedTargetEmail
+                  ) {
+                    matched = true;
+                    return { ...user, ...safeUpdates };
+                  }
+                  return user;
+                });
+                if (matched) return mapped;
+                const fallbackUser = currentUser
+                  ? ({ ...currentUser, ...safeUpdates } as User)
+                  : ({ email: normalizedTargetEmail, role: 'customer', ...safeUpdates } as User);
+                return [...mapped, fallbackUser];
+              });
+
+              if (
+                currentUser &&
+                String(currentUser.email || '')
+                  .toLowerCase()
+                  .trim() === normalizedTargetEmail
+              ) {
+                const mergedUser = {
+                  ...currentUser,
+                  ...safeUpdates,
+                  role: currentUser.role || 'customer', // Ensure role is never lost
+                };
+                setCurrentUser(mergedUser);
+                try {
+                  localStorage.setItem(
+                    'reRideCurrentUser',
+                    currentUserForLocalSessionJson(mergedUser)
+                  );
+                  sessionStorage.setItem('currentUser', currentUserForLocalSessionJson(mergedUser));
+                } catch (error) {
+                  logWarn('Failed to update localStorage with fallback update:', error);
+                }
+              }
+            }
+
+            // Also update the localStorage users array after Supabase success.
+            // Never cache the password locally (or re-send it without currentPassword).
+            const { password: _password, ...localUpdates } = safeUpdates;
+            try {
+              if (Object.keys(localUpdates).length > 0) {
+                const { updateUser: updateUserService } = await import('../services/userService');
+                await updateUserService({ email, ...localUpdates });
+                logInfo('✅ User updated in localStorage users array (after Supabase success)');
+              }
+            } catch (localError) {
+              logWarn('⚠️ Failed to update user in localStorage users array:', localError);
+              // Try manual update as fallback
+              try {
+                const usersJson = localStorage.getItem('reRideUsers');
+                if (usersJson) {
+                  const users = JSON.parse(usersJson);
+                  const updatedUsers = users.map((user: User) =>
+                    String(user.email || '')
+                      .toLowerCase()
+                      .trim() === normalizedTargetEmail
+                      ? { ...user, ...localUpdates }
+                      : user
+                  );
+                  localStorage.setItem('reRideUsers', JSON.stringify(updatedUsers));
+                  logInfo('✅ User updated in localStorage (manual fallback)');
+                }
+              } catch (fallbackError) {
+                logError('❌ Failed to update user in localStorage (fallback):', fallbackError);
+              }
+            }
+
+            // Keep all known users caches in sync immediately.
+            syncUserCachesByEmail(email, localUpdates);
+
+            // Show success message (skip for silent metadata sync after another primary action)
+            if (!options.skipToast) {
+              if (updates.password) {
+                addToast(t('toast.passwordUpdatedSuccess'), 'success');
+              } else {
+                addToast(t('toast.profileUpdatedSuccess'), 'success');
+              }
+            }
+          } catch (apiError) {
+            logError('❌ API error during user update - Supabase update FAILED:', apiError);
+
+            if (options.skipToast) {
+              logBackgroundSyncFailure('User metadata sync', apiError);
+              throw apiError;
+            }
+
+            // CRITICAL: Don't save locally when Supabase fails - user wants real-time updates
+            // Only show error messages, don't update any local state
+
+            if (apiError instanceof Error) {
+              const errorMsg = apiError.message;
+
+              // Skip if error was already handled (e.g., 401 with toast already shown)
+              if (errorMsg === 'AUTH_401_ALREADY_HANDLED') {
+                return; // Error already shown, don't show duplicate
+              }
+
+              // Check for database connection errors (503)
+              if (
+                errorMsg.includes('503') ||
+                errorMsg.includes('Database connection failed') ||
+                errorMsg.includes('SUPABASE')
+              ) {
+                logError('❌ Supabase connection failed:', errorMsg);
+                if (updates.password) {
+                  addToast(t('toast.passwordUpdateFailedSupabase'), 'error');
+                } else {
+                  addToast(t('toast.profileUpdateFailedSupabase'), 'error');
+                }
+              } else if (
+                errorMsg.includes('fetch') ||
+                errorMsg.includes('network') ||
+                errorMsg.includes('Failed to fetch') ||
+                errorMsg.includes('CORS')
+              ) {
+                // Network errors
+                logError('❌ Network error updating user:', errorMsg);
+                if (updates.password) {
+                  addToast(t('toast.passwordUpdateFailedNetwork'), 'error');
+                } else {
+                  addToast(t('toast.profileUpdateFailedNetwork'), 'error');
+                }
+              } else if (errorMsg.includes('404') || errorMsg.includes('Not Found')) {
+                // 404 errors
+                logError('❌ API endpoint not found:', errorMsg);
+                if (updates.password) {
+                  addToast(t('toast.passwordUpdateFailedNotFound'), 'error');
+                } else {
+                  addToast(t('toast.profileUpdateFailedNotFound'), 'error');
+                }
+              } else if (errorMsg.includes('400')) {
+                logError('❌ Invalid profile data:', apiError);
+                addToast(
+                  t('toast.updateInvalidData', { detail: errorMsg.replace('400: ', '') }),
+                  'error'
+                );
+              } else if (
+                errorMsg.includes('Authentication failed') ||
+                errorMsg.includes('Please log in again') ||
+                errorMsg.includes('session has expired')
+              ) {
+                // Authentication errors - already handled above, but catch here for safety
+                // Avoid duplicate messages - check if we already showed an error
+                logError('❌ Authentication error:', errorMsg);
+                // Only show if not already handled by the 401 handler above
+                if (!errorMsg.includes('401') && !errorMsg.includes('Unauthorized')) {
+                  const cleanMsg = errorMsg.includes('log in again')
+                    ? errorMsg
+                    : `${errorMsg}. Please log in again and try again.`;
+                  if (updates.password) {
+                    addToast(t('toast.passwordUpdateFailedReason', { reason: cleanMsg }), 'error');
+                  } else {
+                    addToast(t('toast.profileUpdateFailedReason', { reason: cleanMsg }), 'error');
+                  }
+                }
+              } else if (
+                errorMsg.includes('500') ||
+                errorMsg.includes('Database error') ||
+                errorMsg.includes('Internal server') ||
+                errorMsg.includes('Server error')
+              ) {
+                logError('❌ Server/Database error updating user:', apiError);
+                if (updates.password) {
+                  addToast(t('toast.passwordUpdateFailedServer'), 'error');
+                } else {
+                  addToast(t('toast.profileUpdateFailedServer'), 'error');
+                }
+              } else {
+                logWarn('⚠️ Failed to update profile in Supabase:', errorMsg);
+                // Format Supabase error for user display
+                const displayError = formatSupabaseError(errorMsg);
+                if (updates.password) {
+                  addToast(
+                    t('toast.passwordUpdateFailedDisplay', { error: displayError }),
+                    'error'
+                  );
+                } else {
+                  addToast(t('toast.profileUpdateFailedDisplay', { error: displayError }), 'error');
+                }
+              }
+            } else {
+              logWarn('⚠️ Failed to update profile in Supabase - unknown error type');
+              if (updates.password) {
+                addToast(t('toast.passwordUpdateFailedCheckLogs'), 'error');
+              } else {
+                addToast(t('toast.profileUpdateFailedTryAgain'), 'error');
+              }
+            }
+
+            // Re-throw to prevent any local updates
+            throw apiError;
+          }
+        } catch (error) {
+          // Error already handled with specific toast messages in inner catch block
+          // Only log here to avoid duplicate error toasts
+          logError('Failed to update user:', error);
+          // Don't show generic toast - inner catch already showed specific error message
+        }
+      },
+      deleteUser: async (email: string) => {
+        const user = Array.isArray(users) ? users.find(u => u.email === email) : undefined;
+        const actor = currentUser?.name || currentUser?.email || 'System';
+        const userInfo = user ? `${user.name} (${user.email})` : email;
+
+        try {
+          const { deleteUser: deleteUserApi } = await import('../services/userService');
+          const result = await deleteUserApi(email);
+          if (!result?.success) {
+            addToast(t('toast.deleteUserFailed') || 'Failed to delete user', 'error');
+            return;
+          }
+
+          const entry = logAction(actor, 'Delete User', email, `Deleted user: ${userInfo}`);
+          setAuditLog(prev => [entry, ...prev]);
+
+          const nextUsers = Array.isArray(users)
+            ? users.filter(user => user && user.email !== email)
+            : [];
+          setUsers(nextUsers);
+          syncAllUserCaches(nextUsers);
+          addToast(t('toast.userDeletedSuccess'), 'success');
+        } catch (error) {
+          logError('Failed to delete user via API:', error);
+          addToast(
+            t('toast.deleteUserFailed') || 'Failed to delete user. Please try again.',
+            'error'
+          );
+        }
+      },
+      updateVehicle: async (
+        id: number,
+        updates: Partial<Vehicle>,
+        options?: VehicleUpdateOptions
+      ) => {
+        await updateVehicleHandler(id, updates, options);
+      },
+      syncVehicleFromServer,
+      deleteVehicle: async (id: number) => {
+        try {
+          const vehicle =
+            (Array.isArray(vehicles) ? vehicles.find(v => v.id === id) : undefined) ||
+            sellerInventoryRef.current.find(v => v.id === id);
+
+          // Call API to delete vehicle
+          const { deleteVehicle: deleteVehicleApi } = await import('../services/vehicleService');
+          const result = await deleteVehicleApi(id, vehicle?.databaseId);
+
+          if (result.success) {
+            // Log audit entry for vehicle deletion
+            const actor = currentUser?.name || currentUser?.email || 'System';
+            const vehicleInfo = vehicle
+              ? `${vehicle.make} ${vehicle.model} (ID: ${id})`
+              : `Vehicle #${id}`;
+            const entry = logAction(
+              actor,
+              'Delete Vehicle',
+              vehicleInfo,
+              `Deleted vehicle: ${vehicleInfo}`
+            );
+            setAuditLog(prev => [entry, ...prev]);
+
+            // Update local state
+            setVehicles(prev =>
+              Array.isArray(prev) ? prev.filter(vehicle => vehicle && vehicle.id !== id) : []
+            );
+            setSellerInventory(prev =>
+              Array.isArray(prev) ? prev.filter(vehicle => vehicle && vehicle.id !== id) : []
+            );
+            syncVehicleCachesById(id, () => null);
+            addToast(t('toast.vehicleDeletedSuccess'), 'success');
+            logInfo('✅ Vehicle deleted via API:', result);
+          } else {
+            addToast(t('toast.deleteVehicleFailed'), 'error');
+          }
+        } catch (error) {
+          logError('❌ Failed to delete vehicle:', error);
+          addToast(t('toast.deleteVehicleFailedRetry'), 'error');
+        }
+      },
+      selectVehicle: (vehicle: Vehicle) => {
+        if (process.env.NODE_ENV === 'development') {
+          logInfo('🚗 selectVehicle called for:', vehicle.id, vehicle.make, vehicle.model);
+        }
+
+        // Validate vehicle object (id may arrive as string from some API paths)
+        if (!vehicle || vehicle.id === undefined || vehicle.id === null) {
+          logError('❌ selectVehicle called with invalid vehicle:', vehicle);
+          return;
+        }
+        const idNum = Number(vehicle.id);
+        if (!Number.isFinite(idNum)) {
+          logError('❌ selectVehicle: vehicle.id is not a valid number:', vehicle.id);
+          return;
+        }
+        const now = Date.now();
+        if (
+          lastVehicleSelectRef.current.id === idNum &&
+          now - lastVehicleSelectRef.current.t < 450
+        ) {
+          return;
+        }
+        lastVehicleSelectRef.current = { id: idNum, t: now };
+
+        const vehicleNorm: Vehicle =
+          typeof vehicle.id === 'number' && vehicle.id === idNum
+            ? vehicle
+            : { ...vehicle, id: idNum };
+
+        const vehicleForDetail = enrichVehicleWithSellerInfo(
+          vehicleNorm,
+          Array.isArray(users) ? users : []
+        );
+
+        // Track recently viewed for customers (async, non-blocking)
+        if (currentUser?.role === 'customer' && currentUser?.email) {
+          buyerService.addToRecentlyViewed(currentUser.email, idNum).catch(error => {
+            logWarn('Failed to track recently viewed vehicle:', error);
+          });
+        }
+
+        // Also record in a local, anon-friendly list so the mobile home page
+        // can show a "Continue browsing" strip for logged-out visitors too.
+        addLocalRecentId(idNum);
+
+        // CRITICAL: Store vehicle in sessionStorage FIRST (synchronous, immediate)
+        // This ensures the vehicle is available even if state update is delayed
+        try {
+          const vehicleJson = stringifyVehicleForSession(vehicleForDetail);
+          sessionStorage.setItem('selectedVehicle', vehicleJson);
+
+          // Verify it was stored correctly
+          const verifyStored = sessionStorage.getItem('selectedVehicle');
+          if (!verifyStored || verifyStored !== vehicleJson) {
+            logWarn(
+              '⚠️ Vehicle sessionStorage verification mismatch; continuing with in-memory state'
+            );
+          } else if (process.env.NODE_ENV === 'development') {
+            logInfo(
+              '🚗 Vehicle stored and verified in sessionStorage:',
+              vehicleForDetail.id,
+              vehicleForDetail.make,
+              vehicleForDetail.model
+            );
+          }
+        } catch (error) {
+          logError('❌ Failed to store vehicle in sessionStorage:', error);
+          // Continue: in-memory selectedVehicle still powers the detail screen; refresh may not restore.
+        }
+
+        // Set the selected vehicle state (async, but sessionStorage is already set and verified)
+        // The navigate function will check sessionStorage first, so state update timing doesn't matter
+        setSelectedVehicle(vehicleForDetail);
+
+        if (process.env.NODE_ENV === 'development') {
+          logInfo(
+            '🚗 Navigating to DETAIL view with vehicle:',
+            vehicleNorm.id,
+            vehicleNorm.make,
+            vehicleNorm.model
+          );
+        }
+
+        // User-initiated open must never be dropped: location sync sets isHandlingPopStateRef for ~100ms
+        // after route changes, and navigate() used to bail out entirely during that window.
+        isHandlingPopStateRef.current = false;
+
+        try {
+          if (currentView !== View.DETAIL) {
+            // Store enum ordinal only (not view name string) — avoids clear-text session flags.
+            sessionStorage.setItem(
+              RERIDE_DETAIL_ENTRY_SOURCE_KEY,
+              viewToDetailEntryOrdinal(currentView)
+            );
+          }
+        } catch {
+          /* ignore */
+        }
+
+        // Navigate to DETAIL view immediately
+        // The navigate function will check sessionStorage first (which we just set and verified),
+        // so the vehicle will be available even if state hasn't updated yet
+        navigate(View.DETAIL, { detailVehicle: vehicleForDetail });
+      },
+      toggleWishlist: (vehicleId: number) => {
+        setWishlist(prev =>
+          Array.isArray(prev) && prev.includes(vehicleId)
+            ? prev.filter(id => id !== vehicleId)
+            : Array.isArray(prev)
+              ? [...prev, vehicleId]
+              : [vehicleId]
+        );
+      },
+      toggleCompare: (vehicleId: number) => {
+        const result = computeCompareToggle(comparisonList, vehicleId, vehicles);
+        if (result.added || result.removed) {
+          setComparisonList(result.nextList);
+          return;
+        }
+        if (result.blockedReason === 'category_mismatch' && result.requiredCategory) {
+          addToast(
+            t('compare.sameCategoryRequired', {
+              category: getCategoryDisplayName(result.requiredCategory),
+            }),
+            'error'
+          );
+          return;
+        }
+        if (result.blockedReason === 'max') {
+          addToast(t('compare.maxReached', { max: MAX_COMPARE_VEHICLES }), 'error');
+        }
+      },
+    };
+  }, [
     currentView,
     previousView,
     selectedVehicle,
@@ -1427,12 +2275,7 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
     sellerRatings,
     wishlist,
     conversations,
-    // Toast UI / typing-presence live in dedicated contexts — stable stubs here
-    // so those updates do not recreate AppContext and re-render the tree.
-    toasts: EMPTY_TOASTS,
     forgotPasswordRole,
-    typingStatus: null,
-    chatPeerOnlineByConversationId: EMPTY_PEER_ONLINE,
     selectedCategory,
     publicSellerProfile,
     activeChat,
@@ -1448,20 +2291,16 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
     vehicleData,
     faqItems,
     supportTickets,
-    // Notification UI reads NotificationContext — keep a stable empty array here.
-    notifications: EMPTY_NOTIFICATIONS,
-
-    // Actions
     setCurrentView,
     setPreviousView,
     setSelectedVehicle,
-    setVehicles: setVehicles as (vehicles: Vehicle[] | ((prev: Vehicle[]) => Vehicle[])) => void,
-    setSellerInventory: setSellerInventory as (vehicles: Vehicle[] | ((prev: Vehicle[]) => Vehicle[])) => void,
+    setVehicles,
+    setSellerInventory,
     setIsLoading,
     setCurrentUser,
-    setComparisonList: setComparisonList as (list: number[] | ((prev: number[]) => number[])) => void,
-    setWishlist: setWishlist as (list: number[] | ((prev: number[]) => number[])) => void,
-    setConversations: setConversations as (conversations: Conversation[] | ((prev: Conversation[]) => Conversation[])) => void,
+    setComparisonList,
+    setWishlist,
+    setConversations,
     setToasts,
     setForgotPasswordRole,
     setTypingStatus,
@@ -1471,8 +2310,8 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
     setIsAnnouncementVisible,
     setInitialSearchQuery,
     setIsCommandPaletteOpen,
-    setUserLocation: updateUserLocation,
-    setSelectedCity: updateSelectedCity,
+    updateUserLocation,
+    updateSelectedCity,
     setUsers,
     setPlatformSettings,
     setAuditLog,
@@ -1480,615 +2319,24 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
     setFaqItems,
     setSupportTickets,
     setNotifications,
-    setRatings,
-    setSellerRatings: setSellerRatings as (ratings: { [key: string]: number[] } | ((prev: { [key: string]: number[] }) => { [key: string]: number[] })) => void,
-
-    // Helper functions
     addToast,
     removeToast,
     askConfirm,
     runIfConfirmed,
-    handleLogout,
-    handleLogin,
-    handleRegister,
     navigate,
     goBack,
     refreshVehicles,
     refreshSellerInventory,
-
-    // Admin / platform actions
-    ...adminPlatformActions,
-
-    // Additional functions
-    addRating: (vehicleId: number, rating: number) => {
-      setRatings(prev => ({
-        ...prev,
-        [vehicleId]: [...(prev[vehicleId] || []), rating]
-      }));
-      addToast(t('toast.ratingAdded'), 'success');
-    },
-    addSellerRating: (sellerEmail: string, rating: number) => {
-      setSellerRatings(prev => ({
-        ...prev,
-        [sellerEmail]: [...(prev[sellerEmail] || []), rating]
-      }));
-      addToast(t('toast.sellerRatingAdded'), 'success');
-    },
-    ...messagingActions,
-
-    flagContent: (type: 'vehicle' | 'conversation', id: number | string, reason?: string) => {
-      if (type === 'vehicle') {
-        setVehicles(prev => Array.isArray(prev) ? prev.map(vehicle => 
-          vehicle && vehicle.id === id ? { ...vehicle, isFlagged: true, flagReason: reason } : vehicle
-        ) : []);
-      } else {
-        setConversations(prev => Array.isArray(prev) ? prev.map(conv => 
-          conv && conv.id === id ? { ...conv, isFlagged: true, flagReason: reason } : conv
-        ) : []);
-      }
-
-      // Persist the report so admins/moderators can review it.
-      try {
-        const reportedBy = currentUser?.email || 'anonymous';
-        const targetType = type === 'vehicle' ? 'vehicle' : 'conversation';
-        createSafetyReport(reportedBy, targetType, id, 'other', reason || 'No reason provided');
-      } catch (error) {
-        logWarn('Failed to persist safety report:', error);
-      }
-
-      // Best-effort: also notify the server so the report survives cross-device.
-      // Endpoint may not exist in all environments; we swallow 404/network errors.
-      try {
-        void authenticatedFetch('/api/content-reports', {
-          method: 'POST',
-          body: JSON.stringify({
-            reportedBy: currentUser?.email || 'anonymous',
-            targetType: type,
-            targetId: id,
-            reason: reason || 'No reason provided',
-            createdAt: new Date().toISOString(),
-          }),
-        }).catch(() => { /* ignore network errors */ });
-      } catch { /* ignore */ }
-
-      // Audit log
-      try {
-        const actor = currentUser?.name || currentUser?.email || 'Anonymous';
-        const entry = logAction(actor, 'Flag Content', String(id), `Flagged ${type}${reason ? ': ' + reason : ''}`);
-        setAuditLog(prev => [entry, ...prev]);
-      } catch { /* ignore */ }
-
-      addToast(t('toast.contentFlagged', { reasonSuffix: reason ? ': ' + reason : '' }), 'warning');
-    },
-    updateUser: async (email: string, updates: Partial<User>, options: UserUpdateOptions = {}) => {
-      try {
-        // CRITICAL: Never allow role to be updated via this function (security)
-        const { currentPassword, ...safeUpdates } = updates as Partial<User> & { currentPassword?: string };
-        delete safeUpdates.role; // Prevent role changes through profile updates
-        const normalizedTargetEmail = String(email || '').toLowerCase().trim();
-        
-        // Debug logging for partnerBanks updates
-        if (safeUpdates.partnerBanks !== undefined) {
-          logInfo('💳 Updating partnerBanks:', { email, partnerBanks: safeUpdates.partnerBanks, count: safeUpdates.partnerBanks?.length || 0 });
-        }
-        
-        // CRITICAL FIX: Update Supabase FIRST (real-time), then sync to local state/localStorage only on success
-        // This ensures password changes are persisted to Supabase immediately, not just locally
-        try {
-          logInfo('📡 Sending user update request to API (real-time Supabase update)...', { email, hasPassword: !!updates.password });
-          
-          // PROACTIVE TOKEN REFRESH: For critical operations like password updates, 
-          // proactively refresh token before making the request to prevent session expiration errors
-          if (updates.password) {
-            try {
-              const { refreshAccessToken } = await import('../services/userService');
-              logInfo('🔄 Proactively refreshing token before password update...');
-              const refreshResult = await refreshAccessToken();
-              if (refreshResult.success && refreshResult.accessToken) {
-                logInfo('✅ Token refreshed proactively before password update');
-              } else {
-                logWarn('⚠️ Proactive token refresh failed, but continuing with request (will retry on 401)');
-              }
-            } catch (refreshError) {
-              logWarn('⚠️ Error during proactive token refresh:', refreshError);
-              // Continue with request - authenticatedFetch will handle 401 and retry
-            }
-          }
-          
-          // Use authenticated fetch with automatic token refresh
-          const { authenticatedFetch } = await import('../utils/authenticatedFetch');
-          const response = await authenticatedFetch('/api/users', {
-            method: 'PUT',
-            body: JSON.stringify({
-              email,
-              ...safeUpdates,
-              ...(currentPassword ? { currentPassword } : {}),
-            }),
-          });
-          
-          logInfo('📥 API response received:', { status: response.status, ok: response.ok });
-          
-          // Use the response handler for consistent error handling
-          const { handleApiResponse } = await import('../utils/authenticatedFetch');
-          const apiResult = await handleApiResponse(response);
-          
-          if (!apiResult.success) {
-            logError('❌ API error response:', { status: response.status, error: apiResult.error, reason: apiResult.reason });
-            
-            // Handle 401 Unauthorized - token refresh should have been attempted by authenticatedFetch
-            // If we still get 401, it means token refresh failed - user needs to re-login
-            if (response.status === 401) {
-              logError('❌ 401 Unauthorized - Token refresh failed. Supabase update NOT saved.');
-              const errorReason = apiResult.reason || apiResult.error || 'Authentication expired';
-              // Avoid duplicate "log in again" messages
-              const cleanReason = errorReason.includes('log in again') 
-                ? errorReason 
-                : `${errorReason}. Please log in again and try again.`;
-              if (updates.password) {
-                addToast(t('toast.passwordUpdateFailedReason', { reason: cleanReason }), 'error');
-              } else {
-                addToast(t('toast.profileUpdateFailedReason', { reason: cleanReason }), 'error');
-              }
-              // Don't update localStorage - Supabase update failed, so we shouldn't save locally
-              // Throw a specific error that we can check in catch block to avoid duplicate messages
-              throw new Error('AUTH_401_ALREADY_HANDLED');
-            }
-            
-            // Handle 500 Internal Server Error - server issue
-            if (response.status === 500) {
-              logError('❌ 500 Server Error - Supabase update failed.');
-              if (updates.password) {
-                addToast(t('toast.passwordUpdateFailedServer'), 'error');
-              } else {
-                addToast(t('toast.profileUpdateFailedServer'), 'error');
-              }
-              // Don't update localStorage - Supabase update failed
-              throw new Error('Server error. Please try again.');
-            }
-            
-            // For other errors, throw to prevent local update
-            throw new Error(apiResult.reason || apiResult.error || `API call failed: ${response.status}`);
-          }
-          
-          const result = apiResult.data || {};
-          logInfo('✅ User updated in Supabase successfully:', { success: result?.success, hasUser: !!result?.user });
-          // Password change signs out all sessions server-side; keep this one alive with the fresh tokens.
-          if (typeof result?.accessToken === 'string') {
-            const { storeTokens } = await import('../services/userService');
-            await storeTokens(result.accessToken, result.refreshToken);
-          }
-          
-          // Supabase update succeeded - NOW update local state and localStorage
-          if (result?.user) {
-            // CRITICAL: Preserve role if not in API response (shouldn't happen, but safety check)
-            // Also ensure partnerBanks and other fields from safeUpdates are included
-            const updatedUserData = {
-              ...result.user,
-              role: result.user.role || currentUser?.role || 'customer', // Preserve existing role
-              // Explicitly include partnerBanks from updates if present (fallback if API response doesn't include it)
-              ...(safeUpdates.partnerBanks !== undefined && { partnerBanks: safeUpdates.partnerBanks }),
-              ...(safeUpdates.notificationMuteKeys !== undefined && {
-                notificationMuteKeys: safeUpdates.notificationMuteKeys
-              })
-            };
-            
-            // Update React state - ensure partnerBanks is properly merged
-            setUsers(prev => {
-              const source = Array.isArray(prev) ? prev : [];
-              let matched = false;
-              const mapped = source.map(user => {
-                if (user && String(user.email || '').toLowerCase().trim() === normalizedTargetEmail) {
-                  matched = true;
-                  const merged = { ...user, ...updatedUserData };
-                  // Explicitly ensure partnerBanks is included if it was in the update
-                  if (safeUpdates.partnerBanks !== undefined) {
-                    merged.partnerBanks = safeUpdates.partnerBanks;
-                    logInfo('✅ Updated users array with partnerBanks:', { email, partnerBanks: merged.partnerBanks });
-                  }
-                  if (safeUpdates.notificationMuteKeys !== undefined) {
-                    merged.notificationMuteKeys = safeUpdates.notificationMuteKeys;
-                  }
-                  return merged;
-                }
-                return user;
-              });
-              // Keep seller metadata immediately visible even if the users cache did not include this row yet.
-              return matched ? mapped : [...mapped, updatedUserData as User];
-            });
-            
-            if (currentUser && String(currentUser.email || '').toLowerCase().trim() === normalizedTargetEmail) {
-              // CRITICAL: Always preserve role when updating currentUser
-              const mergedUser = { 
-                ...currentUser, 
-                ...updatedUserData,
-                role: updatedUserData.role || currentUser.role || 'customer', // Ensure role is never lost
-                // Explicitly ensure partnerBanks is included if it was in the update
-                ...(safeUpdates.partnerBanks !== undefined && { partnerBanks: safeUpdates.partnerBanks }),
-                ...(safeUpdates.notificationMuteKeys !== undefined && {
-                  notificationMuteKeys: safeUpdates.notificationMuteKeys
-                })
-              };
-              
-              setCurrentUser(mergedUser);
-              // Update localStorage after Supabase success
-              try {
-                localStorage.setItem('reRideCurrentUser', currentUserForLocalSessionJson(mergedUser));
-                sessionStorage.setItem('currentUser', currentUserForLocalSessionJson(mergedUser));
-              } catch (error) {
-                logWarn('Failed to update localStorage with API response:', error);
-              }
-            }
-          } else {
-            // Fallback: If API doesn't return user, still update local state with safeUpdates
-            // This ensures partnerBanks and other fields are saved even if API response is incomplete
-            setUsers(prev => {
-              const source = Array.isArray(prev) ? prev : [];
-              let matched = false;
-              const mapped = source.map(user => {
-                if (String(user.email || '').toLowerCase().trim() === normalizedTargetEmail) {
-                  matched = true;
-                  return { ...user, ...safeUpdates };
-                }
-                return user;
-              });
-              if (matched) return mapped;
-              const fallbackUser = currentUser
-                ? ({ ...currentUser, ...safeUpdates } as User)
-                : ({ email: normalizedTargetEmail, role: 'customer', ...safeUpdates } as User);
-              return [...mapped, fallbackUser];
-            });
-            
-            if (currentUser && String(currentUser.email || '').toLowerCase().trim() === normalizedTargetEmail) {
-              const mergedUser = { 
-                ...currentUser, 
-                ...safeUpdates,
-                role: currentUser.role || 'customer' // Ensure role is never lost
-              };
-              setCurrentUser(mergedUser);
-              try {
-                localStorage.setItem('reRideCurrentUser', currentUserForLocalSessionJson(mergedUser));
-                sessionStorage.setItem('currentUser', currentUserForLocalSessionJson(mergedUser));
-              } catch (error) {
-                logWarn('Failed to update localStorage with fallback update:', error);
-              }
-            }
-          }
-          
-          // Also update the localStorage users array after Supabase success.
-          // Never cache the password locally (or re-send it without currentPassword).
-          const { password: _password, ...localUpdates } = safeUpdates;
-          try {
-            if (Object.keys(localUpdates).length > 0) {
-              const { updateUser: updateUserService } = await import('../services/userService');
-              await updateUserService({ email, ...localUpdates });
-              logInfo('✅ User updated in localStorage users array (after Supabase success)');
-            }
-          } catch (localError) {
-            logWarn('⚠️ Failed to update user in localStorage users array:', localError);
-            // Try manual update as fallback
-            try {
-              const usersJson = localStorage.getItem('reRideUsers');
-              if (usersJson) {
-                const users = JSON.parse(usersJson);
-                const updatedUsers = users.map((user: User) => 
-                  String(user.email || '').toLowerCase().trim() === normalizedTargetEmail
-                    ? { ...user, ...localUpdates }
-                    : user
-                );
-                localStorage.setItem('reRideUsers', JSON.stringify(updatedUsers));
-                logInfo('✅ User updated in localStorage (manual fallback)');
-              }
-            } catch (fallbackError) {
-              logError('❌ Failed to update user in localStorage (fallback):', fallbackError);
-            }
-          }
-
-          // Keep all known users caches in sync immediately.
-          syncUserCachesByEmail(email, localUpdates);
-          
-          // Show success message (skip for silent metadata sync after another primary action)
-          if (!options.skipToast) {
-            if (updates.password) {
-              addToast(t('toast.passwordUpdatedSuccess'), 'success');
-            } else {
-              addToast(t('toast.profileUpdatedSuccess'), 'success');
-            }
-          }
-          
-        } catch (apiError) {
-          logError('❌ API error during user update - Supabase update FAILED:', apiError);
-
-          if (options.skipToast) {
-            logBackgroundSyncFailure('User metadata sync', apiError);
-            throw apiError;
-          }
-          
-          // CRITICAL: Don't save locally when Supabase fails - user wants real-time updates
-          // Only show error messages, don't update any local state
-          
-          if (apiError instanceof Error) {
-            const errorMsg = apiError.message;
-            
-            // Skip if error was already handled (e.g., 401 with toast already shown)
-            if (errorMsg === 'AUTH_401_ALREADY_HANDLED') {
-              return; // Error already shown, don't show duplicate
-            }
-            
-            // Check for database connection errors (503)
-            if (errorMsg.includes('503') || errorMsg.includes('Database connection failed') || errorMsg.includes('SUPABASE')) {
-              logError('❌ Supabase connection failed:', errorMsg);
-              if (updates.password) {
-                addToast(t('toast.passwordUpdateFailedSupabase'), 'error');
-              } else {
-                addToast(t('toast.profileUpdateFailedSupabase'), 'error');
-              }
-            } else if (errorMsg.includes('fetch') || 
-                errorMsg.includes('network') ||
-                errorMsg.includes('Failed to fetch') ||
-                errorMsg.includes('CORS')) {
-              // Network errors
-              logError('❌ Network error updating user:', errorMsg);
-              if (updates.password) {
-                addToast(t('toast.passwordUpdateFailedNetwork'), 'error');
-              } else {
-                addToast(t('toast.profileUpdateFailedNetwork'), 'error');
-              }
-            } else if (errorMsg.includes('404') || errorMsg.includes('Not Found')) {
-              // 404 errors
-              logError('❌ API endpoint not found:', errorMsg);
-              if (updates.password) {
-                addToast(t('toast.passwordUpdateFailedNotFound'), 'error');
-              } else {
-                addToast(t('toast.profileUpdateFailedNotFound'), 'error');
-              }
-            } else if (errorMsg.includes('400')) {
-              logError('❌ Invalid profile data:', apiError);
-              addToast(
-                t('toast.updateInvalidData', { detail: errorMsg.replace('400: ', '') }),
-                'error',
-              );
-            } else if (errorMsg.includes('Authentication failed') || errorMsg.includes('Please log in again') || errorMsg.includes('session has expired')) {
-              // Authentication errors - already handled above, but catch here for safety
-              // Avoid duplicate messages - check if we already showed an error
-              logError('❌ Authentication error:', errorMsg);
-              // Only show if not already handled by the 401 handler above
-              if (!errorMsg.includes('401') && !errorMsg.includes('Unauthorized')) {
-                const cleanMsg = errorMsg.includes('log in again') 
-                  ? errorMsg 
-                  : `${errorMsg}. Please log in again and try again.`;
-                if (updates.password) {
-                  addToast(t('toast.passwordUpdateFailedReason', { reason: cleanMsg }), 'error');
-                } else {
-                  addToast(t('toast.profileUpdateFailedReason', { reason: cleanMsg }), 'error');
-                }
-              }
-            } else if (errorMsg.includes('500') || errorMsg.includes('Database error') || errorMsg.includes('Internal server') || errorMsg.includes('Server error')) {
-              logError('❌ Server/Database error updating user:', apiError);
-              if (updates.password) {
-                addToast(t('toast.passwordUpdateFailedServer'), 'error');
-              } else {
-                addToast(t('toast.profileUpdateFailedServer'), 'error');
-              }
-            } else {
-              logWarn('⚠️ Failed to update profile in Supabase:', errorMsg);
-              // Format Supabase error for user display
-              const displayError = formatSupabaseError(errorMsg);
-              if (updates.password) {
-                addToast(t('toast.passwordUpdateFailedDisplay', { error: displayError }), 'error');
-              } else {
-                addToast(t('toast.profileUpdateFailedDisplay', { error: displayError }), 'error');
-              }
-            }
-          } else {
-            logWarn('⚠️ Failed to update profile in Supabase - unknown error type');
-            if (updates.password) {
-              addToast(t('toast.passwordUpdateFailedCheckLogs'), 'error');
-            } else {
-              addToast(t('toast.profileUpdateFailedTryAgain'), 'error');
-            }
-          }
-          
-          // Re-throw to prevent any local updates
-          throw apiError;
-        }
-        
-      } catch (error) {
-        // Error already handled with specific toast messages in inner catch block
-        // Only log here to avoid duplicate error toasts
-        logError('Failed to update user:', error);
-        // Don't show generic toast - inner catch already showed specific error message
-      }
-    },
-    deleteUser: async (email: string) => {
-      const user = Array.isArray(users) ? users.find(u => u.email === email) : undefined;
-      const actor = currentUser?.name || currentUser?.email || 'System';
-      const userInfo = user ? `${user.name} (${user.email})` : email;
-
-      try {
-        const { deleteUser: deleteUserApi } = await import('../services/userService');
-        const result = await deleteUserApi(email);
-        if (!result?.success) {
-          addToast(t('toast.deleteUserFailed') || 'Failed to delete user', 'error');
-          return;
-        }
-
-        const entry = logAction(actor, 'Delete User', email, `Deleted user: ${userInfo}`);
-        setAuditLog(prev => [entry, ...prev]);
-
-        const nextUsers = Array.isArray(users) ? users.filter(user => user && user.email !== email) : [];
-        setUsers(nextUsers);
-        syncAllUserCaches(nextUsers);
-        addToast(t('toast.userDeletedSuccess'), 'success');
-      } catch (error) {
-        logError('Failed to delete user via API:', error);
-        addToast(t('toast.deleteUserFailed') || 'Failed to delete user. Please try again.', 'error');
-      }
-    },
-    updateVehicle: async (id: number, updates: Partial<Vehicle>, options?: VehicleUpdateOptions) => {
-      await updateVehicleHandler(id, updates, options);
-    },
+    handleLogin,
+    handleRegister,
+    handleLogout,
+    updateVehicleHandler,
     syncVehicleFromServer,
-    deleteVehicle: async (id: number) => {
-      try {
-        const vehicle =
-          (Array.isArray(vehicles) ? vehicles.find((v) => v.id === id) : undefined) ||
-          sellerInventoryRef.current.find((v) => v.id === id);
-        
-        // Call API to delete vehicle
-        const { deleteVehicle: deleteVehicleApi } = await import('../services/vehicleService');
-        const result = await deleteVehicleApi(id, vehicle?.databaseId);
-        
-        if (result.success) {
-          // Log audit entry for vehicle deletion
-          const actor = currentUser?.name || currentUser?.email || 'System';
-          const vehicleInfo = vehicle ? `${vehicle.make} ${vehicle.model} (ID: ${id})` : `Vehicle #${id}`;
-          const entry = logAction(actor, 'Delete Vehicle', vehicleInfo, `Deleted vehicle: ${vehicleInfo}`);
-          setAuditLog(prev => [entry, ...prev]);
-          
-          // Update local state
-          setVehicles(prev => Array.isArray(prev) ? prev.filter(vehicle => vehicle && vehicle.id !== id) : []);
-          setSellerInventory((prev) =>
-            Array.isArray(prev) ? prev.filter((vehicle) => vehicle && vehicle.id !== id) : [],
-          );
-          syncVehicleCachesById(id, () => null);
-          addToast(t('toast.vehicleDeletedSuccess'), 'success');
-          logInfo('✅ Vehicle deleted via API:', result);
-        } else {
-          addToast(t('toast.deleteVehicleFailed'), 'error');
-        }
-      } catch (error) {
-        logError('❌ Failed to delete vehicle:', error);
-        addToast(t('toast.deleteVehicleFailedRetry'), 'error');
-      }
-    },
-    selectVehicle: (vehicle: Vehicle) => {
-      if (process.env.NODE_ENV === 'development') {
-        logInfo('🚗 selectVehicle called for:', vehicle.id, vehicle.make, vehicle.model);
-      }
-      
-      // Validate vehicle object (id may arrive as string from some API paths)
-      if (!vehicle || vehicle.id === undefined || vehicle.id === null) {
-        logError('❌ selectVehicle called with invalid vehicle:', vehicle);
-        return;
-      }
-      const idNum = Number(vehicle.id);
-      if (!Number.isFinite(idNum)) {
-        logError('❌ selectVehicle: vehicle.id is not a valid number:', vehicle.id);
-        return;
-      }
-      const now = Date.now();
-      if (lastVehicleSelectRef.current.id === idNum && now - lastVehicleSelectRef.current.t < 450) {
-        return;
-      }
-      lastVehicleSelectRef.current = { id: idNum, t: now };
-
-      const vehicleNorm: Vehicle =
-        typeof vehicle.id === 'number' && vehicle.id === idNum ? vehicle : { ...vehicle, id: idNum };
-
-      const vehicleForDetail = enrichVehicleWithSellerInfo(
-        vehicleNorm,
-        Array.isArray(users) ? users : []
-      );
-      
-      // Track recently viewed for customers (async, non-blocking)
-      if (currentUser?.role === 'customer' && currentUser?.email) {
-        buyerService.addToRecentlyViewed(currentUser.email, idNum).catch(error => {
-          logWarn('Failed to track recently viewed vehicle:', error);
-        });
-      }
-
-      // Also record in a local, anon-friendly list so the mobile home page
-      // can show a "Continue browsing" strip for logged-out visitors too.
-      addLocalRecentId(idNum);
-      
-      // CRITICAL: Store vehicle in sessionStorage FIRST (synchronous, immediate)
-      // This ensures the vehicle is available even if state update is delayed
-      try {
-        const vehicleJson = stringifyVehicleForSession(vehicleForDetail);
-        sessionStorage.setItem('selectedVehicle', vehicleJson);
-        
-        // Verify it was stored correctly
-        const verifyStored = sessionStorage.getItem('selectedVehicle');
-        if (!verifyStored || verifyStored !== vehicleJson) {
-          logWarn('⚠️ Vehicle sessionStorage verification mismatch; continuing with in-memory state');
-        } else if (process.env.NODE_ENV === 'development') {
-          logInfo('🚗 Vehicle stored and verified in sessionStorage:', vehicleForDetail.id, vehicleForDetail.make, vehicleForDetail.model);
-        }
-      } catch (error) {
-        logError('❌ Failed to store vehicle in sessionStorage:', error);
-        // Continue: in-memory selectedVehicle still powers the detail screen; refresh may not restore.
-      }
-      
-      // Set the selected vehicle state (async, but sessionStorage is already set and verified)
-      // The navigate function will check sessionStorage first, so state update timing doesn't matter
-      setSelectedVehicle(vehicleForDetail);
-      
-      if (process.env.NODE_ENV === 'development') {
-        logInfo('🚗 Navigating to DETAIL view with vehicle:', vehicleNorm.id, vehicleNorm.make, vehicleNorm.model);
-      }
-      
-      // User-initiated open must never be dropped: location sync sets isHandlingPopStateRef for ~100ms
-      // after route changes, and navigate() used to bail out entirely during that window.
-      isHandlingPopStateRef.current = false;
-
-      try {
-        if (currentView !== View.DETAIL) {
-          // Store enum ordinal only (not view name string) — avoids clear-text session flags.
-          sessionStorage.setItem(RERIDE_DETAIL_ENTRY_SOURCE_KEY, viewToDetailEntryOrdinal(currentView));
-        }
-      } catch {
-        /* ignore */
-      }
-      
-      // Navigate to DETAIL view immediately
-      // The navigate function will check sessionStorage first (which we just set and verified),
-      // so the vehicle will be available even if state hasn't updated yet
-      navigate(View.DETAIL, { detailVehicle: vehicleForDetail });
-    },
-    toggleWishlist: (vehicleId: number) => {
-      setWishlist(prev => 
-        Array.isArray(prev) && prev.includes(vehicleId) 
-          ? prev.filter(id => id !== vehicleId)
-          : Array.isArray(prev) ? [...prev, vehicleId] : [vehicleId]
-      );
-    },
-    toggleCompare: (vehicleId: number) => {
-      const result = computeCompareToggle(comparisonList, vehicleId, vehicles);
-      if (result.added || result.removed) {
-        setComparisonList(result.nextList);
-        return;
-      }
-      if (result.blockedReason === 'category_mismatch' && result.requiredCategory) {
-        addToast(
-          t('compare.sameCategoryRequired', {
-            category: getCategoryDisplayName(result.requiredCategory),
-          }),
-          'error',
-        );
-        return;
-      }
-      if (result.blockedReason === 'max') {
-        addToast(t('compare.maxReached', { max: MAX_COMPARE_VEHICLES }), 'error');
-      }
-    },
-  };
-  }, [
-    currentView, previousView, selectedVehicle, vehicles, isLoading, vehiclesCatalogReady,
-    sellerInventory, sellerInventoryReady, currentUser,
-    comparisonList, comparisonCategory, ratings, sellerRatings, wishlist, conversations,
-    forgotPasswordRole, selectedCategory, publicSellerProfile,
-    activeChat, isAnnouncementVisible, recommendations, initialSearchQuery,
-    isCommandPaletteOpen, userLocation, selectedCity, users, platformSettings,
-    auditLog, vehicleData, faqItems, supportTickets,
-    setCurrentView, setPreviousView, setSelectedVehicle, setVehicles, setSellerInventory, setIsLoading,
-    setCurrentUser, setComparisonList, setWishlist, setConversations, setToasts,
-    setForgotPasswordRole, setTypingStatus, setSelectedCategory, setPublicSellerProfile,
-    setActiveChat, setIsAnnouncementVisible, setInitialSearchQuery,
-    setIsCommandPaletteOpen, updateUserLocation, updateSelectedCity, setUsers,
-    setPlatformSettings, setAuditLog, setVehicleData, setFaqItems, setSupportTickets,
-    setNotifications, addToast, removeToast, askConfirm, runIfConfirmed, navigate, goBack, refreshVehicles, refreshSellerInventory, handleLogin, handleRegister, handleLogout,
-    updateVehicleHandler, syncVehicleFromServer, syncUserCachesByEmail, syncAllUserCaches, syncVehicleCachesById,
-    adminPlatformActions, messagingActions,
+    syncUserCachesByEmail,
+    syncAllUserCaches,
+    syncVehicleCachesById,
+    adminPlatformActions,
+    messagingActions,
     t,
   ]);
 
@@ -2105,4 +2353,3 @@ const AppProviderCore: React.FC<{ children: React.ReactNode }> = ({ children }) 
 // Add displayName for better debugging and Fast Refresh compatibility
 AppProviderCore.displayName = 'AppProviderCore';
 AppProvider.displayName = 'AppProvider';
-

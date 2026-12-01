@@ -22,12 +22,12 @@ export function normalizeVehicleCategory(category: string | undefined | null): s
 }
 
 export function getVehicleById(vehicles: Vehicle[], id: number): Vehicle | undefined {
-  return vehicles.find((v) => v.id === id);
+  return vehicles.find(v => v.id === id);
 }
 
 export function getComparisonCategory(
   vehicles: Vehicle[],
-  comparisonList: number[],
+  comparisonList: number[]
 ): string | null {
   if (!comparisonList.length) return null;
   const first = getVehicleById(vehicles, comparisonList[0]);
@@ -37,45 +37,45 @@ export function getComparisonCategory(
 export function getCategoryDisplayName(category: string): string {
   const normalized = normalizeVehicleCategory(category);
   const preset = HOME_DISCOVERY_CATEGORIES.find(
-    (entry) => normalizeVehicleCategory(entry.id) === normalized,
+    entry => normalizeVehicleCategory(entry.id) === normalized
   );
   if (preset) return preset.name;
   return category
     .replace(/_/g, ' ')
     .toLowerCase()
-    .replace(/\b\w/g, (char) => char.toUpperCase());
+    .replace(/\b\w/g, char => char.toUpperCase());
 }
 
 /** Keep only valid ids that share the same category as the first listed vehicle. */
 export function sanitizeComparisonList(vehicles: Vehicle[], comparisonList: number[]): number[] {
   const safeList = Array.isArray(comparisonList)
-    ? comparisonList.filter((id) => typeof id === 'number')
+    ? comparisonList.filter(id => typeof id === 'number')
     : [];
   if (!safeList.length) return [];
 
   const resolved = safeList
-    .map((id) => getVehicleById(vehicles, id))
+    .map(id => getVehicleById(vehicles, id))
     .filter((vehicle): vehicle is Vehicle => Boolean(vehicle));
 
   if (!resolved.length) return [];
 
   const anchorCategory = normalizeVehicleCategory(resolved[0].category);
   return resolved
-    .filter((vehicle) => normalizeVehicleCategory(vehicle.category) === anchorCategory)
-    .map((vehicle) => vehicle.id)
+    .filter(vehicle => normalizeVehicleCategory(vehicle.category) === anchorCategory)
+    .map(vehicle => vehicle.id)
     .slice(0, MAX_COMPARE_VEHICLES);
 }
 
 export function computeCompareToggle(
   prevList: number[],
   vehicleId: number,
-  vehicles: Vehicle[],
+  vehicles: Vehicle[]
 ): CompareToggleResult {
   const safePrev = Array.isArray(prevList) ? prevList : [];
 
   if (safePrev.includes(vehicleId)) {
     return {
-      nextList: safePrev.filter((id) => id !== vehicleId),
+      nextList: safePrev.filter(id => id !== vehicleId),
       added: false,
       removed: true,
     };
@@ -110,7 +110,7 @@ export function computeCompareToggle(
 export function isCompareDisabledForVehicle(
   vehicle: Vehicle,
   comparisonList: number[],
-  comparisonCategory: string | null,
+  comparisonCategory: string | null
 ): boolean {
   if (comparisonList.includes(vehicle.id)) return false;
   if (comparisonList.length >= MAX_COMPARE_VEHICLES) return true;

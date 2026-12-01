@@ -15,9 +15,7 @@ interface SupportChatWidgetProps {
   currentUser?: { email: string; name: string; role?: string } | null;
 }
 
-const SupportChatWidget: React.FC<SupportChatWidgetProps> = memo(({ 
-  currentUser
-}) => {
+const SupportChatWidget: React.FC<SupportChatWidgetProps> = memo(({ currentUser }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(true);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -28,7 +26,7 @@ const SupportChatWidget: React.FC<SupportChatWidgetProps> = memo(({
   const [isConnected, setIsConnected] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
-  
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const socketRef = useRef<WebSocket | null>(null);
@@ -138,24 +136,24 @@ const SupportChatWidget: React.FC<SupportChatWidgetProps> = memo(({
               userId: currentUser.email,
               userName: currentUser.name,
               role: currentUser.role,
-            }),
+            })
           );
         } else {
           const rand = new Uint8Array(9);
           globalThis.crypto.getRandomValues(rand);
-          const randHex = Array.from(rand, (b) => b.toString(16).padStart(2, '0')).join('');
+          const randHex = Array.from(rand, b => b.toString(16).padStart(2, '0')).join('');
           const anonSessionId = `anon_${Date.now()}_${randHex}`;
           setSessionId(anonSessionId);
           sock.send(
             JSON.stringify({
               type: 'init',
               sessionId: anonSessionId,
-            }),
+            })
           );
         }
       };
 
-      sock.onmessage = (event) => {
+      sock.onmessage = event => {
         let raw: string;
         try {
           raw = typeof event.data === 'string' ? event.data : String(event.data);
@@ -176,7 +174,7 @@ const SupportChatWidget: React.FC<SupportChatWidgetProps> = memo(({
             };
 
             if (data.type === 'message') {
-              setMessages((prev) => [
+              setMessages(prev => [
                 ...prev,
                 {
                   id: data.id || `msg_${Date.now()}`,
@@ -202,7 +200,7 @@ const SupportChatWidget: React.FC<SupportChatWidgetProps> = memo(({
         });
       };
 
-      sock.onerror = (error) => {
+      sock.onerror = error => {
         console.error('WebSocket error:', error);
         setIsConnected(false);
       };
@@ -308,18 +306,20 @@ const SupportChatWidget: React.FC<SupportChatWidgetProps> = memo(({
       id: `user_${Date.now()}`,
       text: messageText,
       sender: 'user',
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
     setMessages(prev => [...prev, userMessage]);
 
     const liveSocket = socketRef.current;
     if (liveSocket && liveSocket.readyState === WebSocket.OPEN) {
-      liveSocket.send(JSON.stringify({
-        type: 'message',
-        text: messageText,
-        userId: currentUser?.email || sessionId,
-        userName: currentUser?.name || 'Guest'
-      }));
+      liveSocket.send(
+        JSON.stringify({
+          type: 'message',
+          text: messageText,
+          userId: currentUser?.email || sessionId,
+          userName: currentUser?.name || 'Guest',
+        })
+      );
       setIsLoading(false);
       return;
     }
@@ -334,7 +334,7 @@ const SupportChatWidget: React.FC<SupportChatWidgetProps> = memo(({
         (() => {
           const rand = new Uint8Array(9);
           globalThis.crypto.getRandomValues(rand);
-          const randHex = Array.from(rand, (b) => b.toString(16).padStart(2, '0')).join('');
+          const randHex = Array.from(rand, b => b.toString(16).padStart(2, '0')).join('');
           const id = `anon_${Date.now()}_${randHex}`;
           setSessionId(id);
           return id;
@@ -354,21 +354,27 @@ const SupportChatWidget: React.FC<SupportChatWidgetProps> = memo(({
         setSessionId(String(data.sessionId));
       }
       if (data.success && data.response) {
-        setMessages(prev => [...prev, {
-          id: `bot_${Date.now()}`,
-          text: data.response,
-          sender: 'bot',
-          timestamp: new Date().toISOString()
-        }]);
+        setMessages(prev => [
+          ...prev,
+          {
+            id: `bot_${Date.now()}`,
+            text: data.response,
+            sender: 'bot',
+            timestamp: new Date().toISOString(),
+          },
+        ]);
       }
     } catch (error) {
       console.error('Error sending message:', error);
-      setMessages(prev => [...prev, {
-        id: `error_${Date.now()}`,
-        text: 'Sorry, I encountered an error. Please try again.',
-        sender: 'bot',
-        timestamp: new Date().toISOString()
-      }]);
+      setMessages(prev => [
+        ...prev,
+        {
+          id: `error_${Date.now()}`,
+          text: 'Sorry, I encountered an error. Please try again.',
+          sender: 'bot',
+          timestamp: new Date().toISOString(),
+        },
+      ]);
     } finally {
       setIsLoading(false);
     }
@@ -386,11 +392,11 @@ const SupportChatWidget: React.FC<SupportChatWidgetProps> = memo(({
         zIndex: 999997,
         pointerEvents: 'auto',
       }}
-      onClick={(e) => e.stopPropagation()}
+      onClick={e => e.stopPropagation()}
     >
       <button
         onClick={handleToggle}
-        className="relative w-14 h-14 rounded-full text-white shadow-2xl flex items-center justify-center font-bold transition-all duration-300 hover:scale-110 active:scale-95"
+        className="relative flex h-14 w-14 items-center justify-center rounded-full font-bold text-white shadow-2xl transition-all duration-300 hover:scale-110 active:scale-95"
         style={{
           background: 'linear-gradient(135deg, #0084FF 0%, #0066CC 100%)',
           boxShadow: '0 4px 16px rgba(0, 132, 255, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.05)',
@@ -398,31 +404,53 @@ const SupportChatWidget: React.FC<SupportChatWidgetProps> = memo(({
           border: 'none',
           outline: 'none',
           visibility: 'visible',
-          display: 'block'
+          display: 'block',
         }}
-        aria-label={isOpen ? "Close chat" : "Open chat"}
+        aria-label={isOpen ? 'Close chat' : 'Open chat'}
       >
         {isOpen ? (
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M6 18L18 6M6 6l12 12"
+            />
           </svg>
         ) : (
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-7 w-7"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+            />
           </svg>
         )}
         {/* Unread badge */}
         {!isOpen && messages.some(m => !m.isRead && m.sender !== 'user') && (
-          <span className="absolute -top-1 -right-1 min-w-[20px] h-5 bg-red-500 rounded-full flex items-center justify-center text-xs font-bold text-white px-1.5 animate-pulse">
+          <span className="absolute -right-1 -top-1 flex h-5 min-w-[20px] animate-pulse items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-bold text-white">
             {messages.filter(m => !m.isRead && m.sender !== 'user').length}
           </span>
         )}
         {/* Connection indicator */}
         {isOpen && (
           <span
-            className="absolute -bottom-1 -right-1 w-3 h-3 rounded-full border-2 border-white"
+            className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-white"
             style={{
-              backgroundColor: isConnected ? '#10B981' : '#EF4444'
+              backgroundColor: isConnected ? '#10B981' : '#EF4444',
             }}
             title={isConnected ? 'Connected' : 'Disconnected'}
           />
@@ -432,162 +460,220 @@ const SupportChatWidget: React.FC<SupportChatWidgetProps> = memo(({
   );
 
   // Chat window
-  const chatWindow = !isMinimized && isOpen ? (
-    <div
-      className="flex flex-col bg-white rounded-t-2xl shadow-2xl overflow-hidden"
-      style={{
-        position: 'fixed',
-        bottom: isMobile ? '80px' : '90px',
-        right: isMobile ? '20px' : '24px',
-        width: isMobile ? 'calc(100vw - 40px)' : '380px',
-        maxWidth: 'calc(100vw - 48px)',
-        height: isMobile ? 'calc(100vh - 100px)' : '500px',
-        maxHeight: 'calc(100vh - 100px)',
-        // CRITICAL FIX: Use lower z-index than ChatWidget window to prevent overlap
-        // Support chat window should be below vehicle chat window (999998 vs 99996)
-        zIndex: 999996,
-        boxShadow: '0 -4px 24px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.05)',
-        borderTopLeftRadius: '16px',
-        borderTopRightRadius: '16px'
-      }}
-      onClick={(e) => e.stopPropagation()}
-    >
-      {/* Header */}
-      <div className="px-4 py-3 border-b border-gray-200 flex justify-between items-center bg-gradient-to-r from-blue-500 to-blue-600">
-        <div className="flex items-center gap-3 flex-grow min-w-0">
-          <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
-            <span className="text-white font-semibold text-sm">💬</span>
-          </div>
-          <div className="flex-grow min-w-0">
-            <h3 className="text-sm font-semibold text-white truncate">Support Chat</h3>
-            <p className="text-xs text-white/90 truncate">
-              {isConnected ? 'Online' : 'Connecting...'}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => setIsMinimized(true)}
-            className="p-2 text-white hover:bg-white/20 rounded-full transition-colors"
-            aria-label="Minimize chat"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
-            </svg>
-          </button>
-          <button
-            onClick={handleClose}
-            className="p-2 text-white hover:bg-white/20 rounded-full transition-colors"
-            aria-label="Close chat"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      {/* Messages */}
-      <div className="flex-grow p-4 overflow-y-auto bg-gray-50 space-y-3" style={{ backgroundColor: '#F0F2F5' }}>
-        {messages.length === 0 ? (
-          <div className="flex items-center justify-center h-full text-gray-500">
-            <div className="text-center">
-              <svg className="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-              </svg>
-              <p className="text-sm">Start a conversation with our support team!</p>
-              <p className="text-xs text-gray-400 mt-2">We're here to help you.</p>
+  const chatWindow =
+    !isMinimized && isOpen ? (
+      <div
+        className="flex flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl"
+        style={{
+          position: 'fixed',
+          bottom: isMobile ? '80px' : '90px',
+          right: isMobile ? '20px' : '24px',
+          width: isMobile ? 'calc(100vw - 40px)' : '380px',
+          maxWidth: 'calc(100vw - 48px)',
+          height: isMobile ? 'calc(100vh - 100px)' : '500px',
+          maxHeight: 'calc(100vh - 100px)',
+          // CRITICAL FIX: Use lower z-index than ChatWidget window to prevent overlap
+          // Support chat window should be below vehicle chat window (999998 vs 99996)
+          zIndex: 999996,
+          boxShadow: '0 -4px 24px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.05)',
+          borderTopLeftRadius: '16px',
+          borderTopRightRadius: '16px',
+        }}
+        onClick={e => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-gray-200 bg-gradient-to-r from-blue-500 to-blue-600 px-4 py-3">
+          <div className="flex min-w-0 flex-grow items-center gap-3">
+            <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-white/20">
+              <span className="text-sm font-semibold text-white">💬</span>
+            </div>
+            <div className="min-w-0 flex-grow">
+              <h3 className="truncate text-sm font-semibold text-white">Support Chat</h3>
+              <p className="truncate text-xs text-white/90">
+                {isConnected ? 'Online' : 'Connecting...'}
+              </p>
             </div>
           </div>
-        ) : (
-          <>
-            {messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => setIsMinimized(true)}
+              className="rounded-full p-2 text-white transition-colors hover:bg-white/20"
+              aria-label="Minimize chat"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
               >
-                <div
-                  className={`px-3 py-2 max-w-xs rounded-2xl ${
-                    msg.sender === 'user'
-                      ? 'text-white rounded-tr-sm'
-                      : 'bg-white text-gray-900 rounded-tl-sm'
-                  }`}
-                  style={
-                    msg.sender === 'user'
-                      ? { background: 'linear-gradient(135deg, #0084FF 0%, #0066CC 100%)' }
-                      : { backgroundColor: '#FFFFFF', boxShadow: '0 1px 2px rgba(0, 0, 0, 0.1)' }
-                  }
-                >
-                  <p className="text-sm break-words">{msg.text}</p>
-                </div>
-                <div className="text-xs text-gray-400 mt-1 px-1">
-                  {new Date(msg.timestamp).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit'
-                  })}
-                </div>
-              </div>
-            ))}
-            {isTyping && (
-              <div className="flex items-start">
-                <div className="rounded-xl px-4 py-3 max-w-lg bg-white text-gray-900 flex items-center space-x-2">
-                  <span className="text-sm font-medium">Support is typing</span>
-                  <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:-0.3s]"></div>
-                  <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:-0.15s]"></div>
-                  <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"></div>
-                </div>
-              </div>
-            )}
-            <div ref={messagesEndRef} />
-          </>
-        )}
-      </div>
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
+              </svg>
+            </button>
+            <button
+              onClick={handleClose}
+              className="rounded-full p-2 text-white transition-colors hover:bg-white/20"
+              aria-label="Close chat"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
 
-      {/* Input */}
-      <div className="p-3 border-t border-gray-200 bg-white">
-        <form onSubmit={handleSendMessage} className="flex gap-2 items-center">
-          <input
-            ref={inputRef}
-            type="text"
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            placeholder="Type your message..."
-            className="flex-grow bg-gray-100 rounded-full px-4 py-2.5 focus:outline-none border-0 text-sm"
-            style={{
-              backgroundColor: '#F0F2F5'
-            }}
-            disabled={isLoading}
-            onFocus={(e) => {
-              e.currentTarget.style.backgroundColor = '#FFFFFF';
-              e.currentTarget.style.boxShadow = '0 0 0 1px rgba(0, 132, 255, 0.2)';
-            }}
-            onBlur={(e) => {
-              e.currentTarget.style.backgroundColor = '#F0F2F5';
-              e.currentTarget.style.boxShadow = '';
-            }}
-          />
-          <button
-            type="submit"
-            disabled={!inputText.trim() || isLoading}
-            className="p-2 transition-colors rounded-full hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
-            style={{ color: '#0084FF' }}
-            aria-label="Send message"
-          >
-            {isLoading ? (
-              <svg className="animate-spin h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-            ) : (
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-              </svg>
-            )}
-          </button>
-        </form>
+        {/* Messages */}
+        <div
+          className="flex-grow space-y-3 overflow-y-auto bg-gray-50 p-4"
+          style={{ backgroundColor: '#F0F2F5' }}
+        >
+          {messages.length === 0 ? (
+            <div className="flex h-full items-center justify-center text-gray-500">
+              <div className="text-center">
+                <svg
+                  className="mx-auto mb-4 h-16 w-16 text-gray-300"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                  />
+                </svg>
+                <p className="text-sm">Start a conversation with our support team!</p>
+                <p className="mt-2 text-xs text-gray-400">We're here to help you.</p>
+              </div>
+            </div>
+          ) : (
+            <>
+              {messages.map(msg => (
+                <div
+                  key={msg.id}
+                  className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
+                >
+                  <div
+                    className={`max-w-xs rounded-2xl px-3 py-2 ${
+                      msg.sender === 'user'
+                        ? 'rounded-tr-sm text-white'
+                        : 'rounded-tl-sm bg-white text-gray-900'
+                    }`}
+                    style={
+                      msg.sender === 'user'
+                        ? { background: 'linear-gradient(135deg, #0084FF 0%, #0066CC 100%)' }
+                        : { backgroundColor: '#FFFFFF', boxShadow: '0 1px 2px rgba(0, 0, 0, 0.1)' }
+                    }
+                  >
+                    <p className="break-words text-sm">{msg.text}</p>
+                  </div>
+                  <div className="mt-1 px-1 text-xs text-gray-400">
+                    {new Date(msg.timestamp).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </div>
+                </div>
+              ))}
+              {isTyping && (
+                <div className="flex items-start">
+                  <div className="flex max-w-lg items-center space-x-2 rounded-xl bg-white px-4 py-3 text-gray-900">
+                    <span className="text-sm font-medium">Support is typing</span>
+                    <div className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-400 [animation-delay:-0.3s]"></div>
+                    <div className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-400 [animation-delay:-0.15s]"></div>
+                    <div className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-400"></div>
+                  </div>
+                </div>
+              )}
+              <div ref={messagesEndRef} />
+            </>
+          )}
+        </div>
+
+        {/* Input */}
+        <div className="border-t border-gray-200 bg-white p-3">
+          <form onSubmit={handleSendMessage} className="flex items-center gap-2">
+            <input
+              ref={inputRef}
+              type="text"
+              value={inputText}
+              onChange={e => setInputText(e.target.value)}
+              placeholder="Type your message..."
+              className="flex-grow rounded-full border-0 bg-gray-100 px-4 py-2.5 text-sm focus:outline-none"
+              style={{
+                backgroundColor: '#F0F2F5',
+              }}
+              disabled={isLoading}
+              onFocus={e => {
+                e.currentTarget.style.backgroundColor = '#FFFFFF';
+                e.currentTarget.style.boxShadow = '0 0 0 1px rgba(0, 132, 255, 0.2)';
+              }}
+              onBlur={e => {
+                e.currentTarget.style.backgroundColor = '#F0F2F5';
+                e.currentTarget.style.boxShadow = '';
+              }}
+            />
+            <button
+              type="submit"
+              disabled={!inputText.trim() || isLoading}
+              className="rounded-full p-2 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+              style={{ color: '#0084FF' }}
+              aria-label="Send message"
+            >
+              {isLoading ? (
+                <svg
+                  className="h-6 w-6 animate-spin"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  ></circle>
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+              ) : (
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-6 w-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+                  />
+                </svg>
+              )}
+            </button>
+          </form>
+        </div>
       </div>
-    </div>
-  ) : null;
+    ) : null;
 
   if (!portalTarget) {
     return null;
@@ -604,4 +690,3 @@ const SupportChatWidget: React.FC<SupportChatWidgetProps> = memo(({
 SupportChatWidget.displayName = 'SupportChatWidget';
 
 export default SupportChatWidget;
-

@@ -10,18 +10,14 @@ export const fetchFaqsFromSupabase = async (): Promise<FAQItem[]> => {
   try {
     const supabase = getSupabaseClient();
 
-    const { data, error } = await supabase
-      .from('faqs')
-      .select('*');
+    const { data, error } = await supabase.from('faqs').select('*');
 
     if (error) {
       throw new Error(`Failed to fetch FAQs: ${error.message}`);
     }
 
     const faqs: FAQItem[] = sortFaqs(
-      (data || []).map((row, index) =>
-        normalizeFaqRow(row as Record<string, unknown>, index),
-      ),
+      (data || []).map((row, index) => normalizeFaqRow(row as Record<string, unknown>, index))
     );
 
     if (faqs.length > 0 && typeof window !== 'undefined') {

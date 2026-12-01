@@ -11,7 +11,7 @@ const matches = filterVerifiedMobileMatches(
     { mobile: '+91 98765 43210', phone_verified: true, email: 'owner@example.com' },
     { mobile: '9123456789', phone_verified: true, email: 'other@example.com' },
   ],
-  tail,
+  tail
 );
 
 if (matches.length !== 1 || matches[0]?.email !== 'owner@example.com') {
@@ -20,7 +20,7 @@ if (matches.length !== 1 || matches[0]?.email !== 'owner@example.com') {
 
 const unverifiedOnly = filterVerifiedMobileMatches(
   [{ mobile: '9876543210', phone_verified: false, email: 'attacker@example.com' }],
-  tail,
+  tail
 );
 if (unverifiedOnly.length !== 0) {
   throw new Error('unverified mobile must not auto-link');

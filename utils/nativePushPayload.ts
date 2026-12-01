@@ -19,7 +19,7 @@ function readField(raw: Record<string, unknown>, key: string): string | undefine
 }
 
 export function normalizeNativePushPayload(
-  raw: Record<string, unknown> | undefined | null,
+  raw: Record<string, unknown> | undefined | null
 ): NativePushPayload {
   if (!raw || typeof raw !== 'object') return {};
 
@@ -35,9 +35,7 @@ export function normalizeNativePushPayload(
   const conversationId = readField(raw, 'conversationId');
 
   const vehicleId =
-    vehicleIdRaw != null && !Number.isNaN(Number(vehicleIdRaw))
-      ? Number(vehicleIdRaw)
-      : undefined;
+    vehicleIdRaw != null && !Number.isNaN(Number(vehicleIdRaw)) ? Number(vehicleIdRaw) : undefined;
   const notificationId =
     notificationIdRaw != null && !Number.isNaN(Number(notificationIdRaw))
       ? Number(notificationIdRaw)

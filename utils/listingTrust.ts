@@ -16,7 +16,7 @@ export function hasFullDisclosure(vehicle: Vehicle | null | undefined): boolean 
 
 /** True when the seller answered at least one Universal Checklist item (buyer-visible report). */
 export function hasSellerDisclosureReport(vehicle: Vehicle | null | undefined): boolean {
-  return Boolean(vehicle?.sellerDisclosureChecklist?.items?.some((item) => Boolean(item?.status)));
+  return Boolean(vehicle?.sellerDisclosureChecklist?.items?.some(item => Boolean(item?.status)));
 }
 
 /** Report tab: certified inspection and/or answered seller disclosure. */
@@ -25,7 +25,9 @@ export function hasVehicleDetailReport(vehicle: Vehicle | null | undefined): boo
 }
 
 /** Always derived from the items; a stored `listingTier` is never trusted. */
-export function getListingChecklistTier(vehicle: Vehicle | null | undefined): 'verified' | 'basic' | null {
+export function getListingChecklistTier(
+  vehicle: Vehicle | null | undefined
+): 'verified' | 'basic' | null {
   if (!vehicle?.sellerDisclosureChecklist?.items?.length) return null;
   const c = vehicle.sellerDisclosureChecklist;
   return computeListingTier(c, vehicle.category || c.category || VehicleCategory.FOUR_WHEELER);
@@ -36,13 +38,14 @@ export function vehicleHasRcOnListing(vehicle: Vehicle | null | undefined): bool
   if (!vehicle) return false;
 
   const rcFromChecklist = vehicle.sellerDisclosureChecklist?.items?.find(
-    (item) => item.id === RC_CHECKLIST_ITEM_ID && item.photoUrl?.trim(),
+    item => item.id === RC_CHECKLIST_ITEM_ID && item.photoUrl?.trim()
   );
   if (rcFromChecklist) return true;
 
   if (
     vehicle.documents?.some(
-      (doc) => doc.url?.trim() && (doc.name === 'Registration Certificate (RC)' || doc.name.includes('RC')),
+      doc =>
+        doc.url?.trim() && (doc.name === 'Registration Certificate (RC)' || doc.name.includes('RC'))
     )
   ) {
     return true;
@@ -66,10 +69,10 @@ export function vehicleIsDealReady(vehicle: Vehicle | null | undefined): boolean
 
   return Boolean(
     vehicle.rto?.trim() &&
-      vehicle.make?.trim() &&
-      vehicle.model?.trim() &&
-      vehicle.noOfOwners >= 1 &&
-      vehicle.year > 0,
+    vehicle.make?.trim() &&
+    vehicle.model?.trim() &&
+    vehicle.noOfOwners >= 1 &&
+    vehicle.year > 0
   );
 }
 
@@ -77,7 +80,12 @@ export function vehicleIsSingleOwner(vehicle: Vehicle | null | undefined): boole
   return Boolean(vehicle && vehicle.noOfOwners === 1);
 }
 
-export type TrustFilterValue = '' | 'rc_uploaded' | 'verified_listing' | 'deal_ready' | 'single_owner';
+export type TrustFilterValue =
+  | ''
+  | 'rc_uploaded'
+  | 'verified_listing'
+  | 'deal_ready'
+  | 'single_owner';
 
 export type TrustSignalId = Exclude<TrustFilterValue, ''>;
 
@@ -127,7 +135,7 @@ export interface ListingTrustSignalStatus extends ListingTrustSignalDefinition {
 
 export function evaluateTrustSignal(
   vehicle: Vehicle | null | undefined,
-  signalId: TrustSignalId,
+  signalId: TrustSignalId
 ): boolean {
   if (!vehicle) return false;
   switch (signalId) {
@@ -145,9 +153,9 @@ export function evaluateTrustSignal(
 }
 
 export function getListingTrustSignalStatuses(
-  vehicle: Vehicle | null | undefined,
+  vehicle: Vehicle | null | undefined
 ): ListingTrustSignalStatus[] {
-  return LISTING_TRUST_SIGNALS.map((signal) => ({
+  return LISTING_TRUST_SIGNALS.map(signal => ({
     ...signal,
     met: evaluateTrustSignal(vehicle, signal.id),
   }));
@@ -163,18 +171,20 @@ export type ListingTrustChip = {
 /** Listing-level trust signals for detail cards and chips (met signals only). */
 export function getListingTrustChips(
   vehicle: Vehicle | null | undefined,
-  seller?: User | null,
+  seller?: User | null
 ): ListingTrustChip[] {
   if (!vehicle) return [];
 
   const chips: ListingTrustChip[] = getListingTrustSignalStatuses(vehicle)
-    .filter((signal) => signal.met)
-    .map((signal) => ({
+    .filter(signal => signal.met)
+    .map(signal => ({
       id: signal.id,
       labelKey: signal.labelKey,
       defaultLabel: signal.defaultLabel,
       tone:
-        signal.id === 'verified_listing' || signal.id === 'rc_uploaded' || signal.id === 'deal_ready'
+        signal.id === 'verified_listing' ||
+        signal.id === 'rc_uploaded' ||
+        signal.id === 'deal_ready'
           ? 'emerald'
           : signal.id === 'single_owner'
             ? 'blue'
@@ -190,7 +200,7 @@ export function getListingTrustChips(
     });
   }
 
-  if (seller?.phoneVerified && !chips.some((c) => c.id === 'phone_verified')) {
+  if (seller?.phoneVerified && !chips.some(c => c.id === 'phone_verified')) {
     chips.push({
       id: 'phone_verified',
       labelKey: 'trust.chip.phoneVerified',
@@ -214,12 +224,12 @@ export type ListingTrustRailSlot = {
 /** Seller verification for card rails — listing badges or live seller record. */
 export function vehicleHasVerifiedSeller(
   vehicle: Vehicle | null | undefined,
-  seller?: User | null,
+  seller?: User | null
 ): boolean {
   if (seller?.phoneVerified) return true;
   if (seller?.verificationStatus?.phoneVerified) return true;
   if (seller?.govtIdVerified) return true;
-  if (vehicle?.sellerBadges?.some((badge) => badge.type === 'verified')) return true;
+  if (vehicle?.sellerBadges?.some(badge => badge.type === 'verified')) return true;
   return false;
 }
 
@@ -230,7 +240,7 @@ export function vehicleHasVerifiedSeller(
 export function getListingTrustRail(
   vehicle: Vehicle | null | undefined,
   seller?: User | null,
-  dealStageLabel?: string | null,
+  dealStageLabel?: string | null
 ): ListingTrustRailSlot[] {
   const rc = vehicleHasRcOnListing(vehicle);
   const sellerOk = vehicleHasVerifiedSeller(vehicle, seller);
@@ -253,16 +263,17 @@ export function getListingTrustRail(
     {
       id: 'deal',
       met: customDeal || dealReady,
-      labelKey: customDeal ? 'trust.rail.dealStage' : dealReady ? 'trust.rail.dealReady' : 'trust.rail.dealListing',
+      labelKey: customDeal
+        ? 'trust.rail.dealStage'
+        : dealReady
+          ? 'trust.rail.dealReady'
+          : 'trust.rail.dealListing',
       defaultLabel: customDeal ? dealStageLabel!.trim() : dealReady ? 'Deal-ready' : 'Open listing',
     },
   ];
 }
 
-export function vehicleMatchesTrustFilter(
-  vehicle: Vehicle,
-  filter: TrustFilterValue,
-): boolean {
+export function vehicleMatchesTrustFilter(vehicle: Vehicle, filter: TrustFilterValue): boolean {
   if (!filter) return true;
   return evaluateTrustSignal(vehicle, filter);
 }

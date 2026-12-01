@@ -29,8 +29,8 @@ export const PopularCitiesChips: React.FC<PopularCitiesChipsProps> = ({
   const { t } = useTranslation();
 
   const ordered = React.useMemo(() => {
-    const byName = new Map(cities.map((c) => [c.name, c.count]));
-    const withCounts = HOME_DISCOVERY_CITY_ORDER.map((name) => ({
+    const byName = new Map(cities.map(c => [c.name, c.count]));
+    const withCounts = HOME_DISCOVERY_CITY_ORDER.map(name => ({
       name,
       count: byName.get(name) ?? 0,
     }));
@@ -52,19 +52,21 @@ export const PopularCitiesChips: React.FC<PopularCitiesChipsProps> = ({
 
   const selectedPrimary = primaryLocationLabel(selectedCity).trim();
   const allIndiaActive =
-    !selectedPrimary || /^all of india$/i.test(selectedPrimary) || /^all of india$/i.test(selectedCity.trim());
+    !selectedPrimary ||
+    /^all of india$/i.test(selectedPrimary) ||
+    /^all of india$/i.test(selectedCity.trim());
 
   return (
     <div className={className} data-testid="popular-cities-chips">
       <p
-        className={`text-[11px] font-bold uppercase tracking-[0.12em] mb-2 ${
+        className={`mb-2 text-[11px] font-bold uppercase tracking-[0.12em] ${
           variant === 'light' ? 'text-white/80' : 'text-gray-500'
         }`}
       >
         {t('home.popularCities.label', { defaultValue: 'Popular cities' })}
       </p>
       <div
-        className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide"
+        className="scrollbar-hide flex gap-2 overflow-x-auto pb-1"
         style={{ scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch' }}
       >
         <button
@@ -77,8 +79,7 @@ export const PopularCitiesChips: React.FC<PopularCitiesChipsProps> = ({
           {t('home.popularCities.allIndia', { defaultValue: 'All India' })}
         </button>
         {ordered.map(({ name, count }) => {
-          const active =
-            !allIndiaActive && selectedPrimary.toLowerCase() === name.toLowerCase();
+          const active = !allIndiaActive && selectedPrimary.toLowerCase() === name.toLowerCase();
           return (
             <button
               key={name}

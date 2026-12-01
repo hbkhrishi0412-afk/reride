@@ -1,10 +1,13 @@
 import type { User, Vehicle } from '../types.js';
 import { emailToKey } from '../services/supabase-user-service.js';
 
-export function findUserByParticipantId(users: User[], participantId: string | undefined | null): User | undefined {
+export function findUserByParticipantId(
+  users: User[],
+  participantId: string | undefined | null
+): User | undefined {
   if (!participantId) return undefined;
   const lid = participantId.toLowerCase().trim();
-  return users.find((u) => {
+  return users.find(u => {
     if (!u?.email) return false;
     const e = u.email.toLowerCase().trim();
     if (e === lid) return true;
@@ -22,7 +25,7 @@ export function resolveSellerPhoneFromProfileOrListing(
   const u = findUserByParticipantId(users, sellerId);
   const m = u?.mobile?.trim();
   if (m) return m;
-  const v = vehicles?.find((x) => x.id === vehicleId);
+  const v = vehicles?.find(x => x.id === vehicleId);
   return (v?.sellerPhone || '').trim();
 }
 
@@ -33,7 +36,12 @@ export function resolveChatCallPhone(
   viewerRole: 'customer' | 'seller'
 ): string {
   if (viewerRole === 'customer') {
-    return resolveSellerPhoneFromProfileOrListing(users, vehicles, conversation.sellerId, conversation.vehicleId);
+    return resolveSellerPhoneFromProfileOrListing(
+      users,
+      vehicles,
+      conversation.sellerId,
+      conversation.vehicleId
+    );
   }
   const u = findUserByParticipantId(users, conversation.customerId);
   return (u?.mobile?.trim() || (u as { phone?: string })?.phone?.trim?.() || '') as string;

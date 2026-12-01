@@ -20,14 +20,14 @@ const CACHE_DURATION = 30000; // 30 seconds
  */
 export async function checkConnectionHealth(forceRefresh = false): Promise<ConnectionHealth> {
   const now = Date.now();
-  
+
   // Return cached result if still valid
-  if (!forceRefresh && healthCache && (now - healthCache.lastCheck) < CACHE_DURATION) {
+  if (!forceRefresh && healthCache && now - healthCache.lastCheck < CACHE_DURATION) {
     return healthCache;
   }
 
   const startTime = Date.now();
-  
+
   try {
     const response = await publicApiFetch('/api/db-health', {
       method: 'GET',
@@ -41,35 +41,35 @@ export async function checkConnectionHealth(forceRefresh = false): Promise<Conne
 
     if (response.ok) {
       const data = await response.json();
-      
+
       healthCache = {
         status: data.status === 'ok' ? 'healthy' : 'degraded',
         lastCheck: now,
-        responseTime
+        responseTime,
       };
-      
+
       return healthCache;
     } else {
       healthCache = {
         status: 'unhealthy',
         lastCheck: now,
         responseTime,
-        error: `HTTP ${response.status}`
+        error: `HTTP ${response.status}`,
       };
-      
+
       return healthCache;
     }
   } catch (error) {
     const responseTime = Date.now() - startTime;
     const errorMessage = error instanceof Error ? error.message : String(error);
-    
+
     healthCache = {
       status: 'unhealthy',
       lastCheck: now,
       responseTime,
-      error: errorMessage
+      error: errorMessage,
     };
-    
+
     return healthCache;
   }
 }
@@ -99,7 +99,7 @@ export function startHealthMonitoring(
 
   const checkHealth = async () => {
     const health = await checkConnectionHealth(true);
-    
+
     // Notify if status changed
     if (onHealthChange && health.status !== lastStatus) {
       onHealthChange(health);
@@ -118,4 +118,3 @@ export function startHealthMonitoring(
     clearInterval(intervalId);
   };
 }
-

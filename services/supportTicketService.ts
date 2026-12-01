@@ -8,7 +8,7 @@ export const getSupportTickets = (): SupportTicket[] | null => {
     const ticketsJson = localStorage.getItem(SUPPORT_TICKET_STORAGE_KEY);
     return ticketsJson ? JSON.parse(ticketsJson) : null;
   } catch (error) {
-    console.error("Failed to parse support tickets from localStorage", error);
+    console.error('Failed to parse support tickets from localStorage', error);
     return null;
   }
 };
@@ -17,7 +17,7 @@ export const saveSupportTickets = (tickets: SupportTicket[]) => {
   try {
     localStorage.setItem(SUPPORT_TICKET_STORAGE_KEY, JSON.stringify(tickets));
   } catch (error) {
-    console.error("Failed to save support tickets to localStorage", error);
+    console.error('Failed to save support tickets to localStorage', error);
   }
 };
 
@@ -37,7 +37,7 @@ const normalizeTicket = (ticket: any): SupportTicket => {
     status: (ticket?.status || 'Open') as SupportTicket['status'],
     createdAt: ticket?.createdAt || new Date().toISOString(),
     updatedAt: ticket?.updatedAt || new Date().toISOString(),
-    replies: Array.isArray(ticket?.replies) ? ticket.replies : []
+    replies: Array.isArray(ticket?.replies) ? ticket.replies : [],
   };
 };
 
@@ -86,14 +86,16 @@ export const createSupportTicketInSupabase = async (
 ): Promise<SupportTicket | null> => {
   try {
     const sessionEmail = resolveSessionAccountEmail();
-    const formEmail = String(ticket.userEmail || '').toLowerCase().trim();
+    const formEmail = String(ticket.userEmail || '')
+      .toLowerCase()
+      .trim();
     const payload = {
       ...ticket,
       userEmail: sessionEmail || formEmail,
     };
     const response = await authenticatedFetch('/api/support-tickets', {
       method: 'POST',
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     });
     const parsed = await handleApiResponse<{ ticket?: any }>(response);
     if (!parsed.success || !parsed.data?.ticket) {
@@ -108,7 +110,7 @@ export const createSupportTicketInSupabase = async (
 
 export const updateSupportTicketInSupabase = async (
   ticket: SupportTicket,
-  opts?: { reply?: string },
+  opts?: { reply?: string }
 ): Promise<boolean> => {
   try {
     // Never resend the original ticket.message — the server treats `message`/`reply` as a new reply.

@@ -55,20 +55,18 @@ export const DealSurveyModal: React.FC<DealSurveyModalProps> = ({
   };
 
   const toggleService = (id: string) => {
-    setSelectedServices((prev) =>
-      prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id],
-    );
+    setSelectedServices(prev => (prev.includes(id) ? prev.filter(s => s !== id) : [...prev, id]));
   };
 
   return (
     <ModalShell isOpen onClose={onClose} aria-label="Close deal survey dialog">
-      <div className="bg-white dark:bg-brand-gray-800 rounded-2xl shadow-xl max-w-md w-full p-6">
+      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-brand-gray-800">
         {step === 'purchase' ? (
           <>
-            <h2 className="text-lg font-bold text-reride-text-dark dark:text-white mb-2">
+            <h2 className="mb-2 text-lg font-bold text-reride-text-dark dark:text-white">
               Quick Check-in
             </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300 mb-4">
+            <p className="mb-4 text-sm text-slate-600 dark:text-slate-300">
               {vehicleName
                 ? `Did you purchase the ${vehicleName}?`
                 : 'Did you purchase this vehicle?'}
@@ -77,21 +75,21 @@ export const DealSurveyModal: React.FC<DealSurveyModalProps> = ({
               <button
                 onClick={() => handlePurchaseResponse('yes')}
                 disabled={loading}
-                className="w-full py-2.5 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700"
+                className="w-full rounded-lg bg-green-600 py-2.5 font-semibold text-white hover:bg-green-700"
               >
                 Yes
               </button>
               <button
                 onClick={() => handlePurchaseResponse('no')}
                 disabled={loading}
-                className="w-full py-2.5 bg-slate-200 text-slate-800 rounded-lg font-semibold hover:bg-slate-300"
+                className="w-full rounded-lg bg-slate-200 py-2.5 font-semibold text-slate-800 hover:bg-slate-300"
               >
                 No
               </button>
               <button
                 onClick={() => handlePurchaseResponse('negotiating')}
                 disabled={loading}
-                className="w-full py-2.5 border border-reride-orange text-reride-orange rounded-lg font-semibold"
+                className="w-full rounded-lg border border-reride-orange py-2.5 font-semibold text-reride-orange"
               >
                 Still Negotiating
               </button>
@@ -99,21 +97,27 @@ export const DealSurveyModal: React.FC<DealSurveyModalProps> = ({
           </>
         ) : (
           <>
-            <h2 className="text-lg font-bold text-reride-text-dark dark:text-white mb-2">
+            <h2 className="mb-2 text-lg font-bold text-reride-text-dark dark:text-white">
               Need Help?
             </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300 mb-4">
+            <p className="mb-4 text-sm text-slate-600 dark:text-slate-300">
               Would you like assistance with any of these?
             </p>
-            <div className="space-y-2 mb-4">
+            <div className="mb-4 space-y-2">
               {[
                 { id: 'rc_transfer', label: 'RC Transfer' },
                 { id: 'sale_agreement', label: 'Sale Agreement' },
                 { id: 'complaint_support', label: 'Complaint Support' },
                 { id: 'insurance_transfer', label: 'Insurance Transfer' },
-                ...DEAL_ASSISTANCE_PACKAGES.map((p) => ({ id: p.id, label: `${p.name} (₹${p.price})` })),
-              ].map((svc) => (
-                <label key={svc.id} className="flex items-center gap-2 p-2 rounded-lg border cursor-pointer hover:bg-slate-50">
+                ...DEAL_ASSISTANCE_PACKAGES.map(p => ({
+                  id: p.id,
+                  label: `${p.name} (₹${p.price})`,
+                })),
+              ].map(svc => (
+                <label
+                  key={svc.id}
+                  className="flex cursor-pointer items-center gap-2 rounded-lg border p-2 hover:bg-slate-50"
+                >
                   <input
                     type="checkbox"
                     checked={selectedServices.includes(svc.id)}
@@ -127,16 +131,19 @@ export const DealSurveyModal: React.FC<DealSurveyModalProps> = ({
             <button
               onClick={handleServicesSubmit}
               disabled={loading}
-              className="w-full py-2.5 bg-reride-orange text-white rounded-lg font-semibold"
+              className="w-full rounded-lg bg-reride-orange py-2.5 font-semibold text-white"
             >
               Submit
             </button>
           </>
         )}
-        <button onClick={onClose} className="w-full mt-2 py-2 text-sm text-slate-500 hover:text-slate-700">
+        <button
+          onClick={onClose}
+          className="mt-2 w-full py-2 text-sm text-slate-500 hover:text-slate-700"
+        >
           Dismiss
         </button>
-        <p className="text-xs text-slate-400 mt-2 text-center">Lead: {leadId}</p>
+        <p className="mt-2 text-center text-xs text-slate-400">Lead: {leadId}</p>
       </div>
     </ModalShell>
   );

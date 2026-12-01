@@ -7,10 +7,7 @@
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
 import { getSecurityConfig } from '../utils/security-config.js';
-import {
-  checkSupabaseRateLimit,
-  isSupabaseSecurityKvConfigured,
-} from './security-kv-supabase.js';
+import { checkSupabaseRateLimit, isSupabaseSecurityKvConfigured } from './security-kv-supabase.js';
 
 let ratelimit: Ratelimit | null = null;
 
@@ -32,10 +29,7 @@ export function getUpstashRatelimit(): Ratelimit | null {
   try {
     ratelimit = new Ratelimit({
       redis,
-      limiter: Ratelimit.slidingWindow(
-        getSecurityConfig().RATE_LIMIT.MAX_REQUESTS,
-        '15 m'
-      ),
+      limiter: Ratelimit.slidingWindow(getSecurityConfig().RATE_LIMIT.MAX_REQUESTS, '15 m'),
       analytics: true,
     });
   } catch {
@@ -45,7 +39,7 @@ export function getUpstashRatelimit(): Ratelimit | null {
 }
 
 export async function checkUpstashRateLimit(
-  identifier: string,
+  identifier: string
 ): Promise<{ allowed: boolean; remaining: number; configured: boolean }> {
   const rl = getUpstashRatelimit();
   if (rl) {

@@ -12,10 +12,10 @@ async function freeSellerListingSlots(page: Page) {
       const list = await listRes.json();
       return (Array.isArray(list) ? list : (list.vehicles ?? [])).filter(
         (v: { sellerEmail?: string; status?: string }) =>
-          String(v.sellerEmail ?? '').toLowerCase() === sellerEmail && v.status === 'published',
+          String(v.sellerEmail ?? '').toLowerCase() === sellerEmail && v.status === 'published'
       );
     },
-    { apiBase: API_BASE, sellerEmail: SELLER_EMAIL },
+    { apiBase: API_BASE, sellerEmail: SELLER_EMAIL }
   );
 
   for (const vehicle of vehicles) {

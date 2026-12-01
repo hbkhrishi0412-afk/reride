@@ -7,9 +7,7 @@ import { sendKarixOTP, getKarixConfig } from '../services/karixService.js';
 import { sendMessageBotOTP, getMessageBotConfig } from '../services/messagebotService.js';
 import { logError, logInfo } from '../utils/logger.js';
 
-export type SendSmsHookResult =
-  | { ok: true }
-  | { ok: false; http_code: number; message: string };
+export type SendSmsHookResult = { ok: true } | { ok: false; http_code: number; message: string };
 
 /** Normalize dashboard secret forms to the base64 segment expected by standardwebhooks. */
 function normalizeHookSecret(raw: string): string {
@@ -90,7 +88,8 @@ export async function sendAuthSms(phone: string, otp: string): Promise<SendSmsHo
     return {
       ok: false,
       http_code: 503,
-      message: 'Karix is not configured. Set KARIX_API_KEY and KARIX_API_SECRET (or use MessageBot + SMS_HOOK_PROVIDER=messagebot).',
+      message:
+        'Karix is not configured. Set KARIX_API_KEY and KARIX_API_SECRET (or use MessageBot + SMS_HOOK_PROVIDER=messagebot).',
     };
   }
   const r = await sendKarixOTP(phone, otp, kcfg);
@@ -143,8 +142,7 @@ export async function respondToSendSmsHook(
     res.status(200).json({});
     return;
   }
-  const code =
-    result.http_code >= 400 && result.http_code < 600 ? result.http_code : 500;
+  const code = result.http_code >= 400 && result.http_code < 600 ? result.http_code : 500;
   res.status(code).json({
     error: {
       http_code: result.http_code,

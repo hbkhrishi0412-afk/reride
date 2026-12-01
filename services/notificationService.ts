@@ -41,7 +41,9 @@ function getClientEmailForNotificationGuard(): string | null {
 /**
  * Save notification to Supabase
  */
-export async function saveNotificationToSupabase(notification: Notification): Promise<{ success: boolean; data?: Notification; error?: string }> {
+export async function saveNotificationToSupabase(
+  notification: Notification
+): Promise<{ success: boolean; data?: Notification; error?: string }> {
   try {
     const recipient = (notification.recipientEmail || '').toLowerCase().trim();
     const authEmail = getClientEmailForNotificationGuard();
@@ -55,9 +57,16 @@ export async function saveNotificationToSupabase(notification: Notification): Pr
       body: JSON.stringify(notification),
     });
 
-    const result = await handleApiResponse<{ data?: Notification; reason?: string; error?: string }>(response);
+    const result = await handleApiResponse<{
+      data?: Notification;
+      reason?: string;
+      error?: string;
+    }>(response);
     if (!result.success) {
-      return { success: false, error: result.reason || result.error || 'Failed to save notification' };
+      return {
+        success: false,
+        error: result.reason || result.error || 'Failed to save notification',
+      };
     }
     return { success: true, data: result.data?.data };
   } catch (error) {
@@ -69,7 +78,10 @@ export async function saveNotificationToSupabase(notification: Notification): Pr
 /**
  * Get notifications from Supabase
  */
-export async function getNotificationsFromSupabase(recipientEmail?: string, isRead?: boolean): Promise<{ success: boolean; data?: Notification[]; error?: string }> {
+export async function getNotificationsFromSupabase(
+  recipientEmail?: string,
+  isRead?: boolean
+): Promise<{ success: boolean; data?: Notification[]; error?: string }> {
   try {
     const result = await queueRequest(
       async () => {
@@ -79,9 +91,7 @@ export async function getNotificationsFromSupabase(recipientEmail?: string, isRe
 
         // Only add query string if there are params
         const queryString = params.toString();
-        const url = queryString 
-          ? `/api/notifications?${queryString}`
-          : `/api/notifications`;
+        const url = queryString ? `/api/notifications?${queryString}` : `/api/notifications`;
 
         const response = await authenticatedFetch(url);
 
@@ -90,17 +100,24 @@ export async function getNotificationsFromSupabase(recipientEmail?: string, isRe
           return { success: false, error: 'API route not available' };
         }
 
-        const parsed = await handleApiResponse<{ data?: Notification[]; reason?: string; error?: string }>(response);
+        const parsed = await handleApiResponse<{
+          data?: Notification[];
+          reason?: string;
+          error?: string;
+        }>(response);
         if (!parsed.success) {
-          return { success: false, error: parsed.reason || parsed.error || 'Failed to get notifications' };
+          return {
+            success: false,
+            error: parsed.reason || parsed.error || 'Failed to get notifications',
+          };
         }
         const rows = (parsed.data?.data || []) as unknown as Record<string, unknown>[];
-        const normalized = rows.map((row) => normalizeNotificationRow(row));
+        const normalized = rows.map(row => normalizeNotificationRow(row));
         return { success: true, data: normalized };
       },
       { priority: 5, id: 'notifications', maxRetries: 2 }
     );
-    
+
     return result;
   } catch (error) {
     // Network errors - gracefully fall back
@@ -115,16 +132,26 @@ export async function getNotificationsFromSupabase(recipientEmail?: string, isRe
 /**
  * Update notification in Supabase (e.g., mark as read)
  */
-export async function updateNotificationInSupabase(notificationId: number, updates: Partial<Notification>): Promise<{ success: boolean; data?: Notification; error?: string }> {
+export async function updateNotificationInSupabase(
+  notificationId: number,
+  updates: Partial<Notification>
+): Promise<{ success: boolean; data?: Notification; error?: string }> {
   try {
     const response = await authenticatedFetch('/api/notifications', {
       method: 'PUT',
       body: JSON.stringify({ notificationId, updates }),
     });
 
-    const result = await handleApiResponse<{ data?: Notification; reason?: string; error?: string }>(response);
+    const result = await handleApiResponse<{
+      data?: Notification;
+      reason?: string;
+      error?: string;
+    }>(response);
     if (!result.success) {
-      return { success: false, error: result.reason || result.error || 'Failed to update notification' };
+      return {
+        success: false,
+        error: result.reason || result.error || 'Failed to update notification',
+      };
     }
     return { success: true, data: result.data?.data };
   } catch (error) {
@@ -144,20 +171,20 @@ export const updateNotificationInMongoDB = updateNotificationInSupabase;
  * @returns Promise<boolean> - true if permission is granted, false otherwise.
  */
 const checkAndRequestPermission = async (): Promise<boolean> => {
-    if (typeof Notification === 'undefined' || !('Notification' in window)) {
-        return false;
-    }
-
-    if (Notification.permission === 'granted') {
-        return true;
-    }
-
-    if (Notification.permission !== 'denied') {
-        const permission = await Notification.requestPermission();
-        return permission === 'granted';
-    }
-
+  if (typeof Notification === 'undefined' || !('Notification' in window)) {
     return false;
+  }
+
+  if (Notification.permission === 'granted') {
+    return true;
+  }
+
+  if (Notification.permission !== 'denied') {
+    const permission = await Notification.requestPermission();
+    return permission === 'granted';
+  }
+
+  return false;
 };
 
 /**
@@ -166,14 +193,14 @@ const checkAndRequestPermission = async (): Promise<boolean> => {
  * @param options The options for the notification (e.g., body, icon).
  */
 export const showNotification = async (title: string, options: NotificationOptions) => {
-    // Only proceed if the page is hidden from view
-    if (document.visibilityState !== 'hidden') {
-        return;
-    }
+  // Only proceed if the page is hidden from view
+  if (document.visibilityState !== 'hidden') {
+    return;
+  }
 
-    const hasPermission = await checkAndRequestPermission();
+  const hasPermission = await checkAndRequestPermission();
 
-    if (hasPermission && typeof Notification !== 'undefined') {
-        new Notification(title, options);
-    }
+  if (hasPermission && typeof Notification !== 'undefined') {
+    new Notification(title, options);
+  }
 };

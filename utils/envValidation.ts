@@ -1,13 +1,13 @@
 /**
  * Environment Variable Validation Utility
  * Validates required environment variables at application startup
- * 
+ *
  * @module envValidation
  * @example
  * ```typescript
  * // At application startup
  * validateEnvironmentVariables();
- * 
+ *
  * // Or safely without throwing
  * const result = validateEnvironmentVariablesSafe();
  * if (!result.isValid) {
@@ -41,13 +41,17 @@ export function validateSupabaseEnv(): ValidationResult {
   const serverVars = {
     SUPABASE_URL: import.meta.env.SUPABASE_URL || process.env.SUPABASE_URL,
     SUPABASE_ANON_KEY: import.meta.env.SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY,
-    SUPABASE_SERVICE_ROLE_KEY: import.meta.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY,
+    SUPABASE_SERVICE_ROLE_KEY:
+      import.meta.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY,
   };
 
   // Validate client-side variables
   if (!clientVars.VITE_SUPABASE_URL) {
     errors.push('VITE_SUPABASE_URL is required for client-side Supabase connection');
-  } else if (!clientVars.VITE_SUPABASE_URL.startsWith('https://') || !clientVars.VITE_SUPABASE_URL.includes('.supabase.co')) {
+  } else if (
+    !clientVars.VITE_SUPABASE_URL.startsWith('https://') ||
+    !clientVars.VITE_SUPABASE_URL.includes('.supabase.co')
+  ) {
     errors.push('VITE_SUPABASE_URL must be a valid Supabase URL (https://xxxxx.supabase.co)');
   }
 
@@ -59,12 +63,15 @@ export function validateSupabaseEnv(): ValidationResult {
 
   if (typeof window !== 'undefined') {
     try {
-      const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+      const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } })
+        .Capacitor;
       if (cap?.isNativePlatform?.() === true) {
-        const webClientId = (import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID as string | undefined)?.trim();
+        const webClientId = (
+          import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID as string | undefined
+        )?.trim();
         if (!webClientId) {
           warnings.push(
-            'VITE_GOOGLE_WEB_CLIENT_ID is not set — Google on this device uses browser OAuth instead of native Sign-In. Set the Web OAuth client ID in your Vite env and rebuild Android/iOS for the recommended flow.',
+            'VITE_GOOGLE_WEB_CLIENT_ID is not set — Google on this device uses browser OAuth instead of native Sign-In. Set the Web OAuth client ID in your Vite env and rebuild Android/iOS for the recommended flow.'
           );
         }
       }
@@ -78,7 +85,10 @@ export function validateSupabaseEnv(): ValidationResult {
     // Server-side validation
     if (!serverVars.SUPABASE_URL) {
       errors.push('SUPABASE_URL is required for server-side operations');
-    } else if (!serverVars.SUPABASE_URL.startsWith('https://') || !serverVars.SUPABASE_URL.includes('.supabase.co')) {
+    } else if (
+      !serverVars.SUPABASE_URL.startsWith('https://') ||
+      !serverVars.SUPABASE_URL.includes('.supabase.co')
+    ) {
       errors.push('SUPABASE_URL must be a valid Supabase URL (https://xxxxx.supabase.co)');
     }
 
@@ -93,7 +103,11 @@ export function validateSupabaseEnv(): ValidationResult {
     }
   } else {
     // Client-side: warn if server vars are missing (they should be set in production)
-    if (!serverVars.SUPABASE_URL || !serverVars.SUPABASE_ANON_KEY || !serverVars.SUPABASE_SERVICE_ROLE_KEY) {
+    if (
+      !serverVars.SUPABASE_URL ||
+      !serverVars.SUPABASE_ANON_KEY ||
+      !serverVars.SUPABASE_SERVICE_ROLE_KEY
+    ) {
       warnings.push('Server-side Supabase variables may be missing (check API routes)');
     }
   }
@@ -101,14 +115,15 @@ export function validateSupabaseEnv(): ValidationResult {
   // Check for placeholder values
   const allVars = { ...clientVars, ...serverVars };
   Object.entries(allVars).forEach(([key, value]) => {
-    if (value && (
-      value.includes('your-') ||
-      value.includes('YOUR_') ||
-      value.includes('your-project-ref') ||
-      value.includes('your_supabase') ||
-      value === 'your_supabase_anon_key_here' ||
-      value === 'your_supabase_service_role_key_here'
-    )) {
+    if (
+      value &&
+      (value.includes('your-') ||
+        value.includes('YOUR_') ||
+        value.includes('your-project-ref') ||
+        value.includes('your_supabase') ||
+        value === 'your_supabase_anon_key_here' ||
+        value === 'your_supabase_service_role_key_here')
+    ) {
       errors.push(`${key} contains placeholder value - please set actual credentials`);
     }
   });
@@ -165,4 +180,3 @@ export function validateEnvironmentVariables(): void {
 export function validateEnvironmentVariablesSafe(): ValidationResult {
   return validateSupabaseEnv();
 }
-

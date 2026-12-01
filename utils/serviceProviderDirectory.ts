@@ -29,7 +29,7 @@ function parseCount(raw: unknown): number | undefined {
 
 function mapApiProvider(raw: Record<string, unknown>): ServiceProviderDirectoryEntry | null {
   const id = String(
-    raw.id || raw.firebaseUid || raw.firebase_uid || raw.uid || raw.email || '',
+    raw.id || raw.firebaseUid || raw.firebase_uid || raw.uid || raw.email || ''
   ).trim();
   const name = String(raw.name || raw.dealershipName || '').trim();
   if (!id || !name) return null;
@@ -41,7 +41,10 @@ function mapApiProvider(raw: Record<string, unknown>): ServiceProviderDirectoryE
       ? (raw.metadata as Record<string, unknown>)
       : {};
   const completedJobs = parseCount(
-    raw.completedJobs ?? metadata.completedJobs ?? metadata.completedServiceCount ?? metadata.jobsCompleted,
+    raw.completedJobs ??
+      metadata.completedJobs ??
+      metadata.completedServiceCount ??
+      metadata.jobsCompleted
   );
   const isVerified = Boolean(raw.isVerified);
   return {
@@ -64,23 +67,27 @@ function mapApiProvider(raw: Record<string, unknown>): ServiceProviderDirectoryE
 }
 
 /** Admin-only full provider list from service_providers table. */
-export async function fetchAdminServiceProviderDirectory(): Promise<ServiceProviderDirectoryEntry[]> {
+export async function fetchAdminServiceProviderDirectory(): Promise<
+  ServiceProviderDirectoryEntry[]
+> {
   const resp = await authenticatedFetch('/api/service-providers?scope=all', { method: 'GET' });
   if (!resp.ok) return [];
   const data = await resp.json();
   if (!Array.isArray(data)) return [];
   return data
-    .map((row) => mapApiProvider(row as Record<string, unknown>))
+    .map(row => mapApiProvider(row as Record<string, unknown>))
     .filter((entry): entry is ServiceProviderDirectoryEntry => entry !== null);
 }
 
 /** Public directory — no admin auth required (GET /api/users?role=service_provider). */
-export async function fetchPublicServiceProviderDirectory(): Promise<ServiceProviderDirectoryEntry[]> {
+export async function fetchPublicServiceProviderDirectory(): Promise<
+  ServiceProviderDirectoryEntry[]
+> {
   const resp = await publicApiFetch('/api/users?role=service_provider');
   if (!resp.ok) return [];
   const data = await resp.json();
   if (!Array.isArray(data)) return [];
   return data
-    .map((row) => mapApiProvider(row as Record<string, unknown>))
+    .map(row => mapApiProvider(row as Record<string, unknown>))
     .filter((entry): entry is ServiceProviderDirectoryEntry => entry !== null);
 }

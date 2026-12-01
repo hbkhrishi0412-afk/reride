@@ -12,7 +12,7 @@ describe('mergeDealMetadata', () => {
         token: { confirmedAt: '2026-01-01T00:00:00.000Z' },
         rc: { buyerConfirmedAt: '2026-01-02T00:00:00.000Z' },
         vehicleName: 'New',
-      },
+      }
     );
 
     expect(merged.vehicleName).toBe('New');

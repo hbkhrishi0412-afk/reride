@@ -4,8 +4,8 @@ import { authenticatedFetch, handleApiResponse } from '../utils/authenticatedFet
 const SETTINGS_STORAGE_KEY = 'reRidePlatformSettings';
 
 const defaultSettings: PlatformSettings = {
-    listingFee: 25,
-    siteAnnouncement: 'Welcome to ReRide! All EVs are 10% off this week.',
+  listingFee: 25,
+  siteAnnouncement: 'Welcome to ReRide! All EVs are 10% off this week.',
 };
 
 // Synchronous localStorage-backed getters/setters remain so callers that run
@@ -50,12 +50,14 @@ interface ApiSettingsResponse {
 }
 
 const normalizeSettings = (partial: Partial<PlatformSettings> | undefined): PlatformSettings => ({
-  listingFee: typeof partial?.listingFee === 'number' && Number.isFinite(partial.listingFee)
-    ? partial.listingFee
-    : defaultSettings.listingFee,
-  siteAnnouncement: typeof partial?.siteAnnouncement === 'string'
-    ? partial.siteAnnouncement
-    : defaultSettings.siteAnnouncement,
+  listingFee:
+    typeof partial?.listingFee === 'number' && Number.isFinite(partial.listingFee)
+      ? partial.listingFee
+      : defaultSettings.listingFee,
+  siteAnnouncement:
+    typeof partial?.siteAnnouncement === 'string'
+      ? partial.siteAnnouncement
+      : defaultSettings.siteAnnouncement,
 });
 
 /**
@@ -71,14 +73,19 @@ export const fetchSettings = async (): Promise<PlatformSettings> => {
     });
     const parsed = await handleApiResponse<ApiSettingsResponse>(response);
     if (!response.ok || parsed.success === false) {
-      throw new Error(parsed.reason || parsed.error || `Failed to fetch settings (${response.status})`);
+      throw new Error(
+        parsed.reason || parsed.error || `Failed to fetch settings (${response.status})`
+      );
     }
     const next = normalizeSettings(parsed.data?.settings);
     saveSettings(next);
     return next;
   } catch (error) {
     if (process.env.NODE_ENV !== 'production') {
-      console.warn('Failed to fetch platform settings from API, using cached/default values:', error);
+      console.warn(
+        'Failed to fetch platform settings from API, using cached/default values:',
+        error
+      );
     }
     return getSettings();
   }
@@ -101,7 +108,9 @@ export const updateSettings = async (settings: PlatformSettings): Promise<Platfo
     });
     const parsed = await handleApiResponse<ApiSettingsResponse>(response);
     if (!response.ok || parsed.success === false) {
-      throw new Error(parsed.reason || parsed.error || `Failed to save settings (${response.status})`);
+      throw new Error(
+        parsed.reason || parsed.error || `Failed to save settings (${response.status})`
+      );
     }
     const next = normalizeSettings(parsed.data?.settings);
     saveSettings(next);

@@ -34,7 +34,7 @@ function supabaseRowToServiceProvider(row: any): ServiceProviderPayload {
     state: metadata.state || row.state || '',
     district: metadata.district || row.district || '',
     workshops: metadata.workshops || [],
-    skills: Array.isArray(row.services) ? row.services : (metadata.skills || []),
+    skills: Array.isArray(row.services) ? row.services : metadata.skills || [],
     availability: metadata.availability || 'weekdays',
     serviceCategories: metadata.serviceCategories || [],
     rating: (() => {
@@ -79,22 +79,20 @@ function serviceProviderToSupabaseRow(provider: Partial<ServiceProviderPayload>)
 // Service Provider service for Supabase
 export const supabaseServiceProviderService = {
   // Create a new service provider
-  async create(providerData: Omit<ServiceProviderPayload, 'id'> & { id?: string }): Promise<ServiceProviderPayload & { id: string }> {
+  async create(
+    providerData: Omit<ServiceProviderPayload, 'id'> & { id?: string }
+  ): Promise<ServiceProviderPayload & { id: string }> {
     const supabase = await resolveSupabaseClient();
-    
+
     // Use provided ID or generate one
     const id = providerData.id || `sp_${Date.now()}_${randomAlphanumeric(9)}`;
-    
+
     const row = serviceProviderToSupabaseRow({
       ...providerData,
       id,
     });
 
-    const { data, error } = await supabase
-      .from('service_providers')
-      .insert(row)
-      .select()
-      .single();
+    const { data, error } = await supabase.from('service_providers').insert(row).select().single();
 
     if (error) {
       throw new Error(`Failed to create service provider: ${error.message}`);
@@ -104,7 +102,7 @@ export const supabaseServiceProviderService = {
   },
 
   // Find service provider by ID
-  async findById(id: string): Promise<ServiceProviderPayload & { id: string } | null> {
+  async findById(id: string): Promise<(ServiceProviderPayload & { id: string }) | null> {
     const supabase = await resolveSupabaseClient();
 
     const { data, error } = await supabase
@@ -121,7 +119,7 @@ export const supabaseServiceProviderService = {
   },
 
   // Find service provider by email
-  async findByEmail(email: string): Promise<ServiceProviderPayload & { id: string } | null> {
+  async findByEmail(email: string): Promise<(ServiceProviderPayload & { id: string }) | null> {
     const supabase = await resolveSupabaseClient();
     const normalizedEmail = email.toLowerCase().trim();
 
@@ -142,38 +140,39 @@ export const supabaseServiceProviderService = {
   async findAll(): Promise<(ServiceProviderPayload & { id: string })[]> {
     const supabase = await resolveSupabaseClient();
 
-    const { data, error } = await supabase
-      .from('service_providers')
-      .select('*');
+    const { data, error } = await supabase.from('service_providers').select('*');
 
     if (error) {
       throw new Error(`Failed to fetch service providers: ${error.message}`);
     }
 
-    return (data || []).map(supabaseRowToServiceProvider) as (ServiceProviderPayload & { id: string })[];
+    return (data || []).map(supabaseRowToServiceProvider) as (ServiceProviderPayload & {
+      id: string;
+    })[];
   },
 
   // Update service provider
   async update(id: string, updates: Partial<ServiceProviderPayload>): Promise<void> {
     const supabase = await resolveSupabaseClient();
-    
+
     // First, get existing provider to merge metadata properly
     const { data: existingProvider, error: fetchError } = await supabase
       .from('service_providers')
       .select('metadata')
       .eq('id', id)
       .single();
-    
-    if (fetchError && fetchError.code !== 'PGRST116') { // PGRST116 = not found
+
+    if (fetchError && fetchError.code !== 'PGRST116') {
+      // PGRST116 = not found
       throw new Error(`Failed to fetch existing service provider: ${fetchError.message}`);
     }
-    
+
     // Get existing provider to merge all data
     const existing = await this.findById(id);
     if (!existing) {
       throw new Error('Service provider not found');
     }
-    
+
     // Merge updates with existing data
     const merged = { ...existing, ...updates };
     const row = serviceProviderToSupabaseRow(merged);
@@ -185,7 +184,7 @@ export const supabaseServiceProviderService = {
     if (row.metadata && existingProvider?.metadata) {
       row.metadata = {
         ...(existingProvider.metadata || {}),
-        ...(row.metadata || {})
+        ...(row.metadata || {}),
       };
     } else if (row.metadata && !existingProvider?.metadata) {
       // New metadata, no existing - use as is
@@ -193,16 +192,13 @@ export const supabaseServiceProviderService = {
       // No new metadata, preserve existing
       row.metadata = existingProvider.metadata;
     }
-    
+
     // Only include metadata if it has values
     if (row.metadata && Object.keys(row.metadata).length === 0) {
       delete row.metadata;
     }
 
-    const { error } = await supabase
-      .from('service_providers')
-      .update(row)
-      .eq('id', id);
+    const { error } = await supabase.from('service_providers').update(row).eq('id', id);
 
     if (error) {
       throw new Error(`Failed to update service provider: ${error.message}`);
@@ -213,10 +209,7 @@ export const supabaseServiceProviderService = {
   async delete(id: string): Promise<void> {
     const supabase = await resolveSupabaseClient();
 
-    const { error } = await supabase
-      .from('service_providers')
-      .delete()
-      .eq('id', id);
+    const { error } = await supabase.from('service_providers').delete().eq('id', id);
 
     if (error) {
       throw new Error(`Failed to delete service provider: ${error.message}`);
@@ -229,4 +222,3 @@ export const supabaseServiceProviderService = {
     await syncProviderTrustMetadata(providerId);
   },
 };
-

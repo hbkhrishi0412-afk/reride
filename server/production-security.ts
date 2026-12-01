@@ -41,7 +41,11 @@ function parseBooleanEnv(value: string | undefined): boolean {
 
 function getSupabaseProbeConfig(): { url: string; anonKey: string; serviceRoleKey: string } | null {
   const url = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim();
-  const anonKey = (process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '').trim();
+  const anonKey = (
+    process.env.SUPABASE_ANON_KEY ||
+    process.env.VITE_SUPABASE_ANON_KEY ||
+    ''
+  ).trim();
   const serviceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
   if (!url || !anonKey || !serviceRoleKey) return null;
   if (
@@ -83,7 +87,7 @@ function collectTruthyFlags(input: unknown, out = new Set<string>()): Set<string
 function hasLeakedPasswordProtectionEnabled(config: unknown): boolean {
   const keys = collectTruthyFlags(config);
   const expectedTokens = ['hibp', 'pwned', 'compromised', 'leaked'];
-  return Array.from(keys).some((key) => expectedTokens.some((token) => key.includes(token)));
+  return Array.from(keys).some(key => expectedTokens.some(token => key.includes(token)));
 }
 
 async function probeRlsProductionState(): Promise<boolean> {
@@ -188,7 +192,11 @@ async function probeUpstashConnectivity(): Promise<boolean> {
 
 /** HIBP needs Supabase Pro. Free tier is declared (SUPABASE_PLAN=free), never probed with a config write. */
 function isSupabaseFreePlan(): boolean {
-  return String(process.env.SUPABASE_PLAN || '').trim().toLowerCase() === 'free';
+  return (
+    String(process.env.SUPABASE_PLAN || '')
+      .trim()
+      .toLowerCase() === 'free'
+  );
 }
 
 function isFreeTierPasswordPolicyReady(config: unknown): boolean {
@@ -238,7 +246,8 @@ export async function verifyProductionSecurityReadiness(): Promise<SecurityCheck
   const now = Date.now();
   if (
     readinessCache &&
-    now - readinessCache.checkedAt < (readinessCache.result.ok ? READINESS_OK_CACHE_MS : READINESS_FAIL_CACHE_MS)
+    now - readinessCache.checkedAt <
+      (readinessCache.result.ok ? READINESS_OK_CACHE_MS : READINESS_FAIL_CACHE_MS)
   ) {
     return readinessCache.result;
   }
@@ -254,31 +263,33 @@ async function computeProductionSecurityReadiness(): Promise<SecurityCheckResult
   const distributedReady = await isDistributedSecurityReady();
   if (!distributedReady) {
     const hasUpstash = Boolean(
-      process.env.UPSTASH_REDIS_REST_URL?.trim() && process.env.UPSTASH_REDIS_REST_TOKEN?.trim(),
+      process.env.UPSTASH_REDIS_REST_URL?.trim() && process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
     );
     if (hasUpstash) {
       issues.push('Upstash Redis credentials are set but connectivity probe failed.');
       requiredActions.push(
-        'Verify UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN, then run npm run verify:upstash.',
+        'Verify UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN, then run npm run verify:upstash.'
       );
     } else {
       issues.push(
-        'No distributed security store: set Upstash Redis OR apply Supabase security_kv migration.',
+        'No distributed security store: set Upstash Redis OR apply Supabase security_kv migration.'
       );
       requiredActions.push(
-        'Without Upstash: run npm run db:apply-security-kv (or paste supabase/migrations/20260711000004_security_kv.sql in Supabase SQL Editor), then npm run verify:supabase-security-kv.',
+        'Without Upstash: run npm run db:apply-security-kv (or paste supabase/migrations/20260711000004_security_kv.sql in Supabase SQL Editor), then npm run verify:supabase-security-kv.'
       );
       requiredActions.push(
-        'Optional: set SUPABASE_DISTRIBUTED_SECURITY_VERIFIED=true in Vercel after verify:supabase-security-kv passes.',
+        'Optional: set SUPABASE_DISTRIBUTED_SECURITY_VERIFIED=true in Vercel after verify:supabase-security-kv passes.'
       );
     }
   }
 
   const rlsReady = await isRlsProductionReady();
   if (!rlsReady) {
-    issues.push('SUPABASE_RLS_PRODUCTION_VERIFIED is not enabled and live RLS checks did not pass.');
+    issues.push(
+      'SUPABASE_RLS_PRODUCTION_VERIFIED is not enabled and live RLS checks did not pass.'
+    );
     requiredActions.push(
-      'Run scripts/enable-rls-production.sql and scripts/revoke-users-password-from-anon.sql in Supabase SQL Editor, validate policies, then set SUPABASE_RLS_PRODUCTION_VERIFIED=true in Vercel (or redeploy after RLS is confirmed).',
+      'Run scripts/enable-rls-production.sql and scripts/revoke-users-password-from-anon.sql in Supabase SQL Editor, validate policies, then set SUPABASE_RLS_PRODUCTION_VERIFIED=true in Vercel (or redeploy after RLS is confirmed).'
     );
   }
 
@@ -286,15 +297,15 @@ async function computeProductionSecurityReadiness(): Promise<SecurityCheckResult
   if (!leakedPasswordReady) {
     if (isSupabaseFreePlan()) {
       issues.push(
-        `Supabase Free tier: password_min_length must be at least ${FREE_TIER_MIN_PASSWORD_LENGTH} (HIBP unavailable on Free).`,
+        `Supabase Free tier: password_min_length must be at least ${FREE_TIER_MIN_PASSWORD_LENGTH} (HIBP unavailable on Free).`
       );
       requiredActions.push(
-        `Run npm run security:configure-free-tier-auth to set Supabase password_min_length=${FREE_TIER_MIN_PASSWORD_LENGTH}.`,
+        `Run npm run security:configure-free-tier-auth to set Supabase password_min_length=${FREE_TIER_MIN_PASSWORD_LENGTH}.`
       );
     } else {
       issues.push('Supabase leaked-password protection (HaveIBeenPwned) is not enabled.');
       requiredActions.push(
-        'Run npm run security:enable-compromised-password-protection (needs Supabase Pro for HIBP). On Free tier, set SUPABASE_PLAN=free in Vercel and run npm run security:configure-free-tier-auth instead.',
+        'Run npm run security:enable-compromised-password-protection (needs Supabase Pro for HIBP). On Free tier, set SUPABASE_PLAN=free in Vercel and run npm run security:configure-free-tier-auth instead.'
       );
     }
   }

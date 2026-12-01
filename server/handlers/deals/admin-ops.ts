@@ -17,7 +17,11 @@ import {
   deriveKanbanStatus,
 } from '../../../types.js';
 import { calculateTrustScore } from '../../../services/trustSafetyService.js';
-import { parseSellerNotes, serializeSellerNotes, normalizeSellerNotes } from '../../../lib/dealSellerNotes.js';
+import {
+  parseSellerNotes,
+  serializeSellerNotes,
+  normalizeSellerNotes,
+} from '../../../lib/dealSellerNotes.js';
 import { parseBody, type DealActionHandler } from './context.js';
 import {
   backfillAllKanbanStatuses,
@@ -56,7 +60,7 @@ const KANBAN_STATUSES: DealKanbanStatus[] = [
 ];
 
 /** Seller command center, admin kanban/RC/fraud/revenue dashboards. */
-export const handleAdminOps: DealActionHandler = async (ctx) => {
+export const handleAdminOps: DealActionHandler = async ctx => {
   const { req, res, subPath, method } = ctx;
 
   if (method === 'GET' && subPath === 'seller-command-center') {
@@ -79,7 +83,7 @@ export const handleAdminOps: DealActionHandler = async (ctx) => {
         .from('vehicles')
         .select('id')
         .eq('seller_email', auth.email);
-      const vehicleIds = (sellerVehicles || []).map((v) => String(v.id)).filter(Boolean);
+      const vehicleIds = (sellerVehicles || []).map(v => String(v.id)).filter(Boolean);
       if (vehicleIds.length > 0) {
         const { data: byVehicle } = await supabase
           .from('deal_leads')
@@ -93,8 +97,8 @@ export const handleAdminOps: DealActionHandler = async (ctx) => {
 
     // GET must stay read-only — no conversation/seller_email/trust writes on dashboard load.
     const [leads, returnReviewLeads, sellerUser, soldCount] = await Promise.all([
-      leadsFromRows(rows || []).then((l) =>
-        enrichLeadsBatch(l, { includeOffers: false, includeDocuments: false }),
+      leadsFromRows(rows || []).then(l =>
+        enrichLeadsBatch(l, { includeOffers: false, includeDocuments: false })
       ),
       supabase
         .from('deal_leads')
@@ -104,7 +108,7 @@ export const handleAdminOps: DealActionHandler = async (ctx) => {
         .eq('return_status', 'returned')
         .order('returned_at', { ascending: false })
         .then(({ data }) => leadsFromRows(data || []))
-        .then((l) => enrichLeadsBatch(l, { includeOffers: false, includeDocuments: false })),
+        .then(l => enrichLeadsBatch(l, { includeOffers: false, includeDocuments: false })),
       supabaseUserService.findByEmail(auth.email),
       supabase
         .from('vehicles')
@@ -115,18 +119,21 @@ export const handleAdminOps: DealActionHandler = async (ctx) => {
     ]);
 
     const trustScore = sellerUser
-      ? calculateTrustScore({ ...sellerUser, soldListings: Math.max(soldCount, sellerUser.soldListings ?? 0) }).score
+      ? calculateTrustScore({
+          ...sellerUser,
+          soldListings: Math.max(soldCount, sellerUser.soldListings ?? 0),
+        }).score
       : 0;
 
     const leadsForTasks = [...leads];
     for (const rl of returnReviewLeads) {
-      if (!leadsForTasks.some((l) => l.id === rl.id)) {
+      if (!leadsForTasks.some(l => l.id === rl.id)) {
         leadsForTasks.push(rl);
       }
     }
 
     const tasks = buildSellerTasks(leadsForTasks);
-    const pendingInterestCount = leads.filter((l) => l.chatStatus === 'pending').length;
+    const pendingInterestCount = leads.filter(l => l.chatStatus === 'pending').length;
 
     const commandCenter: SellerCommandCenter = {
       tasks,
@@ -154,7 +161,11 @@ export const handleAdminOps: DealActionHandler = async (ctx) => {
 
     const supabase = getSupabaseAdminClient();
     const pager = parsePager(req, 200);
-    const { data: rows, count, error } = await supabase
+    const {
+      data: rows,
+      count,
+      error,
+    } = await supabase
       .from('deal_leads')
       .select('*', { count: 'exact' })
       .order('created_at', { ascending: false })
@@ -166,10 +177,10 @@ export const handleAdminOps: DealActionHandler = async (ctx) => {
     }
 
     const totalCount = count ?? (rows || []).length;
-    const leads = await enrichLeadsBatch(
-      await leadsFromRows(rows || []),
-      { includeOffers: false, includeDocuments: false },
-    );
+    const leads = await enrichLeadsBatch(await leadsFromRows(rows || []), {
+      includeOffers: false,
+      includeDocuments: false,
+    });
 
     res.status(200).json({
       success: true,
@@ -233,7 +244,11 @@ export const handleAdminOps: DealActionHandler = async (ctx) => {
 
     const supabase = getSupabaseAdminClient();
     const pager = parsePager(req, 300);
-    const { data: rows, count, error } = await supabase
+    const {
+      data: rows,
+      count,
+      error,
+    } = await supabase
       .from('deal_leads')
       .select('*', { count: 'exact' })
       .order('updated_at', { ascending: false })
@@ -258,7 +273,7 @@ export const handleAdminOps: DealActionHandler = async (ctx) => {
       cancelled: [],
     };
 
-    const baseLeads = (rows || []).map((row) => mapLeadRow(row, undefined));
+    const baseLeads = (rows || []).map(row => mapLeadRow(row, undefined));
     const enriched = await enrichLeadsBatch(baseLeads);
 
     for (const lead of enriched) {
@@ -336,9 +351,14 @@ export const handleAdminOps: DealActionHandler = async (ctx) => {
       return true;
     }
 
-    const { error: kanbanError } = await supabase.from('deal_leads').update(updates).eq('id', leadId);
+    const { error: kanbanError } = await supabase
+      .from('deal_leads')
+      .update(updates)
+      .eq('id', leadId);
     if (kanbanError) {
-      res.status(500).json({ success: false, reason: kanbanError.message || 'Could not update kanban' });
+      res
+        .status(500)
+        .json({ success: false, reason: kanbanError.message || 'Could not update kanban' });
       return true;
     }
 
@@ -373,7 +393,7 @@ export const handleAdminOps: DealActionHandler = async (ctx) => {
     let sellerNotesList: ReturnType<typeof normalizeSellerNotes> | undefined;
     if (body.sellerNotesList !== undefined) {
       sellerNotesList = normalizeSellerNotes(
-        Array.isArray(body.sellerNotesList) ? (body.sellerNotesList as DealSellerNote[]) : [],
+        Array.isArray(body.sellerNotesList) ? (body.sellerNotesList as DealSellerNote[]) : []
       );
     } else if (body.sellerNotes != null) {
       sellerNotesList = normalizeSellerNotes(parseSellerNotes(String(body.sellerNotes)));
@@ -405,9 +425,14 @@ export const handleAdminOps: DealActionHandler = async (ctx) => {
       return true;
     }
 
-    const { error: updateError } = await supabase.from('deal_leads').update(updates).eq('id', leadId);
+    const { error: updateError } = await supabase
+      .from('deal_leads')
+      .update(updates)
+      .eq('id', leadId);
     if (updateError) {
-      res.status(500).json({ success: false, reason: updateError.message || 'Could not save notes' });
+      res
+        .status(500)
+        .json({ success: false, reason: updateError.message || 'Could not save notes' });
       return true;
     }
 
@@ -432,10 +457,10 @@ export const handleAdminOps: DealActionHandler = async (ctx) => {
       .eq('status', 'active')
       .order('updated_at', { ascending: false });
 
-    const leads = await enrichLeadsBatch(
-      await leadsFromRows(rows || []),
-      { includeOffers: false, includeDocuments: false },
-    );
+    const leads = await enrichLeadsBatch(await leadsFromRows(rows || []), {
+      includeOffers: false,
+      includeDocuments: false,
+    });
 
     const events = buildCalendarEvents(leads);
     const now = new Date();
@@ -444,8 +469,8 @@ export const handleAdminOps: DealActionHandler = async (ctx) => {
 
     const calendar: SellerDealCalendar = {
       events,
-      thisWeekCount: events.filter((e) => e.date >= todayStr && e.date <= weekEndStr).length,
-      overdueCount: events.filter((e) => e.status === 'overdue').length,
+      thisWeekCount: events.filter(e => e.date >= todayStr && e.date <= weekEndStr).length,
+      overdueCount: events.filter(e => e.status === 'overdue').length,
     };
 
     res.status(200).json({ success: true, calendar });
@@ -461,7 +486,11 @@ export const handleAdminOps: DealActionHandler = async (ctx) => {
 
     const supabase = getSupabaseAdminClient();
     const pager = parsePager(req, 100);
-    const { data: rows, count, error } = await supabase
+    const {
+      data: rows,
+      count,
+      error,
+    } = await supabase
       .from('deal_leads')
       .select('*', { count: 'exact' })
       .in('current_stage', [
@@ -486,10 +515,10 @@ export const handleAdminOps: DealActionHandler = async (ctx) => {
 
     for (const lead of enriched) {
       const anchorIso =
-        lead.metadata.delivery?.sellerConfirmedAt
-        || lead.metadata.delivery?.buyerConfirmedAt
-        || lead.metadata.rc?.sellerUploadedAt
-        || lead.createdAt;
+        lead.metadata.delivery?.sellerConfirmedAt ||
+        lead.metadata.delivery?.buyerConfirmedAt ||
+        lead.metadata.rc?.sellerUploadedAt ||
+        lead.createdAt;
       const anchorMs = new Date(anchorIso).getTime();
       const daysInQueue = Number.isFinite(anchorMs)
         ? Math.max(0, Math.floor((now - anchorMs) / (1000 * 60 * 60 * 24)))
@@ -500,9 +529,9 @@ export const handleAdminOps: DealActionHandler = async (ctx) => {
         daysInQueue,
         rcStatus: rcStatusForLead(lead),
         hasPaidRcAssistance: Boolean(
-          lead.metadata.assistancePackage
-          && assistancePackageNeedsRc(lead.metadata.assistancePackage)
-          && lead.metadata.assistancePayment,
+          lead.metadata.assistancePackage &&
+          assistancePackageNeedsRc(lead.metadata.assistancePackage) &&
+          lead.metadata.assistancePayment
         ),
       });
     }
@@ -639,19 +668,24 @@ export const handleAdminOps: DealActionHandler = async (ctx) => {
         const { data: rcRows, error: rcError } = await supabase
           .from('deal_leads')
           .select('id, created_at, metadata, current_stage')
-          .in('current_stage', ['delivery_completed', 'documents_pending', 'documents_completed', 'rc_pending'])
+          .in('current_stage', [
+            'delivery_completed',
+            'documents_pending',
+            'documents_completed',
+            'rc_pending',
+          ])
           .neq('status', 'cancelled')
           .order('id', { ascending: true })
           .range(from, from + pageSize - 1);
         if (rcError) break;
         const rows = rcRows || [];
-        rcOverdue += rows.filter((row) => {
+        rcOverdue += rows.filter(row => {
           const meta = (row.metadata || {}) as DealLeadMetadata;
           const anchor =
-            meta.delivery?.sellerConfirmedAt
-            || meta.delivery?.buyerConfirmedAt
-            || meta.rc?.sellerUploadedAt
-            || String(row.created_at || '');
+            meta.delivery?.sellerConfirmedAt ||
+            meta.delivery?.buyerConfirmedAt ||
+            meta.rc?.sellerUploadedAt ||
+            String(row.created_at || '');
           const t = new Date(anchor).getTime();
           return Number.isFinite(t) && t < thirtyDaysAgoMs;
         }).length;
@@ -665,10 +699,10 @@ export const handleAdminOps: DealActionHandler = async (ctx) => {
     const dashboard: FraudDashboard = {
       signals,
       stats: {
-        highRisk: signals.filter((s) => s.severity === 'high').length,
-        mediumRisk: signals.filter((s) => s.severity === 'medium').length,
-        pendingReports: signals.filter((s) => s.type === 'content_report').length,
-        cancelledDeals: signals.filter((s) => s.type === 'cancelled_deal').length,
+        highRisk: signals.filter(s => s.severity === 'high').length,
+        mediumRisk: signals.filter(s => s.severity === 'medium').length,
+        pendingReports: signals.filter(s => s.type === 'content_report').length,
+        cancelledDeals: signals.filter(s => s.type === 'cancelled_deal').length,
         rcOverdue,
         ...(rcOverdueTruncated ? { rcOverdueTruncated: true } : {}),
       },
@@ -700,14 +734,14 @@ export const handleAdminOps: DealActionHandler = async (ctx) => {
         .from('deal_leads')
         .select('id, status, current_stage, metadata, buyer_email, seller_email, updated_at')
         .order('created_at', { ascending: false })
-        .range(from, to),
+        .range(from, to)
     );
     const totalLeads = all.length;
-    const activeDeals = all.filter((r) => r.status === 'active').length;
+    const activeDeals = all.filter(r => r.status === 'active').length;
     const completedDeals = all.filter(
-      (r) => r.status === 'completed' || r.current_stage === 'deal_completed',
+      r => r.status === 'completed' || r.current_stage === 'deal_completed'
     ).length;
-    const cancelledDeals = all.filter((r) => r.status === 'cancelled').length;
+    const cancelledDeals = all.filter(r => r.status === 'cancelled').length;
     const conversionRate = totalLeads > 0 ? Math.round((completedDeals / totalLeads) * 100) : 0;
 
     let assistanceRevenue = 0;
@@ -759,17 +793,17 @@ export const handleAdminOps: DealActionHandler = async (ctx) => {
       'rc_completed',
       'deal_completed',
     ];
-    const funnel = funnelStages.map((stage) => ({
+    const funnel = funnelStages.map(stage => ({
       stage,
       label: stage.replace(/_/g, ' '),
-      count: all.filter((r) => {
+      count: all.filter(r => {
         const idx = funnelStages.indexOf(String(r.current_stage));
         return idx >= funnelStages.indexOf(stage);
       }).length,
     }));
 
     const packageBreakdown = [...packageCounts.entries()].map(([packageId, data]) => {
-      const pkg = DEAL_ASSISTANCE_PACKAGES.find((p) => p.id === packageId);
+      const pkg = DEAL_ASSISTANCE_PACKAGES.find(p => p.id === packageId);
       return {
         packageId,
         label: pkg?.name || packageId,
@@ -787,7 +821,8 @@ export const handleAdminOps: DealActionHandler = async (ctx) => {
         conversionRate,
         assistanceRevenue,
         assistancePurchases,
-        avgDealValue: acceptedOfferCount > 0 ? Math.round(acceptedOfferSum / acceptedOfferCount) : 0,
+        avgDealValue:
+          acceptedOfferCount > 0 ? Math.round(acceptedOfferSum / acceptedOfferCount) : 0,
       },
       funnel,
       packageBreakdown,

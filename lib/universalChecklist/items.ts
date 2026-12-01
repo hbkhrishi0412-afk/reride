@@ -1,5 +1,9 @@
 import { VehicleCategory } from '../../vehicle-category.js';
-import type { ChecklistFilledByRole, PhotoRequirement, UniversalChecklistItemDef } from './types.js';
+import type {
+  ChecklistFilledByRole,
+  PhotoRequirement,
+  UniversalChecklistItemDef,
+} from './types.js';
 
 type ItemInput = {
   id: string;
@@ -20,33 +24,202 @@ function item(input: ItemInput): UniversalChecklistItemDef {
 /** Core checklist — applies to every vehicle category */
 export const CORE_CHECKLIST_ITEMS: UniversalChecklistItemDef[] = [
   // Documents
-  item({ id: 'core.docs.rc_photo', sectionId: 'core.docs', sectionTitle: 'Documents', label: 'RC photo (both sides)', filledBy: 'S', photoRequired: true, scope: 'core' }),
-  item({ id: 'core.docs.hypothecation', sectionId: 'core.docs', sectionTitle: 'Documents', label: 'Loan / hypothecation on RC?', filledBy: 'S/B', photoRequired: false, scope: 'core' }),
-  item({ id: 'core.docs.insurance_cert', sectionId: 'core.docs', sectionTitle: 'Documents', label: 'Insurance certificate (valid)', filledBy: 'S', photoRequired: true, scope: 'core' }),
-  item({ id: 'core.docs.puc', sectionId: 'core.docs', sectionTitle: 'Documents', label: 'PUC certificate (valid)', filledBy: 'S', photoRequired: true, scope: 'core' }),
-  item({ id: 'core.docs.challans', sectionId: 'core.docs', sectionTitle: 'Documents', label: 'Pending traffic challans?', filledBy: 'S/B', photoRequired: false, scope: 'core' }),
-  item({ id: 'core.docs.fitness_cert', sectionId: 'core.docs', sectionTitle: 'Documents', label: 'Fitness certificate (if commercial)', filledBy: 'S', photoRequired: 'if_applicable', scope: 'core' }),
+  item({
+    id: 'core.docs.rc_photo',
+    sectionId: 'core.docs',
+    sectionTitle: 'Documents',
+    label: 'RC photo (both sides)',
+    filledBy: 'S',
+    photoRequired: true,
+    scope: 'core',
+  }),
+  item({
+    id: 'core.docs.hypothecation',
+    sectionId: 'core.docs',
+    sectionTitle: 'Documents',
+    label: 'Loan / hypothecation on RC?',
+    filledBy: 'S/B',
+    photoRequired: false,
+    scope: 'core',
+  }),
+  item({
+    id: 'core.docs.insurance_cert',
+    sectionId: 'core.docs',
+    sectionTitle: 'Documents',
+    label: 'Insurance certificate (valid)',
+    filledBy: 'S',
+    photoRequired: true,
+    scope: 'core',
+  }),
+  item({
+    id: 'core.docs.puc',
+    sectionId: 'core.docs',
+    sectionTitle: 'Documents',
+    label: 'PUC certificate (valid)',
+    filledBy: 'S',
+    photoRequired: true,
+    scope: 'core',
+  }),
+  item({
+    id: 'core.docs.challans',
+    sectionId: 'core.docs',
+    sectionTitle: 'Documents',
+    label: 'Pending traffic challans?',
+    filledBy: 'S/B',
+    photoRequired: false,
+    scope: 'core',
+  }),
+  item({
+    id: 'core.docs.fitness_cert',
+    sectionId: 'core.docs',
+    sectionTitle: 'Documents',
+    label: 'Fitness certificate (if commercial)',
+    filledBy: 'S',
+    photoRequired: 'if_applicable',
+    scope: 'core',
+  }),
 
   // History & condition — Step 3 Yes/No (seller). Skip docs/photos already in Steps 1–2.
-  item({ id: 'core.history.accident', sectionId: 'core.history', sectionTitle: 'History & condition', label: 'Has this vehicle been in any accident?', filledBy: 'S', photoRequired: false, scope: 'core', answerType: 'yes_no' }),
-  item({ id: 'core.history.flood_fire', sectionId: 'core.history', sectionTitle: 'History & condition', label: 'Any flood or fire damage history?', filledBy: 'S', photoRequired: false, scope: 'core', answerType: 'yes_no' }),
-  item({ id: 'core.history.odometer_original', sectionId: 'core.history', sectionTitle: 'History & condition', label: 'Is the odometer reading original (not tampered)?', filledBy: 'S', photoRequired: false, scope: 'core', answerType: 'yes_no' }),
-  item({ id: 'core.history.service_available', sectionId: 'core.history', sectionTitle: 'History & condition', label: 'Is complete service history available?', filledBy: 'S', photoRequired: false, scope: 'core', answerType: 'yes_no' }),
-  item({ id: 'core.history.electricals_ok', sectionId: 'core.history', sectionTitle: 'History & condition', label: 'Are all lights, horn, and indicators working?', filledBy: 'S', photoRequired: false, scope: 'core', answerType: 'yes_no' }),
-  item({ id: 'core.history.mech_ok', sectionId: 'core.history', sectionTitle: 'History & condition', label: 'Do the engine and transmission run without known issues?', filledBy: 'S', photoRequired: false, scope: 'core', answerType: 'yes_no' }),
-  item({ id: 'core.history.no_warning_lights', sectionId: 'core.history', sectionTitle: 'History & condition', label: 'Do all dashboard warning lights turn off after start?', filledBy: 'S', photoRequired: false, scope: 'core', answerType: 'yes_no' }),
-  item({ id: 'core.history.battery_ok', sectionId: 'core.history', sectionTitle: 'History & condition', label: 'Does the battery start the vehicle reliably?', filledBy: 'S', photoRequired: false, scope: 'core', answerType: 'yes_no' }),
-  item({ id: 'core.history.original_paint', sectionId: 'core.history', sectionTitle: 'History & condition', label: 'Is the body paint original (no major panel repaint)?', filledBy: 'S', photoRequired: false, scope: 'core', answerType: 'yes_no' }),
-  item({ id: 'core.history.mods', sectionId: 'core.history', sectionTitle: 'History & condition', label: 'Are there any aftermarket modifications fitted?', filledBy: 'S', photoRequired: false, scope: 'core', answerType: 'yes_no' }),
-  item({ id: 'core.history.odometer_service_match', sectionId: 'core.history', sectionTitle: 'History & condition', label: 'Odometer reading consistent with service record history', filledBy: 'B', photoRequired: false, scope: 'core', buyerHint: 'Compare odometer photo with service stamps' }),
-  item({ id: 'core.history.chassis_match', sectionId: 'core.history', sectionTitle: 'History & condition', label: 'Chassis number matches RC (photo)', filledBy: 'S', photoRequired: true, scope: 'core' }),
-  item({ id: 'core.history.engine_match', sectionId: 'core.history', sectionTitle: 'History & condition', label: 'Engine number matches RC (photo)', filledBy: 'S', photoRequired: true, scope: 'core' }),
+  item({
+    id: 'core.history.accident',
+    sectionId: 'core.history',
+    sectionTitle: 'History & condition',
+    label: 'Has this vehicle been in any accident?',
+    filledBy: 'S',
+    photoRequired: false,
+    scope: 'core',
+    answerType: 'yes_no',
+  }),
+  item({
+    id: 'core.history.flood_fire',
+    sectionId: 'core.history',
+    sectionTitle: 'History & condition',
+    label: 'Any flood or fire damage history?',
+    filledBy: 'S',
+    photoRequired: false,
+    scope: 'core',
+    answerType: 'yes_no',
+  }),
+  item({
+    id: 'core.history.odometer_original',
+    sectionId: 'core.history',
+    sectionTitle: 'History & condition',
+    label: 'Is the odometer reading original (not tampered)?',
+    filledBy: 'S',
+    photoRequired: false,
+    scope: 'core',
+    answerType: 'yes_no',
+  }),
+  item({
+    id: 'core.history.service_available',
+    sectionId: 'core.history',
+    sectionTitle: 'History & condition',
+    label: 'Is complete service history available?',
+    filledBy: 'S',
+    photoRequired: false,
+    scope: 'core',
+    answerType: 'yes_no',
+  }),
+  item({
+    id: 'core.history.electricals_ok',
+    sectionId: 'core.history',
+    sectionTitle: 'History & condition',
+    label: 'Are all lights, horn, and indicators working?',
+    filledBy: 'S',
+    photoRequired: false,
+    scope: 'core',
+    answerType: 'yes_no',
+  }),
+  item({
+    id: 'core.history.mech_ok',
+    sectionId: 'core.history',
+    sectionTitle: 'History & condition',
+    label: 'Do the engine and transmission run without known issues?',
+    filledBy: 'S',
+    photoRequired: false,
+    scope: 'core',
+    answerType: 'yes_no',
+  }),
+  item({
+    id: 'core.history.no_warning_lights',
+    sectionId: 'core.history',
+    sectionTitle: 'History & condition',
+    label: 'Do all dashboard warning lights turn off after start?',
+    filledBy: 'S',
+    photoRequired: false,
+    scope: 'core',
+    answerType: 'yes_no',
+  }),
+  item({
+    id: 'core.history.battery_ok',
+    sectionId: 'core.history',
+    sectionTitle: 'History & condition',
+    label: 'Does the battery start the vehicle reliably?',
+    filledBy: 'S',
+    photoRequired: false,
+    scope: 'core',
+    answerType: 'yes_no',
+  }),
+  item({
+    id: 'core.history.original_paint',
+    sectionId: 'core.history',
+    sectionTitle: 'History & condition',
+    label: 'Is the body paint original (no major panel repaint)?',
+    filledBy: 'S',
+    photoRequired: false,
+    scope: 'core',
+    answerType: 'yes_no',
+  }),
+  item({
+    id: 'core.history.mods',
+    sectionId: 'core.history',
+    sectionTitle: 'History & condition',
+    label: 'Are there any aftermarket modifications fitted?',
+    filledBy: 'S',
+    photoRequired: false,
+    scope: 'core',
+    answerType: 'yes_no',
+  }),
+  item({
+    id: 'core.history.odometer_service_match',
+    sectionId: 'core.history',
+    sectionTitle: 'History & condition',
+    label: 'Odometer reading consistent with service record history',
+    filledBy: 'B',
+    photoRequired: false,
+    scope: 'core',
+    buyerHint: 'Compare odometer photo with service stamps',
+  }),
+  item({
+    id: 'core.history.chassis_match',
+    sectionId: 'core.history',
+    sectionTitle: 'History & condition',
+    label: 'Chassis number matches RC (photo)',
+    filledBy: 'S',
+    photoRequired: true,
+    scope: 'core',
+  }),
+  item({
+    id: 'core.history.engine_match',
+    sectionId: 'core.history',
+    sectionTitle: 'History & condition',
+    label: 'Engine number matches RC (photo)',
+    filledBy: 'S',
+    photoRequired: true,
+    scope: 'core',
+  }),
 ];
 function categoryItems(
   scope: VehicleCategory,
   sectionPrefix: string,
   sectionTitle: string,
-  rows: [id: string, label: string, filledBy: ChecklistFilledByRole, photo: PhotoRequirement, hint?: string][],
+  rows: [
+    id: string,
+    label: string,
+    filledBy: ChecklistFilledByRole,
+    photo: PhotoRequirement,
+    hint?: string,
+  ][]
 ): UniversalChecklistItemDef[] {
   return rows.map(([id, label, filledBy, photoRequired, buyerHint]) =>
     item({
@@ -58,7 +231,7 @@ function categoryItems(
       photoRequired,
       scope,
       buyerHint,
-    }),
+    })
   );
 }
 
@@ -195,7 +368,12 @@ export const COMMERCIAL_ITEMS: UniversalChecklistItemDef[] = [
     ['electrical', 'Electrical system — lights, indicators, reverse horn', 'B', false],
     ['fluids', 'Engine oil, coolant, and fuel system condition', 'S/B', false],
     ['gps', 'GPS/fleet tracking device disclosed, if installed', 'S', false],
-    ['national_permit', 'National Permit / All-India Tourist Permit validity, if applicable', 'S', true],
+    [
+      'national_permit',
+      'National Permit / All-India Tourist Permit validity, if applicable',
+      'S',
+      true,
+    ],
   ]),
 ];
 
@@ -208,7 +386,12 @@ export const CONSTRUCTION_ITEMS: UniversalChecklistItemDef[] = [
     ['boom', 'Boom/arm/bucket — cracks, weld repairs, pin and bushing wear', 'B/P', true],
     ['cabin', 'Cabin condition — controls, switches, AC, visibility', 'S/B', true],
     ['fluids', 'Engine oil, hydraulic fluid, coolant condition', 'S/B', false],
-    ['attachments', 'Attachment compatibility and included attachments disclosed', 'S', 'if_applicable'],
+    [
+      'attachments',
+      'Attachment compatibility and included attachments disclosed',
+      'S',
+      'if_applicable',
+    ],
     ['hours_life', 'Operating hours vs. typical lifespan for make/model', 'B', false],
     ['rc', 'RC/registration applicable for the equipment category', 'S', true],
     ['safety', 'Safety features — alarms, lights, ROPS/FOPS structure intact', 'B', false],
@@ -225,26 +408,31 @@ const CATEGORY_MAP: Record<VehicleCategory, UniversalChecklistItemDef[]> = {
   [VehicleCategory.CONSTRUCTION]: CONSTRUCTION_ITEMS,
 };
 
-export function getAllDefinitionsForCategory(category: VehicleCategory): UniversalChecklistItemDef[] {
+export function getAllDefinitionsForCategory(
+  category: VehicleCategory
+): UniversalChecklistItemDef[] {
   return [...CORE_CHECKLIST_ITEMS, ...(CATEGORY_MAP[category] || [])];
 }
 
 export function getSellerDefinitions(category: VehicleCategory): UniversalChecklistItemDef[] {
-  return getAllDefinitionsForCategory(category).filter((d) =>
-    d.filledBy === 'S' || d.filledBy === 'S/B',
+  return getAllDefinitionsForCategory(category).filter(
+    d => d.filledBy === 'S' || d.filledBy === 'S/B'
   );
 }
 
 export function getBuyerDefinitions(category: VehicleCategory): UniversalChecklistItemDef[] {
-  return getAllDefinitionsForCategory(category).filter((d) =>
-    d.filledBy === 'B' || d.filledBy === 'S/B' || d.filledBy === 'B/P',
+  return getAllDefinitionsForCategory(category).filter(
+    d => d.filledBy === 'B' || d.filledBy === 'S/B' || d.filledBy === 'B/P'
   );
 }
 
 export function groupBySection(
-  defs: UniversalChecklistItemDef[],
+  defs: UniversalChecklistItemDef[]
 ): { sectionId: string; sectionTitle: string; items: UniversalChecklistItemDef[] }[] {
-  const map = new Map<string, { sectionId: string; sectionTitle: string; items: UniversalChecklistItemDef[] }>();
+  const map = new Map<
+    string,
+    { sectionId: string; sectionTitle: string; items: UniversalChecklistItemDef[] }
+  >();
   for (const def of defs) {
     let group = map.get(def.sectionId);
     if (!group) {
@@ -275,11 +463,9 @@ const PHOTOS_STEP_IDS = new Set([
 
 export function groupSellerFormSteps(category: VehicleCategory): SellerFormStep[] {
   const defs = getSellerDefinitions(category);
-  const docs = defs.filter((d) => d.sectionId === 'core.docs');
-  const photos = defs.filter((d) => PHOTOS_STEP_IDS.has(d.id));
-  const condition = defs.filter(
-    (d) => d.sectionId !== 'core.docs' && !PHOTOS_STEP_IDS.has(d.id),
-  );
+  const docs = defs.filter(d => d.sectionId === 'core.docs');
+  const photos = defs.filter(d => PHOTOS_STEP_IDS.has(d.id));
+  const condition = defs.filter(d => d.sectionId !== 'core.docs' && !PHOTOS_STEP_IDS.has(d.id));
   return (
     [
       {
@@ -301,5 +487,5 @@ export function groupSellerFormSteps(category: VehicleCategory): SellerFormStep[
         items: condition,
       },
     ] as SellerFormStep[]
-  ).filter((s) => s.items.length > 0);
+  ).filter(s => s.items.length > 0);
 }

@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { updatePassword } from '../services/supabase-auth-service';
 import { getSupabaseClient } from '../lib/supabase';
 import { clearSupabaseAuthStorage } from '../utils/authStorage';
-import { getPasswordResetTokenFromBrowser, parseRecoverySignalsFromBrowser } from '../utils/passwordResetUrl';
+import {
+  getPasswordResetTokenFromBrowser,
+  parseRecoverySignalsFromBrowser,
+} from '../utils/passwordResetUrl';
 import {
   completeUsersTablePasswordReset,
   requestUsersTablePasswordReset,
@@ -55,7 +58,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack, onResetSent }) 
     let unsubscribe: (() => void) | null = null;
     try {
       const supabase = getSupabaseClient();
-      const { data } = supabase.auth.onAuthStateChange((event) => {
+      const { data } = supabase.auth.onAuthStateChange(event => {
         if (event === 'PASSWORD_RECOVERY') {
           setStage('recovery');
           setError(null);
@@ -180,9 +183,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack, onResetSent }) 
   const showRecovery = stage === 'recovery';
   const showRecoveryComplete = stage === 'recoveryComplete';
 
-  const title = showRecovery || showRecoveryComplete
-    ? 'Set a New Password'
-    : t('auth.forgotTitle');
+  const title = showRecovery || showRecoveryComplete ? 'Set a New Password' : t('auth.forgotTitle');
   const intro = showRecovery
     ? usersTableResetToken
       ? 'Choose a new password for your ReRide account (stored in our secure database).'
@@ -190,9 +191,9 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack, onResetSent }) 
     : t('auth.forgotIntro');
 
   return (
-    <div className="w-full max-w-md space-y-6 sm:space-y-8 bg-white p-6 sm:p-10 rounded-xl shadow-soft-xl">
+    <div className="shadow-soft-xl w-full max-w-md space-y-6 rounded-xl bg-white p-6 sm:space-y-8 sm:p-10">
       <div>
-        <h2 className="mt-4 sm:mt-6 text-center text-2xl sm:text-3xl font-extrabold text-reride-text-dark dark:text-reride-text-dark">
+        <h2 className="mt-4 text-center text-2xl font-extrabold text-reride-text-dark sm:mt-6 sm:text-3xl dark:text-reride-text-dark">
           {title}
         </h2>
         {!showRequestSent && !showRecoveryComplete && (
@@ -203,22 +204,22 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack, onResetSent }) 
       </div>
 
       {showRequestSent && (
-        <div className="text-center p-4 bg-reride-orange-light dark:bg-reride-orange/50 text-reride-orange dark:text-reride-orange rounded-lg">
+        <div className="rounded-lg bg-reride-orange-light p-4 text-center text-reride-orange dark:bg-reride-orange/50 dark:text-reride-orange">
           <p>{t('auth.forgotSent')}</p>
         </div>
       )}
 
       {showRecoveryComplete && (
-        <div className="text-center p-4 bg-green-50 text-green-700 rounded-lg" role="status">
+        <div className="rounded-lg bg-green-50 p-4 text-center text-green-700" role="status">
           <p className="font-semibold">Password updated successfully.</p>
-          <p className="text-sm mt-1">Redirecting you to sign in…</p>
+          <p className="mt-1 text-sm">Redirecting you to sign in…</p>
         </div>
       )}
 
       {showRequest && (
         <form className="mt-8 space-y-6" onSubmit={handleRequestReset}>
           {error && (
-            <div className="rounded-md bg-red-50 text-red-800 text-sm px-3 py-2" role="alert">
+            <div className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">
               {error}
             </div>
           )}
@@ -236,7 +237,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack, onResetSent }) 
                 className={`${formInputClass} rounded-md`}
                 placeholder={t('auth.placeholder.email')}
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={e => setEmail(e.target.value)}
                 disabled={isLoading}
               />
             </div>
@@ -246,7 +247,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack, onResetSent }) 
             <button
               type="submit"
               disabled={isLoading}
-              className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white btn-brand-primary focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors disabled:opacity-60"
+              className="btn-brand-primary group relative flex w-full justify-center rounded-md border border-transparent px-4 py-3 text-sm font-medium text-white transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-60"
             >
               {isLoading ? t('auth.sending') : t('auth.sendResetLink')}
             </button>
@@ -257,7 +258,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack, onResetSent }) 
       {showRecovery && (
         <form className="mt-8 space-y-6" onSubmit={handleUpdatePassword}>
           {error && (
-            <div className="rounded-md bg-red-50 text-red-800 text-sm px-3 py-2" role="alert">
+            <div className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">
               {error}
             </div>
           )}
@@ -265,7 +266,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack, onResetSent }) 
             <div>
               <label
                 htmlFor="new-password"
-                className="block text-sm font-semibold text-gray-700 mb-2"
+                className="mb-2 block text-sm font-semibold text-gray-700"
               >
                 New password
               </label>
@@ -273,7 +274,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack, onResetSent }) 
                 id="new-password"
                 name="new-password"
                 value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
+                onChange={e => setNewPassword(e.target.value)}
                 placeholder="At least 8 characters"
                 autoComplete="new-password"
                 required
@@ -284,7 +285,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack, onResetSent }) 
             <div>
               <label
                 htmlFor="confirm-password"
-                className="block text-sm font-semibold text-gray-700 mb-2"
+                className="mb-2 block text-sm font-semibold text-gray-700"
               >
                 Confirm new password
               </label>
@@ -292,7 +293,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack, onResetSent }) 
                 id="confirm-password"
                 name="confirm-password"
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                onChange={e => setConfirmPassword(e.target.value)}
                 placeholder="Re-enter new password"
                 autoComplete="new-password"
                 required
@@ -306,7 +307,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack, onResetSent }) 
             <button
               type="submit"
               disabled={isLoading}
-              className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white btn-brand-primary focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors disabled:opacity-60"
+              className="btn-brand-primary group relative flex w-full justify-center rounded-md border border-transparent px-4 py-3 text-sm font-medium text-white transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-60"
             >
               {isLoading ? 'Updating…' : 'Update password'}
             </button>
@@ -314,14 +315,14 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onBack, onResetSent }) 
         </form>
       )}
 
-      <div className="text-sm text-center">
+      <div className="text-center text-sm">
         <button
           type="button"
           onClick={onBack}
           className="font-medium transition-colors"
           style={{ color: '#FF6B35' }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--reride-blue)')}
-          onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--reride-orange)')}
+          onMouseEnter={e => (e.currentTarget.style.color = 'var(--reride-blue)')}
+          onMouseLeave={e => (e.currentTarget.style.color = 'var(--reride-orange)')}
         >
           &larr; {t('auth.backToLogin')}
         </button>

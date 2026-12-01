@@ -17,8 +17,7 @@ export function getThreadLastMessagePreview(
   }
   if (last.type === 'offer') {
     const price = last.payload?.offerPrice;
-    const formatted =
-      typeof price === 'number' ? `₹${price.toLocaleString('en-IN')}` : '—';
+    const formatted = typeof price === 'number' ? `₹${price.toLocaleString('en-IN')}` : '—';
     const body = `Offer: ${formatted}`;
     if (last.sender === youSender) {
       return { prefix: `${you}: `, text: body };

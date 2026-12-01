@@ -58,7 +58,7 @@ export function isDevMockLoginEnabled(): boolean {
 export function resolveDevMockUser(
   normalizedEmail: string,
   password: string,
-  requestedRole?: string,
+  requestedRole?: string
 ): UserType | null {
   if (!isDevMockLoginEnabled()) return null;
 

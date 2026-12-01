@@ -9,9 +9,9 @@ describe('Runtime headers, boot HTML, and avatar privacy guards', () => {
     const config = JSON.parse(raw) as {
       headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
     };
-    const appRule = config.headers.find((h) => h.source === '/((?!api/).*)');
+    const appRule = config.headers.find(h => h.source === '/((?!api/).*)');
     expect(appRule).toBeDefined();
-    const headerMap = new Map(appRule!.headers.map((h) => [h.key, h.value]));
+    const headerMap = new Map(appRule!.headers.map(h => [h.key, h.value]));
 
     const permissions = headerMap.get('Permissions-Policy') || '';
     expect(permissions).toContain('microphone=(self)');

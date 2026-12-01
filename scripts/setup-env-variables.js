@@ -13,22 +13,15 @@ const envExamplePath = path.join(projectRoot, 'env.example');
 
 // Required Supabase variables
 const requiredSupabaseVars = {
-  client: [
-    'VITE_SUPABASE_URL',
-    'VITE_SUPABASE_ANON_KEY',
-  ],
-  server: [
-    'SUPABASE_URL',
-    'SUPABASE_ANON_KEY',
-    'SUPABASE_SERVICE_ROLE_KEY',
-  ],
+  client: ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY'],
+  server: ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY'],
 };
 
 function loadEnvFile(filePath) {
   if (!fs.existsSync(filePath)) {
     return {};
   }
-  
+
   const content = fs.readFileSync(filePath, 'utf-8');
   const env = {};
   content.split('\n').forEach(line => {
@@ -48,10 +41,7 @@ function checkSupabaseVars() {
   console.log('═'.repeat(70));
 
   const envFile = loadEnvFile(envLocalPath);
-  const allSupabaseVars = [
-    ...requiredSupabaseVars.client,
-    ...requiredSupabaseVars.server,
-  ];
+  const allSupabaseVars = [...requiredSupabaseVars.client, ...requiredSupabaseVars.server];
 
   const missing = [];
   const invalid = [];
@@ -59,13 +49,13 @@ function checkSupabaseVars() {
 
   allSupabaseVars.forEach(varName => {
     const value = envFile[varName];
-    
+
     if (!value) {
       missing.push(varName);
       console.log(`❌ ${varName}: MISSING`);
     } else if (
-      value.includes('your-') || 
-      value.includes('YOUR_') || 
+      value.includes('your-') ||
+      value.includes('YOUR_') ||
       value.includes('your-project-ref') ||
       value.includes('your_supabase')
     ) {
@@ -73,9 +63,10 @@ function checkSupabaseVars() {
       console.log(`⚠️  ${varName}: SET BUT INVALID (contains placeholder)`);
     } else {
       found.push(varName);
-      const masked = varName.includes('KEY') || varName.includes('SECRET')
-        ? `${value.substring(0, 10)}...${value.substring(value.length - 4)}`
-        : value;
+      const masked =
+        varName.includes('KEY') || varName.includes('SECRET')
+          ? `${value.substring(0, 10)}...${value.substring(value.length - 4)}`
+          : value;
       console.log(`✅ ${varName}: ${masked}`);
     }
   });
@@ -102,20 +93,24 @@ function checkSupabaseVars() {
     console.log(`   1. Open .env.local file in the project root`);
     console.log(`   2. Add these lines (replace with your actual values):`);
     console.log(`\n      # Supabase - Client-side`);
-    missing.filter(v => v.startsWith('VITE_')).forEach(v => {
-      console.log(`      ${v}=your_value_here`);
-    });
+    missing
+      .filter(v => v.startsWith('VITE_'))
+      .forEach(v => {
+        console.log(`      ${v}=your_value_here`);
+      });
     console.log(`\n      # Supabase - Server-side`);
-    missing.filter(v => !v.startsWith('VITE_')).forEach(v => {
-      console.log(`      ${v}=your_value_here`);
-    });
+    missing
+      .filter(v => !v.startsWith('VITE_'))
+      .forEach(v => {
+        console.log(`      ${v}=your_value_here`);
+      });
     console.log(`\n   3. Save the file`);
     console.log(`   4. Restart the dev server (npm run dev)`);
     console.log(`\n   ⚠️  IMPORTANT:`);
     console.log(`   - Never commit .env.local to version control`);
     console.log(`   - Keep service_role key secret`);
     console.log(`   - Use actual values, not placeholders`);
-    
+
     return false;
   }
 
@@ -126,4 +121,3 @@ function checkSupabaseVars() {
 // Run the check
 const success = checkSupabaseVars();
 process.exit(success ? 0 : 1);
-

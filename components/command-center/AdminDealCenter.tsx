@@ -33,13 +33,7 @@ function leadSearchText(lead: DealLead): string {
     .toLowerCase();
 }
 
-function KanbanCard({
-  lead,
-  onSelect,
-}: {
-  lead: DealLead;
-  onSelect: (lead: DealLead) => void;
-}) {
+function KanbanCard({ lead, onSelect }: { lead: DealLead; onSelect: (lead: DealLead) => void }) {
   const buyer = lead.buyerDisplayName || lead.buyerName || 'Buyer';
   const vehicle = lead.vehicleName || lead.metadata.vehicleName || 'Vehicle';
 
@@ -47,18 +41,18 @@ function KanbanCard({
     <button
       type="button"
       onClick={() => onSelect(lead)}
-      className="w-full text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-reride-orange/40 hover:shadow-sm transition-all"
+      className="w-full rounded-xl border border-slate-200 bg-white p-3 text-left transition-all hover:border-reride-orange/40 hover:shadow-sm"
     >
-      <p className="text-[10px] font-mono font-bold text-reride-orange">{lead.id}</p>
-      <p className="text-sm font-semibold text-slate-900 truncate mt-0.5">{buyer}</p>
-      <p className="text-xs text-slate-500 truncate">{vehicle}</p>
+      <p className="font-mono text-[10px] font-bold text-reride-orange">{lead.id}</p>
+      <p className="mt-0.5 truncate text-sm font-semibold text-slate-900">{buyer}</p>
+      <p className="truncate text-xs text-slate-500">{vehicle}</p>
       {lead.metadata.acceptedOfferAmount && (
-        <p className="text-xs font-semibold text-emerald-700 mt-1">
+        <p className="mt-1 text-xs font-semibold text-emerald-700">
           ₹{lead.metadata.acceptedOfferAmount.toLocaleString('en-IN')}
         </p>
       )}
       {lead.assignedAdminEmail && (
-        <p className="text-[10px] text-slate-400 mt-1 truncate">→ {lead.assignedAdminEmail}</p>
+        <p className="mt-1 truncate text-[10px] text-slate-400">→ {lead.assignedAdminEmail}</p>
       )}
     </button>
   );
@@ -80,10 +74,7 @@ export const AdminDealCenter: React.FC = () => {
     setLoading(true);
     setLoadError(null);
     try {
-      const [kanbanBoard, leads] = await Promise.all([
-        fetchAdminKanban(),
-        fetchAdminDealLeads(),
-      ]);
+      const [kanbanBoard, leads] = await Promise.all([fetchAdminKanban(), fetchAdminDealLeads()]);
       setBoard(kanbanBoard.columns);
       setTableLeads(leads);
     } catch (err) {
@@ -107,18 +98,18 @@ export const AdminDealCenter: React.FC = () => {
 
   const matchesSearch = useCallback(
     (lead: DealLead) => !normalizedSearch || leadSearchText(lead).includes(normalizedSearch),
-    [normalizedSearch],
+    [normalizedSearch]
   );
 
   const filteredTableLeads = useMemo(
     () => tableLeads.filter(matchesSearch),
-    [tableLeads, matchesSearch],
+    [tableLeads, matchesSearch]
   );
 
   const visibleKanbanColumns = useMemo(() => {
     if (!board) return DEAL_KANBAN_COLUMNS;
     if (showEmptyKanbanColumns) return DEAL_KANBAN_COLUMNS;
-    return DEAL_KANBAN_COLUMNS.filter((col) => {
+    return DEAL_KANBAN_COLUMNS.filter(col => {
       const cards = (board[col.status] || []).filter(matchesSearch);
       return cards.length > 0;
     });
@@ -126,15 +117,15 @@ export const AdminDealCenter: React.FC = () => {
 
   const activeStageSummary = useMemo(() => {
     if (!board) return [];
-    return DEAL_KANBAN_COLUMNS.map((col) => ({
+    return DEAL_KANBAN_COLUMNS.map(col => ({
       ...col,
       count: (board[col.status] || []).filter(matchesSearch).length,
-    })).filter((col) => col.count > 0);
+    })).filter(col => col.count > 0);
   }, [board, matchesSearch]);
 
   const handleMove = useCallback(
     async (leadId: string, kanbanStatus: DealKanbanStatus) => {
-        setMovingId(leadId);
+      setMovingId(leadId);
       try {
         await updateDealKanbanStatus(leadId, kanbanStatus, currentUser?.email);
         await load();
@@ -144,7 +135,7 @@ export const AdminDealCenter: React.FC = () => {
         setMovingId(null);
       }
     },
-    [currentUser?.email, load],
+    [currentUser?.email, load]
   );
 
   if (loadError) {
@@ -190,11 +181,11 @@ export const AdminDealCenter: React.FC = () => {
           <input
             type="search"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={e => setSearchQuery(e.target.value)}
             placeholder="Search lead ID, buyer, vehicle…"
-            className="w-56 px-3 py-1.5 text-sm border border-slate-200 rounded-lg"
+            className="w-56 rounded-lg border border-slate-200 px-3 py-1.5 text-sm"
           />
-          <div className="flex rounded-lg border border-slate-200 overflow-hidden">
+          <div className="flex overflow-hidden rounded-lg border border-slate-200">
             <button
               type="button"
               onClick={() => setViewMode('kanban')}
@@ -217,7 +208,7 @@ export const AdminDealCenter: React.FC = () => {
           <button
             type="button"
             onClick={() => void load()}
-            className="px-3 py-1.5 text-sm bg-slate-100 rounded-lg hover:bg-slate-200 font-semibold"
+            className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-semibold hover:bg-slate-200"
           >
             Refresh
           </button>
@@ -226,14 +217,14 @@ export const AdminDealCenter: React.FC = () => {
 
       {!loading && activeStageSummary.length > 1 && viewMode === 'kanban' && (
         <p className="text-xs text-slate-500">
-          Deals are spread across {activeStageSummary.length} stages — scroll the board or use Table view to see all.
-          {' '}
-          {activeStageSummary.map((col) => `${col.label} (${col.count})`).join(' · ')}
+          Deals are spread across {activeStageSummary.length} stages — scroll the board or use Table
+          view to see all.{' '}
+          {activeStageSummary.map(col => `${col.label} (${col.count})`).join(' · ')}
         </p>
       )}
 
       {loading ? (
-        <p className="text-sm text-slate-500 p-8 text-center">Loading deal center…</p>
+        <p className="p-8 text-center text-sm text-slate-500">Loading deal center…</p>
       ) : viewMode === 'kanban' && board ? (
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2 px-1">
@@ -242,152 +233,162 @@ export const AdminDealCenter: React.FC = () => {
             </p>
             <button
               type="button"
-              onClick={() => setShowEmptyKanbanColumns((v) => !v)}
+              onClick={() => setShowEmptyKanbanColumns(v => !v)}
               className="text-xs font-semibold text-reride-orange hover:underline"
             >
               {showEmptyKanbanColumns ? 'Hide empty columns' : 'Show all columns'}
             </button>
           </div>
-          <div className="overflow-x-auto pb-4 -mx-2 px-2">
-          <div className="flex gap-3 min-w-max">
-            {visibleKanbanColumns.map((col) => {
-              const cards = (board[col.status] || []).filter(matchesSearch);
-              return (
-                <div
-                  key={col.status}
-                  className="w-64 shrink-0 rounded-xl border border-slate-200 bg-slate-50/80 flex flex-col max-h-[70vh]"
-                >
-                  <div className="px-3 py-2.5 border-b border-slate-200 flex items-center justify-between">
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${col.color}`}>
-                      {col.label}
-                    </span>
-                    <span className="text-xs text-slate-500 font-semibold">{cards.length}</span>
+          <div className="-mx-2 overflow-x-auto px-2 pb-4">
+            <div className="flex min-w-max gap-3">
+              {visibleKanbanColumns.map(col => {
+                const cards = (board[col.status] || []).filter(matchesSearch);
+                return (
+                  <div
+                    key={col.status}
+                    className="flex max-h-[70vh] w-64 shrink-0 flex-col rounded-xl border border-slate-200 bg-slate-50/80"
+                  >
+                    <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2.5">
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${col.color}`}>
+                        {col.label}
+                      </span>
+                      <span className="text-xs font-semibold text-slate-500">{cards.length}</span>
+                    </div>
+                    <div className="flex-1 space-y-2 overflow-y-auto p-2">
+                      {cards.length === 0 ? (
+                        <p className="py-6 text-center text-xs text-slate-400">Empty</p>
+                      ) : (
+                        cards.map(lead => (
+                          <KanbanCard
+                            key={lead.id}
+                            lead={lead}
+                            onSelect={l => setSelectedLeadId(l.id)}
+                          />
+                        ))
+                      )}
+                    </div>
                   </div>
-                  <div className="p-2 space-y-2 overflow-y-auto flex-1">
-                    {cards.length === 0 ? (
-                      <p className="text-xs text-slate-400 text-center py-6">Empty</p>
-                    ) : (
-                      cards.map((lead) => (
-                        <KanbanCard key={lead.id} lead={lead} onSelect={(l) => setSelectedLeadId(l.id)} />
-                      ))
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       ) : (
         <>
-        <AdminMobileCardList>
-          {filteredTableLeads.map((lead) => (
-            <AdminMobileCard key={`${lead.id}-mobile`}>
-              <button
-                type="button"
-                onClick={() => setSelectedLeadId(lead.id)}
-                className="font-mono text-sm font-bold text-reride-orange hover:underline"
-              >
-                {lead.id}
-              </button>
-              <div className="mt-3 space-y-1">
-                <AdminCardField label="Buyer">{lead.buyerDisplayName || lead.buyerEmail}</AdminCardField>
-                <AdminCardField label="Seller">{lead.sellerDisplayName || lead.sellerEmail}</AdminCardField>
-                <AdminCardField label="Vehicle">
-                  {lead.vehicleName || lead.metadata.vehicleName || '—'}
-                </AdminCardField>
-                <AdminCardField label="Stage">
-                  <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-800">
-                    {dealKanbanLabel(lead.kanbanStatus || 'lead_created')}
-                  </span>
-                </AdminCardField>
-                <AdminCardField label="Updated">
-                  {new Date(lead.updatedAt).toLocaleDateString('en-IN')}
-                </AdminCardField>
-              </div>
-              <div className="mt-3">
-                <label className="mb-1 block text-xs font-semibold text-slate-500">Move to</label>
-                <select
-                  disabled={movingId === lead.id}
-                  value={lead.kanbanStatus || 'lead_created'}
-                  onChange={(e) => void handleMove(lead.id, e.target.value as DealKanbanStatus)}
-                  className="min-h-[44px] w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+          <AdminMobileCardList>
+            {filteredTableLeads.map(lead => (
+              <AdminMobileCard key={`${lead.id}-mobile`}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedLeadId(lead.id)}
+                  className="font-mono text-sm font-bold text-reride-orange hover:underline"
                 >
-                  {DEAL_KANBAN_COLUMNS.map((c) => (
-                    <option key={c.status} value={c.status}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </AdminMobileCard>
-          ))}
-        </AdminMobileCardList>
-        {filteredTableLeads.length === 0 && (
-          <p className="text-sm text-slate-500 p-8 text-center lg:hidden">
-            {tableLeads.length === 0 ? 'No deal leads yet.' : 'No deals match your search.'}
-          </p>
-        )}
-        <AdminDesktopTableWrap>
-          <table className="min-w-full divide-y divide-slate-100 text-sm">
-            <thead className="bg-slate-50">
-              <tr>
-                <th className="px-4 py-3 text-left font-semibold text-slate-600">Lead ID</th>
-                <th className="px-4 py-3 text-left font-semibold text-slate-600">Buyer</th>
-                <th className="px-4 py-3 text-left font-semibold text-slate-600">Seller</th>
-                <th className="px-4 py-3 text-left font-semibold text-slate-600">Vehicle</th>
-                <th className="px-4 py-3 text-left font-semibold text-slate-600">Kanban</th>
-                <th className="px-4 py-3 text-left font-semibold text-slate-600">Move to</th>
-                <th className="px-4 py-3 text-left font-semibold text-slate-600">Updated</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-50">
-              {filteredTableLeads.map((lead) => (
-                <tr key={lead.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedLeadId(lead.id)}
-                      className="font-mono font-semibold text-reride-orange hover:underline"
-                    >
-                      {lead.id}
-                    </button>
-                  </td>
-                  <td className="px-4 py-3">{lead.buyerDisplayName || lead.buyerEmail}</td>
-                  <td className="px-4 py-3">{lead.sellerDisplayName || lead.sellerEmail}</td>
-                  <td className="px-4 py-3">{lead.vehicleName || lead.metadata.vehicleName || '—'}</td>
-                  <td className="px-4 py-3">
-                    <span className="px-2 py-0.5 rounded-full text-xs bg-blue-100 text-blue-800">
+                  {lead.id}
+                </button>
+                <div className="mt-3 space-y-1">
+                  <AdminCardField label="Buyer">
+                    {lead.buyerDisplayName || lead.buyerEmail}
+                  </AdminCardField>
+                  <AdminCardField label="Seller">
+                    {lead.sellerDisplayName || lead.sellerEmail}
+                  </AdminCardField>
+                  <AdminCardField label="Vehicle">
+                    {lead.vehicleName || lead.metadata.vehicleName || '—'}
+                  </AdminCardField>
+                  <AdminCardField label="Stage">
+                    <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-800">
                       {dealKanbanLabel(lead.kanbanStatus || 'lead_created')}
                     </span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <select
-                      disabled={movingId === lead.id}
-                      value={lead.kanbanStatus || 'lead_created'}
-                      onChange={(e) => void handleMove(lead.id, e.target.value as DealKanbanStatus)}
-                      className="text-xs border border-slate-200 rounded-lg px-2 py-1"
-                    >
-                      {DEAL_KANBAN_COLUMNS.map((c) => (
-                        <option key={c.status} value={c.status}>
-                          {c.label}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td className="px-4 py-3 text-slate-500 text-xs">
+                  </AdminCardField>
+                  <AdminCardField label="Updated">
                     {new Date(lead.updatedAt).toLocaleDateString('en-IN')}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </AdminCardField>
+                </div>
+                <div className="mt-3">
+                  <label className="mb-1 block text-xs font-semibold text-slate-500">Move to</label>
+                  <select
+                    disabled={movingId === lead.id}
+                    value={lead.kanbanStatus || 'lead_created'}
+                    onChange={e => void handleMove(lead.id, e.target.value as DealKanbanStatus)}
+                    className="min-h-[44px] w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                  >
+                    {DEAL_KANBAN_COLUMNS.map(c => (
+                      <option key={c.status} value={c.status}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </AdminMobileCard>
+            ))}
+          </AdminMobileCardList>
           {filteredTableLeads.length === 0 && (
-            <p className="text-sm text-slate-500 p-8 text-center hidden lg:block">
+            <p className="p-8 text-center text-sm text-slate-500 lg:hidden">
               {tableLeads.length === 0 ? 'No deal leads yet.' : 'No deals match your search.'}
             </p>
           )}
-        </AdminDesktopTableWrap>
+          <AdminDesktopTableWrap>
+            <table className="min-w-full divide-y divide-slate-100 text-sm">
+              <thead className="bg-slate-50">
+                <tr>
+                  <th className="px-4 py-3 text-left font-semibold text-slate-600">Lead ID</th>
+                  <th className="px-4 py-3 text-left font-semibold text-slate-600">Buyer</th>
+                  <th className="px-4 py-3 text-left font-semibold text-slate-600">Seller</th>
+                  <th className="px-4 py-3 text-left font-semibold text-slate-600">Vehicle</th>
+                  <th className="px-4 py-3 text-left font-semibold text-slate-600">Kanban</th>
+                  <th className="px-4 py-3 text-left font-semibold text-slate-600">Move to</th>
+                  <th className="px-4 py-3 text-left font-semibold text-slate-600">Updated</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-50">
+                {filteredTableLeads.map(lead => (
+                  <tr key={lead.id} className="hover:bg-slate-50">
+                    <td className="px-4 py-3">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedLeadId(lead.id)}
+                        className="font-mono font-semibold text-reride-orange hover:underline"
+                      >
+                        {lead.id}
+                      </button>
+                    </td>
+                    <td className="px-4 py-3">{lead.buyerDisplayName || lead.buyerEmail}</td>
+                    <td className="px-4 py-3">{lead.sellerDisplayName || lead.sellerEmail}</td>
+                    <td className="px-4 py-3">
+                      {lead.vehicleName || lead.metadata.vehicleName || '—'}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-800">
+                        {dealKanbanLabel(lead.kanbanStatus || 'lead_created')}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <select
+                        disabled={movingId === lead.id}
+                        value={lead.kanbanStatus || 'lead_created'}
+                        onChange={e => void handleMove(lead.id, e.target.value as DealKanbanStatus)}
+                        className="rounded-lg border border-slate-200 px-2 py-1 text-xs"
+                      >
+                        {DEAL_KANBAN_COLUMNS.map(c => (
+                          <option key={c.status} value={c.status}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-slate-500">
+                      {new Date(lead.updatedAt).toLocaleDateString('en-IN')}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {filteredTableLeads.length === 0 && (
+              <p className="hidden p-8 text-center text-sm text-slate-500 lg:block">
+                {tableLeads.length === 0 ? 'No deal leads yet.' : 'No deals match your search.'}
+              </p>
+            )}
+          </AdminDesktopTableWrap>
         </>
       )}
     </div>

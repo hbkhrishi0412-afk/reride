@@ -37,11 +37,7 @@ export function ModalShell({
   if (!isOpen) return null;
 
   return (
-    <div
-      className={overlayClassName}
-      style={{ zIndex: Z_INDEX.modal }}
-      role="presentation"
-    >
+    <div className={overlayClassName} style={{ zIndex: Z_INDEX.modal }} role="presentation">
       <button
         type="button"
         className="absolute inset-0 cursor-default"

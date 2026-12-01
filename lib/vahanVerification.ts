@@ -27,10 +27,7 @@ export function createManualVahanSnapshot(registrationNumber: string): VahanSnap
   };
 }
 
-export function vahanLookupMessage(
-  lookup: VahanLookupResult,
-  registrationNumber: string,
-): string {
+export function vahanLookupMessage(lookup: VahanLookupResult, registrationNumber: string): string {
   if (lookup.snapshot) {
     return 'Vehicle verified against government records';
   }
@@ -99,7 +96,7 @@ function pickBool(...values: unknown[]): boolean | undefined {
 
 export function parseVahanFromSurepass(
   registrationNumber: string,
-  body: Record<string, unknown>,
+  body: Record<string, unknown>
 ): VahanSnapshot | null {
   const data = unwrapData(body);
   const verifiedAt = new Date().toISOString();
@@ -108,7 +105,7 @@ export function parseVahanFromSurepass(
     data.owner_count,
     data.ownerCount,
     data.no_of_owner,
-    data.number_of_owners,
+    data.number_of_owners
   );
 
   const hypRaw = pickString(data.financer, data.hypothecation, data.financer_name);
@@ -120,20 +117,12 @@ export function parseVahanFromSurepass(
     registrationNumber: registrationNumber.toUpperCase(),
     ownerName: pickString(data.owner_name, data.ownerName, data.registered_owner),
     ownerCount,
-    registrationDate: pickString(
-      data.registration_date,
-      data.registrationDate,
-      data.reg_date,
-    ),
+    registrationDate: pickString(data.registration_date, data.registrationDate, data.reg_date),
     fuelType: pickString(data.fuel_type, data.fuelType, data.fuel),
     manufacturer: pickString(data.manufacturer, data.maker, data.make),
     model: pickString(data.model, data.model_name),
     fitnessUpto: pickString(data.fitness_upto, data.fitnessUpto, data.fitness_valid_upto),
-    insuranceUpto: pickString(
-      data.insurance_upto,
-      data.insuranceUpto,
-      data.insurance_valid_upto,
-    ),
+    insuranceUpto: pickString(data.insurance_upto, data.insuranceUpto, data.insurance_valid_upto),
     hypothecation,
     hypothecationBank: hypothecation ? hypRaw : undefined,
     engineNumber: pickString(data.engine_number, data.engineNumber, data.engine_no),
@@ -158,7 +147,7 @@ export function parseVahanFromSurepass(
 }
 
 export async function fetchVahanByRegistration(
-  registrationNumber: string,
+  registrationNumber: string
 ): Promise<VahanLookupResult> {
   const rc = registrationNumber.trim().toUpperCase();
   if (!rc) {
@@ -170,9 +159,7 @@ export async function fetchVahanByRegistration(
   }
 
   const path =
-    process.env.SUREPASS_RC_DETAILS_PATH ||
-    process.env.SUREPASS_RC_PATH ||
-    '/api/v1/rc/rc-v2';
+    process.env.SUREPASS_RC_DETAILS_PATH || process.env.SUREPASS_RC_PATH || '/api/v1/rc/rc-v2';
 
   const url = `${baseUrl()}${path.startsWith('/') ? path : `/${path}`}`;
 
@@ -216,7 +203,7 @@ export async function fetchVahanByRegistration(
  */
 export async function verifyClaimedVahanSnapshot(
   claimed: unknown,
-  registrationNumber: unknown,
+  registrationNumber: unknown
 ): Promise<VahanSnapshot | null> {
   const claimsSurepass = (claimed as { source?: unknown } | null)?.source === 'surepass';
   const rc = typeof registrationNumber === 'string' ? registrationNumber.trim() : '';

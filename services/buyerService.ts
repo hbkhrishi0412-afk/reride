@@ -1,6 +1,9 @@
 import { logInfo } from '../utils/logger.js';
 import type { SavedSearch, BuyerActivity, Vehicle } from '../types.js';
-import { saveBuyerActivityToSupabase, getBuyerActivityFromSupabase } from './buyerActivityService.js';
+import {
+  saveBuyerActivityToSupabase,
+  getBuyerActivityFromSupabase,
+} from './buyerActivityService.js';
 import { saveBuyerActivityWithSync } from './syncService.js';
 import { vehicleMatchesSearchFilters } from './savedSearchMatch.js';
 import {
@@ -18,7 +21,10 @@ const activityWriteQueues = new Map<string, Promise<unknown>>();
 function enqueueBuyerActivityWrite(userId: string, task: () => Promise<void>): Promise<void> {
   const prev = activityWriteQueues.get(userId) ?? Promise.resolve();
   const next = prev.then(task, task);
-  activityWriteQueues.set(userId, next.catch(() => undefined));
+  activityWriteQueues.set(
+    userId,
+    next.catch(() => undefined)
+  );
   return next;
 }
 
@@ -81,7 +87,7 @@ function migrateLegacySavedSearchesIfNeeded(userId: string): void {
       return;
     }
     const existing = engagementGetSavedSearches(userId);
-    const existingIds = new Set(existing.map((s) => s.id));
+    const existingIds = new Set(existing.map(s => s.id));
     for (const s of legacy) {
       if (!s?.id || existingIds.has(s.id)) continue;
       const merged: SavedSearch = { ...s, userId: s.userId || userId };
@@ -101,7 +107,10 @@ export const getSavedSearches = (userId: string): SavedSearch[] => {
   return engagementGetSavedSearches(userId);
 };
 
-export const saveSearch = (userId: string, search: Omit<SavedSearch, 'id' | 'createdAt'>): SavedSearch => {
+export const saveSearch = (
+  userId: string,
+  search: Omit<SavedSearch, 'id' | 'createdAt'>
+): SavedSearch => {
   migrateLegacySavedSearchesIfNeeded(userId);
   const created = engagementSaveSearch(userId, search.name, search.filters, search.emailAlerts);
   if (search.smsAlerts !== undefined || search.notificationFrequency !== undefined) {
@@ -110,8 +119,7 @@ export const saveSearch = (userId: string, search: Omit<SavedSearch, 'id' | 'cre
       notificationFrequency: search.notificationFrequency ?? created.notificationFrequency,
     });
   }
-  const saved =
-    getSavedSearches(userId).find((s) => s.id === created.id) ?? created;
+  const saved = getSavedSearches(userId).find(s => s.id === created.id) ?? created;
   void enqueueBuyerActivityWrite(userId, async () => {
     const activity = await getBuyerActivity(userId);
     activity.savedSearches = getSavedSearches(userId);
@@ -122,7 +130,7 @@ export const saveSearch = (userId: string, search: Omit<SavedSearch, 'id' | 'cre
 
 export const deleteSavedSearch = (userId: string, searchId: string): void => {
   migrateLegacySavedSearchesIfNeeded(userId);
-  if (!engagementGetSavedSearches(userId).some((s) => s.id === searchId)) return;
+  if (!engagementGetSavedSearches(userId).some(s => s.id === searchId)) return;
   engagementDeleteSavedSearch(searchId);
   void enqueueBuyerActivityWrite(userId, async () => {
     const activity = await getBuyerActivity(userId);
@@ -131,19 +139,26 @@ export const deleteSavedSearch = (userId: string, searchId: string): void => {
   });
 };
 
-export const updateSavedSearch = (userId: string, searchId: string, updates: Partial<SavedSearch>): void => {
+export const updateSavedSearch = (
+  userId: string,
+  searchId: string,
+  updates: Partial<SavedSearch>
+): void => {
   migrateLegacySavedSearchesIfNeeded(userId);
-  if (!engagementGetSavedSearches(userId).some((s) => s.id === searchId)) return;
+  if (!engagementGetSavedSearches(userId).some(s => s.id === searchId)) return;
   engagementUpdateSavedSearch(searchId, updates);
 };
 
 // Match vehicles to saved search
 export const matchVehiclesToSearch = (vehicles: Vehicle[], search: SavedSearch): Vehicle[] => {
-  return vehicles.filter((vehicle) => vehicleMatchesSearchFilters(vehicle, search.filters));
+  return vehicles.filter(vehicle => vehicleMatchesSearchFilters(vehicle, search.filters));
 };
 
 // Find new matches for all saved searches
-export const findNewMatches = (userId: string, vehicles: Vehicle[]): { searchId: string; matches: Vehicle[] }[] => {
+export const findNewMatches = (
+  userId: string,
+  vehicles: Vehicle[]
+): { searchId: string; matches: Vehicle[] }[] => {
   const searches = getSavedSearches(userId);
   return searches.map(search => ({
     searchId: search.id,
@@ -213,7 +228,7 @@ export const getBuyerActivitySync = (userId: string): BuyerActivity => {
 // Save buyer activity - saves to localStorage immediately, syncs to database
 export const saveBuyerActivity = async (
   activity: BuyerActivity,
-  extras?: { removePriceDrops?: number[]; removeSavedSearchIds?: string[] },
+  extras?: { removePriceDrops?: number[]; removeSavedSearchIds?: string[] }
 ): Promise<void> => {
   try {
     writeBuyerActivityJson(activity.userId, JSON.stringify(activity));
@@ -252,7 +267,12 @@ export type ReridePriceDropDetail = {
 };
 
 // Track price drops (async: load activity, update, then save)
-export const trackPriceDrop = async (userId: string, vehicleId: number, oldPrice: number, newPrice: number): Promise<void> => {
+export const trackPriceDrop = async (
+  userId: string,
+  vehicleId: number,
+  oldPrice: number,
+  newPrice: number
+): Promise<void> => {
   try {
     await enqueueBuyerActivityWrite(userId, async () => {
       const activity = await getBuyerActivity(userId);
@@ -263,7 +283,7 @@ export const trackPriceDrop = async (userId: string, vehicleId: number, oldPrice
           window.dispatchEvent(
             new CustomEvent<ReridePriceDropDetail>(RERIDE_PRICE_DROP_EVENT, {
               detail: { userId, vehicleId, oldPrice, newPrice },
-            }),
+            })
           );
         }
       }
@@ -341,7 +361,7 @@ export const clearPriceDropNotifications = (userId: string, vehicleIds: number[]
     try {
       const activity = await getBuyerActivity(userId);
       activity.notifications.priceDrops = activity.notifications.priceDrops.filter(
-        (id: number) => !vehicleIds.includes(id),
+        (id: number) => !vehicleIds.includes(id)
       );
       await saveBuyerActivity(activity, { removePriceDrops: vehicleIds });
     } catch (error) {
@@ -378,7 +398,7 @@ export const addToRecentlyViewed = async (userId: string, vehicleId: number): Pr
       const activity = await getBuyerActivity(userId);
       activity.recentlyViewed = [
         vehicleId,
-        ...activity.recentlyViewed.filter((id) => id !== vehicleId),
+        ...activity.recentlyViewed.filter(id => id !== vehicleId),
       ].slice(0, 20);
       await saveBuyerActivity(activity);
     });
@@ -386,4 +406,3 @@ export const addToRecentlyViewed = async (userId: string, vehicleId: number): Pr
     console.error('Failed to add to recently viewed:', error);
   }
 };
-

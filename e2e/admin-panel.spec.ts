@@ -12,7 +12,9 @@ test.describe('Admin panel', () => {
   });
 
   test('shows admin navigation sections', async ({ page }) => {
-    await expect(page.getByRole('button', { name: /Users|Vehicles|Settings|Analytics/i }).first()).toBeVisible({
+    await expect(
+      page.getByRole('button', { name: /Users|Vehicles|Settings|Analytics/i }).first()
+    ).toBeVisible({
       timeout: 30_000,
     });
   });
@@ -25,6 +27,8 @@ test.describe('Admin panel', () => {
       timeout: 15_000,
     });
     await page.goto('/login', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByRole('button', { name: /^Customer$/i })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('button', { name: /^Customer$/i })).toBeVisible({
+      timeout: 30_000,
+    });
   });
 });

@@ -14,13 +14,12 @@ import { logDebug, logError, logInfo, logWarn } from '../../utils/logger';
 import { clearUserContext, setUserContext } from '../../utils/monitoring';
 import { persistReRideNotifications } from '../../utils/notificationLocalStorage';
 import { clearRememberMeState } from '../../utils/rememberMe';
-import { persistCurrentUserMirrorSync, whenNativeSessionReady } from '../../utils/nativeSessionMirror';
-import { currentUserForLocalSessionJson } from '../../utils/userLocalStorageSnapshot';
 import {
-  pathToView,
-  POST_LOGIN_PATH_KEY,
-  sanitizePostLoginPath,
-} from '../../utils/appNavigation';
+  persistCurrentUserMirrorSync,
+  whenNativeSessionReady,
+} from '../../utils/nativeSessionMirror';
+import { currentUserForLocalSessionJson } from '../../utils/userLocalStorageSnapshot';
+import { pathToView, POST_LOGIN_PATH_KEY, sanitizePostLoginPath } from '../../utils/appNavigation';
 import {
   clearPersistedUserSession,
   isPersistedSessionAuthenticated,
@@ -350,7 +349,7 @@ export function useAppAuthRuntime({
       if (customEvent.detail?.user) {
         const updatedUser = customEvent.detail.user;
         // Only update if this is the current user
-        setCurrentUser((prev) => {
+        setCurrentUser(prev => {
           if (prev && prev.email === updatedUser.email) {
             return updatedUser;
           }
@@ -388,7 +387,9 @@ export function useAppAuthRuntime({
       const rawRole = user.role;
       const trimmed = typeof rawRole === 'string' ? rawRole.trim() : '';
       let normalizedRole: User['role'] | null = null;
-      if (['customer', 'seller', 'admin', 'service_provider', 'finance_partner'].includes(trimmed)) {
+      if (
+        ['customer', 'seller', 'admin', 'service_provider', 'finance_partner'].includes(trimmed)
+      ) {
         normalizedRole = trimmed as User['role'];
       } else if (trimmed === 'service-provider' || trimmed.toLowerCase() === 'provider') {
         normalizedRole = 'service_provider';
@@ -397,7 +398,9 @@ export function useAppAuthRuntime({
       // Ensure role is valid (API / Supabase may return service_provider for provider accounts)
       if (
         !normalizedRole ||
-        !['customer', 'seller', 'admin', 'service_provider', 'finance_partner'].includes(normalizedRole)
+        !['customer', 'seller', 'admin', 'service_provider', 'finance_partner'].includes(
+          normalizedRole
+        )
       ) {
         logError('❌ Invalid role in handleLogin:', user.role);
         addToast(t('toast.loginInvalidRole'), 'error');
@@ -408,7 +411,10 @@ export function useAppAuthRuntime({
 
       // Set user first (this is critical - navigate checks currentUser)
       setCurrentUser(userForSession);
-      setUserContext({ id: userForSession.id || userForSession.email, email: userForSession.email });
+      setUserContext({
+        id: userForSession.id || userForSession.email,
+        email: userForSession.email,
+      });
       const userJson = currentUserForLocalSessionJson(userForSession);
       sessionStorage.setItem('currentUser', userJson);
       localStorage.setItem('reRideCurrentUser', userJson);
@@ -435,9 +441,11 @@ export function useAppAuthRuntime({
           cb();
           return;
         }
-        const ric = (window as unknown as {
-          requestIdleCallback?: (fn: () => void, opts?: { timeout?: number }) => number;
-        }).requestIdleCallback;
+        const ric = (
+          window as unknown as {
+            requestIdleCallback?: (fn: () => void, opts?: { timeout?: number }) => number;
+          }
+        ).requestIdleCallback;
         if (typeof ric === 'function') {
           ric(cb, { timeout: 1500 });
         } else {
@@ -456,7 +464,9 @@ export function useAppAuthRuntime({
             sessionMatches: storedInSession
               ? JSON.parse(storedInSession).email === userForSession.email
               : false,
-            localMatches: storedInLocal ? JSON.parse(storedInLocal).email === userForSession.email : false,
+            localMatches: storedInLocal
+              ? JSON.parse(storedInLocal).email === userForSession.email
+              : false,
           });
         } catch {
           /* debug-only; never let verification break login */
@@ -490,7 +500,8 @@ export function useAppAuthRuntime({
                 : '';
             const detail = {
               id: userForSession.id,
-              name: (userForSession.name && String(userForSession.name).trim()) || 'Service provider',
+              name:
+                (userForSession.name && String(userForSession.name).trim()) || 'Service provider',
               email: userForSession.email,
               phone: userForSession.mobile || '',
               city: loc || '',
@@ -502,7 +513,10 @@ export function useAppAuthRuntime({
         } else if (userForSession.role === 'finance_partner') {
           postLoginView = View.HOME;
           setCurrentView(View.HOME);
-          addToast('Finance partner portal is not available yet. Contact admin for access.', 'info');
+          addToast(
+            'Finance partner portal is not available yet. Contact admin for access.',
+            'info'
+          );
         } else if (userForSession.role === 'customer') {
           let customerView = View.HOME;
           try {
@@ -550,7 +564,7 @@ export function useAppAuthRuntime({
 
       scheduleCapacitorPostLoginUi(applyPostLoginNavigation);
     },
-    [addToast, currentView, routerNavigate, setCurrentView, t],
+    [addToast, currentView, routerNavigate, setCurrentView, t]
   );
 
   // After Supabase Google OAuth redirect: session exists; sync profile with ReRide API and log in
@@ -576,7 +590,10 @@ export function useAppAuthRuntime({
         (sessionStorage.getItem('reride_oauth_mode') as 'login' | 'register' | null) || 'login';
       if (!sessionStorage.getItem('reride_oauth_mode')) {
         try {
-          const fromLocal = localStorage.getItem('reride_oauth_mode') as 'login' | 'register' | null;
+          const fromLocal = localStorage.getItem('reride_oauth_mode') as
+            | 'login'
+            | 'register'
+            | null;
           if (fromLocal) pendingMode = fromLocal;
         } catch {
           /* ignore */
@@ -603,7 +620,7 @@ export function useAppAuthRuntime({
           if (pendingRole === 'service_provider') {
             const result = await syncServiceProviderOAuth(
               session.user as unknown as Record<string, unknown>,
-              accessToken,
+              accessToken
             );
             if (cancelled) return;
             if (result.success && result.provider) {
@@ -629,7 +646,7 @@ export function useAppAuthRuntime({
                     name: String(p.name || 'Service provider'),
                     email: emailNorm || String(p.email || ''),
                     city,
-                  }),
+                  })
                 );
                 sessionStorage.setItem('reride_last_role', 'service_provider');
               } catch {
@@ -656,7 +673,7 @@ export function useAppAuthRuntime({
               } else {
                 try {
                   window.dispatchEvent(
-                    new CustomEvent('reride:service-provider-oauth', { detail: p }),
+                    new CustomEvent('reride:service-provider-oauth', { detail: p })
                   );
                 } catch {
                   /* ignore */
@@ -677,7 +694,7 @@ export function useAppAuthRuntime({
                 window.dispatchEvent(
                   new CustomEvent('reride:oauth-failed', {
                     detail: { message: result.reason || t('toast.googleSignInFailed') },
-                  }),
+                  })
                 );
               } catch {
                 /* ignore */
@@ -690,7 +707,7 @@ export function useAppAuthRuntime({
             session.user as unknown as Record<string, unknown>,
             pendingRole,
             'google',
-            accessToken,
+            accessToken
           );
           if (cancelled) return;
           if (result.success && result.user) {
@@ -715,7 +732,7 @@ export function useAppAuthRuntime({
               window.dispatchEvent(
                 new CustomEvent('reride:oauth-failed', {
                   detail: { message: result.reason || t('toast.googleSignInFailed') },
-                }),
+                })
               );
             } catch {
               /* ignore */
@@ -730,7 +747,9 @@ export function useAppAuthRuntime({
           clearOAuthIntent();
           try {
             window.dispatchEvent(
-              new CustomEvent('reride:oauth-failed', { detail: { message: t('toast.googleSignInFailed') } }),
+              new CustomEvent('reride:oauth-failed', {
+                detail: { message: t('toast.googleSignInFailed') },
+              })
             );
           } catch {
             /* ignore */
@@ -776,14 +795,22 @@ export function useAppAuthRuntime({
 
     const restoreFromSupabaseSession = async (session: Session | null) => {
       if (cancelled || currentUserRef.current) return;
-      if (logoutInProgressRef.current || sessionRestoreBlockedRef.current || isExplicitlyLoggedOut()) return;
+      if (
+        logoutInProgressRef.current ||
+        sessionRestoreBlockedRef.current ||
+        isExplicitlyLoggedOut()
+      )
+        return;
       if (!session?.user?.email) return;
 
       const uid = session.user.id;
       if (oauthGoogleProfileSyncInFlightUidRef.current === uid) return;
 
       try {
-        if (sessionStorage.getItem('reride_oauth_role') || localStorage.getItem('reride_oauth_role')) {
+        if (
+          sessionStorage.getItem('reride_oauth_role') ||
+          localStorage.getItem('reride_oauth_role')
+        ) {
           return;
         }
       } catch {
@@ -816,7 +843,9 @@ export function useAppAuthRuntime({
         }
 
         if (resolved === 'service_provider') {
-          const spResult = await syncServiceProviderOAuth(session.user as unknown as Record<string, unknown>);
+          const spResult = await syncServiceProviderOAuth(
+            session.user as unknown as Record<string, unknown>
+          );
           if (cancelled || currentUserRef.current) return;
           if (spResult.success && spResult.provider) {
             const p = spResult.provider;
@@ -831,7 +860,9 @@ export function useAppAuthRuntime({
                 mobile: String(p.phone ?? (session.user.phone as string) ?? ''),
                 role: 'service_provider',
                 location:
-                  typeof p.city === 'string' && p.city.trim() && p.city.trim().toLowerCase() !== 'pending setup'
+                  typeof p.city === 'string' &&
+                  p.city.trim() &&
+                  p.city.trim().toLowerCase() !== 'pending setup'
                     ? p.city.trim()
                     : '',
                 status: 'active',
@@ -844,13 +875,16 @@ export function useAppAuthRuntime({
           return;
         }
 
-        const authProvider: 'google' | 'phone' | 'email' =
-          isGoogleProvider ? 'google' : session.user.phone ? 'phone' : 'email';
+        const authProvider: 'google' | 'phone' | 'email' = isGoogleProvider
+          ? 'google'
+          : session.user.phone
+            ? 'phone'
+            : 'email';
 
         const result = await syncWithBackend(
           session.user as unknown as Record<string, unknown>,
           resolved,
-          authProvider,
+          authProvider
         );
         if (result.success && result.user) {
           handleLogin(result.user);
@@ -896,7 +930,9 @@ export function useAppAuthRuntime({
       }
 
       // Ensure role is valid
-      if (!['customer', 'seller', 'admin', 'service_provider', 'finance_partner'].includes(user.role)) {
+      if (
+        !['customer', 'seller', 'admin', 'service_provider', 'finance_partner'].includes(user.role)
+      ) {
         logError('❌ Invalid role in handleRegister:', user.role);
         addToast(t('toast.registerInvalidRole'), 'error');
         return;
@@ -936,7 +972,8 @@ export function useAppAuthRuntime({
           postRegisterView = View.CAR_SERVICE_DASHBOARD;
           setCurrentView(View.CAR_SERVICE_DASHBOARD);
           try {
-            const loc = typeof user.location === 'string' && user.location.trim() ? user.location.trim() : '';
+            const loc =
+              typeof user.location === 'string' && user.location.trim() ? user.location.trim() : '';
             window.dispatchEvent(
               new CustomEvent('reride:service-provider-oauth', {
                 detail: {
@@ -946,7 +983,7 @@ export function useAppAuthRuntime({
                   phone: user.mobile || '',
                   city: loc || '',
                 },
-              }),
+              })
             );
           } catch {
             /* ignore */
@@ -980,7 +1017,7 @@ export function useAppAuthRuntime({
 
       scheduleCapacitorPostLoginUi(applyPostRegisterNavigation);
     },
-    [addToast, routerNavigate, setCurrentView, t],
+    [addToast, routerNavigate, setCurrentView, t]
   );
   handleRegisterRef.current = handleRegister;
 

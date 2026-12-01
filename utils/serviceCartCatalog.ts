@@ -1,6 +1,9 @@
 /** Merge API catalog packages with session prefill packages (service-* ids from ServiceDetail). */
-export function mergeServiceCatalogPackages<T extends { id: string }>(prev: T[], fromApi: T[]): T[] {
-  const prefill = prev.filter((p) => p.id.startsWith('service-'));
+export function mergeServiceCatalogPackages<T extends { id: string }>(
+  prev: T[],
+  fromApi: T[]
+): T[] {
+  const prefill = prev.filter(p => p.id.startsWith('service-'));
   const byId = new Map<string, T>();
   for (const p of fromApi) byId.set(p.id, p);
   for (const p of prefill) byId.set(p.id, p);
@@ -12,7 +15,7 @@ type CatalogServiceLine = { serviceType?: string; price?: number; active?: boole
 /** Min published price per service type among listed workshops only (not the global public dump). */
 export function lowestPublishedPrices(
   providerServices: Record<string, CatalogServiceLine[] | undefined>,
-  listedProviderIds: Iterable<string>,
+  listedProviderIds: Iterable<string>
 ): Record<string, number> {
   const prices: Record<string, number> = {};
   for (const id of listedProviderIds) {

@@ -11,14 +11,21 @@ const KEY_PAGES = [
   { path: '/', name: 'home', ready: '[data-testid="popular-cities-chips"], #search-bar' },
   { path: '/used-cars', name: 'used-cars', ready: '[data-testid="vehicle-card"], #filters' },
   { path: '/help', name: 'help', ready: 'main, [role="main"]' },
-  { path: '/login', name: 'login', ready: '[data-testid="login-portal"], button:has-text("Customer")' },
+  {
+    path: '/login',
+    name: 'login',
+    ready: '[data-testid="login-portal"], button:has-text("Customer")',
+  },
 ] as const;
 
 test.describe('Responsive + zoom matrix', () => {
   test.describe.configure({ timeout: 180_000 });
 
   test.beforeEach(async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name.toLowerCase().includes('mobile safari'), 'Desktop viewport matrix');
+    test.skip(
+      testInfo.project.name.toLowerCase().includes('mobile safari'),
+      'Desktop viewport matrix'
+    );
     await prepareE2EPage(page, testInfo.project.use.baseURL);
   });
 
@@ -28,14 +35,20 @@ test.describe('Responsive + zoom matrix', () => {
 
       for (const entry of KEY_PAGES) {
         await gotoAndSettle(page, entry.path);
-        await page.locator(entry.ready).first().waitFor({ state: 'visible', timeout: 20_000 }).catch(() => undefined);
+        await page
+          .locator(entry.ready)
+          .first()
+          .waitFor({ state: 'visible', timeout: 20_000 })
+          .catch(() => undefined);
         await assertNoHorizontalOverflow(page);
       }
     });
   }
 
   for (const zoom of ZOOM_LEVELS_CORE) {
-    test(`home and used-cars usable at ${Math.round(zoom * 100)}% zoom (1280px)`, async ({ page }) => {
+    test(`home and used-cars usable at ${Math.round(zoom * 100)}% zoom (1280px)`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width: 1280, height: 800 });
 
       for (const entry of [
@@ -43,7 +56,7 @@ test.describe('Responsive + zoom matrix', () => {
         { path: '/used-cars', ready: '#filters, [data-testid="vehicle-card"]' },
       ] as const) {
         await gotoAndSettle(page, entry.path);
-        await page.evaluate((z) => {
+        await page.evaluate(z => {
           document.documentElement.style.zoom = String(z);
         }, zoom);
 
@@ -107,10 +120,15 @@ test.describe('Responsive + zoom matrix — mobile project', () => {
     const published = await fetchPublishedVehicles(request);
     test.skip(published.length === 0, 'No published vehicles');
 
-    await page.goto(`/vehicle/${published[0].id}`, { waitUntil: 'domcontentloaded', timeout: 45_000 });
+    await page.goto(`/vehicle/${published[0].id}`, {
+      waitUntil: 'domcontentloaded',
+      timeout: 45_000,
+    });
     await page.waitForLoadState('load', { timeout: 15_000 }).catch(() => undefined);
 
-    const cta = page.locator('[data-testid="mobile-vehicle-detail-cta"], button:has-text("Contact")').first();
+    const cta = page
+      .locator('[data-testid="mobile-vehicle-detail-cta"], button:has-text("Contact")')
+      .first();
     await expect(cta).toBeVisible({ timeout: 25_000 });
     const box = await cta.boundingBox();
     expect(box).not.toBeNull();

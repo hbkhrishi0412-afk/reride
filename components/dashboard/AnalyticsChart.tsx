@@ -45,12 +45,21 @@ const AnalyticsChart: React.FC<AnalyticsChartProps> = ({ data }) => {
     void (async () => {
       try {
         const [
-          { Chart, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, PointElement, LineElement, LineController, BarController },
+          {
+            Chart,
+            CategoryScale,
+            LinearScale,
+            BarElement,
+            Title,
+            Tooltip,
+            Legend,
+            PointElement,
+            LineElement,
+            LineController,
+            BarController,
+          },
           { Bar },
-        ] = await Promise.all([
-          import('chart.js'),
-          import('react-chartjs-2'),
-        ]);
+        ] = await Promise.all([import('chart.js'), import('react-chartjs-2')]);
         if (cancelled) return;
         Chart.register(
           CategoryScale,
@@ -62,7 +71,7 @@ const AnalyticsChart: React.FC<AnalyticsChartProps> = ({ data }) => {
           PointElement,
           LineElement,
           LineController,
-          BarController,
+          BarController
         );
         setBarChart(() => Bar);
       } catch {
@@ -76,16 +85,20 @@ const AnalyticsChart: React.FC<AnalyticsChartProps> = ({ data }) => {
 
   if (error) {
     return (
-      <div className="text-center py-16 px-6">
-        <h3 className="mt-2 text-xl font-semibold text-reride-text-dark">Chart Library Not Loaded</h3>
-        <p className="mt-1 text-sm text-reride-text-dark">Please refresh the page to load the chart library.</p>
+      <div className="px-6 py-16 text-center">
+        <h3 className="mt-2 text-xl font-semibold text-reride-text-dark">
+          Chart Library Not Loaded
+        </h3>
+        <p className="mt-1 text-sm text-reride-text-dark">
+          Please refresh the page to load the chart library.
+        </p>
       </div>
     );
   }
 
   if (!BarChart) {
     return (
-      <div className="h-80 sm:h-96 flex items-center justify-center">
+      <div className="flex h-80 items-center justify-center sm:h-96">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-reride-orange border-t-transparent" />
       </div>
     );

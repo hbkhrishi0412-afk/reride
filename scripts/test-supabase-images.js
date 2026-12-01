@@ -27,17 +27,17 @@ const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 async function testStorageBucket() {
   console.log('🔍 Testing Supabase Storage Images Bucket...\n');
-  
+
   try {
     // 1. Check if bucket exists
     console.log('1. Checking if "images" bucket exists...');
     const { data: buckets, error: listError } = await supabase.storage.listBuckets();
-    
+
     if (listError) {
       console.error('❌ Error listing buckets:', listError.message);
       return;
     }
-    
+
     const imagesBucket = buckets.find(b => b.name === 'Images' || b.name === 'images');
     if (!imagesBucket) {
       console.error('❌ "Images" bucket not found!');
@@ -45,58 +45,62 @@ async function testStorageBucket() {
       console.log('\n💡 Solution: Create an "images" bucket in Supabase Dashboard → Storage');
       return;
     }
-    
+
     console.log(`✅ "${imagesBucket.name}" bucket found`);
     console.log('   - Public:', imagesBucket.public ? 'Yes' : 'No');
     console.log('   - Created:', imagesBucket.created_at);
-    
+
     if (!imagesBucket.public) {
       console.warn('\n⚠️  WARNING: Bucket is not public!');
       console.warn('   Images may not be accessible via public URLs.');
-      console.warn(`   Solution: Make the bucket public in Supabase Dashboard → Storage → ${imagesBucket.name} → Settings`);
+      console.warn(
+        `   Solution: Make the bucket public in Supabase Dashboard → Storage → ${imagesBucket.name} → Settings`
+      );
     }
-    
+
     // 2. List files in the bucket
     console.log(`\n2. Listing files in "${imagesBucket.name}" bucket...`);
     const { data: files, error: listFilesError } = await supabase.storage
       .from(imagesBucket.name)
       .list('', {
         limit: 10,
-        sortBy: { column: 'created_at', order: 'desc' }
+        sortBy: { column: 'created_at', order: 'desc' },
       });
-    
+
     if (listFilesError) {
       console.error('❌ Error listing files:', listFilesError.message);
       return;
     }
-    
+
     if (!files || files.length === 0) {
       console.warn(`⚠️  No files found in "${imagesBucket.name}" bucket`);
-      console.log('   This is normal if you haven\'t uploaded any images yet.');
+      console.log("   This is normal if you haven't uploaded any images yet.");
     } else {
       console.log(`✅ Found ${files.length} file(s):`);
       files.forEach((file, index) => {
-        console.log(`   ${index + 1}. ${file.name} (${(file.metadata?.size / 1024).toFixed(2)} KB)`);
+        console.log(
+          `   ${index + 1}. ${file.name} (${(file.metadata?.size / 1024).toFixed(2)} KB)`
+        );
       });
     }
-    
+
     // 3. Test public URL generation
     console.log('\n3. Testing public URL generation...');
     if (files && files.length > 0) {
       const testFile = files[0];
       const testPath = testFile.name;
-      
+
       const { data: urlData, error: urlError } = supabase.storage
         .from(imagesBucket.name)
         .getPublicUrl(testPath);
-      
+
       if (urlError) {
         console.error('❌ Error generating public URL:', urlError.message);
       } else if (urlData?.publicUrl) {
         console.log('✅ Public URL generated successfully:');
         console.log('   Path:', testPath);
         console.log('   URL:', urlData.publicUrl);
-        
+
         // 4. Test if URL is accessible
         console.log('\n4. Testing URL accessibility...');
         try {
@@ -106,7 +110,9 @@ async function testStorageBucket() {
           } else {
             console.warn('⚠️  URL returned HTTP', response.status);
             if (response.status === 403) {
-              console.warn('   This usually means the bucket is not public or has restrictive policies.');
+              console.warn(
+                '   This usually means the bucket is not public or has restrictive policies.'
+              );
             }
           }
         } catch (fetchError) {
@@ -118,7 +124,7 @@ async function testStorageBucket() {
     } else {
       console.log('⚠️  Skipping URL test (no files in bucket)');
     }
-    
+
     // 5. Check storage policies
     console.log('\n5. Storage Policies:');
     console.log('   Note: Storage policies are managed in Supabase Dashboard.');
@@ -126,10 +132,9 @@ async function testStorageBucket() {
     console.log('   - Policy Name: "Public Access"');
     console.log('   - Operation: SELECT');
     console.log('   - Target Roles: anon, authenticated');
-    console.log('   - Policy: bucket_id = \'images\'');
-    
+    console.log("   - Policy: bucket_id = 'images'");
+
     console.log('\n✅ Storage bucket test completed!');
-    
   } catch (error) {
     console.error('❌ Unexpected error:', error);
   }
@@ -137,4 +142,3 @@ async function testStorageBucket() {
 
 // Run the test
 testStorageBucket().catch(console.error);
-

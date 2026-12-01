@@ -1,7 +1,10 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { authenticateRequestDual } from '../auth-request.js';
 import { supabaseServiceRequestService } from '../../services/supabase-service-request-service.js';
-import type { ServiceLineItem, ServiceRequestPayload } from '../../services/supabase-service-request-service.js';
+import type {
+  ServiceLineItem,
+  ServiceRequestPayload,
+} from '../../services/supabase-service-request-service.js';
 import { supabaseUserService } from '../../services/supabase-user-service.js';
 import { supabaseServiceProviderService } from '../../services/supabase-service-provider-service.js';
 import { serviceRequestAuditService } from '../../services/service-request-audit-service.js';
@@ -25,12 +28,12 @@ type ProviderCatalogService = {
 
 async function resolvePricedServices(
   providerId: string | null,
-  services: ServiceLineItem[] | undefined,
+  services: ServiceLineItem[] | undefined
 ): Promise<{ services?: ServiceLineItem[]; total?: number }> {
   if (!services?.length) return { services };
   if (!providerId) {
     return {
-      services: services.map((line) => ({
+      services: services.map(line => ({
         id: String(line.id || ''),
         name: String(line.name || line.id || ''),
         quantity: Math.max(1, Number(line.quantity) || 1),
@@ -44,8 +47,9 @@ async function resolvePricedServices(
     .select('metadata')
     .eq('id', providerId)
     .maybeSingle();
-  const catalog = ((data?.metadata as { services?: Record<string, ProviderCatalogService> } | null)?.services)
-    || {};
+  const catalog =
+    (data?.metadata as { services?: Record<string, ProviderCatalogService> } | null)?.services ||
+    {};
 
   const priced: ServiceLineItem[] = [];
   for (const line of services) {
@@ -57,12 +61,17 @@ async function resolvePricedServices(
     if (entry && entry.active !== false) {
       if (raw.includedServiceId && Array.isArray(entry.includedServices)) {
         const inc = entry.includedServices.find(
-          (i) => String(i.id) === String(raw.includedServiceId) && i.active !== false,
+          i => String(i.id) === String(raw.includedServiceId) && i.active !== false
         );
-        unit = inc?.price != null && Number.isFinite(Number(inc.price)) && Number(inc.price) >= 0
-          ? Number(inc.price)
-          : undefined;
-      } else if (entry.price != null && Number.isFinite(Number(entry.price)) && Number(entry.price) >= 0) {
+        unit =
+          inc?.price != null && Number.isFinite(Number(inc.price)) && Number(inc.price) >= 0
+            ? Number(inc.price)
+            : undefined;
+      } else if (
+        entry.price != null &&
+        Number.isFinite(Number(entry.price)) &&
+        Number(entry.price) >= 0
+      ) {
         unit = Number(entry.price);
       }
     }
@@ -98,13 +107,20 @@ function normalizeVehicleText(value: unknown): string {
   const raw = value as Record<string, unknown>;
   const makeModel = [raw.make, raw.model]
     .filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
-    .map((part) => part.trim())
+    .map(part => part.trim())
     .join(' ');
-  const year = typeof raw.year === 'number' || typeof raw.year === 'string' ? String(raw.year).trim() : '';
+  const year =
+    typeof raw.year === 'number' || typeof raw.year === 'string' ? String(raw.year).trim() : '';
   const fuel = typeof raw.fuel === 'string' ? raw.fuel.trim() : '';
   const reg = typeof raw.reg === 'string' ? raw.reg.trim() : '';
   const city = typeof raw.city === 'string' ? raw.city.trim() : '';
-  const label = [makeModel, year ? `(${year})` : '', fuel, reg ? `· ${reg}` : '', city ? `· ${city}` : '']
+  const label = [
+    makeModel,
+    year ? `(${year})` : '',
+    fuel,
+    reg ? `· ${reg}` : '',
+    city ? `· ${city}` : '',
+  ]
     .filter(Boolean)
     .join(' ')
     .replace(/\s+·/g, ' ·')
@@ -126,21 +142,23 @@ function normalizeServiceRequestResponse<T extends Record<string, unknown>>(row:
 }
 
 function normalizeServiceRequestListResponse<T extends Record<string, unknown>>(rows: T[]): T[] {
-  return rows.map((row) => normalizeServiceRequestResponse(row));
+  return rows.map(row => normalizeServiceRequestResponse(row));
 }
 
 function isServiceProviderRole(role: string): boolean {
-  const r = String(role || '').toLowerCase().replace(/-/g, '_');
+  const r = String(role || '')
+    .toLowerCase()
+    .replace(/-/g, '_');
   return r === 'service_provider' || r === 'provider';
 }
 
 async function notifyProvidersOnOpenRequest(
-  request: ServiceRequestPayload & { id: string },
+  request: ServiceRequestPayload & { id: string }
 ): Promise<void> {
   try {
     const assignedId = assignedWorkshopId(request);
     const candidateProviderIds = Array.isArray(request.candidateProviderIds)
-      ? request.candidateProviderIds.map((id) => String(id).trim()).filter(Boolean)
+      ? request.candidateProviderIds.map(id => String(id).trim()).filter(Boolean)
       : [];
     const notifyIds = assignedId ? [assignedId] : candidateProviderIds;
 
@@ -148,8 +166,8 @@ async function notifyProvidersOnOpenRequest(
 
     if (notifyIds.length > 0) {
       const supabase = getSupabaseAdminClient();
-      const idKeys = notifyIds.filter((id) => !id.includes('@'));
-      const emailKeys = notifyIds.filter((id) => id.includes('@')).map((id) => id.toLowerCase());
+      const idKeys = notifyIds.filter(id => !id.includes('@'));
+      const emailKeys = notifyIds.filter(id => id.includes('@')).map(id => id.toLowerCase());
       const [byId, byEmail] = await Promise.all([
         idKeys.length
           ? supabase.from('service_providers').select('id, email').in('id', idKeys)
@@ -160,7 +178,9 @@ async function notifyProvidersOnOpenRequest(
       ]);
       const seen = new Set<string>();
       for (const provider of [...(byId.data || []), ...(byEmail.data || [])]) {
-        const email = String(provider.email || '').toLowerCase().trim();
+        const email = String(provider.email || '')
+          .toLowerCase()
+          .trim();
         if (!email || seen.has(email)) continue;
         seen.add(email);
         recipients.push({ id: String(provider.id || email), email });
@@ -169,21 +189,23 @@ async function notifyProvidersOnOpenRequest(
 
     if (recipients.length === 0) return;
 
-    await insertAppNotifications(recipients.map((recipient) => ({
-      recipientEmail: recipient.email,
-      type: 'service_request',
-      title: 'New order',
-      message: `${request.serviceType || 'General'} order${request.city ? ` in ${request.city}` : ''} — tap to accept`,
-      metadata: {
-        targetType: 'service_request',
-        targetId: request.id,
-        requestId: request.id,
-        providerId: recipient.id,
-        serviceType: request.serviceType || 'General',
-        city: request.city || '',
-        action: 'request_created',
-      },
-    })));
+    await insertAppNotifications(
+      recipients.map(recipient => ({
+        recipientEmail: recipient.email,
+        type: 'service_request',
+        title: 'New order',
+        message: `${request.serviceType || 'General'} order${request.city ? ` in ${request.city}` : ''} — tap to accept`,
+        metadata: {
+          targetType: 'service_request',
+          targetId: request.id,
+          requestId: request.id,
+          providerId: recipient.id,
+          serviceType: request.serviceType || 'General',
+          city: request.city || '',
+          action: 'request_created',
+        },
+      }))
+    );
   } catch (error) {
     console.warn('Open request provider notification flow failed:', error);
   }
@@ -201,10 +223,12 @@ async function notifyCustomerOnStatusChange(
   request: ServiceRequestPayload & { id: string },
   previousStatus: string | null,
   newStatus: string,
-  providerId?: string | null,
+  providerId?: string | null
 ): Promise<void> {
   try {
-    const customerEmail = String(request.customerEmail || '').toLowerCase().trim();
+    const customerEmail = String(request.customerEmail || '')
+      .toLowerCase()
+      .trim();
     const customerId = String(request.customerId || '').trim();
     if (!customerEmail && !customerId) return;
 
@@ -212,7 +236,9 @@ async function notifyCustomerOnStatusChange(
     if (!recipientEmail && customerId) {
       try {
         const user = await supabaseUserService.findById(customerId);
-        recipientEmail = String(user?.email || '').toLowerCase().trim();
+        recipientEmail = String(user?.email || '')
+          .toLowerCase()
+          .trim();
       } catch {
         /* best effort */
       }
@@ -266,29 +292,31 @@ async function notifyCustomerOnStatusChange(
         message = `Your ${serviceLabel} request status changed to ${statusLabel}`;
     }
 
-    await insertAppNotifications([{
-      recipientEmail,
-      type: 'service_request',
-      title,
-      message,
-      metadata: {
-        targetType: 'service_request',
-        targetId: request.id,
-        requestId: request.id,
-        previousStatus,
-        newStatus,
-        serviceType: serviceLabel,
-        providerId: providerId || null,
-        providerName: providerName || null,
+    await insertAppNotifications([
+      {
+        recipientEmail,
+        type: 'service_request',
+        title,
+        message,
+        metadata: {
+          targetType: 'service_request',
+          targetId: request.id,
+          requestId: request.id,
+          previousStatus,
+          newStatus,
+          serviceType: serviceLabel,
+          providerId: providerId || null,
+          providerName: providerName || null,
+        },
       },
-    }]);
+    ]);
   } catch (error) {
     console.warn('Customer notification flow failed:', error);
   }
 }
 
 async function notifyProviderOnCancel(
-  request: ServiceRequestPayload & { id: string },
+  request: ServiceRequestPayload & { id: string }
 ): Promise<void> {
   try {
     if (!request.providerId) return;
@@ -297,19 +325,21 @@ async function notifyProviderOnCancel(
     const recipientEmail = String(provider.email).toLowerCase().trim();
     if (!recipientEmail) return;
 
-    await insertAppNotifications([{
-      recipientEmail,
-      type: 'service_request',
-      title: 'Customer cancelled request',
-      message: `${request.customerName || 'Customer'} cancelled their ${request.serviceType || 'General'} request`,
-      metadata: {
-        targetType: 'service_request',
-        targetId: request.id,
-        requestId: request.id,
-        action: 'request_cancelled',
-        serviceType: request.serviceType || 'General',
+    await insertAppNotifications([
+      {
+        recipientEmail,
+        type: 'service_request',
+        title: 'Customer cancelled request',
+        message: `${request.customerName || 'Customer'} cancelled their ${request.serviceType || 'General'} request`,
+        metadata: {
+          targetType: 'service_request',
+          targetId: request.id,
+          requestId: request.id,
+          action: 'request_cancelled',
+          serviceType: request.serviceType || 'General',
+        },
       },
-    }]);
+    ]);
   } catch (error) {
     console.warn('Provider cancel notification flow failed:', error);
   }
@@ -322,7 +352,9 @@ async function resolveServiceRequestActor(req: VercelRequest): Promise<ActorInfo
   }
 
   const jwtId = auth.user.userId;
-  const email = String(auth.user.email || '').toLowerCase().trim();
+  const email = String(auth.user.email || '')
+    .toLowerCase()
+    .trim();
   let resolvedRole = auth.user.role || 'customer';
   const aliasParts: Array<string | undefined> = [jwtId, email];
   let canonicalProviderId = jwtId;
@@ -381,23 +413,25 @@ export async function handleServiceRequests(req: VercelRequest, res: VercelRespo
     if (req.method === 'GET') {
       if (scope === 'open') {
         if (!isAdmin && !isServiceProviderRole(actor.role)) {
-          return res.status(403).json({ error: 'Service provider access required for open request pool' });
+          return res
+            .status(403)
+            .json({ error: 'Service provider access required for open request pool' });
         }
         const records = await supabaseServiceRequestService.findByStatus('open');
         const rawCity = String((req.query.city as string) || '').trim();
-        const cityFilter =
-          rawCity.toLowerCase() === 'pending setup' ? '' : rawCity;
+        const cityFilter = rawCity.toLowerCase() === 'pending setup' ? '' : rawCity;
         const serviceTypeFilter = (req.query.serviceType as string) || '';
         const recentHours = Number(req.query.recentHours || 0);
         const recentCutoff =
           Number.isFinite(recentHours) && recentHours > 0
             ? Date.now() - recentHours * 60 * 60 * 1000
             : null;
-        const filtered = records.filter((item) => {
-          const cityMatches = cityFilter ? item.city?.toLowerCase() === cityFilter.toLowerCase() : true;
+        const filtered = records.filter(item => {
+          const cityMatches = cityFilter
+            ? item.city?.toLowerCase() === cityFilter.toLowerCase()
+            : true;
           const serviceMatches = serviceTypeFilter ? item.serviceType === serviceTypeFilter : true;
-          const incomingOk =
-            isAdmin || incomingVisibleToProvider(item, actor.aliases);
+          const incomingOk = isAdmin || incomingVisibleToProvider(item, actor.aliases);
           const recentMatches =
             recentCutoff == null ||
             (item.createdAt ? new Date(item.createdAt).getTime() >= recentCutoff : true);
@@ -436,28 +470,33 @@ export async function handleServiceRequests(req: VercelRequest, res: VercelRespo
           if (status in totals) totals[status] += 1;
           if (row.providerId) totals.assigned += 1;
           else totals.unassigned += 1;
-          const city = String(row.city || 'unknown').trim().toLowerCase() || 'unknown';
+          const city =
+            String(row.city || 'unknown')
+              .trim()
+              .toLowerCase() || 'unknown';
           byCity[city] = (byCity[city] || 0) + 1;
           const serviceType = String(row.serviceType || 'General').trim() || 'General';
           byServiceType[serviceType] = (byServiceType[serviceType] || 0) + 1;
         }
-        return res.status(200).json({ totals, byCity, byServiceType, generatedAt: new Date().toISOString() });
+        return res
+          .status(200)
+          .json({ totals, byCity, byServiceType, generatedAt: new Date().toISOString() });
       }
 
       if (scope === 'customer') {
         const primary = await supabaseServiceRequestService.findByCustomerId(actorId);
         const secondaryIds = [actor.jwtId, actor.email].filter(
-          (v): v is string => Boolean(v) && v !== actorId,
+          (v): v is string => Boolean(v) && v !== actorId
         );
         const extras = secondaryIds.length
           ? (
               await Promise.all(
-                secondaryIds.map((id) => supabaseServiceRequestService.findByCustomerId(id)),
+                secondaryIds.map(id => supabaseServiceRequestService.findByCustomerId(id))
               )
             ).flat()
           : [];
         const seen = new Set<string>();
-        const merged = [...primary, ...extras].filter((row) => {
+        const merged = [...primary, ...extras].filter(row => {
           const id = String(row.id || '');
           if (!id || seen.has(id)) return false;
           seen.add(id);
@@ -502,12 +541,15 @@ export async function handleServiceRequests(req: VercelRequest, res: VercelRespo
       let customerPhone = typeof body.customerPhone === 'string' ? body.customerPhone.trim() : '';
       try {
         const user =
-          (await supabaseUserService.findById(actorId))
-          || (actor.email ? await supabaseUserService.findByEmail(actor.email) : null);
+          (await supabaseUserService.findById(actorId)) ||
+          (actor.email ? await supabaseUserService.findByEmail(actor.email) : null);
         if (user) {
           customerName = String(user.name || '').trim();
-          customerEmail = String(user.email || customerEmail).toLowerCase().trim();
-          if (!customerPhone) customerPhone = String((user as { mobile?: string }).mobile || '').trim();
+          customerEmail = String(user.email || customerEmail)
+            .toLowerCase()
+            .trim();
+          if (!customerPhone)
+            customerPhone = String((user as { mobile?: string }).mobile || '').trim();
         }
       } catch {
         /* best effort — fall back to auth email */
@@ -522,17 +564,26 @@ export async function handleServiceRequests(req: VercelRequest, res: VercelRespo
         }
       }
 
-      const rawServices = Array.isArray(body.services) ? (body.services as ServiceLineItem[]) : undefined;
+      const rawServices = Array.isArray(body.services)
+        ? (body.services as ServiceLineItem[])
+        : undefined;
       const priced = await resolvePricedServices(canonicalAssigned, rawServices);
 
-      const notes = String(body.notes || '').trim().slice(0, 2000);
-      const addressLine = String(body.addressLine || '').trim().slice(0, 500);
-      const title = String(body.title || '').trim().slice(0, 200);
+      const notes = String(body.notes || '')
+        .trim()
+        .slice(0, 2000);
+      const addressLine = String(body.addressLine || '')
+        .trim()
+        .slice(0, 500);
+      const title = String(body.title || '')
+        .trim()
+        .slice(0, 200);
       if (!title) {
         return res.status(400).json({ error: 'Missing required field: title' });
       }
       const scheduledAtRaw = typeof body.scheduledAt === 'string' ? body.scheduledAt.trim() : '';
-      const scheduledDateRaw = typeof body.scheduledDate === 'string' ? body.scheduledDate.trim() : '';
+      const scheduledDateRaw =
+        typeof body.scheduledDate === 'string' ? body.scheduledDate.trim() : '';
       const scheduleCandidate = scheduledAtRaw || scheduledDateRaw;
       if (scheduleCandidate) {
         const when = new Date(scheduleCandidate);
@@ -551,14 +602,21 @@ export async function handleServiceRequests(req: VercelRequest, res: VercelRespo
         customerId: actorId,
         candidateProviderIds: canonicalAssigned ? [canonicalAssigned] : [],
         title,
-        serviceType: String(body.serviceType || 'General').trim().slice(0, 100) || 'General',
+        serviceType:
+          String(body.serviceType || 'General')
+            .trim()
+            .slice(0, 100) || 'General',
         customerName: customerName.slice(0, 200),
         customerPhone: customerPhone.slice(0, 30),
         customerEmail: customerEmail.slice(0, 320),
         vehicle: normalizeVehicleText(body.vehicle).slice(0, 500),
-        city: String(body.city || '').trim().slice(0, 100),
+        city: String(body.city || '')
+          .trim()
+          .slice(0, 100),
         addressLine,
-        pincode: String(body.pincode || '').trim().slice(0, 20),
+        pincode: String(body.pincode || '')
+          .trim()
+          .slice(0, 20),
         status: isAdmin && body.status ? (body.status as ServiceRequestPayload['status']) : 'open',
         scheduledAt: scheduledAtRaw.slice(0, 64),
         notes,
@@ -567,9 +625,11 @@ export async function handleServiceRequests(req: VercelRequest, res: VercelRespo
         addressId: typeof body.addressId === 'string' ? body.addressId.slice(0, 128) : undefined,
         slotId: typeof body.slotId === 'string' ? body.slotId.slice(0, 128) : undefined,
         scheduledDate: scheduledDateRaw ? scheduledDateRaw.slice(0, 64) : undefined,
-        slotTimeLabel: typeof body.slotTimeLabel === 'string' ? body.slotTimeLabel.slice(0, 64) : undefined,
+        slotTimeLabel:
+          typeof body.slotTimeLabel === 'string' ? body.slotTimeLabel.slice(0, 64) : undefined,
         total: priced.total,
-        couponCode: typeof body.couponCode === 'string' ? body.couponCode.trim().slice(0, 64) : undefined,
+        couponCode:
+          typeof body.couponCode === 'string' ? body.couponCode.trim().slice(0, 64) : undefined,
       };
 
       const created = await supabaseServiceRequestService.create(payload);
@@ -583,7 +643,9 @@ export async function handleServiceRequests(req: VercelRequest, res: VercelRespo
         details: {
           serviceType: created.serviceType || 'General',
           city: created.city || '',
-          candidateCount: Array.isArray(created.candidateProviderIds) ? created.candidateProviderIds.length : 0,
+          candidateCount: Array.isArray(created.candidateProviderIds)
+            ? created.candidateProviderIds.length
+            : 0,
         },
       });
       await notifyProvidersOnOpenRequest(created);
@@ -609,7 +671,9 @@ export async function handleServiceRequests(req: VercelRequest, res: VercelRespo
         existing.customerId === actorId ||
         existing.customerId === actor.jwtId ||
         (actor.email &&
-          String(existing.customerEmail || '').toLowerCase().trim() === actor.email);
+          String(existing.customerEmail || '')
+            .toLowerCase()
+            .trim() === actor.email);
       const customerWantsCancel =
         action === 'cancel' || ((isCustomerOwner || isAdmin) && updates.status === 'cancelled');
 
@@ -633,7 +697,7 @@ export async function handleServiceRequests(req: VercelRequest, res: VercelRespo
         const cancelled = await supabaseServiceRequestService.updateIfStatus(
           id,
           ['open', 'accepted'],
-          { status: 'cancelled', cancelledAt },
+          { status: 'cancelled', cancelledAt }
         );
         if (!cancelled) {
           return res.status(409).json({ error: 'Request cannot be cancelled' });
@@ -663,7 +727,9 @@ export async function handleServiceRequests(req: VercelRequest, res: VercelRespo
           return res.status(409).json({ error: 'No provider assigned to this request' });
         }
         if (existing.customerReview?.submittedAt) {
-          return res.status(409).json({ error: 'You have already submitted a review for this service' });
+          return res
+            .status(409)
+            .json({ error: 'You have already submitted a review for this service' });
         }
         const body = req.body as { stars?: unknown; comment?: unknown };
         const rawStars = Number(body.stars);
@@ -671,7 +737,9 @@ export async function handleServiceRequests(req: VercelRequest, res: VercelRespo
         if (!Number.isFinite(stars) || stars < 1 || stars > 5) {
           return res.status(400).json({ error: 'Invalid rating: provide stars between 1 and 5' });
         }
-        const comment = String(body.comment || '').trim().slice(0, 2000);
+        const comment = String(body.comment || '')
+          .trim()
+          .slice(0, 2000);
         const reviewed = await supabaseServiceRequestService.updateIfNoReview(id, {
           customerReview: {
             stars,
@@ -680,7 +748,9 @@ export async function handleServiceRequests(req: VercelRequest, res: VercelRespo
           },
         });
         if (!reviewed) {
-          return res.status(409).json({ error: 'You have already submitted a review for this service' });
+          return res
+            .status(409)
+            .json({ error: 'You have already submitted a review for this service' });
         }
         await serviceRequestAuditService.log({
           requestId: id,
@@ -714,7 +784,7 @@ export async function handleServiceRequests(req: VercelRequest, res: VercelRespo
             status: 'accepted',
             claimedAt: new Date().toISOString(),
           },
-          existing.providerId ?? null,
+          existing.providerId ?? null
         );
         if (!accepted) {
           return res.status(409).json({ error: 'Order already accepted' });
@@ -728,7 +798,12 @@ export async function handleServiceRequests(req: VercelRequest, res: VercelRespo
           nextStatus: 'accepted',
           details: { providerId: canonical },
         });
-        await notifyCustomerOnStatusChange(existing, existing.status || 'open', 'accepted', canonical);
+        await notifyCustomerOnStatusChange(
+          existing,
+          existing.status || 'open',
+          'accepted',
+          canonical
+        );
         const updatedClaim = await supabaseServiceRequestService.findById(id);
         return res.status(200).json(normalizeServiceRequestResponse(updatedClaim || existing));
       }
@@ -765,7 +840,7 @@ export async function handleServiceRequests(req: VercelRequest, res: VercelRespo
           { ...existing, status: 'cancelled' },
           existing.status || 'open',
           'declined',
-          actor.canonicalProviderId,
+          actor.canonicalProviderId
         );
         const updatedDecline = await supabaseServiceRequestService.findById(id);
         return res.status(200).json(normalizeServiceRequestResponse(updatedDecline || existing));
@@ -784,24 +859,25 @@ export async function handleServiceRequests(req: VercelRequest, res: VercelRespo
 
       const normalizedStatus = updates.status as ServiceRequestPayload['status'] | undefined;
       if (!normalizedStatus) {
-        return res.status(400).json({ error: 'Nothing to update. Provide status or a valid action.' });
+        return res
+          .status(400)
+          .json({ error: 'Nothing to update. Provide status or a valid action.' });
       }
       if (normalizedStatus !== existing.status) {
         if (existing.status === 'cancelled') {
-          return res.status(409).json({ error: 'Cancelled requests are locked and cannot be updated' });
+          return res
+            .status(409)
+            .json({ error: 'Cancelled requests are locked and cannot be updated' });
         }
         if (existing.status === 'completed') {
-          return res.status(409).json({ error: 'Completed requests are locked and cannot be updated' });
+          return res
+            .status(409)
+            .json({ error: 'Completed requests are locked and cannot be updated' });
         }
       }
 
       // Only the customer/admin cancellation flow (action=cancel) can set cancelled status.
-      if (
-        normalizedStatus === 'cancelled' &&
-        !isAdmin &&
-        !isCustomerOwner &&
-        providerOwnsRequest
-      ) {
+      if (normalizedStatus === 'cancelled' && !isAdmin && !isCustomerOwner && providerOwnsRequest) {
         return res.status(403).json({ error: 'Providers cannot cancel customer requests' });
       }
 
@@ -839,7 +915,7 @@ export async function handleServiceRequests(req: VercelRequest, res: VercelRespo
         const transitioned = await supabaseServiceRequestService.updateIfStatus(
           id,
           existing.status || 'open',
-          updates,
+          updates
         );
         if (!transitioned) {
           return res.status(409).json({
@@ -863,13 +939,14 @@ export async function handleServiceRequests(req: VercelRequest, res: VercelRespo
           existing,
           existing.status || null,
           normalizedStatus,
-          existing.providerId || updates.providerId || null,
+          existing.providerId || updates.providerId || null
         );
         if (normalizedStatus === 'completed') {
           const providerId = String(existing.providerId || updates.providerId || '').trim();
           if (providerId) {
             try {
-              const { syncProviderTrustMetadata } = await import('../../services/provider-trust-stats.js');
+              const { syncProviderTrustMetadata } =
+                await import('../../services/provider-trust-stats.js');
               await syncProviderTrustMetadata(providerId);
             } catch (syncErr) {
               console.warn('Provider trust sync after completion failed:', syncErr);
@@ -931,4 +1008,3 @@ export async function handleServiceRequests(req: VercelRequest, res: VercelRespo
     return res.status(500).json({ error: 'Something went wrong. Please try again.' });
   }
 }
-

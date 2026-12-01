@@ -20,18 +20,12 @@ export function countUnreadMessageThreads(
   if (!inboxRole) return 0;
   if (inboxRole === 'customer') {
     return conversations.filter(
-      (c) =>
-        c &&
-        conversationBelongsToCustomer(c, email, userId) &&
-        c.isReadByCustomer !== true
+      c => c && conversationBelongsToCustomer(c, email, userId) && c.isReadByCustomer !== true
     ).length;
   }
   if (inboxRole === 'seller') {
     return conversations.filter(
-      (c) =>
-        c &&
-        conversationBelongsToSeller(c, email, userId) &&
-        c.isReadBySeller !== true
+      c => c && conversationBelongsToSeller(c, email, userId) && c.isReadBySeller !== true
     ).length;
   }
   return 0;

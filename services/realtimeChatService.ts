@@ -48,13 +48,17 @@ class RealtimeChatService {
   private isConnecting = false;
   private typingTimeouts = new Map<string, NodeJS.Timeout>();
   private messageCallbacks = new Map<string, (status: MessageDeliveryStatus) => void>();
-  private onMessageReceived?: (conversationId: string, message: ChatMessage, conversationData?: Partial<Conversation>) => void;
+  private onMessageReceived?: (
+    conversationId: string,
+    message: ChatMessage,
+    conversationData?: Partial<Conversation>
+  ) => void;
   private onTypingStatusChanged?: (status: TypingStatus) => void;
   private onConnectionStatusChanged?: (connected: boolean) => void;
   private onReadReceipt?: (
     conversationId: string,
     messageIds: (number | string)[],
-    readBy: 'customer' | 'seller',
+    readBy: 'customer' | 'seller'
   ) => void;
   private onPresenceChanged?: (status: PresenceStatus) => void;
   private onNotificationReceived?: (notification: Notification) => void;
@@ -77,7 +81,7 @@ class RealtimeChatService {
   syncChatEphemeralChannels(
     metas: ChatEphemeralThreadMeta[],
     myEmail: string,
-    myRole: 'customer' | 'seller',
+    myRole: 'customer' | 'seller'
   ): void {
     this.lastEphemeralSyncArgs = { metas, email: myEmail, role: myRole };
     this.applySupabaseEphemeralSubscriptions(metas, myEmail, myRole);
@@ -103,7 +107,7 @@ class RealtimeChatService {
   private applySupabaseEphemeralSubscriptions(
     metas: ChatEphemeralThreadMeta[],
     myEmail: string,
-    myRole: 'customer' | 'seller',
+    myRole: 'customer' | 'seller'
   ): void {
     if (typeof window === 'undefined') return;
 
@@ -122,7 +126,7 @@ class RealtimeChatService {
     }
 
     const counterpartRole: 'customer' | 'seller' = myRole === 'customer' ? 'seller' : 'customer';
-    const want = new Set(metas.map((m) => String(m.conversationId)));
+    const want = new Set(metas.map(m => String(m.conversationId)));
 
     for (const id of [...this.supabaseEphemeralChannels.keys()]) {
       if (!want.has(id)) {
@@ -157,8 +161,16 @@ class RealtimeChatService {
         .on(
           'broadcast',
           { event: 'typing' },
-          (evt: { payload?: { userRole?: string; isTyping?: boolean } } | { userRole?: string; isTyping?: boolean }) => {
-            const raw = evt as { payload?: { userRole?: string; isTyping?: boolean }; userRole?: string; isTyping?: boolean };
+          (
+            evt:
+              | { payload?: { userRole?: string; isTyping?: boolean } }
+              | { userRole?: string; isTyping?: boolean }
+          ) => {
+            const raw = evt as {
+              payload?: { userRole?: string; isTyping?: boolean };
+              userRole?: string;
+              isTyping?: boolean;
+            };
             const p = raw.payload ?? raw;
             if (!p || (p.userRole !== 'customer' && p.userRole !== 'seller')) return;
             this.onTypingStatusChanged?.({
@@ -166,7 +178,7 @@ class RealtimeChatService {
               userRole: p.userRole as 'customer' | 'seller',
               isTyping: !!p.isTyping,
             });
-          },
+          }
         )
         .on('presence', { event: 'sync' }, () => {
           try {
@@ -193,13 +205,16 @@ class RealtimeChatService {
             if (retries >= 3 || !this.lastEphemeralSyncArgs) return;
             this.ephemeralRetryCounts.set(convId, retries + 1);
             const { metas, email, role } = this.lastEphemeralSyncArgs;
-            window.setTimeout(() => {
-              try {
-                this.applySupabaseEphemeralSubscriptions(metas, email, role);
-              } catch {
-                /* ignore */
-              }
-            }, 2000 * (retries + 1));
+            window.setTimeout(
+              () => {
+                try {
+                  this.applySupabaseEphemeralSubscriptions(metas, email, role);
+                } catch {
+                  /* ignore */
+                }
+              },
+              2000 * (retries + 1)
+            );
           }
         });
 
@@ -210,7 +225,7 @@ class RealtimeChatService {
   private sendTypingSupabaseBroadcast(
     conversationId: string,
     userRole: 'customer' | 'seller',
-    isTyping: boolean,
+    isTyping: boolean
   ): void {
     const ch = this.supabaseEphemeralChannels.get(String(conversationId));
     if (!ch) return;
@@ -275,7 +290,7 @@ class RealtimeChatService {
   private enqueuePendingMessage(conversationId: string, message: ChatMessage): void {
     const key = String(conversationId);
     const existing = this.pendingMessages.get(key) || [];
-    if (existing.some((m) => String(m.id) === String(message.id))) return;
+    if (existing.some(m => String(m.id) === String(message.id))) return;
     this.pendingMessages.set(key, [...existing, message]);
   }
 
@@ -310,7 +325,10 @@ class RealtimeChatService {
             if (this.isLikelyOfflineOrNetworkError(saveResult.error)) {
               remaining.push(message);
             } else {
-              console.warn('Dropping queued chat message after non-network failure:', saveResult.error);
+              console.warn(
+                'Dropping queued chat message after non-network failure:',
+                saveResult.error
+              );
             }
           } else {
             logInfo('✅ Flushed queued chat message', { conversationId, messageId: message.id });
@@ -358,9 +376,9 @@ class RealtimeChatService {
           conversationId,
           messageId: message.id,
           error: saveResult.error,
-          errorDetails: saveResult.error
+          errorDetails: saveResult.error,
         });
-        
+
         // Check if conversation doesn't exist
         if (saveResult.error?.includes('not found') || saveResult.error?.includes('404')) {
           console.error('⚠️ Conversation not found in database. Message will not be persisted.');
@@ -404,7 +422,11 @@ class RealtimeChatService {
   /**
    * Send typing indicator via Supabase broadcast.
    */
-  sendTypingIndicator(conversationId: string, userRole: 'customer' | 'seller', isTyping: boolean): void {
+  sendTypingIndicator(
+    conversationId: string,
+    userRole: 'customer' | 'seller',
+    isTyping: boolean
+  ): void {
     const timeoutKey = `${conversationId}-${userRole}`;
     const existingTimeout = this.typingTimeouts.get(timeoutKey);
     if (existingTimeout) {
@@ -429,7 +451,7 @@ class RealtimeChatService {
   async markAsRead(
     _conversationId: string,
     _messageIds: (number | string)[],
-    _readerRole: 'customer' | 'seller',
+    _readerRole: 'customer' | 'seller'
   ): Promise<void> {
     /* no-op — read state persisted through conversation service */
   }
@@ -460,7 +482,13 @@ class RealtimeChatService {
   /**
    * Set callback for when a new message is received
    */
-  onMessage(callback: (conversationId: string, message: ChatMessage, conversationData?: Partial<Conversation>) => void): void {
+  onMessage(
+    callback: (
+      conversationId: string,
+      message: ChatMessage,
+      conversationData?: Partial<Conversation>
+    ) => void
+  ): void {
     this.onMessageReceived = callback;
   }
 
@@ -485,8 +513,8 @@ class RealtimeChatService {
     callback: (
       conversationId: string,
       messageIds: (number | string)[],
-      readBy: 'customer' | 'seller',
-    ) => void,
+      readBy: 'customer' | 'seller'
+    ) => void
   ): void {
     this.onReadReceipt = callback;
   }
@@ -509,7 +537,7 @@ class RealtimeChatService {
    * Disconnect from WebSocket
    */
   disconnect(): void {
-    this.typingTimeouts.forEach((timeout) => clearTimeout(timeout));
+    this.typingTimeouts.forEach(timeout => clearTimeout(timeout));
     this.typingTimeouts.clear();
     this.messageCallbacks.clear();
     this.ephemeralRetryCounts.clear();
@@ -525,4 +553,3 @@ class RealtimeChatService {
 
 // Singleton instance
 export const realtimeChatService = new RealtimeChatService();
-

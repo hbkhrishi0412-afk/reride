@@ -12,7 +12,11 @@ import {
 import { logWarn, logError } from '../../utils/logger.js';
 import { InvalidJsonBodyError, parseJsonBody } from '../parse-json-body.js';
 import { randomBytes } from 'crypto';
-import { mergeBuyerActivityRecord, savedSearchesForClient, storedSavedSearches } from './buyer-activity-merge.js';
+import {
+  mergeBuyerActivityRecord,
+  savedSearchesForClient,
+  storedSavedSearches,
+} from './buyer-activity-merge.js';
 
 function firstQueryParam(value: string | string[] | undefined): string {
   if (Array.isArray(value)) return value[0] || '';
@@ -46,7 +50,7 @@ function resolveUserIdFromRequest(req: VercelRequest): string {
 export async function handleBuyerActivity(
   req: VercelRequest,
   res: VercelResponse,
-  _options: HandlerOptions,
+  _options: HandlerOptions
 ): Promise<void> {
   try {
     if (!USE_SUPABASE) {
@@ -74,7 +78,9 @@ export async function handleBuyerActivity(
       : '';
     const isAdmin = auth.user.role === 'admin';
     const canAccessBuyerActivity = (userId: string): boolean => {
-      const norm = String(userId || '').toLowerCase().trim();
+      const norm = String(userId || '')
+        .toLowerCase()
+        .trim();
       if (!norm) return false;
       if (isAdmin) return true;
       if (norm === normalizedAuthEmail) return true;
@@ -169,7 +175,9 @@ export async function handleBuyerActivity(
       const merged = mergeBuyerActivityRecord(existing, {
         recentlyViewed: activityData.recentlyViewed,
         savedSearches: activityData.savedSearches,
-        notifications: activityData.notifications as { priceDrops?: unknown; newMatches?: unknown } | undefined,
+        notifications: activityData.notifications as
+          | { priceDrops?: unknown; newMatches?: unknown }
+          | undefined,
         removePriceDrops: activityData.removePriceDrops,
         removeSavedSearchIds: activityData.removeSavedSearchIds,
       });

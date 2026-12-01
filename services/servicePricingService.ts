@@ -34,7 +34,7 @@ const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
 export async function fetchServices(): Promise<ServicePricing[]> {
   // Check cache first
   const now = Date.now();
-  if (servicesCache && (now - cacheTimestamp) < CACHE_DURATION) {
+  if (servicesCache && now - cacheTimestamp < CACHE_DURATION) {
     return servicesCache;
   }
 
@@ -62,7 +62,7 @@ export function getServicePricing(serviceTitle: string): ServicePricing | null {
     return null;
   }
 
-  return servicesCache.find((s) => s.id === serviceId && s.active) || null;
+  return servicesCache.find(s => s.id === serviceId && s.active) || null;
 }
 
 export function clearCache() {
@@ -97,6 +97,3 @@ export const fallbackPricing: Record<string, { basePrice: number; priceRange: st
     priceRange: '₹2,499 - ₹4,999',
   },
 };
-
-
-

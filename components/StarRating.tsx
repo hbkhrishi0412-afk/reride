@@ -34,7 +34,12 @@ const Star: React.FC<{
   </svg>
 );
 
-const StarRating: React.FC<StarRatingProps> = ({ rating, onRate, readOnly = false, size = 'md' }) => {
+const StarRating: React.FC<StarRatingProps> = ({
+  rating,
+  onRate,
+  readOnly = false,
+  size = 'md',
+}) => {
   const [hoverRating, setHoverRating] = useState(0);
 
   // Ensure rating is a valid number
@@ -59,14 +64,14 @@ const StarRating: React.FC<StarRatingProps> = ({ rating, onRate, readOnly = fals
   };
 
   const sizeClasses = {
-      sm: 'w-4 h-4',
-      md: 'w-6 h-6',
-      lg: 'w-8 h-8',
-  }
+    sm: 'w-4 h-4',
+    md: 'w-6 h-6',
+    lg: 'w-8 h-8',
+  };
 
   return (
     <div className="flex items-center">
-      {[1, 2, 3, 4, 5].map((star) => {
+      {[1, 2, 3, 4, 5].map(star => {
         const displayRating = hoverRating || safeRating;
         return (
           <Star

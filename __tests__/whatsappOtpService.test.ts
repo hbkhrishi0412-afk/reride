@@ -8,7 +8,7 @@ describe('whatsapp OTP payload', () => {
         templateName: 'reride_login_otp',
         templateLang: 'en',
         copyCodeButton: true,
-      }),
+      })
     ).toEqual({
       messaging_product: 'whatsapp',
       to: '919876543210',

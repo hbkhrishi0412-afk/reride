@@ -21,10 +21,10 @@ function log(message, color = 'reset') {
 
 async function testConnection() {
   console.log('\n🔍 Testing MongoDB Connection...\n');
-  
+
   // Get connection string
   const mongoUri = process.argv[2] || process.env.MONGODB_URL || process.env.MONGODB_URI;
-  
+
   if (!mongoUri) {
     log('❌ No connection string provided!', 'red');
     console.log('\nUsage:');
@@ -32,14 +32,14 @@ async function testConnection() {
     console.log('  Or set MONGODB_URL environment variable\n');
     return false;
   }
-  
+
   // Mask password in output
   const maskedUri = mongoUri.replace(/\/\/([^:]+):([^@]+)@/, '//$1:***@');
   log(`📡 Connection String: ${maskedUri}`, 'cyan');
-  
+
   try {
     log('\n🔄 Attempting to connect...', 'blue');
-    
+
     // Ensure database name is in URI
     let uri = mongoUri;
     if (!uri.includes('/reride') && !uri.includes('/?') && !uri.includes('?')) {
@@ -47,28 +47,28 @@ async function testConnection() {
     } else if (uri.includes('/?')) {
       uri = uri.replace('/?', '/reride?');
     }
-    
+
     await mongoose.connect(uri, {
       serverSelectionTimeoutMS: 15000,
       socketTimeoutMS: 45000,
       connectTimeoutMS: 15000,
     });
-    
+
     log('✅ Connection successful!', 'green');
-    
+
     // Get connection details
     log('\n📊 Connection Details:', 'cyan');
     console.log(`   Database: ${mongoose.connection.name}`);
     console.log(`   Host: ${mongoose.connection.host}`);
     console.log(`   Ready State: ${mongoose.connection.readyState} (1 = connected)`);
-    
+
     // Test ping
     log('\n🧪 Testing database operations...', 'blue');
     const pingResult = await mongoose.connection.db.admin().ping();
     if (pingResult.ok === 1) {
       log('✅ Ping successful - database is responding!', 'green');
     }
-    
+
     // List collections
     try {
       const collections = await mongoose.connection.db.listCollections().toArray();
@@ -83,18 +83,17 @@ async function testConnection() {
     } catch (err) {
       log(`⚠️  Could not list collections: ${err.message}`, 'yellow');
     }
-    
+
     await mongoose.disconnect();
     log('\n✅ Disconnected successfully', 'green');
     log('\n✅ MongoDB is connected and working fine!', 'green');
     console.log('');
     return true;
-    
   } catch (error) {
     log(`\n❌ Connection failed: ${error.message}`, 'red');
-    
+
     console.log('\n🔧 Troubleshooting:');
-    
+
     if (error.message.includes('authentication failed') || error.message.includes('bad auth')) {
       log('\nAuthentication Error:', 'yellow');
       console.log('   • Check username and password are correct');
@@ -109,7 +108,7 @@ async function testConnection() {
       console.log('   • Check if cluster is paused in MongoDB Atlas');
       console.log('   • Go to Clusters → Resume if needed');
     }
-    
+
     console.log('');
     return false;
   }
@@ -121,4 +120,3 @@ testConnection()
     log(`\n❌ Unexpected error: ${error.message}`, 'red');
     process.exit(1);
   });
-

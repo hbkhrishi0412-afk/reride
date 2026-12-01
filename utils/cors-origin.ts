@@ -13,7 +13,8 @@ export function normalizeRequestOrigin(raw: string | undefined): string | undefi
   try {
     const u = new URL(t);
     const host = u.hostname.toLowerCase();
-    const defaultPort = (u.protocol === 'https:' && u.port === '443') || (u.protocol === 'http:' && u.port === '80');
+    const defaultPort =
+      (u.protocol === 'https:' && u.port === '443') || (u.protocol === 'http:' && u.port === '80');
     const port = !u.port || defaultPort ? '' : `:${u.port}`;
     return `${u.protocol}//${host}${port}`;
   } catch {

@@ -99,13 +99,11 @@ export async function fetchAndUploadVehicleImage(
     const supabase = getSupabaseAdminClient();
     const buffer = Buffer.from(arrayBuffer);
 
-    const { error } = await supabase.storage
-      .from(IMAGES_BUCKET)
-      .upload(filePath, buffer, {
-        contentType,
-        cacheControl: '3600',
-        upsert: true,
-      });
+    const { error } = await supabase.storage.from(IMAGES_BUCKET).upload(filePath, buffer, {
+      contentType,
+      cacheControl: '3600',
+      upsert: true,
+    });
 
     if (error) {
       console.error('Supabase upload error:', error);
@@ -141,7 +139,9 @@ export async function fetchImageAndUpdateVehicle(vehicle: {
   try {
     const { supabaseVehicleService } = await import('./supabase-vehicle-service.js');
     const existing = Array.isArray(vehicle.images) ? vehicle.images : [];
-    const newImages = existing.some((p) => p === result.path || p?.includes(`vehicles/${vehicle.id}/`))
+    const newImages = existing.some(
+      p => p === result.path || p?.includes(`vehicles/${vehicle.id}/`)
+    )
       ? existing
       : [result.path, ...existing].slice(0, 10);
     await supabaseVehicleService.update(vehicle.id, { images: newImages });

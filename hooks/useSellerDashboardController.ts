@@ -149,24 +149,22 @@ export function useSellerCommandCenter(seller: User | null) {
       if (force) invalidateSellerCommandCenterCache();
       void fetchSellerDealCalendar().catch(() => {});
       return fetchSellerCommandCenter(force)
-        .then((center) => {
+        .then(center => {
           setCommandCenter(center);
           setPendingDealCount(center.stats.activeDealCount ?? 0);
           setPendingAcceptCount(center.stats.pendingInterestCount ?? 0);
-          setPendingTaskCount(
-            center.stats.tasksToday ?? center.tasks?.length ?? 0,
-          );
+          setPendingTaskCount(center.stats.tasksToday ?? center.tasks?.length ?? 0);
           setSellerActiveDeals(center.activeDeals ?? []);
           setCommandCenterError(null);
         })
-        .catch((err) => {
+        .catch(err => {
           setCommandCenterError(err instanceof Error ? err.message : 'Could not load deal stats');
         })
         .finally(() => {
           setCommandCenterLoading(false);
         });
     },
-    [isSeller, seller?.email],
+    [isSeller, seller?.email]
   );
 
   useEffect(() => {

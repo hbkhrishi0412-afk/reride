@@ -17,9 +17,7 @@ export interface WebPushPayload {
 
 function getVapidPublicKey(): string | null {
   const key =
-    process.env.VAPID_PUBLIC_KEY?.trim() ||
-    process.env.VITE_VAPID_PUBLIC_KEY?.trim() ||
-    '';
+    process.env.VAPID_PUBLIC_KEY?.trim() || process.env.VITE_VAPID_PUBLIC_KEY?.trim() || '';
   return key || null;
 }
 
@@ -53,8 +51,8 @@ async function loadUserSubscriptions(userEmail: string): Promise<StoredSubscript
     .eq('user_email', userEmail.toLowerCase().trim());
   if (error || !data?.length) return [];
   return data
-    .filter((row) => row?.endpoint && row?.subscription)
-    .map((row) => ({
+    .filter(row => row?.endpoint && row?.subscription)
+    .map(row => ({
       endpoint: String(row.endpoint),
       subscription: row.subscription as webpush.PushSubscription,
     }));
@@ -103,6 +101,6 @@ export async function sendWebPushToUser(userEmail: string, payload: WebPushPaylo
           console.warn('⚠️ Web push failed:', status, err instanceof Error ? err.message : err);
         }
       }
-    }),
+    })
   );
 }

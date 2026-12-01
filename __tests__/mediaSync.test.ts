@@ -51,7 +51,10 @@ describe('mediaSync', () => {
 
   it('MAX_LISTING_IMAGES leaves room for extras after a full checklist gallery', () => {
     expect(MAX_LISTING_IMAGES).toBeGreaterThan(GALLERY_PHOTO_ITEM_IDS.length);
-    const checklist = Array.from({ length: GALLERY_PHOTO_ITEM_IDS.length }, (_, i) => `https://cdn.example/c${i}.jpg`);
+    const checklist = Array.from(
+      { length: GALLERY_PHOTO_ITEM_IDS.length },
+      (_, i) => `https://cdn.example/c${i}.jpg`
+    );
     const extras = Array.from({ length: 5 }, (_, i) => `https://cdn.example/e${i}.jpg`);
     const merged = mergeListingImages(checklist, extras);
     expect(merged).toEqual([...checklist, ...extras]);
@@ -64,9 +67,9 @@ describe('mediaSync', () => {
 
   it('clearChecklistPhotoByUrl removes matching photoUrl from items', () => {
     const cleared = clearChecklistPhotoByUrl(sampleChecklist, frontUrl);
-    const frontItem = cleared?.items.find((i) => i.id === 'core.photos.front');
+    const frontItem = cleared?.items.find(i => i.id === 'core.photos.front');
     expect(frontItem?.photoUrl).toBeUndefined();
-    expect(cleared?.items.find((i) => i.id === 'core.photos.rear')?.photoUrl).toBe(rearUrl);
+    expect(cleared?.items.find(i => i.id === 'core.photos.rear')?.photoUrl).toBe(rearUrl);
   });
 
   it('countAiReadyPhotos counts mandatory angle uploads', () => {
@@ -85,11 +88,17 @@ describe('mediaSync', () => {
   it('syncDocumentsFromChecklist maps RC/Insurance and keeps other docs', () => {
     const docs = syncDocumentsFromChecklist(sampleChecklist, [
       { name: 'Service Record', url: 'https://cdn.example/service.pdf', fileName: 'service.pdf' },
-      { name: 'Registration Certificate (RC)', url: 'https://cdn.example/old-rc.jpg', fileName: 'old.jpg' },
+      {
+        name: 'Registration Certificate (RC)',
+        url: 'https://cdn.example/old-rc.jpg',
+        fileName: 'old.jpg',
+      },
     ]);
 
-    expect(docs.find((d) => d.name === 'Registration Certificate (RC)')?.url).toBe(rcUrl);
-    expect(docs.find((d) => d.name === 'Service Record')?.url).toBe('https://cdn.example/service.pdf');
-    expect(docs.filter((d) => d.name === 'Registration Certificate (RC)').length).toBe(1);
+    expect(docs.find(d => d.name === 'Registration Certificate (RC)')?.url).toBe(rcUrl);
+    expect(docs.find(d => d.name === 'Service Record')?.url).toBe(
+      'https://cdn.example/service.pdf'
+    );
+    expect(docs.filter(d => d.name === 'Registration Certificate (RC)').length).toBe(1);
   });
 });

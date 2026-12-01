@@ -48,7 +48,7 @@ const baseVehicle = {
   bootSpace: '268 litres',
 } as unknown as Vehicle;
 
-const completeItems = getSellerDefinitions(VehicleCategory.FOUR_WHEELER).map((d) => ({
+const completeItems = getSellerDefinitions(VehicleCategory.FOUR_WHEELER).map(d => ({
   id: d.id,
   status: 'pass' as const,
   notes: 'ok',
@@ -58,7 +58,11 @@ const completeItems = getSellerDefinitions(VehicleCategory.FOUR_WHEELER).map((d)
 const fullyDisclosedVehicle = {
   ...baseVehicle,
   category: VehicleCategory.FOUR_WHEELER,
-  sellerDisclosureChecklist: { version: '1.0', category: VehicleCategory.FOUR_WHEELER, items: completeItems },
+  sellerDisclosureChecklist: {
+    version: '1.0',
+    category: VehicleCategory.FOUR_WHEELER,
+    items: completeItems,
+  },
 } as unknown as Vehicle;
 
 describe('hasFullDisclosure', () => {
@@ -88,15 +92,17 @@ describe('sanitizeSellerChecklist', () => {
           { id: 'not.a.real.item', status: 'pass', photoUrl: 'https://cdn/x.jpg' },
         ],
       },
-      VehicleCategory.FOUR_WHEELER,
+      VehicleCategory.FOUR_WHEELER
     );
     expect(out?.listingTier).toBe('basic');
-    expect(out?.items.map((i) => i.id)).toEqual(['core.docs.rc_photo']);
+    expect(out?.items.map(i => i.id)).toEqual(['core.docs.rc_photo']);
     expect(out?.items[0].photoUrl).toBe('');
   });
 
   it('keeps a genuinely complete checklist verified', () => {
-    expect(sanitizeSellerChecklist({ items: completeItems }, VehicleCategory.FOUR_WHEELER)?.listingTier).toBe('verified');
+    expect(
+      sanitizeSellerChecklist({ items: completeItems }, VehicleCategory.FOUR_WHEELER)?.listingTier
+    ).toBe('verified');
   });
 
   it('rejects non-object input', () => {
@@ -116,7 +122,9 @@ describe('showVerifiedListingBadge', () => {
   });
 
   it('is not granted by a seller badge or a completed checklist', () => {
-    expect(showVerifiedListingBadge({ sellerBadges: [{ type: 'verified' as const }] } as Vehicle)).toBe(false);
+    expect(
+      showVerifiedListingBadge({ sellerBadges: [{ type: 'verified' as const }] } as Vehicle)
+    ).toBe(false);
     expect(showVerifiedListingBadge(fullyDisclosedVehicle)).toBe(false);
   });
 
@@ -144,7 +152,9 @@ describe('vehicleHasRcOnListing', () => {
   it('is true with RC document', () => {
     const v = {
       ...baseVehicle,
-      documents: [{ name: 'Registration Certificate (RC)', url: 'https://cdn/rc.pdf', fileName: 'rc.pdf' }],
+      documents: [
+        { name: 'Registration Certificate (RC)', url: 'https://cdn/rc.pdf', fileName: 'rc.pdf' },
+      ],
     } as Vehicle;
     expect(vehicleHasRcOnListing(v)).toBe(true);
   });
@@ -194,10 +204,10 @@ describe('trust signal statuses', () => {
       },
     } as Vehicle);
     expect(statuses).toHaveLength(4);
-    expect(statuses.find((s) => s.id === 'single_owner')?.met).toBe(true);
-    expect(statuses.find((s) => s.id === 'rc_uploaded')?.met).toBe(true);
-    expect(statuses.find((s) => s.id === 'verified_listing')?.met).toBe(false);
-    expect(statuses.find((s) => s.id === 'deal_ready')?.met).toBe(true);
+    expect(statuses.find(s => s.id === 'single_owner')?.met).toBe(true);
+    expect(statuses.find(s => s.id === 'rc_uploaded')?.met).toBe(true);
+    expect(statuses.find(s => s.id === 'verified_listing')?.met).toBe(false);
+    expect(statuses.find(s => s.id === 'deal_ready')?.met).toBe(true);
     expect(evaluateTrustSignal(fullyDisclosedVehicle, 'verified_listing')).toBe(true);
   });
 
@@ -228,8 +238,8 @@ describe('getListingDisclosureScore', () => {
 describe('getListingTrustRail', () => {
   it('always returns RC, seller, and deal slots', () => {
     const rail = getListingTrustRail(baseVehicle);
-    expect(rail.map((s) => s.id)).toEqual(['rc', 'seller', 'deal']);
-    expect(rail.every((s) => typeof s.met === 'boolean')).toBe(true);
+    expect(rail.map(s => s.id)).toEqual(['rc', 'seller', 'deal']);
+    expect(rail.every(s => typeof s.met === 'boolean')).toBe(true);
   });
 
   it('marks RC and seller when evidence exists', () => {
@@ -241,8 +251,8 @@ describe('getListingTrustRail', () => {
       },
     } as Vehicle;
     const rail = getListingTrustRail(v);
-    expect(rail.find((s) => s.id === 'rc')?.met).toBe(true);
-    expect(rail.find((s) => s.id === 'seller')?.met).toBe(true);
+    expect(rail.find(s => s.id === 'rc')?.met).toBe(true);
+    expect(rail.find(s => s.id === 'seller')?.met).toBe(true);
     expect(vehicleHasVerifiedSeller(v)).toBe(true);
   });
 });

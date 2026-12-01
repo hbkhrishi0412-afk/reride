@@ -15,7 +15,9 @@ const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/reride
 async function setupDatabaseCollections() {
   try {
     console.log('🚀 Setting up database collections...\n');
-    console.log(`📡 Connecting to: ${MONGODB_URI.replace(/mongodb\+srv:\/\/([^:]+):([^@]+)@/, 'mongodb+srv://***:***@')}\n`);
+    console.log(
+      `📡 Connecting to: ${MONGODB_URI.replace(/mongodb\+srv:\/\/([^:]+):([^@]+)@/, 'mongodb+srv://***:***@')}\n`
+    );
 
     await mongoose.connect(MONGODB_URI, {
       dbName: 'reride',
@@ -25,12 +27,12 @@ async function setupDatabaseCollections() {
 
     const db = mongoose.connection.db;
     const dbName = db.databaseName;
-    
+
     console.log(`✅ Connected to database: ${dbName}\n`);
 
     // Ensure all models are registered (this creates collections if they don't exist)
     console.log('📦 Registering models...\n');
-    
+
     const models = [
       { name: 'User', model: User },
       { name: 'Vehicle', model: Vehicle },
@@ -45,7 +47,7 @@ async function setupDatabaseCollections() {
         const collectionName = model.collection.name;
         await db.collection(collectionName).findOne();
         console.log(`✅ ${name} -> Collection "${collectionName}" exists`);
-        
+
         // Ensure indexes are created
         await model.createIndexes();
         const indexes = await db.collection(collectionName).indexes();
@@ -82,7 +84,6 @@ async function setupDatabaseCollections() {
       dbName,
       collectionsCreated: collections.length,
     };
-
   } catch (error) {
     console.error('❌ Error setting up database:', error);
     if (mongoose.connection.readyState === 1) {
@@ -96,9 +97,10 @@ async function setupDatabaseCollections() {
 }
 
 // Run if called directly
-const isMainModule = import.meta.url === `file://${process.argv[1]}` || 
-                     process.argv[1]?.includes('setup-database-collections.js') ||
-                     (typeof require !== 'undefined' && require.main === module);
+const isMainModule =
+  import.meta.url === `file://${process.argv[1]}` ||
+  process.argv[1]?.includes('setup-database-collections.js') ||
+  (typeof require !== 'undefined' && require.main === module);
 if (isMainModule) {
   setupDatabaseCollections()
     .then(result => {
@@ -114,4 +116,3 @@ if (isMainModule) {
 }
 
 export default setupDatabaseCollections;
-

@@ -7,8 +7,21 @@ export type { MarketPricingResponse };
 export async function fetchLiveMarketPricing(
   vehicle: Pick<
     Vehicle,
-    'id' | 'make' | 'model' | 'variant' | 'year' | 'mileage' | 'price' | 'city' | 'state' | 'fuelType' | 'transmission' | 'noOfOwners' | 'registrationNumber' | 'color'
-  >,
+    | 'id'
+    | 'make'
+    | 'model'
+    | 'variant'
+    | 'year'
+    | 'mileage'
+    | 'price'
+    | 'city'
+    | 'state'
+    | 'fuelType'
+    | 'transmission'
+    | 'noOfOwners'
+    | 'registrationNumber'
+    | 'color'
+  >
 ): Promise<MarketPricingResponse | null> {
   const params = new URLSearchParams({
     make: vehicle.make,

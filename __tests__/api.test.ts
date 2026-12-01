@@ -57,7 +57,7 @@ describe('API Input Validation', () => {
         password: 'Password123!',
         name: 'John Doe',
         mobile: '9876543210',
-        role: 'customer'
+        role: 'customer',
       };
 
       const result = await validateUserInput(userData);
@@ -71,7 +71,7 @@ describe('API Input Validation', () => {
         password: '123',
         name: 'A',
         mobile: '123',
-        role: 'invalid-role'
+        role: 'invalid-role',
       };
 
       const result = await validateUserInput(userData);
@@ -91,7 +91,7 @@ describe('API Input Validation', () => {
         password: '',
         name: '',
         mobile: '',
-        role: ''
+        role: '',
       };
 
       const result = await validateUserInput(userData);
@@ -112,14 +112,14 @@ describe('API Endpoints', () => {
       body: {},
       query: {},
       headers: {},
-      url: 'http://localhost:3000/api/users'
+      url: 'http://localhost:3000/api/users',
     };
 
     mockResponse = {
       status: jest.fn().mockReturnThis(),
       json: jest.fn().mockReturnThis(),
       setHeader: jest.fn().mockReturnThis(),
-      end: jest.fn().mockReturnThis()
+      end: jest.fn().mockReturnThis(),
     };
   });
 
@@ -131,7 +131,7 @@ describe('API Endpoints', () => {
         password: 'password123',
         name: 'John Doe',
         mobile: '9876543210',
-        role: 'customer'
+        role: 'customer',
       };
 
       // Mock database operations
@@ -142,15 +142,15 @@ describe('API Endpoints', () => {
         isVerified: false,
         plan: 'basic',
         featuredCredits: 0,
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
       };
 
       // Mock User.findOne and User constructor
       const mockUserModel = {
         findOne: jest.fn().mockResolvedValue(null), // No existing user
         constructor: jest.fn().mockImplementation(() => ({
-          save: jest.fn().mockResolvedValue(mockUser)
-        }))
+          save: jest.fn().mockResolvedValue(mockUser),
+        })),
       };
 
       // This would be tested with actual API handler
@@ -165,7 +165,7 @@ describe('API Endpoints', () => {
         password: 'password123',
         name: 'John Doe',
         mobile: '9876543210',
-        role: 'customer'
+        role: 'customer',
       };
 
       const validation = await validateUserInput(mockRequest.body);
@@ -180,13 +180,13 @@ describe('API Endpoints', () => {
         password: 'password123',
         name: 'John Doe',
         mobile: '9876543210',
-        role: 'customer'
+        role: 'customer',
       };
 
       // Mock existing user
       const mockExistingUser = {
         email: 'existing@example.com',
-        name: 'Existing User'
+        name: 'Existing User',
       };
 
       // This would be tested with actual API handler
@@ -199,7 +199,7 @@ describe('API Endpoints', () => {
       mockRequest.body = {
         action: 'login',
         email: 'test@example.com',
-        password: 'password123'
+        password: 'password123',
       };
 
       const mockUser = {
@@ -208,12 +208,12 @@ describe('API Endpoints', () => {
         password: 'password123',
         name: 'John Doe',
         role: 'customer',
-        status: 'active'
+        status: 'active',
       };
 
       // Mock User.findOne
       const mockUserModel = {
-        findOne: jest.fn().mockResolvedValue(mockUser)
+        findOne: jest.fn().mockResolvedValue(mockUser),
       };
 
       expect(mockRequest.body.email).toBe('test@example.com');
@@ -224,12 +224,12 @@ describe('API Endpoints', () => {
       mockRequest.body = {
         action: 'login',
         email: 'test@example.com',
-        password: 'wrongpassword'
+        password: 'wrongpassword',
       };
 
       // Mock User.findOne returning null
       const mockUserModel = {
-        findOne: jest.fn().mockResolvedValue(null)
+        findOne: jest.fn().mockResolvedValue(null),
       };
 
       expect(mockRequest.body.password).toBe('wrongpassword');
@@ -239,7 +239,7 @@ describe('API Endpoints', () => {
       mockRequest.body = {
         action: 'login',
         email: 'invalid-email',
-        password: 'password123'
+        password: 'password123',
       };
 
       const isValidEmail = validateEmail(mockRequest.body.email);
@@ -265,7 +265,7 @@ describe('API Endpoints', () => {
         success: false,
         reason: 'Database temporarily unavailable. Please try again later.',
         fallback: true,
-        data: null
+        data: null,
       };
 
       // This would be tested with actual API handler

@@ -32,7 +32,7 @@ export function issueViewTrackToken(vehicleId: number, databaseId?: string): str
 export function verifyViewTrackToken(
   token: string | undefined,
   vehicleId: number,
-  databaseId?: string,
+  databaseId?: string
 ): boolean {
   const secret = signingSecret();
   if (!secret || !token || typeof token !== 'string') return false;
@@ -71,9 +71,9 @@ export function verifyViewTrackToken(
 
 /** Attach view-track tokens to published vehicles returned to clients. */
 export function attachViewTrackTokens<T extends { id: number; databaseId?: string }>(
-  vehicles: T[],
+  vehicles: T[]
 ): Array<T & { viewTrackToken?: string }> {
-  return vehicles.map((v) => {
+  return vehicles.map(v => {
     const viewTrackToken = issueViewTrackToken(v.id, v.databaseId);
     return viewTrackToken ? { ...v, viewTrackToken } : v;
   });

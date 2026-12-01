@@ -12,7 +12,7 @@ export type AppNotificationInsert = {
 export function buildNotificationRecords(
   rows: AppNotificationInsert[],
   idByEmail: ReadonlyMap<string, string>,
-  now = new Date().toISOString(),
+  now = new Date().toISOString()
 ): Record<string, unknown>[] {
   const records: Record<string, unknown>[] = [];
   for (const row of rows) {
@@ -48,7 +48,7 @@ export async function insertAppNotifications(rows: AppNotificationInsert[]): Pro
   if (!wanted.length) return;
 
   const supabase = getSupabaseAdminClient();
-  const emails = [...new Set(wanted.map((row) => row.recipientEmail))];
+  const emails = [...new Set(wanted.map(row => row.recipientEmail))];
   const dedupSince = new Date(Date.now() - 15_000).toISOString();
   const [{ data: users, error: lookupError }, { data: recentExisting }] = await Promise.all([
     supabase.from('users').select('id, email').in('email', emails),
@@ -64,17 +64,21 @@ export async function insertAppNotifications(rows: AppNotificationInsert[]): Pro
   const existingKeys = new Set<string>(
     (recentExisting || []).map(
       (n: { recipient_email?: string; message?: string }) =>
-        `${String(n.recipient_email || '').toLowerCase().trim()}\0${String(n.message || '')}`,
-    ),
+        `${String(n.recipient_email || '')
+          .toLowerCase()
+          .trim()}\0${String(n.message || '')}`
+    )
   );
   const filteredWanted = wanted.filter(
-    (row) => !existingKeys.has(`${row.recipientEmail}\0${row.message}`),
+    row => !existingKeys.has(`${row.recipientEmail}\0${row.message}`)
   );
   if (!filteredWanted.length) return;
 
   const idByEmail = new Map<string, string>();
   for (const user of users || []) {
-    const email = String(user.email || '').toLowerCase().trim();
+    const email = String(user.email || '')
+      .toLowerCase()
+      .trim();
     if (email && user.id) idByEmail.set(email, String(user.id));
   }
 

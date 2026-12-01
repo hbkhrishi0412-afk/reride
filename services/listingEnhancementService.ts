@@ -42,7 +42,9 @@ function assessPhotoCount(imageUrls: string[]) {
   const overallScore = Math.min(100, count * 12);
   const recommendations: string[] = [];
   if (count < 6) {
-    recommendations.push(`Add ${6 - count} more photo${6 - count === 1 ? '' : 's'} for better visibility`);
+    recommendations.push(
+      `Add ${6 - count} more photo${6 - count === 1 ? '' : 's'} for better visibility`
+    );
   }
   return { overallScore, issues: [] as string[], missingViews, recommendations };
 }
@@ -82,7 +84,8 @@ export async function enhanceVehicleListing(
       recommendations: quality.recommendations,
     };
 
-    vehicle.photoQuality = quality.overallScore >= 70 ? 'high' : quality.overallScore >= 40 ? 'medium' : 'low';
+    vehicle.photoQuality =
+      quality.overallScore >= 70 ? 'high' : quality.overallScore >= 40 ? 'medium' : 'low';
     vehicle.hasMinimumPhotos = vehicle.images.length >= 6;
 
     enhancements.push(`Photo quality assessed: ${quality.overallScore}/100`);
@@ -184,7 +187,9 @@ export function getListingImprovementSuggestions(
 
   const imageCount = vehicle.images?.length || 0;
   if (imageCount < 6) {
-    suggestions.push(`Add ${6 - imageCount} more photos - listings with 6+ photos get 3x more views`);
+    suggestions.push(
+      `Add ${6 - imageCount} more photos - listings with 6+ photos get 3x more views`
+    );
   }
   if (imageCount > 0 && imageCount < 10) {
     suggestions.push('Consider adding interior, engine, and tyre close-up shots');
@@ -192,7 +197,9 @@ export function getListingImprovementSuggestions(
 
   const descLength = vehicle.description?.length || 0;
   if (descLength < 100) {
-    suggestions.push('Add a detailed description - mention service history, condition, and why you\'re selling');
+    suggestions.push(
+      "Add a detailed description - mention service history, condition, and why you're selling"
+    );
   }
 
   if (!vehicle.features || vehicle.features.length < 3) {
@@ -240,8 +247,7 @@ export function isListingReadyToPublish(vehicle: Partial<Vehicle>): {
 }
 
 export function prepareVehicleForSubmission(vehicle: Vehicle): Vehicle {
-  const description =
-    vehicle.description?.trim() || buildVehicleDescription(vehicle) || '';
+  const description = vehicle.description?.trim() || buildVehicleDescription(vehicle) || '';
   return {
     ...vehicle,
     status: vehicle.status || 'published',

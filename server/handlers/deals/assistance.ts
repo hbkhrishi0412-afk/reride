@@ -36,7 +36,7 @@ const FULFILLMENT_STATUSES: AssistanceFulfillmentStatus[] = [
 ];
 
 /** Surveys, payments, and admin assistance fulfillment queue. */
-export const handleAssistance: DealActionHandler = async (ctx) => {
+export const handleAssistance: DealActionHandler = async ctx => {
   const { req, res, subPath, method } = ctx;
 
   if (method === 'POST' && subPath === 'submit-survey') {
@@ -80,17 +80,20 @@ export const handleAssistance: DealActionHandler = async (ctx) => {
       return true;
     }
 
-    await supabase.from('deal_surveys').update({
-      response,
-      services_interested: servicesInterested || [],
-      responded_at: new Date().toISOString(),
-    }).eq('id', surveyId);
+    await supabase
+      .from('deal_surveys')
+      .update({
+        response,
+        services_interested: servicesInterested || [],
+        responded_at: new Date().toISOString(),
+      })
+      .eq('id', surveyId);
 
     if (response === 'yes' && surveyRow.lead_id && servicesInterested?.length) {
-      const paidIds = new Set(DEAL_ASSISTANCE_PACKAGES.map((p) => p.id));
+      const paidIds = new Set(DEAL_ASSISTANCE_PACKAGES.map(p => p.id));
       const primaryPackage =
-        servicesInterested.find((id) => paidIds.has(id))
-        || (servicesInterested.includes('rc_transfer') ? 'rc_transfer' : undefined);
+        servicesInterested.find(id => paidIds.has(id)) ||
+        (servicesInterested.includes('rc_transfer') ? 'rc_transfer' : undefined);
 
       if (primaryPackage) {
         const leadId = String(surveyRow.lead_id);
@@ -100,7 +103,9 @@ export const handleAssistance: DealActionHandler = async (ctx) => {
           .eq('id', leadId)
           .maybeSingle();
         const meta = (metaRow?.metadata as DealLeadMetadata) || {};
-        const hasOpenAssistance = Boolean(meta.assistancePackage && assistanceFulfillmentIsOpen(meta));
+        const hasOpenAssistance = Boolean(
+          meta.assistancePackage && assistanceFulfillmentIsOpen(meta)
+        );
         if (!hasOpenAssistance) {
           await recordAssistanceRequest({
             leadId,
@@ -110,10 +115,13 @@ export const handleAssistance: DealActionHandler = async (ctx) => {
             surveyServicesInterested: servicesInterested,
           });
         } else if (servicesInterested.length) {
-          await supabase.from('deal_leads').update({
-            metadata: { ...meta, surveyServicesInterested: servicesInterested },
-            updated_at: new Date().toISOString(),
-          }).eq('id', leadId);
+          await supabase
+            .from('deal_leads')
+            .update({
+              metadata: { ...meta, surveyServicesInterested: servicesInterested },
+              updated_at: new Date().toISOString(),
+            })
+            .eq('id', leadId);
         }
       } else if (servicesInterested.length) {
         const leadId = String(surveyRow.lead_id);
@@ -123,10 +131,13 @@ export const handleAssistance: DealActionHandler = async (ctx) => {
           .eq('id', leadId)
           .maybeSingle();
         const meta = (metaRow?.metadata as DealLeadMetadata) || {};
-        await supabase.from('deal_leads').update({
-          metadata: { ...meta, surveyServicesInterested: servicesInterested },
-          updated_at: new Date().toISOString(),
-        }).eq('id', leadId);
+        await supabase
+          .from('deal_leads')
+          .update({
+            metadata: { ...meta, surveyServicesInterested: servicesInterested },
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', leadId);
       }
     }
 
@@ -148,7 +159,13 @@ export const handleAssistance: DealActionHandler = async (ctx) => {
     const razorpay_payment_id = String(body.razorpay_payment_id || '');
     const razorpay_signature = String(body.razorpay_signature || '');
 
-    if (!leadId || !packageId || !razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+    if (
+      !leadId ||
+      !packageId ||
+      !razorpay_order_id ||
+      !razorpay_payment_id ||
+      !razorpay_signature
+    ) {
       res.status(400).json({ success: false, reason: 'Missing payment or package fields' });
       return true;
     }
@@ -186,8 +203,8 @@ export const handleAssistance: DealActionHandler = async (ctx) => {
     const nowIso = new Date().toISOString();
     const existingMeta = (row.metadata as DealLeadMetadata) || {};
     const alreadyFulfilled =
-      existingMeta.assistancePayment?.razorpayPaymentId === razorpay_payment_id
-      && existingMeta.assistancePackage === packageId;
+      existingMeta.assistancePayment?.razorpayPaymentId === razorpay_payment_id &&
+      existingMeta.assistancePackage === packageId;
 
     if (!alreadyFulfilled) {
       // payment_requests.sellerEmail is the legacy payer column (plans/boosts); notes carry the real role.
@@ -218,8 +235,7 @@ export const handleAssistance: DealActionHandler = async (ctx) => {
         const notes = String(prior?.notes || '');
         const sameLead = assistancePaymentNotesMatchLead(notes, leadId);
         const samePkg =
-          String(prior?.packageId || '') === packageId
-          || notes.endsWith(`package=${packageId}`);
+          String(prior?.packageId || '') === packageId || notes.endsWith(`package=${packageId}`);
         if (!prior || !sameLead || !samePkg) {
           res.status(409).json({ success: false, reason: 'This payment has already been used.' });
           return true;
@@ -249,7 +265,8 @@ export const handleAssistance: DealActionHandler = async (ctx) => {
         });
         res.status(503).json({
           success: false,
-          reason: 'Payment received but assistance could not be recorded. Please retry confirmation.',
+          reason:
+            'Payment received but assistance could not be recorded. Please retry confirmation.',
         });
         return true;
       }
@@ -277,7 +294,11 @@ export const handleAssistance: DealActionHandler = async (ctx) => {
 
     const supabase = getSupabaseAdminClient();
     const pager = parsePager(req, 300);
-    const { data: rows, count, error } = await supabase
+    const {
+      data: rows,
+      count,
+      error,
+    } = await supabase
       .from('deal_leads')
       .select('*', { count: 'exact' })
       .neq('status', 'cancelled')
@@ -286,21 +307,20 @@ export const handleAssistance: DealActionHandler = async (ctx) => {
       .range(pager.from, pager.to);
 
     if (error) {
-      res.status(500).json({ success: false, reason: error.message || 'Failed to load assistance queue' });
+      res
+        .status(500)
+        .json({ success: false, reason: error.message || 'Failed to load assistance queue' });
       return true;
     }
 
-    const candidateRows = (rows || []).filter((row) => {
+    const candidateRows = (rows || []).filter(row => {
       const meta = (row.metadata as DealLeadMetadata) || {};
       return Boolean(meta.assistancePackage && assistanceFulfillmentIsOpen(meta));
     });
     const enriched = await enrichLeadsBatch(await leadsFromRows(candidateRows));
     const queue: AssistanceQueueItem[] = [];
     for (let i = 0; i < candidateRows.length; i += 1) {
-      const item = mapAssistanceQueueItemFromLead(
-        enriched[i],
-        String(candidateRows[i].updated_at),
-      );
+      const item = mapAssistanceQueueItemFromLead(enriched[i], String(candidateRows[i].updated_at));
       if (item) queue.push(item);
     }
 
@@ -325,10 +345,13 @@ export const handleAssistance: DealActionHandler = async (ctx) => {
 
     const body = parseBody(req);
     const leadId = String(body.leadId || '');
-    const status = body.status ? String(body.status) as AssistanceFulfillmentStatus : undefined;
-    const assignedAdminEmail = body.assignedAdminEmail !== undefined
-      ? (body.assignedAdminEmail ? normalizeEmail(String(body.assignedAdminEmail)) : undefined)
-      : undefined;
+    const status = body.status ? (String(body.status) as AssistanceFulfillmentStatus) : undefined;
+    const assignedAdminEmail =
+      body.assignedAdminEmail !== undefined
+        ? body.assignedAdminEmail
+          ? normalizeEmail(String(body.assignedAdminEmail))
+          : undefined
+        : undefined;
     const notes = body.notes !== undefined ? String(body.notes || '') : undefined;
 
     if (!leadId) {
@@ -361,10 +384,12 @@ export const handleAssistance: DealActionHandler = async (ctx) => {
       source: meta.assistanceFulfillment?.source || 'purchase',
       requestedAt: meta.assistanceFulfillment?.requestedAt || meta.assistancePayment?.paidAt || now,
       requestedBy: meta.assistanceFulfillment?.requestedBy,
-      needsInspectionBooking: meta.assistanceFulfillment?.needsInspectionBooking
-        ?? (meta.assistancePackage ? assistancePackageNeedsInspection(meta.assistancePackage) : false),
-      needsRcAssistance: meta.assistanceFulfillment?.needsRcAssistance
-        ?? (meta.assistancePackage ? assistancePackageNeedsRc(meta.assistancePackage) : false),
+      needsInspectionBooking:
+        meta.assistanceFulfillment?.needsInspectionBooking ??
+        (meta.assistancePackage ? assistancePackageNeedsInspection(meta.assistancePackage) : false),
+      needsRcAssistance:
+        meta.assistanceFulfillment?.needsRcAssistance ??
+        (meta.assistancePackage ? assistancePackageNeedsRc(meta.assistancePackage) : false),
     } as NonNullable<DealLeadMetadata['assistanceFulfillment']>;
 
     if (assignedAdminEmail !== undefined) {
@@ -393,15 +418,23 @@ export const handleAssistance: DealActionHandler = async (ctx) => {
     };
 
     const previousUpdatedAt = typeof row.updated_at === 'string' ? row.updated_at : '';
-    let leadUpdate = supabase.from('deal_leads').update({ metadata, updated_at: now }).eq('id', leadId);
+    let leadUpdate = supabase
+      .from('deal_leads')
+      .update({ metadata, updated_at: now })
+      .eq('id', leadId);
     if (previousUpdatedAt) leadUpdate = leadUpdate.eq('updated_at', previousUpdatedAt);
     const { data: savedLead, error: leadUpdateError } = await leadUpdate.select('id').maybeSingle();
     if (leadUpdateError) {
-      res.status(500).json({ success: false, reason: leadUpdateError.message || 'Could not update assistance' });
+      res
+        .status(500)
+        .json({ success: false, reason: leadUpdateError.message || 'Could not update assistance' });
       return true;
     }
     if (!savedLead) {
-      res.status(409).json({ success: false, reason: 'This request was updated by someone else. Refresh and try again.' });
+      res.status(409).json({
+        success: false,
+        reason: 'This request was updated by someone else. Refresh and try again.',
+      });
       return true;
     }
 

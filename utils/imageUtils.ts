@@ -23,7 +23,7 @@ export const isInlineImagePlaceholder = (url: string | undefined | null): boolea
  */
 export function swapToPlaceholderOnError(
   img: HTMLImageElement | null | undefined,
-  placeholder: string = VEHICLE_IMAGE_PLACEHOLDER_DATA_URI,
+  placeholder: string = VEHICLE_IMAGE_PLACEHOLDER_DATA_URI
 ): void {
   if (!img) return;
   // Already showing (any) inline placeholder — don't loop.
@@ -109,12 +109,12 @@ export const getOptimizedImageUrl = (url: string, width?: number, quality: numbe
     if (parts.length === 2) {
       const transformations: string[] = [];
       transformations.push('f_auto');
-      
+
       if (width) transformations.push(`w_${width}`);
       if (quality) transformations.push(`q_${quality}`);
       transformations.push('c_limit'); // Limit dimensions
       transformations.push('dpr_auto'); // Auto device pixel ratio
-      
+
       if (transformations.length > 0) {
         return `${parts[0]}/upload/${transformations.join(',')}/${parts[1]}`;
       }
@@ -325,8 +325,8 @@ export const getValidImages = (images: string[], vehicleId?: number): string[] =
       if (isPlaceholderService(img)) return false;
       return true;
     })
-    .map((img) => rewriteRootRelativeMediaUrlForPackagedApp(getSafeImageSrc(toUrl(img))));
-  
+    .map(img => rewriteRootRelativeMediaUrlForPackagedApp(getSafeImageSrc(toUrl(img))));
+
   return validImages.length > 0 ? validImages : [DEFAULT_PLACEHOLDER];
 };
 
@@ -340,9 +340,13 @@ const SUPABASE_IMAGES_BUCKET = 'Images';
 const buildSupabasePublicUrl = (path: string): string | null => {
   if (!path || typeof path !== 'string' || path.trim() === '') return null;
   const baseUrl =
-    typeof import.meta !== 'undefined' && import.meta.env && typeof (import.meta.env as Record<string, string>).VITE_SUPABASE_URL === 'string'
+    typeof import.meta !== 'undefined' &&
+    import.meta.env &&
+    typeof (import.meta.env as Record<string, string>).VITE_SUPABASE_URL === 'string'
       ? (import.meta.env as Record<string, string>).VITE_SUPABASE_URL.replace(/\/$/, '')
-      : typeof process !== 'undefined' && process.env && (process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL)?.replace?.(/\/$/, '');
+      : typeof process !== 'undefined' &&
+        process.env &&
+        (process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL)?.replace?.(/\/$/, '');
   if (!baseUrl || !baseUrl.startsWith('https://')) return null;
   try {
     const hn = new URL(baseUrl).hostname.toLowerCase();
@@ -362,11 +366,13 @@ const buildSupabasePublicUrl = (path: string): string | null => {
 const isSupabaseStoragePath = (url: string): boolean => {
   if (!url || typeof url !== 'string') return false;
   // Check if it looks like a storage path (no http/https, contains path separators or is just a filename)
-  return !url.startsWith('http://') &&
-         !url.startsWith('https://') &&
-         !url.startsWith('data:') &&
-         !url.startsWith('blob:') &&
-         url.trim() !== '';
+  return (
+    !url.startsWith('http://') &&
+    !url.startsWith('https://') &&
+    !url.startsWith('data:') &&
+    !url.startsWith('blob:') &&
+    url.trim() !== ''
+  );
 };
 
 /**
@@ -474,4 +480,3 @@ export function resolveSellerLogoUrl(seller: {
   }
   return fb;
 }
-

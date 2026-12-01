@@ -38,14 +38,22 @@ function toPlanDetails(id: string, row: Record<string, unknown>): PlanDetails {
     features:
       Array.isArray(row.features) && row.features.length > 0
         ? row.features.map(String)
-        : (basePlan?.features || []),
-    listingLimit: toListingLimit(row.listingLimit ?? metadata.listingLimit, basePlan?.listingLimit ?? 1),
-    featuredCredits: toNumber(row.featuredCredits ?? metadata.featuredCredits, basePlan?.featuredCredits ?? 0),
+        : basePlan?.features || [],
+    listingLimit: toListingLimit(
+      row.listingLimit ?? metadata.listingLimit,
+      basePlan?.listingLimit ?? 1
+    ),
+    featuredCredits: toNumber(
+      row.featuredCredits ?? metadata.featuredCredits,
+      basePlan?.featuredCredits ?? 0
+    ),
     freeCertifications: toNumber(
       row.freeCertifications ?? metadata.freeCertifications,
-      basePlan?.freeCertifications ?? 0,
+      basePlan?.freeCertifications ?? 0
     ),
-    isMostPopular: Boolean(row.isMostPopular ?? metadata.isMostPopular ?? basePlan?.isMostPopular ?? false),
+    isMostPopular: Boolean(
+      row.isMostPopular ?? metadata.isMostPopular ?? basePlan?.isMostPopular ?? false
+    ),
   };
 }
 
@@ -67,7 +75,10 @@ async function loadPlansById(useSupabase: boolean): Promise<Map<string, PlanDeta
         byId.set(id, toPlanDetails(id, row));
       }
     } catch (error) {
-      console.warn('⚠️ Failed to load plan overrides from Supabase; using catalog defaults:', error);
+      console.warn(
+        '⚠️ Failed to load plan overrides from Supabase; using catalog defaults:',
+        error
+      );
     }
   }
 
@@ -77,7 +88,7 @@ async function loadPlansById(useSupabase: boolean): Promise<Map<string, PlanDeta
 
 export async function resolveSellerPlanDetails(
   seller: SellerPlanContext,
-  useSupabase: boolean,
+  useSupabase: boolean
 ): Promise<PlanDetails> {
   const effective = effectiveSellerPlanForListings(seller);
   const planId = (effective.subscriptionPlan || 'free') as SubscriptionPlan;
@@ -100,7 +111,7 @@ export function listingLimitGuardResponse(validation: ListingRenewalValidation) 
 export async function validateSellerCanCreateListing(
   seller: SellerPlanContext,
   sellerVehicles: Vehicle[],
-  useSupabase: boolean,
+  useSupabase: boolean
 ): Promise<ListingRenewalValidation> {
   const planDetails = await resolveSellerPlanDetails(seller, useSupabase);
   return validateNewListingCreation(seller, sellerVehicles, planDetails);
@@ -110,7 +121,7 @@ export async function validateSellerCanPublishListing(
   seller: SellerPlanContext,
   vehicle: Vehicle,
   sellerVehicles: Vehicle[],
-  useSupabase: boolean,
+  useSupabase: boolean
 ): Promise<ListingRenewalValidation> {
   const planDetails = await resolveSellerPlanDetails(seller, useSupabase);
   return validateListingRenewal(seller, vehicle, sellerVehicles, planDetails);

@@ -22,6 +22,7 @@ Your `.cursor/mcp.json` is configured for the **hosted Supabase MCP**, scoped to
    - If the hosted URL never shows tools in the agent, you can run the MCP locally with a Personal Access Token:
    - Create a token at [Supabase Dashboard → Account → Access Tokens](https://supabase.com/dashboard/account/tokens).
    - Replace the `supabase` entry in `mcp.json` with:
+
    ```json
    "supabase": {
      "command": "npx",
@@ -31,6 +32,7 @@ Your `.cursor/mcp.json` is configured for the **hosted Supabase MCP**, scoped to
      }
    }
    ```
+
    - Restart Cursor again after saving.
 
 Project ref used: `pqtrsoytudolnvuydvfo` (from your `VITE_SUPABASE_URL`).

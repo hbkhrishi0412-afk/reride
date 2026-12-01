@@ -29,7 +29,7 @@ export function analyzeConnectionError(error: unknown): ConnectionError {
       type: 'config',
       message: errorMessage,
       userMessage: 'Database configuration error. Please contact support if this persists.',
-      canRetry: false
+      canRetry: false,
     };
   }
 
@@ -45,7 +45,7 @@ export function analyzeConnectionError(error: unknown): ConnectionError {
       type: 'auth',
       message: errorMessage,
       userMessage: 'Database authentication failed. Please try again later.',
-      canRetry: true
+      canRetry: true,
     };
   }
 
@@ -61,7 +61,7 @@ export function analyzeConnectionError(error: unknown): ConnectionError {
       type: 'network',
       message: errorMessage,
       userMessage: 'Network connection issue. Please check your internet connection and try again.',
-      canRetry: true
+      canRetry: true,
     };
   }
 
@@ -74,8 +74,9 @@ export function analyzeConnectionError(error: unknown): ConnectionError {
     return {
       type: 'timeout',
       message: errorMessage,
-      userMessage: 'Connection timeout. The server is taking longer than expected. Please try again.',
-      canRetry: true
+      userMessage:
+        'Connection timeout. The server is taking longer than expected. Please try again.',
+      canRetry: true,
     };
   }
 
@@ -84,7 +85,7 @@ export function analyzeConnectionError(error: unknown): ConnectionError {
     type: 'unknown',
     message: errorMessage,
     userMessage: 'Database connection error. Please try again later.',
-    canRetry: true
+    canRetry: true,
   };
 }
 
@@ -155,4 +156,3 @@ export async function getUserFriendlyError(response: Response, error?: unknown):
 
   return 'An error occurred. Please try again.';
 }
-

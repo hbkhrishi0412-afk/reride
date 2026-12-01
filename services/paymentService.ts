@@ -5,15 +5,15 @@
 
 import type { SubscriptionPlan, BoostPackage, User } from '../types.js';
 import { authenticatedFetch, handleApiResponse } from '../utils/authenticatedFetch.js';
-import { 
-  loadRazorpayCheckoutScript, 
+import {
+  loadRazorpayCheckoutScript,
   isRazorpayConfiguredInClient,
   openRazorpayPlanCheckout,
-  openRazorpayBoostCheckout 
+  openRazorpayBoostCheckout,
 } from './razorpayPlanPayment.js';
 
 // Product types for payments
-export type PaymentProductType = 
+export type PaymentProductType =
   | 'subscription'
   | 'boost'
   | 'inspection'
@@ -85,11 +85,11 @@ export function isPaymentGatewayAvailable(): boolean {
  */
 export function getAvailablePaymentMethods(): PaymentMethod[] {
   const methods: PaymentMethod[] = ['upi', 'bank_transfer', 'manual'];
-  
+
   if (isRazorpayConfiguredInClient()) {
     methods.unshift('razorpay');
   }
-  
+
   return methods;
 }
 
@@ -102,7 +102,7 @@ export function calculatePlanPrice(
 ): { price: number; originalPrice?: number; discount?: number } {
   const basePrices = PRICING.subscriptions;
   const basePrice = basePrices[planId]?.price || 0;
-  
+
   if (billingPeriod === 'yearly' && planId !== 'free') {
     const yearlyPrice = basePrice * 10; // 2 months free
     return {
@@ -111,7 +111,7 @@ export function calculatePlanPrice(
       discount: 17, // ~17% off
     };
   }
-  
+
   return { price: basePrice };
 }
 
@@ -126,25 +126,25 @@ export async function processSubscriptionUpgrade(options: {
 }): Promise<{ success: boolean; error?: string }> {
   const { planId, sellerEmail, sellerName, paymentMethod } = options;
   const pricing = calculatePlanPrice(planId);
-  
+
   if (pricing.price === 0) {
     // Free plan - just update
     return await updateSubscriptionDirect(planId, sellerEmail);
   }
-  
+
   if (paymentMethod === 'razorpay') {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       openRazorpayPlanCheckout({
         planId,
         amountInr: pricing.price,
         sellerEmail,
         sellerName,
         onSuccess: () => resolve({ success: true }),
-        onFailure: (message) => resolve({ success: false, error: message }),
+        onFailure: message => resolve({ success: false, error: message }),
       });
     });
   }
-  
+
   if (paymentMethod === 'upi' || paymentMethod === 'bank_transfer') {
     // Create manual payment request for admin approval
     return await createManualPaymentRequest({
@@ -155,7 +155,7 @@ export async function processSubscriptionUpgrade(options: {
       paymentMethod,
     });
   }
-  
+
   return { success: false, error: 'Invalid payment method' };
 }
 
@@ -171,13 +171,13 @@ export async function processBoostPurchase(options: {
 }): Promise<{ success: boolean; error?: string }> {
   const { vehicleId, packageId, sellerEmail, sellerName, paymentMethod } = options;
   const boostPricing = PRICING.boosts[packageId];
-  
+
   if (!boostPricing) {
     return { success: false, error: 'Invalid boost package' };
   }
-  
+
   if (paymentMethod === 'razorpay') {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       openRazorpayBoostCheckout({
         vehicleId,
         packageId,
@@ -185,7 +185,7 @@ export async function processBoostPurchase(options: {
         amountInr: boostPricing.price,
         sellerEmail,
         sellerName,
-        onSuccess: async (razorpay) => {
+        onSuccess: async razorpay => {
           // Verify and apply boost on server
           const result = await verifyAndApplyBoost({
             vehicleId,
@@ -194,11 +194,11 @@ export async function processBoostPurchase(options: {
           });
           resolve(result);
         },
-        onFailure: (message) => resolve({ success: false, error: message }),
+        onFailure: message => resolve({ success: false, error: message }),
       });
     });
   }
-  
+
   return await createManualPaymentRequest({
     productType: 'boost',
     productId: `${vehicleId}:${packageId}`,
@@ -219,14 +219,14 @@ export async function processInspectionPurchase(options: {
 }): Promise<{ success: boolean; inspectionId?: string; error?: string }> {
   const { vehicleId, inspectionType, sellerEmail, paymentMethod } = options;
   const inspectionPricing = PRICING.inspections[inspectionType];
-  
+
   if (!inspectionPricing) {
     return { success: false, error: 'Invalid inspection type' };
   }
-  
+
   // Paid inspection
   if (paymentMethod === 'razorpay') {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       void (async () => {
         try {
           const loaded = await loadRazorpayCheckoutScript();
@@ -234,7 +234,7 @@ export async function processInspectionPurchase(options: {
             resolve({ success: false, error: 'Payment gateway unavailable' });
             return;
           }
-          
+
           // Create order and process payment
           const response = await authenticatedFetch('/api/payments?action=create-razorpay-order', {
             method: 'POST',
@@ -245,15 +245,15 @@ export async function processInspectionPurchase(options: {
               metadata: { vehicleId },
             }),
           });
-          
+
           const result = await handleApiResponse<{ orderId: string; keyId: string }>(response);
           if (!result.success || !result.data?.orderId) {
             resolve({ success: false, error: 'Could not create payment order' });
             return;
           }
-          
+
           const keyId = import.meta.env?.VITE_RAZORPAY_KEY_ID || result.data.keyId;
-          
+
           const rzp = new window.Razorpay!({
             key: keyId,
             amount: inspectionPricing.price * 100,
@@ -274,7 +274,7 @@ export async function processInspectionPurchase(options: {
               ondismiss: () => resolve({ success: false, error: 'Payment cancelled' }),
             },
           });
-          
+
           rzp.open();
         } catch (e) {
           resolve({ success: false, error: e instanceof Error ? e.message : 'Payment failed' });
@@ -282,7 +282,7 @@ export async function processInspectionPurchase(options: {
       })();
     });
   }
-  
+
   return await createManualPaymentRequest({
     productType: 'inspection',
     productId: `${vehicleId}:${inspectionType}`,
@@ -302,13 +302,13 @@ export async function purchaseFeaturedCredits(options: {
 }): Promise<{ success: boolean; creditsAdded?: number; error?: string }> {
   const { packageId, sellerEmail, paymentMethod } = options;
   const creditPricing = PRICING.credits[packageId];
-  
+
   if (!creditPricing) {
     return { success: false, error: 'Invalid credit package' };
   }
-  
+
   if (paymentMethod === 'razorpay') {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       void (async () => {
         try {
           const loaded = await loadRazorpayCheckoutScript();
@@ -316,7 +316,7 @@ export async function purchaseFeaturedCredits(options: {
             resolve({ success: false, error: 'Payment gateway unavailable' });
             return;
           }
-          
+
           const response = await authenticatedFetch('/api/payments?action=create-razorpay-order', {
             method: 'POST',
             body: JSON.stringify({
@@ -325,15 +325,15 @@ export async function purchaseFeaturedCredits(options: {
               sellerEmail,
             }),
           });
-          
+
           const result = await handleApiResponse<{ orderId: string; keyId: string }>(response);
           if (!result.success || !result.data?.orderId) {
             resolve({ success: false, error: 'Could not create payment order' });
             return;
           }
-          
+
           const keyId = import.meta.env?.VITE_RAZORPAY_KEY_ID || result.data.keyId;
-          
+
           const rzp = new window.Razorpay!({
             key: keyId,
             amount: creditPricing.price * 100,
@@ -355,7 +355,7 @@ export async function purchaseFeaturedCredits(options: {
               ondismiss: () => resolve({ success: false, error: 'Payment cancelled' }),
             },
           });
-          
+
           rzp.open();
         } catch (e) {
           resolve({ success: false, error: e instanceof Error ? e.message : 'Payment failed' });
@@ -363,7 +363,7 @@ export async function purchaseFeaturedCredits(options: {
       })();
     });
   }
-  
+
   return await createManualPaymentRequest({
     productType: 'featured_credits',
     productId: packageId,
@@ -388,9 +388,11 @@ export async function getSellerPaymentStatus(sellerEmail: string): Promise<{
   };
   recentTransactions: PaymentStatus[];
 }> {
-  const response = await authenticatedFetch(`/api/payments?action=seller-status&email=${encodeURIComponent(sellerEmail)}`);
+  const response = await authenticatedFetch(
+    `/api/payments?action=seller-status&email=${encodeURIComponent(sellerEmail)}`
+  );
   const result = await handleApiResponse<any>(response);
-  
+
   if (!result.success || !result.data) {
     return {
       subscription: { plan: 'free', autoRenew: false },
@@ -398,7 +400,7 @@ export async function getSellerPaymentStatus(sellerEmail: string): Promise<{
       recentTransactions: [],
     };
   }
-  
+
   return result.data;
 }
 
@@ -416,7 +418,7 @@ async function updateSubscriptionDirect(
       planActivatedDate: new Date().toISOString(),
     }),
   });
-  
+
   const result = await handleApiResponse(response);
   return { success: result.success, error: result.reason };
 }
@@ -432,7 +434,7 @@ async function createManualPaymentRequest(params: {
     method: 'POST',
     body: JSON.stringify(params),
   });
-  
+
   const result = await handleApiResponse<{ requestId: string }>(response);
   return {
     success: result.success,
@@ -452,7 +454,7 @@ async function verifyAndApplyBoost(params: {
     method: 'POST',
     body: JSON.stringify(params),
   });
-  
+
   const result = await handleApiResponse(response);
   return { success: result.success, error: result.reason };
 }
@@ -466,7 +468,8 @@ async function verifyInspectionPayment(_params: {
 }): Promise<{ success: boolean; inspectionId?: string; error?: string }> {
   return {
     success: false,
-    error: 'Paid physical inspection checkout is not available yet. Contact support@reride.com for assistance.',
+    error:
+      'Paid physical inspection checkout is not available yet. Contact support@reride.com for assistance.',
   };
 }
 
@@ -482,7 +485,7 @@ async function verifyCreditPurchase(params: {
     method: 'POST',
     body: JSON.stringify(params),
   });
-  
+
   const result = await handleApiResponse<{ creditsAdded: number }>(response);
   return {
     success: result.success,
@@ -509,7 +512,7 @@ export function generateUPIIntent(options: {
 }): string {
   const { amount, orderId, description } = options;
   const upiId = import.meta.env?.VITE_UPI_ID || 'reride@upi';
-  
+
   return `upi://pay?pa=${upiId}&pn=ReRide&am=${amount}&cu=INR&tn=${encodeURIComponent(description)}&tr=${orderId}`;
 }
 
@@ -575,7 +578,10 @@ export async function getPaymentRequestStatus(sellerEmail: string): Promise<Paym
   );
   const result = await handleApiResponse<{
     paymentRequest?: PaymentRequest | null;
-    paymentStatus?: { lastPayment?: PaymentRequest | null; status?: string } | PaymentRequest | null;
+    paymentStatus?:
+      | { lastPayment?: PaymentRequest | null; status?: string }
+      | PaymentRequest
+      | null;
   }>(response);
 
   if (!result.success || !result.data) return null;

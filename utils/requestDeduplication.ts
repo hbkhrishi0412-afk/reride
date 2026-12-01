@@ -21,7 +21,7 @@ const DEFAULT_CACHE_TTL = 1000;
 /**
  * Deduplicates API requests - if the same request is made multiple times,
  * returns the same promise instead of making multiple API calls
- * 
+ *
  * @param key - Unique key for the request (e.g., 'vehicles', 'users', 'api/vehicles')
  * @param requestFn - Function that returns a Promise for the API call
  * @param cacheTTL - Time to live for completed request cache (ms), default 1000ms
@@ -46,21 +46,21 @@ export function deduplicateRequest<T>(
 
   // Create new request
   const promise = requestFn()
-    .then((data) => {
+    .then(data => {
       // Cache the result
       completedRequests.set(key, {
         data,
-        timestamp: Date.now()
+        timestamp: Date.now(),
       });
-      
+
       // Remove from pending after a short delay (allows other calls to join)
       setTimeout(() => {
         pendingRequests.delete(key);
       }, 100);
-      
+
       return data;
     })
-    .catch((error) => {
+    .catch(error => {
       // Remove from pending on error
       pendingRequests.delete(key);
       throw error;
@@ -69,7 +69,7 @@ export function deduplicateRequest<T>(
   // Store as pending
   pendingRequests.set(key, {
     promise,
-    timestamp: Date.now()
+    timestamp: Date.now(),
   });
 
   return promise;
@@ -90,12 +90,3 @@ export function clearRequestCacheKey(key: string): void {
   pendingRequests.delete(key);
   completedRequests.delete(key);
 }
-
-
-
-
-
-
-
-
-

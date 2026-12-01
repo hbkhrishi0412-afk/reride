@@ -80,6 +80,7 @@ Content-Type: application/json
 ```
 
 **Request Body:**
+
 ```json
 {
   "name": "John Doe",
@@ -91,6 +92,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -113,6 +115,7 @@ Content-Type: application/json
 ```
 
 **Request Body:**
+
 ```json
 {
   "email": "john@example.com",
@@ -122,6 +125,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -144,6 +148,7 @@ Authorization: Bearer <token>
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -167,6 +172,7 @@ Content-Type: application/json
 ```
 
 **Request Body:**
+
 ```json
 {
   "name": "John Updated",
@@ -182,6 +188,7 @@ Authorization: Bearer <admin_token>
 ```
 
 **Query Parameters:**
+
 - `role` (optional) - Filter by role: `customer`, `seller`, `admin`
 - `limit` (optional) - Number of results (default: 50)
 - `offset` (optional) - Pagination offset
@@ -197,6 +204,7 @@ GET /api/vehicles
 ```
 
 **Query Parameters:**
+
 - `category` (optional) - Filter by category: `four-wheeler`, `two-wheeler`, `three-wheeler`, `commercial`, `farm`, `construction`
 - `make` (optional) - Filter by make (e.g., "Maruti Suzuki")
 - `model` (optional) - Filter by model (e.g., "Swift")
@@ -212,6 +220,7 @@ GET /api/vehicles
 - `sortOrder` (optional) - Sort order: `asc`, `desc`
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -244,6 +253,7 @@ GET /api/vehicles/:id
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -283,6 +293,7 @@ Content-Type: application/json
 ```
 
 **Request Body:**
+
 ```json
 {
   "category": "four-wheeler",
@@ -306,6 +317,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -340,6 +352,7 @@ GET /api/vehicles?type=data
 ```
 
 **Response:**
+
 ```json
 {
   "FOUR_WHEELER": [
@@ -369,6 +382,7 @@ Authorization: Bearer <token>
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -396,10 +410,12 @@ Authorization: Bearer <token>
 ```
 
 **Query Parameters:**
+
 - `limit` (optional) - Number of messages (default: 50)
 - `before` (optional) - Get messages before this timestamp
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -425,6 +441,7 @@ Content-Type: application/json
 ```
 
 **Request Body:**
+
 ```json
 {
   "text": "Is this still available?",
@@ -433,6 +450,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -454,6 +472,7 @@ Content-Type: application/json
 ```
 
 **Request Body:**
+
 ```json
 {
   "vehicleId": 123,
@@ -473,10 +492,12 @@ Authorization: Bearer <token>
 ```
 
 **Query Parameters:**
+
 - `unread` (optional) - Filter unread only: `true`/`false`
 - `limit` (optional) - Number of results (default: 50)
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -520,6 +541,7 @@ GET /api/business?type=plans
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -557,6 +579,7 @@ Content-Type: application/json
 ```
 
 **Request Body:**
+
 ```json
 {
   "planId": "pro",
@@ -579,6 +602,7 @@ Authorization: Bearer <admin_token>
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -607,6 +631,7 @@ Content-Type: application/json
 ```
 
 **Request Body:**
+
 ```json
 {
   "userId": "user-id",
@@ -633,6 +658,7 @@ Content-Type: application/json
 ```
 
 **Request Body:**
+
 ```json
 {
   "vehicleId": 123,
@@ -651,6 +677,7 @@ GET /api/content/faqs
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -674,6 +701,7 @@ Content-Type: application/json
 ```
 
 **Request Body:**
+
 ```json
 {
   "question": "How do I list my vehicle?",
@@ -693,6 +721,7 @@ GET /api/db-health
 ```
 
 **Response:**
+
 ```json
 {
   "status": "healthy",
@@ -720,6 +749,7 @@ Content-Type: application/json
 ```
 
 **Request Body:**
+
 ```json
 {
   "payload": {
@@ -733,6 +763,7 @@ Content-Type: application/json
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -807,6 +838,7 @@ API endpoints are rate-limited to prevent abuse:
 - **Admin endpoints**: 200 requests per minute per authenticated user
 
 Rate limit headers are included in responses:
+
 ```
 X-RateLimit-Limit: 100
 X-RateLimit-Remaining: 95
@@ -824,8 +856,8 @@ import io from 'socket.io-client';
 
 const socket = io('https://your-domain.vercel.app', {
   auth: {
-    token: 'your_jwt_token'
-  }
+    token: 'your_jwt_token',
+  },
 });
 ```
 
@@ -842,14 +874,14 @@ socket.emit('join-conversation', { conversationId: 'conv-id' });
 ```javascript
 socket.emit('send-message', {
   conversationId: 'conv-id',
-  text: 'Hello!'
+  text: 'Hello!',
 });
 ```
 
 #### Receive Message
 
 ```javascript
-socket.on('new-message', (message) => {
+socket.on('new-message', message => {
   console.log('New message:', message);
 });
 ```
@@ -864,7 +896,7 @@ socket.emit('typing', { conversationId: 'conv-id', isTyping: true });
 socket.emit('typing', { conversationId: 'conv-id', isTyping: false });
 
 // Receive typing status
-socket.on('user-typing', (data) => {
+socket.on('user-typing', data => {
   console.log('User typing:', data);
 });
 ```
@@ -876,10 +908,12 @@ socket.on('user-typing', (data) => {
 List endpoints support pagination:
 
 **Query Parameters:**
+
 - `page` - Page number (default: 1)
 - `limit` - Items per page (default: 30, max: 100)
 
 **Response includes:**
+
 ```json
 {
   "data": [...],
@@ -915,6 +949,7 @@ GET /api/vehicles?sortBy=price&sortOrder=asc
 ```
 
 Available sort fields:
+
 - `price` - Sort by price
 - `year` - Sort by year
 - `mileage` - Sort by mileage
@@ -933,10 +968,12 @@ Content-Type: multipart/form-data
 ```
 
 **Form Data:**
+
 - `file` - Image file (max 5MB)
 - `type` (optional) - Image type: `vehicle`, `profile`, `document`
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -970,8 +1007,8 @@ async function getVehicles(filters = {}) {
   const params = new URLSearchParams(filters);
   const response = await fetch(`${API_BASE}/vehicles?${params}`, {
     headers: {
-      'Authorization': `Bearer ${token}`
-    }
+      Authorization: `Bearer ${token}`,
+    },
   });
   return response.json();
 }
@@ -980,10 +1017,10 @@ async function createVehicle(vehicleData) {
   const response = await fetch(`${API_BASE}/vehicles`, {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json'
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
     },
-    body: JSON.stringify(vehicleData)
+    body: JSON.stringify(vehicleData),
   });
   return response.json();
 }
@@ -994,6 +1031,7 @@ async function createVehicle(vehicleData) {
 ## Support
 
 For API support:
+
 1. Check this documentation
 2. Review error messages in responses
 3. Check [Troubleshooting Guide](./README.md#troubleshooting)
@@ -1001,9 +1039,5 @@ For API support:
 
 ---
 
-*Last Updated: 2024*
-*API Version: 1.0*
-
-
-
-
+_Last Updated: 2024_
+_API Version: 1.0_

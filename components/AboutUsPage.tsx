@@ -17,9 +17,21 @@ const STAT_KEYS = [
 ] as const;
 
 const DEAL_STEP_KEYS = [
-  { titleKey: 'about.howDeals.step1.title', descKey: 'about.howDeals.step1.desc', tagKey: 'about.howDeals.step1.tag' },
-  { titleKey: 'about.howDeals.step2.title', descKey: 'about.howDeals.step2.desc', tagKey: 'about.howDeals.step2.tag' },
-  { titleKey: 'about.howDeals.step3.title', descKey: 'about.howDeals.step3.desc', tagKey: 'about.howDeals.step3.tag' },
+  {
+    titleKey: 'about.howDeals.step1.title',
+    descKey: 'about.howDeals.step1.desc',
+    tagKey: 'about.howDeals.step1.tag',
+  },
+  {
+    titleKey: 'about.howDeals.step2.title',
+    descKey: 'about.howDeals.step2.desc',
+    tagKey: 'about.howDeals.step2.tag',
+  },
+  {
+    titleKey: 'about.howDeals.step3.title',
+    descKey: 'about.howDeals.step3.desc',
+    tagKey: 'about.howDeals.step3.tag',
+  },
 ] as const;
 
 const FEATURE_KEYS = [
@@ -28,23 +40,48 @@ const FEATURE_KEYS = [
   { titleKey: 'about.feature3.title', descKey: 'about.feature3.desc', tone: 'teal' as const },
 ] as const;
 
-const WHAT_POINTS = ['about.whatWeDo.point1', 'about.whatWeDo.point2', 'about.whatWeDo.point3'] as const;
+const WHAT_POINTS = [
+  'about.whatWeDo.point1',
+  'about.whatWeDo.point2',
+  'about.whatWeDo.point3',
+] as const;
 const TRUST_KEYS = ['about.trust1', 'about.trust2', 'about.trust3'] as const;
 
 function PremiumCarArt({ className = '' }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 520 320" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient id="au2-body" x1="60" y1="120" x2="460" y2="240" gradientUnits="userSpaceOnUse">
+        <linearGradient
+          id="au2-body"
+          x1="60"
+          y1="120"
+          x2="460"
+          y2="240"
+          gradientUnits="userSpaceOnUse"
+        >
           <stop stopColor="#FF8A5B" />
           <stop offset="0.45" stopColor="#FF6B35" />
           <stop offset="1" stopColor="#E85D04" />
         </linearGradient>
-        <linearGradient id="au2-glass" x1="180" y1="110" x2="360" y2="170" gradientUnits="userSpaceOnUse">
+        <linearGradient
+          id="au2-glass"
+          x1="180"
+          y1="110"
+          x2="360"
+          y2="170"
+          gradientUnits="userSpaceOnUse"
+        >
           <stop stopColor="#E0F2FE" stopOpacity="0.95" />
           <stop offset="1" stopColor="#7DD3FC" stopOpacity="0.35" />
         </linearGradient>
-        <linearGradient id="au2-road" x1="40" y1="250" x2="480" y2="280" gradientUnits="userSpaceOnUse">
+        <linearGradient
+          id="au2-road"
+          x1="40"
+          y1="250"
+          x2="480"
+          y2="280"
+          gradientUnits="userSpaceOnUse"
+        >
           <stop stopColor="#0B1220" stopOpacity="0.9" />
           <stop offset="1" stopColor="#1E293B" stopOpacity="0.55" />
         </linearGradient>
@@ -57,7 +94,10 @@ function PremiumCarArt({ className = '' }: { className?: string }) {
       </defs>
 
       <ellipse cx="260" cy="268" rx="190" ry="28" fill="#020617" opacity="0.45" />
-      <path d="M40 248 C140 220 380 290 480 250 L480 300 C360 330 140 280 40 310 Z" fill="url(#au2-road)" />
+      <path
+        d="M40 248 C140 220 380 290 480 250 L480 300 C360 330 140 280 40 310 Z"
+        fill="url(#au2-road)"
+      />
       <path
         d="M90 262 C180 244 340 286 430 262"
         stroke="#94A3B8"
@@ -85,7 +125,13 @@ function PremiumCarArt({ className = '' }: { className?: string }) {
         <path d="M286 142 V180" stroke="#FFF" strokeOpacity="0.25" strokeWidth="2" />
         <rect x="432" y="188" width="18" height="10" rx="2" fill="#FDE68A" opacity="0.95" />
         <rect x="92" y="188" width="12" height="8" rx="2" fill="#F8FAFC" opacity="0.7" />
-        <path d="M160 244 H250" stroke="#FFF" strokeOpacity="0.2" strokeWidth="3" strokeLinecap="round" />
+        <path
+          d="M160 244 H250"
+          stroke="#FFF"
+          strokeOpacity="0.2"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
 
         <circle cx="150" cy="244" r="28" fill="#0F172A" />
         <circle cx="150" cy="244" r="16" fill="#475569" />
@@ -103,7 +149,14 @@ function PremiumCarArt({ className = '' }: { className?: string }) {
         <rect x="24" y="48" width="96" height="118" rx="16" fill="rgba(255,255,255,0.95)" />
         <rect x="24" y="48" width="96" height="28" rx="16" fill="#FF6B35" />
         <rect x="24" y="62" width="96" height="14" fill="#FF6B35" />
-        <text x="48" y="68" fill="#fff" fontSize="11" fontWeight="800" fontFamily="Nunito Sans,system-ui,sans-serif">
+        <text
+          x="48"
+          y="68"
+          fill="#fff"
+          fontSize="11"
+          fontWeight="800"
+          fontFamily="Nunito Sans,system-ui,sans-serif"
+        >
           RC BOOK
         </text>
         <rect x="40" y="92" width="64" height="8" rx="4" fill="#CBD5E1" />
@@ -126,7 +179,14 @@ function PremiumCarArt({ className = '' }: { className?: string }) {
         <rect x="400" y="140" width="92" height="40" rx="20" fill="#0F172A" />
         <circle cx="422" cy="160" r="10" fill="#22C55E" />
         <path d="M417 160 l3.5 3.5 7-8" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
-        <text x="438" y="165" fill="#E2E8F0" fontSize="11" fontWeight="700" fontFamily="Nunito Sans,system-ui,sans-serif">
+        <text
+          x="438"
+          y="165"
+          fill="#E2E8F0"
+          fontSize="11"
+          fontWeight="700"
+          fontFamily="Nunito Sans,system-ui,sans-serif"
+        >
           Milestone
         </text>
       </g>
@@ -137,7 +197,7 @@ function PremiumCarArt({ className = '' }: { className?: string }) {
 function StepArt({ index }: { index: number }) {
   if (index === 0) {
     return (
-      <svg viewBox="0 0 280 160" className="w-full h-auto" fill="none" aria-hidden="true">
+      <svg viewBox="0 0 280 160" className="h-auto w-full" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="s0a" x1="40" y1="20" x2="160" y2="140" gradientUnits="userSpaceOnUse">
             <stop stopColor="#FFF7ED" />
@@ -151,15 +211,24 @@ function StepArt({ index }: { index: number }) {
         <rect x="54" y="96" width="40" height="6" rx="3" fill="#64748B" />
         <rect x="54" y="108" width="52" height="6" rx="3" fill="#475569" />
         <circle cx="190" cy="70" r="42" fill="#FFF" opacity="0.9" />
-        <path d="M172 72 l12 12 24-28" stroke="#16A34A" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d="M172 72 l12 12 24-28"
+          stroke="#16A34A"
+          strokeWidth="6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
         <circle cx="230" cy="118" r="22" fill="#FF6B35" />
-        <path d="M230 108 c-7 0-12 5-12 11 0 10 12 19 12 19 s12-9 12-19 c0-6-5-11-12-11z" fill="#FFF" />
+        <path
+          d="M230 108 c-7 0-12 5-12 11 0 10 12 19 12 19 s12-9 12-19 c0-6-5-11-12-11z"
+          fill="#FFF"
+        />
       </svg>
     );
   }
   if (index === 1) {
     return (
-      <svg viewBox="0 0 280 160" className="w-full h-auto" fill="none" aria-hidden="true">
+      <svg viewBox="0 0 280 160" className="h-auto w-full" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="s1a" x1="40" y1="20" x2="200" y2="140" gradientUnits="userSpaceOnUse">
             <stop stopColor="#EFF6FF" />
@@ -168,7 +237,10 @@ function StepArt({ index }: { index: number }) {
         </defs>
         <rect width="280" height="160" rx="24" fill="url(#s1a)" />
         <ellipse cx="120" cy="118" rx="70" ry="12" fill="#94A3B8" opacity="0.25" />
-        <path d="M48 100 C60 72 86 58 118 54 L150 50 C178 40 206 46 224 62 L240 74 V100 H48 Z" fill="#FF6B35" />
+        <path
+          d="M48 100 C60 72 86 58 118 54 L150 50 C178 40 206 46 224 62 L240 74 V100 H48 Z"
+          fill="#FF6B35"
+        />
         <path d="M124 56 C152 44 184 46 208 60 L226 70 H130 Z" fill="#0F172A" opacity="0.2" />
         <circle cx="86" cy="104" r="16" fill="#0F172A" />
         <circle cx="198" cy="104" r="16" fill="#0F172A" />
@@ -181,7 +253,7 @@ function StepArt({ index }: { index: number }) {
     );
   }
   return (
-    <svg viewBox="0 0 280 160" className="w-full h-auto" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 280 160" className="h-auto w-full" fill="none" aria-hidden="true">
       <defs>
         <linearGradient id="s2a" x1="40" y1="20" x2="200" y2="140" gradientUnits="userSpaceOnUse">
           <stop stopColor="#ECFDF5" />
@@ -192,7 +264,14 @@ function StepArt({ index }: { index: number }) {
       <rect x="40" y="34" width="100" height="92" rx="16" fill="#FFF" />
       <rect x="40" y="34" width="100" height="28" rx="16" fill="#1E88E5" />
       <rect x="40" y="48" width="100" height="14" fill="#1E88E5" />
-      <text x="68" y="54" fill="#fff" fontSize="12" fontWeight="800" fontFamily="Nunito Sans,system-ui,sans-serif">
+      <text
+        x="68"
+        y="54"
+        fill="#fff"
+        fontSize="12"
+        fontWeight="800"
+        fontFamily="Nunito Sans,system-ui,sans-serif"
+      >
         RC
       </text>
       <rect x="56" y="78" width="60" height="7" rx="3.5" fill="#CBD5E1" />
@@ -200,7 +279,13 @@ function StepArt({ index }: { index: number }) {
       <rect x="56" y="104" width="36" height="10" rx="5" fill="#FF6B35" />
       <circle cx="198" cy="84" r="44" fill="#FFF" />
       <circle cx="198" cy="84" r="32" stroke="#22C55E" strokeWidth="6" fill="none" />
-      <path d="M182 84 l10 10 22-24" stroke="#16A34A" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M182 84 l10 10 22-24"
+        stroke="#16A34A"
+        strokeWidth="6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -208,7 +293,7 @@ function StepArt({ index }: { index: number }) {
 function FeatureGlyph({ tone }: { tone: 'orange' | 'blue' | 'teal' }) {
   if (tone === 'orange') {
     return (
-      <svg className="w-8 h-8" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <svg className="h-8 w-8" viewBox="0 0 32 32" fill="none" aria-hidden="true">
         <rect x="4" y="6" width="14" height="20" rx="4" fill="#FF6B35" />
         <rect x="12" y="10" width="16" height="16" rx="4" fill="#1E88E5" />
         <path d="M16 16 h8 M16 21 h5" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
@@ -217,7 +302,7 @@ function FeatureGlyph({ tone }: { tone: 'orange' | 'blue' | 'teal' }) {
   }
   if (tone === 'blue') {
     return (
-      <svg className="w-8 h-8" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <svg className="h-8 w-8" viewBox="0 0 32 32" fill="none" aria-hidden="true">
         <circle cx="16" cy="16" r="12" fill="#1E88E5" opacity="0.15" />
         <circle cx="16" cy="16" r="12" stroke="#1E88E5" strokeWidth="2.5" />
         <path d="M10 17c3-7 9-7 12 0" stroke="#FF6B35" strokeWidth="2.5" strokeLinecap="round" />
@@ -226,9 +311,15 @@ function FeatureGlyph({ tone }: { tone: 'orange' | 'blue' | 'teal' }) {
     );
   }
   return (
-    <svg className="w-8 h-8" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <svg className="h-8 w-8" viewBox="0 0 32 32" fill="none" aria-hidden="true">
       <path d="M16 3 l11 5 v8 c0 7-5 12-11 14 C10 28 5 23 5 16 V8 z" fill="#0D9488" />
-      <path d="M11 16 l3.5 3.5 7-8" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M11 16 l3.5 3.5 7-8"
+        stroke="#fff"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -257,7 +348,9 @@ const AboutUsPage: React.FC<AboutUsPageProps> = ({ onNavigate }) => {
   };
 
   return (
-    <div className={`au-root animate-fade-in overflow-x-hidden ${isMobileApp ? 'pb-4' : 'pb-24 lg:pb-12'}`}>
+    <div
+      className={`au-root animate-fade-in overflow-x-hidden ${isMobileApp ? 'pb-4' : 'pb-24 lg:pb-12'}`}
+    >
       <style>{`
         .au-root {
           --au-ink: #0B1220;
@@ -485,56 +578,76 @@ const AboutUsPage: React.FC<AboutUsPageProps> = ({ onNavigate }) => {
         <span className="au-orb au-orb-b" aria-hidden="true" />
         <span className="au-orb au-orb-c" aria-hidden="true" />
 
-        <WebsitePageGutters className="relative z-10 pt-12 lg:pt-20 pb-16 lg:pb-24">
-          <div className="max-w-5xl mx-auto grid lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-            <div className="lg:col-span-6 text-center lg:text-left space-y-5 lg:space-y-6">
-              <div className="au-rise au-d1 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs sm:text-sm font-semibold">
+        <WebsitePageGutters className="relative z-10 pb-16 pt-12 lg:pb-24 lg:pt-20">
+          <div className="mx-auto grid max-w-5xl items-center gap-10 lg:grid-cols-12 lg:gap-8">
+            <div className="space-y-5 text-center lg:col-span-6 lg:space-y-6 lg:text-left">
+              <div className="au-rise au-d1 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md sm:text-sm">
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
                 </span>
                 <AutoT i18nKey="about.badge" />
               </div>
 
-              <h1 className="au-rise au-d2 font-brand text-3xl sm:text-4xl lg:text-5xl xl:text-[3.35rem] font-black leading-[1.08] tracking-tight">
+              <h1 className="au-rise au-d2 font-brand text-3xl font-black leading-[1.08] tracking-tight sm:text-4xl lg:text-5xl xl:text-[3.35rem]">
                 <span className="au-grad">
                   <AutoT i18nKey="about.hero.title" as="span" />
                 </span>
               </h1>
 
-              <p className="au-rise au-d3 text-white/80 text-sm sm:text-base lg:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0">
+              <p className="au-rise au-d3 mx-auto max-w-xl text-sm leading-relaxed text-white/80 sm:text-base lg:mx-0 lg:text-lg">
                 <AutoT i18nKey="about.hero.subtitle" as="span" />
               </p>
 
               {onNavigate && (
-                <div className="au-rise au-d4 flex flex-col sm:flex-row gap-3 pt-1 max-w-md mx-auto lg:mx-0">
+                <div className="au-rise au-d4 mx-auto flex max-w-md flex-col gap-3 pt-1 sm:flex-row lg:mx-0">
                   <button
                     type="button"
                     onClick={() => onNavigate(View.USED_CARS)}
-                    className="au-btn-primary w-full sm:w-auto px-7 py-3.5 rounded-2xl font-bold text-base"
+                    className="au-btn-primary w-full rounded-2xl px-7 py-3.5 text-base font-bold sm:w-auto"
                   >
                     <span className="inline-flex items-center gap-2">
                       <AutoT i18nKey="about.hero.ctaBuy" />
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                      <svg
+                        className="h-4 w-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2.5}
+                          d="M13 7l5 5m0 0l-5 5m5-5H6"
+                        />
                       </svg>
                     </span>
                   </button>
                   <button
                     type="button"
                     onClick={() => onNavigate(View.SELL_CAR)}
-                    className="au-btn-ghost w-full sm:w-auto px-7 py-3.5 rounded-2xl text-white font-semibold text-base"
+                    className="au-btn-ghost w-full rounded-2xl px-7 py-3.5 text-base font-semibold text-white sm:w-auto"
                   >
                     <AutoT i18nKey="about.hero.ctaSell" />
                   </button>
                 </div>
               )}
 
-              <div className="au-rise au-d5 flex flex-wrap justify-center lg:justify-start gap-x-5 gap-y-2 text-xs sm:text-sm text-white/75 pt-1">
-                {TRUST_KEYS.map((key) => (
+              <div className="au-rise au-d5 flex flex-wrap justify-center gap-x-5 gap-y-2 pt-1 text-xs text-white/75 sm:text-sm lg:justify-start">
+                {TRUST_KEYS.map(key => (
                   <span key={key} className="inline-flex items-center gap-1.5">
-                    <svg className="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                    <svg
+                      className="h-4 w-4 text-emerald-300"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2.5}
+                        d="M5 13l4 4L19 7"
+                      />
                     </svg>
                     <AutoT i18nKey={key} />
                   </span>
@@ -543,29 +656,39 @@ const AboutUsPage: React.FC<AboutUsPageProps> = ({ onNavigate }) => {
             </div>
 
             {/* Premium stage */}
-            <div className="hidden lg:flex lg:col-span-6 au-stage justify-center">
+            <div className="au-stage hidden justify-center lg:col-span-6 lg:flex">
               <div
                 ref={stageRef}
-                className="relative w-[440px] h-[420px]"
+                className="relative h-[420px] w-[440px]"
                 onMouseMove={onStageMove}
                 onMouseLeave={onStageLeave}
               >
                 <span className="au-ring" />
-                <span className="au-ring" style={{ inset: 28, animationDuration: '28s', animationDirection: 'reverse' }} />
+                <span
+                  className="au-ring"
+                  style={{ inset: 28, animationDuration: '28s', animationDirection: 'reverse' }}
+                />
                 <span className="au-ring" style={{ inset: 56, animationDuration: '36s' }} />
 
                 <div className="au-tilt absolute inset-0 flex items-center justify-center">
                   <div className="relative w-full px-2">
                     <PremiumCarArt className="w-full drop-shadow-2xl" />
 
-                    <div className="au-glass absolute left-6 bottom-8 rounded-3xl p-4 w-[200px]">
-                      <div className="text-[10px] uppercase tracking-[0.14em] text-white/60 font-bold mb-2">Live deal</div>
+                    <div className="au-glass absolute bottom-8 left-6 w-[200px] rounded-3xl p-4">
+                      <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-white/60">
+                        Live deal
+                      </div>
                       <div className="space-y-2">
                         {['Interest', 'Inspect', 'RC'].map((label, i) => (
-                          <div key={label} className="flex items-center gap-2 text-sm text-white/90">
+                          <div
+                            key={label}
+                            className="flex items-center gap-2 text-sm text-white/90"
+                          >
                             <span
-                              className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
-                                i < 2 ? 'bg-emerald-400/25 border border-emerald-300/50 text-emerald-200' : 'bg-white/10 border border-white/25 text-white/70'
+                              className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
+                                i < 2
+                                  ? 'border border-emerald-300/50 bg-emerald-400/25 text-emerald-200'
+                                  : 'border border-white/25 bg-white/10 text-white/70'
                               }`}
                             >
                               {i < 2 ? '✓' : '3'}
@@ -582,21 +705,33 @@ const AboutUsPage: React.FC<AboutUsPageProps> = ({ onNavigate }) => {
           </div>
         </WebsitePageGutters>
 
-        <svg className="relative block w-full text-[#FAFAFA] dark:text-[#0B1220]" viewBox="0 0 1440 72" preserveAspectRatio="none" aria-hidden="true">
-          <path fill="currentColor" d="M0,32 C240,72 480,0 720,28 C960,56 1200,72 1440,24 L1440,72 L0,72 Z" />
+        <svg
+          className="relative block w-full text-[#FAFAFA] dark:text-[#0B1220]"
+          viewBox="0 0 1440 72"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            fill="currentColor"
+            d="M0,32 C240,72 480,0 720,28 C960,56 1200,72 1440,24 L1440,72 L0,72 Z"
+          />
         </svg>
       </section>
 
-      <WebsitePageGutters narrow="5xl" className="-mt-2 relative z-10">
+      <WebsitePageGutters narrow="5xl" className="relative z-10 -mt-2">
         {/* Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
           {STAT_KEYS.map((stat, i) => (
-            <div key={stat.labelKey} className={`au-stat rounded-2xl p-5 md:p-6 text-center au-rise`} style={{ animationDelay: `${0.05 + i * 0.08}s` }}>
+            <div
+              key={stat.labelKey}
+              className={`au-stat au-rise rounded-2xl p-5 text-center md:p-6`}
+              style={{ animationDelay: `${0.05 + i * 0.08}s` }}
+            >
               <div className="mx-auto mb-3 h-1 w-12 rounded-full bg-gradient-to-r from-reride-orange to-amber-400" />
-              <div className="font-brand text-xl md:text-2xl font-extrabold text-slate-900 dark:text-white">
+              <div className="font-brand text-xl font-extrabold text-slate-900 md:text-2xl dark:text-white">
                 <AutoT i18nKey={stat.valueKey} />
               </div>
-              <div className="mt-1 text-xs md:text-sm text-slate-500 dark:text-slate-400 font-medium">
+              <div className="mt-1 text-xs font-medium text-slate-500 md:text-sm dark:text-slate-400">
                 <AutoT i18nKey={stat.labelKey} />
               </div>
             </div>
@@ -604,25 +739,44 @@ const AboutUsPage: React.FC<AboutUsPageProps> = ({ onNavigate }) => {
         </div>
 
         {/* What we do */}
-        <section className="mt-12 au-card rounded-[28px] p-6 sm:p-8 md:p-10 overflow-hidden relative">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-orange-400/10 blur-3xl" aria-hidden="true" />
-          <div className="grid gap-8 lg:grid-cols-2 items-center relative">
+        <section className="au-card relative mt-12 overflow-hidden rounded-[28px] p-6 sm:p-8 md:p-10">
+          <div
+            className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-orange-400/10 blur-3xl"
+            aria-hidden="true"
+          />
+          <div className="relative grid items-center gap-8 lg:grid-cols-2">
             <div>
               <span className="au-eyebrow">
                 <AutoT i18nKey="about.whatWeDo.eyebrow" />
               </span>
-              <h2 className="mt-3 font-brand text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              <h2 className="mt-3 font-brand text-2xl font-extrabold tracking-tight text-slate-900 md:text-3xl dark:text-white">
                 <AutoT i18nKey="about.whatWeDo.title" />
               </h2>
-              <p className="mt-4 text-slate-600 dark:text-slate-300 leading-relaxed text-base md:text-lg" data-no-translate>
+              <p
+                className="mt-4 text-base leading-relaxed text-slate-600 md:text-lg dark:text-slate-300"
+                data-no-translate
+              >
                 {whatWeDoBody}
               </p>
               <ul className="mt-6 space-y-3">
-                {WHAT_POINTS.map((key) => (
-                  <li key={key} className="flex items-start gap-3 text-sm md:text-base text-slate-700 dark:text-slate-200 font-medium">
+                {WHAT_POINTS.map(key => (
+                  <li
+                    key={key}
+                    className="flex items-start gap-3 text-sm font-medium text-slate-700 md:text-base dark:text-slate-200"
+                  >
                     <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-reride-orange to-orange-600 text-white shadow-orange">
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                      <svg
+                        className="h-3.5 w-3.5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={3}
+                          d="M5 13l4 4L19 7"
+                        />
                       </svg>
                     </span>
                     <AutoT i18nKey={key} />
@@ -631,34 +785,52 @@ const AboutUsPage: React.FC<AboutUsPageProps> = ({ onNavigate }) => {
               </ul>
             </div>
 
-            <div className="relative rounded-[24px] bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 p-5 sm:p-6 overflow-hidden min-h-[260px]">
+            <div className="relative min-h-[260px] overflow-hidden rounded-[24px] bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 p-5 sm:p-6">
               <div className="absolute inset-0 opacity-40" aria-hidden="true">
                 <div className="absolute -left-8 top-0 h-32 w-32 rounded-full bg-reride-orange/40 blur-2xl" />
-                <div className="absolute right-0 bottom-0 h-36 w-36 rounded-full bg-sky-400/30 blur-2xl" />
+                <div className="absolute bottom-0 right-0 h-36 w-36 rounded-full bg-sky-400/30 blur-2xl" />
               </div>
-              <div className="relative au-glass rounded-2xl p-5 mb-4">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-reride-orange to-amber-500 flex items-center justify-center shadow-orange">
-                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+              <div className="au-glass relative mb-4 rounded-2xl p-5">
+                <div className="mb-4 flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-reride-orange to-amber-500 shadow-orange">
+                    <svg
+                      className="h-5 w-5 text-white"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"
+                      />
                     </svg>
                   </div>
                   <div>
-                    <div className="text-[10px] uppercase tracking-wider text-white/55 font-bold">Deal room</div>
-                    <div className="text-white font-bold text-sm">Buyer ↔ Seller</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-white/55">
+                      Deal room
+                    </div>
+                    <div className="text-sm font-bold text-white">Buyer ↔ Seller</div>
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <div className="rounded-xl bg-white/10 px-3 py-2 text-xs text-white/85 w-[85%]">Can we schedule inspection Saturday?</div>
-                  <div className="rounded-xl bg-reride-orange/90 px-3 py-2 text-xs text-white ml-auto w-[75%]">Yes — RC copy shared in docs.</div>
+                  <div className="w-[85%] rounded-xl bg-white/10 px-3 py-2 text-xs text-white/85">
+                    Can we schedule inspection Saturday?
+                  </div>
+                  <div className="ml-auto w-[75%] rounded-xl bg-reride-orange/90 px-3 py-2 text-xs text-white">
+                    Yes — RC copy shared in docs.
+                  </div>
                 </div>
               </div>
               <div className="relative flex gap-2">
                 {['Offer', 'Token', 'Handover', 'RC'].map((m, i) => (
                   <div
                     key={m}
-                    className={`flex-1 rounded-xl px-2 py-2.5 text-center text-[10px] sm:text-xs font-bold ${
-                      i < 3 ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-300/30' : 'bg-white/10 text-white/70 border border-white/15'
+                    className={`flex-1 rounded-xl px-2 py-2.5 text-center text-[10px] font-bold sm:text-xs ${
+                      i < 3
+                        ? 'border border-emerald-300/30 bg-emerald-400/20 text-emerald-200'
+                        : 'border border-white/15 bg-white/10 text-white/70'
                     }`}
                   >
                     {m}
@@ -671,42 +843,42 @@ const AboutUsPage: React.FC<AboutUsPageProps> = ({ onNavigate }) => {
 
         {/* How deals work */}
         <section id="how-deals-work" className="mt-16 scroll-mt-24">
-          <div className="text-center max-w-2xl mx-auto mb-10">
+          <div className="mx-auto mb-10 max-w-2xl text-center">
             <span className="au-eyebrow">
               <AutoT i18nKey="about.howDeals.eyebrow" />
             </span>
-            <h2 className="mt-3 font-brand text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <h2 className="mt-3 font-brand text-2xl font-extrabold tracking-tight text-slate-900 md:text-3xl dark:text-white">
               <AutoT i18nKey="about.howDeals.title" />
             </h2>
-            <p className="mt-3 text-slate-600 dark:text-slate-300 text-base md:text-lg">
+            <p className="mt-3 text-base text-slate-600 md:text-lg dark:text-slate-300">
               <AutoT i18nKey="about.howDeals.subtitle" as="span" />
             </p>
           </div>
 
           <div className="relative grid gap-5 md:grid-cols-3">
             <div
-              className="pointer-events-none absolute left-[17%] right-[17%] top-[9.5rem] hidden md:block h-[2px] bg-gradient-to-r from-transparent via-orange-300 to-transparent dark:via-orange-400/50"
+              className="pointer-events-none absolute left-[17%] right-[17%] top-[9.5rem] hidden h-[2px] bg-gradient-to-r from-transparent via-orange-300 to-transparent md:block dark:via-orange-400/50"
               aria-hidden="true"
             />
             {DEAL_STEP_KEYS.map((step, idx) => (
-              <article key={step.titleKey} className="au-card rounded-[28px] p-4 sm:p-5 relative">
-                <div className="overflow-hidden rounded-2xl mb-4">
+              <article key={step.titleKey} className="au-card relative rounded-[28px] p-4 sm:p-5">
+                <div className="mb-4 overflow-hidden rounded-2xl">
                   <StepArt index={idx} />
                 </div>
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="au-step-num relative z-[1] flex h-10 w-10 items-center justify-center rounded-full text-white text-sm font-extrabold">
+                <div className="mb-2 flex items-center gap-3">
+                  <div className="au-step-num relative z-[1] flex h-10 w-10 items-center justify-center rounded-full text-sm font-extrabold text-white">
                     {idx + 1}
                   </div>
                   <div>
-                    <h3 className="font-brand font-bold text-slate-900 dark:text-white text-base">
+                    <h3 className="font-brand text-base font-bold text-slate-900 dark:text-white">
                       <AutoT i18nKey={step.titleKey} />
                     </h3>
-                    <div className="text-xs font-bold text-reride-orange tracking-wide uppercase">
+                    <div className="text-xs font-bold uppercase tracking-wide text-reride-orange">
                       <AutoT i18nKey={step.tagKey} />
                     </div>
                   </div>
                 </div>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed pl-[3.25rem] -mt-1">
+                <p className="-mt-1 pl-[3.25rem] text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                   <AutoT i18nKey={step.descKey} as="span" />
                 </p>
               </article>
@@ -715,33 +887,46 @@ const AboutUsPage: React.FC<AboutUsPageProps> = ({ onNavigate }) => {
         </section>
 
         {/* What we are not */}
-        <section className="mt-12 relative overflow-hidden rounded-[28px] border border-amber-200/70 bg-gradient-to-br from-amber-50 via-orange-50/40 to-white dark:from-amber-950/30 dark:via-orange-950/15 dark:to-slate-900 dark:border-amber-500/20 p-6 sm:p-8">
+        <section className="relative mt-12 overflow-hidden rounded-[28px] border border-amber-200/70 bg-gradient-to-br from-amber-50 via-orange-50/40 to-white p-6 sm:p-8 dark:border-amber-500/20 dark:from-amber-950/30 dark:via-orange-950/15 dark:to-slate-900">
           <div className="absolute right-6 top-6 opacity-20 dark:opacity-30" aria-hidden="true">
             <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
-              <circle cx="36" cy="36" r="28" stroke="#FF6B35" strokeWidth="3" strokeDasharray="6 8" />
-              <path d="M24 36h24M36 24v24" stroke="#FF6B35" strokeWidth="5" strokeLinecap="round" opacity="0.55" />
+              <circle
+                cx="36"
+                cy="36"
+                r="28"
+                stroke="#FF6B35"
+                strokeWidth="3"
+                strokeDasharray="6 8"
+              />
+              <path
+                d="M24 36h24M36 24v24"
+                stroke="#FF6B35"
+                strokeWidth="5"
+                strokeLinecap="round"
+                opacity="0.55"
+              />
             </svg>
           </div>
-          <h2 className="relative font-brand text-xl font-extrabold text-slate-900 dark:text-white mb-2">
+          <h2 className="relative mb-2 font-brand text-xl font-extrabold text-slate-900 dark:text-white">
             <AutoT i18nKey="about.notWe.title" />
           </h2>
-          <p className="relative text-slate-700 dark:text-slate-300 leading-relaxed max-w-3xl">
+          <p className="relative max-w-3xl leading-relaxed text-slate-700 dark:text-slate-300">
             <AutoT i18nKey="about.notWe.body" as="span" />
           </p>
         </section>
 
         {/* Why ReRide */}
         <section className="mt-16">
-          <div className="text-center mb-10">
+          <div className="mb-10 text-center">
             <span className="au-eyebrow">
               <AutoT i18nKey="about.why.eyebrow" />
             </span>
-            <h2 className="mt-3 font-brand text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <h2 className="mt-3 font-brand text-2xl font-extrabold tracking-tight text-slate-900 md:text-3xl dark:text-white">
               <AutoT i18nKey="about.why.title" />
             </h2>
           </div>
           <div className="grid gap-5 md:grid-cols-3">
-            {FEATURE_KEYS.map((f) => (
+            {FEATURE_KEYS.map(f => (
               <div key={f.titleKey} className="au-card rounded-[28px] p-6 sm:p-7">
                 <div
                   className={`inline-flex h-14 w-14 items-center justify-center rounded-2xl ${
@@ -757,7 +942,7 @@ const AboutUsPage: React.FC<AboutUsPageProps> = ({ onNavigate }) => {
                 <h3 className="mt-5 font-brand text-lg font-extrabold text-slate-900 dark:text-white">
                   <AutoT i18nKey={f.titleKey} />
                 </h3>
-                <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                   <AutoT i18nKey={f.descKey} as="span" />
                 </p>
               </div>
@@ -766,14 +951,18 @@ const AboutUsPage: React.FC<AboutUsPageProps> = ({ onNavigate }) => {
         </section>
 
         {/* Contact CTA */}
-        <section className="au-cta mt-14 rounded-[28px] p-7 sm:p-9 md:p-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6 text-white">
+        <section className="au-cta mt-14 flex flex-col gap-6 rounded-[28px] p-7 text-white sm:p-9 md:flex-row md:items-center md:justify-between md:p-10">
           <div className="relative z-10">
-            <h2 className="font-brand text-xl md:text-2xl font-extrabold">
+            <h2 className="font-brand text-xl font-extrabold md:text-2xl">
               <AutoT i18nKey="about.contact.title" />
             </h2>
-            <p className="mt-2 text-white/80 leading-relaxed max-w-xl text-sm md:text-base">
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/80 md:text-base">
               {supportTel ? (
-                <AutoT i18nKey="about.contact.body" options={{ phone: formatSupportPhoneDisplay() }} as="span" />
+                <AutoT
+                  i18nKey="about.contact.body"
+                  options={{ phone: formatSupportPhoneDisplay() }}
+                  as="span"
+                />
               ) : (
                 <AutoT i18nKey="about.contact.bodyNoPhone" as="span" />
               )}
@@ -783,10 +972,18 @@ const AboutUsPage: React.FC<AboutUsPageProps> = ({ onNavigate }) => {
             <button
               type="button"
               onClick={() => onNavigate(View.SUPPORT)}
-              className="relative z-10 inline-flex items-center justify-center gap-2 w-full sm:w-auto px-7 py-3.5 min-h-[48px] rounded-2xl bg-white text-orange-800 font-extrabold shadow-lg hover:scale-[1.02] transition-transform flex-shrink-0"
+              className="relative z-10 inline-flex min-h-[48px] w-full flex-shrink-0 items-center justify-center gap-2 rounded-2xl bg-white px-7 py-3.5 font-extrabold text-orange-800 shadow-lg transition-transform hover:scale-[1.02] sm:w-auto"
             >
               <AutoT i18nKey="about.contact.cta" />
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <line x1="5" y1="12" x2="19" y2="12" />
                 <polyline points="12 5 19 12 12 19" />
               </svg>

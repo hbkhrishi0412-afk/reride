@@ -24,8 +24,24 @@ const { publicApiFetch } = require('../utils/apiFetch');
 describe('SellerAnalyticsView velocity & conversion metrics', () => {
   it('renders 7-day views, 30-day views, and inquiry conversion rate', async () => {
     const vehicles = [
-      { id: 1, year: 2022, make: 'Maruti', model: 'Swift', views: 80, viewsLast7Days: 20, viewsLast30Days: 60 },
-      { id: 2, year: 2021, make: 'Hyundai', model: 'i20', views: 120, viewsLast7Days: 30, viewsLast30Days: 90 },
+      {
+        id: 1,
+        year: 2022,
+        make: 'Maruti',
+        model: 'Swift',
+        views: 80,
+        viewsLast7Days: 20,
+        viewsLast30Days: 60,
+      },
+      {
+        id: 2,
+        year: 2021,
+        make: 'Hyundai',
+        model: 'i20',
+        views: 120,
+        viewsLast7Days: 30,
+        viewsLast30Days: 90,
+      },
     ] as unknown as Vehicle[];
 
     render(
@@ -41,7 +57,7 @@ describe('SellerAnalyticsView velocity & conversion metrics', () => {
           chartData: { labels: ['Swift'], datasets: [] },
         }}
         sellerVehicles={vehicles}
-      />,
+      />
     );
 
     expect(screen.getByText('Views (Last 7 Days)')).toBeInTheDocument();

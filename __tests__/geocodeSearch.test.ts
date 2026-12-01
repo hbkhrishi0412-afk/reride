@@ -14,7 +14,10 @@ const runSearch = async (q: string) => {
     status: (s: number) => ((out.status = s), res),
     json: (j: unknown) => ((out.json = j), res),
   };
-  await handleGeocode({ method: 'GET', url: '/api/geocode/search', query: { q, country: 'in' } } as any, res);
+  await handleGeocode(
+    { method: 'GET', url: '/api/geocode/search', query: { q, country: 'in' } } as any,
+    res
+  );
   return out;
 };
 
@@ -33,11 +36,23 @@ describe('geocode forward search', () => {
           json: async () => ({
             features: [
               {
-                properties: { osm_id: 1, name: 'Hotel Annapurna', city: 'Pokhara', countrycode: 'NP' },
+                properties: {
+                  osm_id: 1,
+                  name: 'Hotel Annapurna',
+                  city: 'Pokhara',
+                  countrycode: 'NP',
+                },
                 geometry: { coordinates: [83.98, 28.2] },
               },
               {
-                properties: { osm_id: 2, name: 'Hotel Annapurna', district: 'Panjagutta', city: 'Hyderabad', state: 'Telangana', countrycode: 'IN' },
+                properties: {
+                  osm_id: 2,
+                  name: 'Hotel Annapurna',
+                  district: 'Panjagutta',
+                  city: 'Hyderabad',
+                  state: 'Telangana',
+                  countrycode: 'IN',
+                },
                 geometry: { coordinates: [78.45, 17.42] },
               },
             ],
@@ -79,8 +94,29 @@ describe('geocode forward search', () => {
           json: async () => ({
             // Full phrase gets fuzzy junk (as real Photon does), which must not beat the area-name retry.
             features: hit
-              ? [{ properties: { osm_id: 3, name: 'Rampally', state: 'Telangana', countrycode: 'IN' }, geometry: { coordinates: [78.5, 17.5] } }]
-              : [{ properties: { osm_id: 4, name: 'Ramalayam', district: 'Defence Colony', state: 'Telangana', countrycode: 'IN' }, geometry: { coordinates: [78.4, 17.4] } }],
+              ? [
+                  {
+                    properties: {
+                      osm_id: 3,
+                      name: 'Rampally',
+                      state: 'Telangana',
+                      countrycode: 'IN',
+                    },
+                    geometry: { coordinates: [78.5, 17.5] },
+                  },
+                ]
+              : [
+                  {
+                    properties: {
+                      osm_id: 4,
+                      name: 'Ramalayam',
+                      district: 'Defence Colony',
+                      state: 'Telangana',
+                      countrycode: 'IN',
+                    },
+                    geometry: { coordinates: [78.4, 17.4] },
+                  },
+                ],
           }),
         } as any;
       }

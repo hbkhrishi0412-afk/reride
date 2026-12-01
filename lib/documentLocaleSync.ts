@@ -88,9 +88,7 @@ export function installDocumentLocaleSync(i18n: I18nInstance): void {
       if (baselineTitleEn) {
         const hit = getCachedTranslation(baselineTitleEn, langSnap);
         const trTitle = hit ?? (await translateText(baselineTitleEn, langSnap));
-        const active = (i18n.resolvedLanguage || i18n.language || 'en')
-          .split('-')[0]
-          .toLowerCase();
+        const active = (i18n.resolvedLanguage || i18n.language || 'en').split('-')[0].toLowerCase();
         if (active !== langSnap || !isAutoTranslatableLanguage(active)) return;
         document.title = trTitle;
         writeMeta('meta[property="og:title"]', trTitle);
@@ -99,9 +97,7 @@ export function installDocumentLocaleSync(i18n: I18nInstance): void {
       if (baselineDescEn) {
         const hitD = getCachedTranslation(baselineDescEn, langSnap);
         const trDesc = hitD ?? (await translateText(baselineDescEn, langSnap));
-        const active = (i18n.resolvedLanguage || i18n.language || 'en')
-          .split('-')[0]
-          .toLowerCase();
+        const active = (i18n.resolvedLanguage || i18n.language || 'en').split('-')[0].toLowerCase();
         if (active !== langSnap || !isAutoTranslatableLanguage(active)) return;
         writeMeta('meta[name="description"]', trDesc);
         writeMeta('meta[property="og:description"]', trDesc);

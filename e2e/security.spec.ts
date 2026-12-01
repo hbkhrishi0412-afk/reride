@@ -27,7 +27,7 @@ test.describe('Security smoke', () => {
 
   test('radius-search rejects invalid coordinates', async ({ request }) => {
     const res = await request.get(
-      `${API_BASE}/api/vehicles?action=radius-search&lat=not-a-number&lng=0&radius=5`,
+      `${API_BASE}/api/vehicles?action=radius-search&lat=not-a-number&lng=0&radius=5`
     );
     expect(res.status()).toBe(400);
   });

@@ -30,4 +30,3 @@ console.log('⚠️  IMPORTANT: Keep this secret secure! Do not commit it to git
 // Also output in .env format for local development
 console.log('💡 For local development, add this to your .env file:\n');
 console.log(`JWT_SECRET=${jwtSecret}\n`);
-

@@ -1,4 +1,9 @@
-import { trackViewBodySchema, supportChatPostSchema, loginBodySchema, registerBodySchema } from '../utils/api-schemas';
+import {
+  trackViewBodySchema,
+  supportChatPostSchema,
+  loginBodySchema,
+  registerBodySchema,
+} from '../utils/api-schemas';
 
 describe('api-schemas', () => {
   it('validates track-view body', () => {

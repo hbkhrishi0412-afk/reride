@@ -22,7 +22,7 @@ function getConfig() {
 async function safeResolveRateLimit(
   bucket: string,
   identifier: string,
-  config: ReturnType<typeof getRateLimitTierConfig>,
+  config: ReturnType<typeof getRateLimitTierConfig>
 ): Promise<{ allowed: boolean; remaining: number; configured: boolean }> {
   try {
     return await resolveRateLimit(bucket, identifier, config);
@@ -31,7 +31,9 @@ async function safeResolveRateLimit(
   }
 }
 
-export async function checkLoginAllowed(email: string): Promise<{ allowed: boolean; reason?: string }> {
+export async function checkLoginAllowed(
+  email: string
+): Promise<{ allowed: boolean; reason?: string }> {
   try {
     const key = email.toLowerCase().trim();
     if (!key) return { allowed: true };
@@ -39,11 +41,8 @@ export async function checkLoginAllowed(email: string): Promise<{ allowed: boole
     const sensitive = getRateLimitTierConfig('auth-sensitive');
     const upstash = await Promise.race([
       safeResolveRateLimit('login-attempt', `login:${key}`, sensitive),
-      new Promise<{ allowed: boolean; remaining: number; configured: boolean }>((resolve) => {
-        setTimeout(
-          () => resolve({ allowed: true, remaining: -1, configured: false }),
-          2_000,
-        );
+      new Promise<{ allowed: boolean; remaining: number; configured: boolean }>(resolve => {
+        setTimeout(() => resolve({ allowed: true, remaining: -1, configured: false }), 2_000);
       }),
     ]);
     if (!upstash.allowed) {

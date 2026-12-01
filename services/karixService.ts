@@ -30,7 +30,7 @@ export function getKarixConfig(): KarixConfig | null {
   return {
     apiKey,
     apiSecret,
-    apiUrl
+    apiUrl,
   };
 }
 
@@ -54,7 +54,7 @@ export async function sendKarixOTP(
 export async function sendKarixTransactionalSMS(
   phoneNumber: string,
   message: string,
-  config: KarixConfig,
+  config: KarixConfig
 ): Promise<KarixOTPResult> {
   try {
     const apiUrl = config.apiUrl || 'https://api.karix.io/message/';
@@ -100,4 +100,3 @@ export async function sendKarixTransactionalSMS(
     };
   }
 }
-

@@ -1,11 +1,17 @@
-type GlobalApp = typeof globalThis & { __APP_DEV__?: boolean; __APP_ENV__?: Record<string, string> };
+type GlobalApp = typeof globalThis & {
+  __APP_DEV__?: boolean;
+  __APP_ENV__?: Record<string, string>;
+};
 
 export const isDevelopmentEnvironment = (): boolean => {
   if (typeof process !== 'undefined' && process.env && process.env.NODE_ENV) {
     return process.env.NODE_ENV !== 'production';
   }
 
-  if (typeof globalThis !== 'undefined' && typeof (globalThis as GlobalApp).__APP_DEV__ === 'boolean') {
+  if (
+    typeof globalThis !== 'undefined' &&
+    typeof (globalThis as GlobalApp).__APP_DEV__ === 'boolean'
+  ) {
     return Boolean((globalThis as GlobalApp).__APP_DEV__);
   }
 
@@ -18,10 +24,10 @@ export const getEnvValue = (key: string, fallback: string = ''): string => {
   try {
     if (typeof import.meta !== 'undefined' && import.meta.env) {
       const env = import.meta.env as ImportMetaEnv & Record<string, string | undefined>;
-      
+
       // Direct static access for Firebase variables (Vite will include these at build time)
       let viteValue: string | undefined;
-      
+
       switch (key) {
         case 'VITE_FIREBASE_API_KEY':
           viteValue = env.VITE_FIREBASE_API_KEY;
@@ -45,7 +51,7 @@ export const getEnvValue = (key: string, fallback: string = ''): string => {
           // For other variables, try dynamic access (may not work in production)
           viteValue = env[key];
       }
-      
+
       if (viteValue && typeof viteValue === 'string' && viteValue.trim() !== '') {
         return viteValue;
       }
@@ -67,4 +73,3 @@ export const getEnvValue = (key: string, fallback: string = ''): string => {
 
   return fallback;
 };
-

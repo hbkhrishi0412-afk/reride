@@ -20,12 +20,24 @@ test('uploads real images and rejects spoofed data URLs', async () => {
   // The admin client refuses to run where `window` exists (browser guard).
   Object.defineProperty(globalThis, 'window', { value: undefined, configurable: true });
   // Required after jest.mock: the esbuild transform does not hoist mocks above imports.
-  const { uploadDataUrlImage } = require('../lib/supabase-admin') as typeof import('../lib/supabase-admin');
-  const url = await uploadDataUrlImage(`data:image/jpeg;base64,${PNG_BYTES.toString('base64')}`, 'a@x.com/profile');
+  const { uploadDataUrlImage } =
+    require('../lib/supabase-admin') as typeof import('../lib/supabase-admin');
+  const url = await uploadDataUrlImage(
+    `data:image/jpeg;base64,${PNG_BYTES.toString('base64')}`,
+    'a@x.com/profile'
+  );
   expect(url).toMatch(/^https:\/\/cdn\.test\/a@x\.com\/profile\/\d+_[0-9a-f]{16}\.png$/);
-  expect(mockUpload).toHaveBeenCalledWith(expect.any(String), expect.any(Buffer), expect.objectContaining({ contentType: 'image/png' }));
+  expect(mockUpload).toHaveBeenCalledWith(
+    expect.any(String),
+    expect.any(Buffer),
+    expect.objectContaining({ contentType: 'image/png' })
+  );
 
   const html = Buffer.from('<script>alert(1)</script>').toString('base64');
-  await expect(uploadDataUrlImage(`data:image/png;base64,${html}`, 'a@x.com/profile')).rejects.toThrow(/Only JPEG/);
-  await expect(uploadDataUrlImage('https://example.com/a.png', 'a@x.com/profile')).rejects.toThrow(/Unsupported/);
+  await expect(
+    uploadDataUrlImage(`data:image/png;base64,${html}`, 'a@x.com/profile')
+  ).rejects.toThrow(/Only JPEG/);
+  await expect(uploadDataUrlImage('https://example.com/a.png', 'a@x.com/profile')).rejects.toThrow(
+    /Unsupported/
+  );
 });

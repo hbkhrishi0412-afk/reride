@@ -93,7 +93,7 @@ async function main() {
       console.error(`  ${v.id}: ${e.message}`);
       fail++;
     }
-    await new Promise((r) => setTimeout(r, 400));
+    await new Promise(r => setTimeout(r, 400));
   }
 
   console.log(`Done. Updated: ${ok}, failed: ${fail}`);

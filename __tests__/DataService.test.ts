@@ -2,13 +2,21 @@ import { dataService } from '../services/dataService';
 import type { Vehicle, User } from '../types';
 
 // Mock the dynamic imports
-jest.mock('../mock-vehicles.json', () => ({
-  default: [],
-}), { virtual: true });
+jest.mock(
+  '../mock-vehicles.json',
+  () => ({
+    default: [],
+  }),
+  { virtual: true }
+);
 
-jest.mock('../constants.js', () => ({
-  MOCK_VEHICLES: jest.fn(() => []),
-}), { virtual: true });
+jest.mock(
+  '../constants.js',
+  () => ({
+    MOCK_VEHICLES: jest.fn(() => []),
+  }),
+  { virtual: true }
+);
 
 describe('DataService', () => {
   let mockFetch: jest.MockedFunction<typeof fetch>;
@@ -26,7 +34,9 @@ describe('DataService', () => {
       redirected: false,
       type: 'basic',
       url: '/api/mock',
-      clone() { return createJsonResponse(data, overrides); },
+      clone() {
+        return createJsonResponse(data, overrides);
+      },
       body: null,
       bodyUsed: false,
       arrayBuffer: async () => new ArrayBuffer(0),
@@ -40,7 +50,9 @@ describe('DataService', () => {
     global.fetch = mockFetch as unknown as typeof fetch;
     localStorage.clear();
     (dataService as unknown as { cache: Map<string, unknown> }).cache.clear();
-    (dataService as unknown as { vehiclesFetchInflight: Map<string, unknown> }).vehiclesFetchInflight.clear();
+    (
+      dataService as unknown as { vehiclesFetchInflight: Map<string, unknown> }
+    ).vehiclesFetchInflight.clear();
   });
 
   afterEach(() => {
@@ -51,40 +63,42 @@ describe('DataService', () => {
 
   describe('getVehicles', () => {
     it('should return vehicles from API in production', async () => {
-      const mockVehicles: Vehicle[] = [{
-        id: 1,
-        make: 'Toyota',
-        model: 'Camry',
-        year: 2022,
-        price: 25000,
-        mileage: 15000,
-        fuelType: 'Petrol',
-        transmission: 'Automatic',
-        city: 'Mumbai',
-        state: 'MH',
-        location: 'Mumbai, MH',
-        sellerEmail: 'seller@test.com',
-        images: ['image1.jpg'],
-        description: 'Great car',
-        status: 'published',
-        isFeatured: false,
-        views: 0,
-        inquiriesCount: 0,
-        certificationStatus: 'none',
-        category: 'FOUR_WHEELER' as any,
-        features: [],
-        engine: '2.0L',
-        fuelEfficiency: '15 kmpl',
-        color: 'White',
-        registrationYear: 2022,
-        insuranceValidity: '2025-01-01',
-        insuranceType: 'Comprehensive',
-        rto: 'MH-01',
-        noOfOwners: 1,
-        displacement: '2000 cc',
-        groundClearance: '150 mm',
-        bootSpace: '500 litres'
-      }];
+      const mockVehicles: Vehicle[] = [
+        {
+          id: 1,
+          make: 'Toyota',
+          model: 'Camry',
+          year: 2022,
+          price: 25000,
+          mileage: 15000,
+          fuelType: 'Petrol',
+          transmission: 'Automatic',
+          city: 'Mumbai',
+          state: 'MH',
+          location: 'Mumbai, MH',
+          sellerEmail: 'seller@test.com',
+          images: ['image1.jpg'],
+          description: 'Great car',
+          status: 'published',
+          isFeatured: false,
+          views: 0,
+          inquiriesCount: 0,
+          certificationStatus: 'none',
+          category: 'FOUR_WHEELER' as any,
+          features: [],
+          engine: '2.0L',
+          fuelEfficiency: '15 kmpl',
+          color: 'White',
+          registrationYear: 2022,
+          insuranceValidity: '2025-01-01',
+          insuranceType: 'Comprehensive',
+          rto: 'MH-01',
+          noOfOwners: 1,
+          displacement: '2000 cc',
+          groundClearance: '150 mm',
+          bootSpace: '500 litres',
+        },
+      ];
 
       // Web path uses paginated first request then merge (same inventory as legacy limit=0).
       mockFetch.mockResolvedValueOnce(
@@ -110,17 +124,43 @@ describe('DataService', () => {
 
     it('should fallback to local storage when API fails', async () => {
       mockFetch.mockRejectedValueOnce(new Error('API Error'));
-      
-      const fallbackVehicles: Vehicle[] = [{
-        id: 1, make: 'Honda', model: 'Civic', year: 2021, price: 20000, mileage: 20000,
-        fuelType: 'Petrol', transmission: 'Manual', city: 'Delhi', state: 'DL', location: 'Delhi, DL',
-        sellerEmail: 'seller@test.com', images: ['image2.jpg'], description: 'Good car',
-        status: 'published', isFeatured: false, views: 0, inquiriesCount: 0,
-        certificationStatus: 'none', category: 'FOUR_WHEELER' as any, features: [],
-        engine: '1.5L', fuelEfficiency: '18 kmpl', color: 'Black', registrationYear: 2021,
-        insuranceValidity: '2024-01-01', insuranceType: 'Comprehensive', rto: 'DL-01',
-        noOfOwners: 1, displacement: '1500 cc', groundClearance: '140 mm', bootSpace: '450 litres'
-      }];
+
+      const fallbackVehicles: Vehicle[] = [
+        {
+          id: 1,
+          make: 'Honda',
+          model: 'Civic',
+          year: 2021,
+          price: 20000,
+          mileage: 20000,
+          fuelType: 'Petrol',
+          transmission: 'Manual',
+          city: 'Delhi',
+          state: 'DL',
+          location: 'Delhi, DL',
+          sellerEmail: 'seller@test.com',
+          images: ['image2.jpg'],
+          description: 'Good car',
+          status: 'published',
+          isFeatured: false,
+          views: 0,
+          inquiriesCount: 0,
+          certificationStatus: 'none',
+          category: 'FOUR_WHEELER' as any,
+          features: [],
+          engine: '1.5L',
+          fuelEfficiency: '18 kmpl',
+          color: 'Black',
+          registrationYear: 2021,
+          insuranceValidity: '2024-01-01',
+          insuranceType: 'Comprehensive',
+          rto: 'DL-01',
+          noOfOwners: 1,
+          displacement: '1500 cc',
+          groundClearance: '140 mm',
+          bootSpace: '450 litres',
+        },
+      ];
 
       const getItemSpy = jest.spyOn(Storage.prototype, 'getItem');
       getItemSpy.mockImplementation((key: string) => {
@@ -130,7 +170,7 @@ describe('DataService', () => {
       const result = await dataService.getVehicles();
       expect(result).toHaveLength(1);
       expect(result[0].make).toBe('Honda');
-      
+
       getItemSpy.mockRestore();
     });
 
@@ -178,7 +218,7 @@ describe('DataService', () => {
 
     const mockFetchByUrl = (
       handlers: Record<string, () => Promise<Response>>,
-      fallback?: () => Promise<Response>,
+      fallback?: () => Promise<Response>
     ) => {
       mockFetch.mockImplementation((input: RequestInfo | URL) => {
         const url = typeof input === 'string' ? input : input.toString();
@@ -193,8 +233,13 @@ describe('DataService', () => {
 
     it('should login successfully with valid credentials', async () => {
       const mockUser: User = {
-        name: 'Test User', email: 'test@test.com', mobile: '9876543210', role: 'customer',
-        location: 'Mumbai', status: 'active', createdAt: new Date().toISOString(),
+        name: 'Test User',
+        email: 'test@test.com',
+        mobile: '9876543210',
+        role: 'customer',
+        location: 'Mumbai',
+        status: 'active',
+        createdAt: new Date().toISOString(),
       };
 
       mockFetchByUrl({

@@ -15,10 +15,10 @@ type SellerPlanSyncKey = (typeof SELLER_PLAN_SYNC_KEYS)[number];
 
 export function sellerPlanFieldsChanged(
   prev: Pick<User, SellerPlanSyncKey> | null | undefined,
-  next: Pick<User, SellerPlanSyncKey> | null | undefined,
+  next: Pick<User, SellerPlanSyncKey> | null | undefined
 ): boolean {
   if (!prev || !next) return Boolean(next);
-  return SELLER_PLAN_SYNC_KEYS.some((key) => prev[key] !== next[key]);
+  return SELLER_PLAN_SYNC_KEYS.some(key => prev[key] !== next[key]);
 }
 
 export function mergeSellerPlanFields(prev: User, next: Partial<User>): User {
@@ -48,17 +48,13 @@ export async function fetchOwnSellerProfile(email: string): Promise<User | null>
   const normalized = email.toLowerCase().trim();
   if (!normalized) return null;
   try {
-    const response = await authenticatedFetch(
-      `/api/users?email=${encodeURIComponent(normalized)}`,
-    );
+    const response = await authenticatedFetch(`/api/users?email=${encodeURIComponent(normalized)}`);
     if (!response.ok) return null;
     const parsed = await handleApiResponse<User | User[]>(response);
     if (!parsed.success) return null;
     const data = parsed.data;
     if (Array.isArray(data)) {
-      return (
-        data.find((u) => u?.email?.toLowerCase().trim() === normalized) ?? null
-      );
+      return data.find(u => u?.email?.toLowerCase().trim() === normalized) ?? null;
     }
     if (data && typeof data === 'object' && 'email' in data) {
       return data as User;

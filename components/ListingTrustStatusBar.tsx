@@ -20,7 +20,7 @@ export const ListingTrustStatusBar: React.FC<ListingTrustStatusBarProps> = ({
   metOnly = false,
 }) => {
   const { t } = useTranslation();
-  const signals = getListingTrustSignalStatuses(vehicle).filter((s) => !metOnly || s.met);
+  const signals = getListingTrustSignalStatuses(vehicle).filter(s => !metOnly || s.met);
   if (signals.length === 0) return null;
 
   return (
@@ -29,7 +29,7 @@ export const ListingTrustStatusBar: React.FC<ListingTrustStatusBarProps> = ({
       role="list"
       aria-label={t('trust.chips.aria', { defaultValue: 'Listing trust signals' })}
     >
-      {signals.map((signal) => (
+      {signals.map(signal => (
         <span
           key={signal.id}
           role="listitem"
@@ -40,8 +40,8 @@ export const ListingTrustStatusBar: React.FC<ListingTrustStatusBarProps> = ({
           }
           className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
             signal.met
-              ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-              : 'bg-white text-gray-800 border-gray-300'
+              ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
+              : 'border-gray-300 bg-white text-gray-800'
           }`}
         >
           {t(signal.labelKey, { defaultValue: signal.defaultLabel })}

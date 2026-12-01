@@ -43,7 +43,7 @@ class CacheManager {
       if (!stored) return null;
 
       const entry: CacheEntry<T> = JSON.parse(stored);
-      
+
       // Check expiration
       if (entry.expiresAt > Date.now()) {
         // Restore to memory cache
@@ -66,11 +66,11 @@ class CacheManager {
   set<T>(key: string, data: T, options: CacheOptions = {}): void {
     const ttl = options.ttl || options.maxAge || DEFAULT_TTL;
     const expiresAt = Date.now() + ttl;
-    
+
     const entry: CacheEntry<T> = {
       data,
       timestamp: Date.now(),
-      expiresAt
+      expiresAt,
     };
 
     // Store in memory cache
@@ -113,7 +113,7 @@ class CacheManager {
    */
   clearExpired(): void {
     const now = Date.now();
-    
+
     // Clear memory cache
     for (const [key, entry] of this.memoryCache.entries()) {
       if (entry.expiresAt <= now) {
@@ -147,7 +147,7 @@ class CacheManager {
    */
   clear(): void {
     this.memoryCache.clear();
-    
+
     try {
       const keys = Object.keys(localStorage);
       for (const key of keys) {
@@ -197,7 +197,7 @@ export async function cachedFetch<T>(
   cacheOptions: CacheOptions = {}
 ): Promise<T> {
   const cacheKey = `api_${url}_${JSON.stringify(options)}`;
-  
+
   // Try cache first
   const cached = cacheManager.get<T>(cacheKey);
   if (cached !== null) {
@@ -210,11 +210,11 @@ export async function cachedFetch<T>(
     throw new Error(`API request failed: ${response.statusText}`);
   }
 
-  const data = await response.json() as T;
-  
+  const data = (await response.json()) as T;
+
   // Cache the response
   cacheManager.set(cacheKey, data, cacheOptions);
-  
+
   return data;
 }
 
@@ -235,24 +235,12 @@ export function getCachedVehicles(): any[] | null {
 // Clean up expired cache on load
 if (typeof window !== 'undefined') {
   cacheManager.clearExpired();
-  
+
   // Clean up expired cache every 5 minutes
-  setInterval(() => {
-    cacheManager.clearExpired();
-  }, 5 * 60 * 1000);
+  setInterval(
+    () => {
+      cacheManager.clearExpired();
+    },
+    5 * 60 * 1000
+  );
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

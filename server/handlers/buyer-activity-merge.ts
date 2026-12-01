@@ -78,7 +78,7 @@ export type BuyerActivityRow = {
 
 export function mergeBuyerActivityRecord(
   existing: BuyerActivityRow | null | undefined,
-  incoming: BuyerActivityIncoming,
+  incoming: BuyerActivityIncoming
 ): {
   recently_viewed: number[];
   saved_searches: unknown[];
@@ -92,30 +92,32 @@ export function mergeBuyerActivityRecord(
 
   const existingSplit = splitSavedSearches(existing?.saved_searches);
   const removedSearches = new Set(existingSplit.removed);
-  for (const id of Array.isArray(incoming.removeSavedSearchIds) ? incoming.removeSavedSearchIds : []) {
+  for (const id of Array.isArray(incoming.removeSavedSearchIds)
+    ? incoming.removeSavedSearchIds
+    : []) {
     const text = String(id || '');
     if (text) removedSearches.add(text);
   }
   const incomingItems = splitSavedSearches(incoming.savedSearches).items.filter(
-    (item) => !removedSearches.has(searchId(item)),
+    item => !removedSearches.has(searchId(item))
   );
-  const keptExisting = existingSplit.items.filter((item) => !removedSearches.has(searchId(item)));
+  const keptExisting = existingSplit.items.filter(item => !removedSearches.has(searchId(item)));
   const saved_searches = mergeById(incomingItems, keptExisting);
   // ponytail: cap tombstones at 100; older deletions can be re-added by a stale client after that.
   const removedSavedSearchIds = [...removedSearches].slice(-100);
 
   let price_drops = uniqueIds([
-    ...(uniqueIds(existing?.price_drops)),
-    ...(uniqueIds(incoming.notifications?.priceDrops)),
+    ...uniqueIds(existing?.price_drops),
+    ...uniqueIds(incoming.notifications?.priceDrops),
   ]);
   const removals = new Set(uniqueIds(incoming.removePriceDrops));
   if (removals.size > 0) {
-    price_drops = price_drops.filter((id) => !removals.has(id));
+    price_drops = price_drops.filter(id => !removals.has(id));
   }
 
   const new_matches = uniqueIds([
-    ...(uniqueIds(existing?.new_matches)),
-    ...(uniqueIds(incoming.notifications?.newMatches)),
+    ...uniqueIds(existing?.new_matches),
+    ...uniqueIds(incoming.notifications?.newMatches),
   ]);
 
   return { recently_viewed, saved_searches, removedSavedSearchIds, price_drops, new_matches };

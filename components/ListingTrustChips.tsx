@@ -33,8 +33,12 @@ export const ListingTrustChips: React.FC<ListingTrustChipsProps> = ({
   if (visible.length === 0) return null;
 
   return (
-    <div className={`flex flex-wrap gap-1 ${compact ? 'gap-1' : 'gap-1.5'} ${className}`} role="list" aria-label={t('trust.chips.aria', { defaultValue: 'Listing trust signals' })}>
-      {visible.map((chip) => (
+    <div
+      className={`flex flex-wrap gap-1 ${compact ? 'gap-1' : 'gap-1.5'} ${className}`}
+      role="list"
+      aria-label={t('trust.chips.aria', { defaultValue: 'Listing trust signals' })}
+    >
+      {visible.map(chip => (
         <span
           key={chip.id}
           role="listitem"

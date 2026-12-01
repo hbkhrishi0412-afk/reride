@@ -7,8 +7,7 @@ import { toastTe } from '../toastStrings.js';
 const te: Record<string, string> = {
   'app.tagline': 'నాణ్యమైన వినియోగించిన వాహనాలు కొనండి & అమ్మండి',
   'home.hero.title': 'చాట్ నుంచి RC బదిలీ వరకు ట్రాక్',
-  'home.hero.subtitle':
-    'RC వివరాలతో లిస్టింగ్‌లను చూడండి మరియు విక్రేతలతో నేరుగా కనెక్ట్ అవ్వండి.',
+  'home.hero.subtitle': 'RC వివరాలతో లిస్టింగ్‌లను చూడండి మరియు విక్రేతలతో నేరుగా కనెక్ట్ అవ్వండి.',
   'nav.usedCars': 'వాడిన కార్లు',
   'nav.sellCar': 'కారు అమ్మండి',
   'nav.dealers': 'డీలర్లు',
@@ -47,7 +46,8 @@ const te: Record<string, string> = {
   'nav.menuExplore': 'అన్వేషించండి',
   'nav.menuAccount': 'నా ఖాతా',
   'nav.menuHelp': 'సహాయం & మద్దతు',
-  'nav.menuGuestPrompt': 'విష్‌లిస్ట్ సేవ్ చేయడానికి, విక్రేతలతో చాట్ చేయడానికి మరియు మీ ఖాతాను నిర్వహించడానికి సైన్ ఇన్ చేయండి.',
+  'nav.menuGuestPrompt':
+    'విష్‌లిస్ట్ సేవ్ చేయడానికి, విక్రేతలతో చాట్ చేయడానికి మరియు మీ ఖాతాను నిర్వహించడానికి సైన్ ఇన్ చేయండి.',
   'nav.roleSeller': 'విక్రేత',
   'nav.roleCustomer': 'కొనుగోలుదారు',
   'nav.viewProfile': 'ప్రొఫైల్ చూడండి',
@@ -56,7 +56,8 @@ const te: Record<string, string> = {
   'mobileInbox.buyerThreadSummary': 'విక్రేతలతో చాట్‌లు · మొత్తం {{count}}',
   'mobileInbox.unreadLine': '{{count}} చదవనివి',
   'mobileInbox.emptySubtitle': 'ఎవరైనా సందేశం పంపినప్పుడు సంభాషణలు ఇక్కడ కనిపిస్తాయి.',
-  'mobileInbox.sellerTapForFloatingChat': 'ఫ్లోటింగ్ చాట్ తెరిచి ప్రత్యుత్తరం ఇవ్వడానికి థ్రెడ్‌ను ట్యాప్ చేయండి.',
+  'mobileInbox.sellerTapForFloatingChat':
+    'ఫ్లోటింగ్ చాట్ తెరిచి ప్రత్యుత్తరం ఇవ్వడానికి థ్రెడ్‌ను ట్యాప్ చేయండి.',
   'help.title': 'సహాయ కేంద్రం',
   'search.placeholder': 'తయారీదారు, మోడల్, నగరం ద్వారా శోధించండి...',
   'search.placeholderHero': 'బ్రాండ్, మోడల్, బడ్జెట్ లేదా ఫీచర్ల ద్వారా శోధించండి...',
@@ -110,7 +111,8 @@ const te: Record<string, string> = {
   'compare.title': 'వాహన పోలిక',
   'compare.emptyLine1': 'మీరు ఇంకా పోలికకు వాహనాలు ఎంచుకోలేదు.',
   'compare.emptyLine2': 'అదే వర్గం నుండి 4 వరకు వాహనాలను జోడించండి.',
-  'compare.sameCategoryRequired': 'పోలిక ఒకే వర్గంలో మాత్రమే పని చేస్తుంది. మీ జాబితా {{category}} — అంశాలను తొలగించండి లేదా అదే వర్గం వాహనాలను ఎంచుకోండి.',
+  'compare.sameCategoryRequired':
+    'పోలిక ఒకే వర్గంలో మాత్రమే పని చేస్తుంది. మీ జాబితా {{category}} — అంశాలను తొలగించండి లేదా అదే వర్గం వాహనాలను ఎంచుకోండి.',
   'compare.maxReached': 'మీరు ఒక సమయంలో {{max}} వాహనాల వరకు పోల్చవచ్చు.',
   'compare.categoryLabel': 'వర్గం: {{category}}',
   'compare.backToListings': 'లిస్టింగ్‌కు తిరిగి',
@@ -144,10 +146,8 @@ const te: Record<string, string> = {
   'compare.viewBannerHint': '{{category}} · పక్కపక్కన పోల్చండి',
   'compare.viewBannerAction': 'చూడండి',
   'auth.forgotTitle': 'పాస్‌వర్డ్ మర్చిపోయారా?',
-  'auth.forgotIntro':
-    'సమస్య లేదు. క్రింద ఇమెయిల్ నమోదు చేయండి, మేము రీసెట్ సూచనలు పంపుతాము.',
-  'auth.forgotSent':
-    'ఈ ఇమెయిల్‌తో ఖాతా ఉంటే, రీసెట్ సూచనలు పంపబడ్డాయి. ఇన్‌బాక్స్ చూడండి.',
+  'auth.forgotIntro': 'సమస్య లేదు. క్రింద ఇమెయిల్ నమోదు చేయండి, మేము రీసెట్ సూచనలు పంపుతాము.',
+  'auth.forgotSent': 'ఈ ఇమెయిల్‌తో ఖాతా ఉంటే, రీసెట్ సూచనలు పంపబడ్డాయి. ఇన్‌బాక్స్ చూడండి.',
   'auth.sendResetLink': 'రీసెట్ లింక్ పంపు',
   'auth.sending': 'పంపుతోంది…',
   'auth.forgotError': 'రీసెట్ ఇమెయిల్ పంపలేకపోయాము. చిరునామా తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.',
@@ -159,8 +159,7 @@ const te: Record<string, string> = {
   'dashboard.quick.bulkUpload': 'బల్క్ అప్‌లోడ్',
   'dashboard.quick.analytics': 'విశ్లేషణ',
   'dashboard.quick.export': 'ఎగుమతి',
-  'dashboard.bulkUploadUnavailable':
-    'బల్క్ అప్‌లోడ్ అందుబాటులో లేదు. దయచేసి లాగిన్ చేసుకోండి.',
+  'dashboard.bulkUploadUnavailable': 'బల్క్ అప్‌లోడ్ అందుబాటులో లేదు. దయచేసి లాగిన్ చేసుకోండి.',
   'dashboard.exportFailed': 'డేటా ఎగుమతి విఫలమైంది. మళ్లీ ప్రయత్నించండి.',
   'dashboard.bulkModal.title': 'వాహనాల బల్క్ అప్‌లోడ్',
   'dashboard.bulkModal.subtitle': 'CSV ఫైల్‌తో ఒకేసారి అనేక లిస్టింగ్‌లు అప్‌లోడ్ చేయండి.',
@@ -177,13 +176,11 @@ const te: Record<string, string> = {
   'dashboard.bulkModal.cancel': 'రద్దు చేయి',
   'dashboard.bulkModal.nextReview': 'తర్వాత: సమీక్ష',
   'dashboard.bulkModal.confirmUpload': 'నిర్ధారించి అప్‌లోడ్ చేయి',
-  'dashboard.bulkModal.error.missingField':
-    "వరుస {{row}}: అవసరమైన ఫీల్డ్ '{{field}}' లేదు.",
+  'dashboard.bulkModal.error.missingField': "వరుస {{row}}: అవసరమైన ఫీల్డ్ '{{field}}' లేదు.",
   'dashboard.bulkModal.error.numericFields':
     'వరుస {{row}}: సంవత్సరం, ధర మరియు మైలేజ్ సంఖ్యలుగా ఉండాలి.',
   'pwa.installTitle': 'ReRide యాప్‌ను ఇన్‌స్టాల్ చేయండి',
-  'pwa.installBody':
-    'పూర్తి అనుభవం: వేగవంతమైన ప్రవేశం, ఆఫ్‌లైన్ బ్రౌజింగ్, పుష్ నోటిఫికేషన్లు.',
+  'pwa.installBody': 'పూర్తి అనుభవం: వేగవంతమైన ప్రవేశం, ఆఫ్‌లైన్ బ్రౌజింగ్, పుష్ నోటిఫికేషన్లు.',
   'pwa.install': 'ఇన్‌స్టాల్',
   'pwa.notNow': 'ఇప్పుడు కాదు',
   'footer.privacy': 'గోప్యతా విధానం',
@@ -233,8 +230,7 @@ const te: Record<string, string> = {
   'locationModal.majorCities': 'ప్రముఖ నగరాలు',
   'locationModal.browseStates': 'రాష్ట్రం వారీగా చూడండి',
   'locationModal.detectAction': 'లొకేషన్ కనుగొనండి',
-  'locationModal.selectPrompt':
-    'దయచేసి జాబితా నుండి నగరం ఎంచుకోండి లేదా రాష్ట్రం / అంతర్‌ భారతం',
+  'locationModal.selectPrompt': 'దయచేసి జాబితా నుండి నగరం ఎంచుకోండి లేదా రాష్ట్రం / అంతర్‌ భారతం',
   'locationModal.geoNotSupported': 'మీ బ్రౌజర్‌లో జియోలొకేషన్‌కు మద్దతు లేదు',
   'locationModal.toast.detected': 'స్థానం గుర్తించబడింది: {{place}}',
   'locationModal.toast.allIndiaSet': 'స్థానం: అంతర్‌ భారతదేశం',
@@ -304,8 +300,7 @@ const te: Record<string, string> = {
   'home.testimonials.karanTag': 'అప్‌గ్రేడ్ కొనుగోలుదారు',
   'home.categories.badge': 'వాహన వర్గాలు',
   'home.categories.title': 'వర్గం ప్రకారం బ్రౌజ్ చేయండి',
-  'home.categories.subtitle':
-    'మీ అవసరాలు మరియు జీవనశైలికి సరిపోయే సరైన వాహన రకాన్ని కనుగొనండి',
+  'home.categories.subtitle': 'మీ అవసరాలు మరియు జీవనశైలికి సరిపోయే సరైన వాహన రకాన్ని కనుగొనండి',
   'home.categories.vehicleCount': '{{count}} వాహనాలు',
   'home.sell.title': 'మీ కారు అమ్మడం సులభం',
   'home.sell.step1Title': 'తక్షణ ఓన్‌లైన్ అంచనా',
@@ -359,8 +354,7 @@ const te: Record<string, string> = {
   'mobile.home.quickActions.activity': 'నా కార్యాచరణ',
   'home.trending.badge': 'ట్రెండింగ్ ఇప్పుడు',
   'home.trending.title': 'జనాదరణ పొందిన డీలర్లు',
-  'home.trending.subtitle':
-    'ఇతర కొనుగోలుదారులు నమ్మే వారు — గొప్ప విలువతో ట్రెండింగ్ డీలర్లు',
+  'home.trending.subtitle': 'ఇతర కొనుగోలుదారులు నమ్మే వారు — గొప్ప విలువతో ట్రెండింగ్ డీలర్లు',
   'home.trending.viewAll': 'అన్ని డీలర్లు చూడండి',
   'home.service.badge': 'కార్ సేవ',
   'home.service.title': 'కార్ సేవ',
@@ -382,7 +376,8 @@ const te: Record<string, string> = {
   'auth.accountType': 'ఖాతా రకం',
   'auth.selectAccountTypePlaceholder': 'మీరు ReRide ను ఎలా ఉపయోగిస్తారో ఎంచుకోండి',
   'auth.error.selectAccountType': 'దయచేసి ముందుగా మీ ఖాతా రకాన్ని ఎంచుకోండి.',
-  'auth.error.mustAcceptTerms': 'ఖాతా సృష్టించడానికి దయచేసి గోప్యతా విధానం మరియు సేవా నిబంధనలను అంగీకరించండి.',
+  'auth.error.mustAcceptTerms':
+    'ఖాతా సృష్టించడానికి దయచేసి గోప్యతా విధానం మరియు సేవా నిబంధనలను అంగీకరించండి.',
   'auth.termsPrefix': 'నేను అంగీకరిస్తున్నాను:',
   'auth.privacyPolicy': 'గోప్యతా విధానం',
   'auth.termsAnd': 'మరియు',
@@ -449,8 +444,7 @@ const te: Record<string, string> = {
   'auth.error.emailPasswordRequired': 'దయచేసి ఇమెయిల్ మరియు పాస్‌వర్డ్ రెండూ నమోదు చేయండి.',
   'auth.error.registerFieldsRequired': 'దయచేసి నమోదు అన్ని ఫీల్డ్‌లు పూరించండి.',
   'auth.error.unknown': 'తెలియని లోపం సంభవించింది.',
-  'auth.error.serviceProviderLogin':
-    'సేవా ప్రదాతలు సేవా ప్రదాత లాగిన్ పేజీ ద్వారా లాగిన్ అవ్వాలి.',
+  'auth.error.serviceProviderLogin': 'సేవా ప్రదాతలు సేవా ప్రదాత లాగిన్ పేజీ ద్వారా లాగిన్ అవ్వాలి.',
   'auth.error.selectRoleTryAgain':
     'దయచేసి "{{roleLabel}}" ను మీ ఖాతా రకంగా ఎంచుకుని మళ్లీ ప్రయత్నించండి.',
   'auth.error.failedAuthenticate': 'ప్రమాణీకరణ విఫలమైంది.',
@@ -474,7 +468,8 @@ const te: Record<string, string> = {
   'auth.otp.verifying': 'ధృవీకరిస్తోంది...',
   'auth.otp.verify': 'OTP ధృవీకరించు',
   'auth.otp.error.phoneRequired': 'దయచేసి మీ ఫోన్ నంబర్ నమోదు చేయండి',
-  'auth.otp.error.invalidPhone': 'దయచేసి చెల్లుబాటు అయ్యే 10 అంకెల భారతీయ మొబైల్ నంబర్ నమోదు చేయండి',
+  'auth.otp.error.invalidPhone':
+    'దయచేసి చెల్లుబాటు అయ్యే 10 అంకెల భారతీయ మొబైల్ నంబర్ నమోదు చేయండి',
   'auth.otp.error.sendFailed': 'OTP పంపడంలో విఫలమైంది',
   'auth.otp.error.requestOtpFirst': 'దయచేసి ముందుగా OTP అభ్యర్థించండి',
   'auth.otp.error.invalidOtpLength': 'దయచేసి 6 అంకెల OTP నమోదు చేయండి',
@@ -599,8 +594,7 @@ const te: Record<string, string> = {
   'sellerListing.placeholder.color': 'ఉదా. తెలుపు, నలుపు',
   'sellerListing.placeholder.city': 'ఉదా. ముంబై',
   'sellerListing.placeholder.state': 'ఉదా. మహారాష్ట్ర',
-  'sellerListing.placeholder.description':
-    'స్థితి, ఫీచర్లు మరియు అదనపు సమాచారాన్ని వివరించండి...',
+  'sellerListing.placeholder.description': 'స్థితి, ఫీచర్లు మరియు అదనపు సమాచారాన్ని వివరించండి...',
   'sellerListing.fuel.petrol': 'పెట్రోల్',
   'sellerListing.fuel.diesel': 'డీజిల్',
   'sellerListing.fuel.electric': 'ఎలక్ట్రిక్',
@@ -635,7 +629,8 @@ const te: Record<string, string> = {
   'vehicle.detail.memberSince': 'సభ్యుడు అయినప్పటి నుండి',
   'vehicle.detail.activeListings': 'సక్రియ లిస్టింగ్‌లు',
   'vehicle.detail.safetyTip.title': 'భద్రతా సూచన:',
-  'vehicle.detail.safetyTip.body': 'ఎప్పుడూ ప్రజా ప్రదేశంలో కలవండి మరియు చెల్లింపు చేయడానికి ముందు పత్రాలను ధృవీకరించండి.',
+  'vehicle.detail.safetyTip.body':
+    'ఎప్పుడూ ప్రజా ప్రదేశంలో కలవండి మరియు చెల్లింపు చేయడానికి ముందు పత్రాలను ధృవీకరించండి.',
   'vehicle.detail.price.fixedOnRoadPrice': 'విక్రేత ధర',
   'vehicle.detail.price.includesRcTransfer': 'RC ట్రాన్స్‌ఫర్, ఇన్సూరెన్స్ మరియు మరిన్ని కలదు',
   'vehicle.detail.price.monthlyEmi': 'మాసిక EMI',
@@ -660,9 +655,11 @@ const te: Record<string, string> = {
   'vehicle.detail.vahan.engineNumber': 'ఇంజిన్ నంబర్',
   'vehicle.detail.vahan.chassisNumber': 'ఛాసిస్ నంబర్',
   'vehicle.detail.vahan.noDetailsProvided': 'వాహన వివరాలు అందుబాటులో లేవు',
-  'vehicle.detail.vahan.sellerNotProvided': 'విక్రేత వాహన్ ధృవీకరణ కోసం రిజిస్ట్రేషన్, ఇంజిన్ మరియు ఛాసిస్ వివరాలు అందించలేదు.',
+  'vehicle.detail.vahan.sellerNotProvided':
+    'విక్రేత వాహన్ ధృవీకరణ కోసం రిజిస్ట్రేషన్, ఇంజిన్ మరియు ఛాసిస్ వివరాలు అందించలేదు.',
   'vehicle.detail.vahan.loginRequired': 'వాహన వివరాలు చూడటానికి లాగిన్ అవ్వండి',
-  'vehicle.detail.vahan.loginDescription': 'వాహన్ నుండి అధికారిక వాహన రిజిస్ట్రేషన్ వివరాలు, ఇంజిన్ నంబర్, ఛాసిస్ నంబర్ మరియు ధృవీకరణ స్థితిని చూడటానికి సైన్ ఇన్ చేయండి.',
+  'vehicle.detail.vahan.loginDescription':
+    'వాహన్ నుండి అధికారిక వాహన రిజిస్ట్రేషన్ వివరాలు, ఇంజిన్ నంబర్, ఛాసిస్ నంబర్ మరియు ధృవీకరణ స్థితిని చూడటానికి సైన్ ఇన్ చేయండి.',
   'vehicle.detail.vahan.loginButton': 'కొనసాగించడానికి లాగిన్ అవ్వండి',
   'vehicle.detail.vahan.vehicleSpecs': 'వాహన వివరణలు',
   'vehicle.detail.vahan.ownershipStatus': 'యాజమాన్యం & బీమా స్థితి',
@@ -672,12 +669,14 @@ const te: Record<string, string> = {
   'vehicle.detail.vahan.fitnessValid': 'చెల్లుబాటు',
   'vehicle.detail.vahan.hypothecation': 'హైపోథికేషన్',
   'vehicle.detail.vahan.noHypothecation': 'హైపోథికేషన్ లేదు',
-  'vehicle.detail.vahan.disclaimer': 'ఈ సమాచారం విక్రేత అందించింది మరియు అందుబాటులో ఉన్న రికార్డులకు వ్యతిరేకంగా ధృవీకరించబడింది. కొనుగోలు నిర్ణయం తీసుకునే ముందు దయచేసి అన్ని పత్రాలను స్వతంత్రంగా ధృవీకరించండి.',
+  'vehicle.detail.vahan.disclaimer':
+    'ఈ సమాచారం విక్రేత అందించింది మరియు అందుబాటులో ఉన్న రికార్డులకు వ్యతిరేకంగా ధృవీకరించబడింది. కొనుగోలు నిర్ణయం తీసుకునే ముందు దయచేసి అన్ని పత్రాలను స్వతంత్రంగా ధృవీకరించండి.',
   'vehicle.detail.vahan.verified': 'ధృవీకరించబడింది',
   'vehicle.detail.vahan.notVerified': 'ధృవీకరించబడలేదు',
   'vehicle.detail.vahan.sellerProvided': 'విక్రేత అందించిన డేటా (వాహన్‌తో ధృవీకరించబడలేదు)',
   'vehicle.detail.vahan.notVerifiedTitle': 'వాహనం ఇంకా ధృవీకరించబడలేదు',
-  'vehicle.detail.vahan.notVerifiedDescription': 'ఈ వాహనం అధికారిక వాహన్ డేటాబేస్‌తో ధృవీకరించబడలేదు. క్రింద చూపిన సమాచారం విక్రేత అందించింది మరియు కొనుగోలు చేయడానికి ముందు స్వతంత్రంగా ధృవీకరించాలి.',
+  'vehicle.detail.vahan.notVerifiedDescription':
+    'ఈ వాహనం అధికారిక వాహన్ డేటాబేస్‌తో ధృవీకరించబడలేదు. క్రింద చూపిన సమాచారం విక్రేత అందించింది మరియు కొనుగోలు చేయడానికి ముందు స్వతంత్రంగా ధృవీకరించాలి.',
   'vehicle.detail.ai.generateProsCons': 'Pros & Cons సృష్టించండి',
   'vehicle.detail.descriptionLabel': 'వివరణ',
   'vehicle.detail.ai.generateProsConsMobile': 'AI Pros & Cons సృష్టించండి',
@@ -702,7 +701,8 @@ const te: Record<string, string> = {
   'vehicle.detail.media.previousImage': 'మునుపటి చిత్రం',
   'vehicle.detail.media.nextImage': 'తదుపరి చిత్రం',
   'vehicle.detail.financePartners.title': 'ఫైనాన్స్ పార్ట్‌నర్లు',
-  'vehicle.detail.financePartners.description': 'ఈ విక్రేత వాహన ఫైనాన్సింగ్ కోసం క్రింది బ్యాంకులతో పార్ట్‌నర్‌గా ఉంది:',
+  'vehicle.detail.financePartners.description':
+    'ఈ విక్రేత వాహన ఫైనాన్సింగ్ కోసం క్రింది బ్యాంకులతో పార్ట్‌నర్‌గా ఉంది:',
   'vehicle.detail.financePartners.none': 'ఈ విక్రేతకు ఫైనాన్స్ పార్ట్‌నర్లు అందుబాటులో లేరు',
   'vehicle.specModal.noFeaturesForCategory': 'ఈ వర్గం కోసం ఎలాంటి ఫీచర్లు లేవు.',
   'vehicle.detail.detailedSpecifications': 'వివరణాత్మక స్పెసిఫికేషన్లు',
@@ -718,7 +718,8 @@ const te: Record<string, string> = {
   'buyerDashboard.recentActivity': 'ఇటీవలి కార్యకలాపం',
   'buyerDashboard.tab.trackRequests': 'ట్రాక్ అభ్యర్థనలు',
   'buyerDashboard.trackRequests.title': 'నా సేవా అభ్యర్థనలు',
-  'buyerDashboard.trackRequests.subtitle': 'మీ కార్ సర్వీస్ బుకింగ్ స్థితిని ఒకే చోట ట్రాక్ చేయండి.',
+  'buyerDashboard.trackRequests.subtitle':
+    'మీ కార్ సర్వీస్ బుకింగ్ స్థితిని ఒకే చోట ట్రాక్ చేయండి.',
   'buyerDashboard.trackRequests.bookService': 'సేవను బుక్ చేయండి',
   'buyerDashboard.trackRequests.loading': 'సేవా అభ్యర్థనలు లోడ్ అవుతున్నాయి...',
   'buyerDashboard.stat.wishlist': 'విష్‌లిస్ట్',
@@ -734,7 +735,8 @@ const te: Record<string, string> = {
     'ఇంకా సేవ్ చేసిన శోధనలు లేవు. కొత్త మ్యాచ్‌ల కోసం అలర్ట్‌లు పొందడానికి మీ ఫిల్టర్లను సేవ్ చేయండి!',
   'buyerDashboard.browseVehicles': 'వాహనాలు బ్రౌజ్ చేయండి',
   'buyerDashboard.emailAlerts': 'కొత్త మ్యాచ్‌ల గురించి ఇమెయిల్ చేయండి',
-  'buyerDashboard.noRecentActivity': 'ఇటీవలి కార్యకలాపం లేదు. ఇక్కడ చూడటానికి వాహనాలు బ్రౌజ్ చేయండి!',
+  'buyerDashboard.noRecentActivity':
+    'ఇటీవలి కార్యకలాపం లేదు. ఇక్కడ చూడటానికి వాహనాలు బ్రౌజ్ చేయండి!',
   'buyerDashboard.yourAlerts': 'మీ అలర్ట్‌లు',
   'buyerDashboard.noAlerts':
     'ప్రస్తుతం అలర్ట్‌లు లేవు. విష్‌లిస్ట్‌లో ధర తగ్గింపు లేదా సేవ్ శోధనలకు కొత్త మ్యాచ్‌లు వచ్చినప్పుడు మేము తెలియజేస్తాము!',
@@ -781,8 +783,7 @@ const te: Record<string, string> = {
   'carServices.howItWorks': 'ఇది ఎలా పనిచేస్తుంది',
   'carServices.commonQuestions': 'సాధారణ ప్రశ్నలు',
   'carServices.needHelp': 'సహాయం కావాలా?',
-  'carServices.needHelpSubtitle':
-    'మా సర్వీస్ అడ్వైజర్‌తో మాట్లాడి నిమిషాల్లో స్లాట్ పొందండి',
+  'carServices.needHelpSubtitle': 'మా సర్వీస్ అడ్వైజర్‌తో మాట్లాడి నిమిషాల్లో స్లాట్ పొందండి',
   'carServices.callCta': 'కాల్ 727-727-7275',
   'carServices.moreCount': '+{{count}} మరిన్ని',
   'carServices.category.periodic': 'పీరియాడిక్ సర్వీస్',
@@ -806,8 +807,7 @@ const te: Record<string, string> = {
   'carServices.faq.1.a':
     'మా సర్వీస్‌లో ఆయిల్ & ఫిల్టర్ మార్పు, ఫ్లూయిడ్ టాప్-అప్, బ్రేక్ మెయింటెనెన్స్, వాషింగ్ మరియు సంపూర్ణ కార్ హెల్త్ స్కానింగ్ ఉంటాయి.',
   'carServices.faq.2.q': 'మీరు పికప్ మరియు డ్రాప్ అందిస్తారా?',
-  'carServices.faq.2.a':
-    'అవును! మీ సౌకర్యం కోసం మేము ఉచిత పికప్ మరియు డ్రాప్ సేవ అందిస్తాం.',
+  'carServices.faq.2.a': 'అవును! మీ సౌకర్యం కోసం మేము ఉచిత పికప్ మరియు డ్రాప్ సేవ అందిస్తాం.',
   'carServices.services.diagnostics.title': 'కార్ డయాగ్నోస్టిక్స్',
   'carServices.services.diagnostics.description':
     'ఇంజిన్, ఎలక్ట్రానిక్స్, బ్యాటరీ, ABS తదితర వ్యవస్థల సమస్యలను కనుగొనడానికి అధునాతన స్కానింగ్.',

@@ -39,7 +39,7 @@ export default function EMICalculator({
   const maxLoanAmount = useMemo(() => Math.max(0, price - minDownPayment), [price, minDownPayment]);
 
   const [loanAmount, setLoanAmount] = useState(() =>
-    price > 0 ? Math.min(Math.round(price * 0.8), price - Math.round(price * 0.1)) : 0,
+    price > 0 ? Math.min(Math.round(price * 0.8), price - Math.round(price * 0.1)) : 0
   );
   const [interestRate, setInterestRate] = useState(10.5);
   const [tenure, setTenure] = useState(60);
@@ -51,7 +51,7 @@ export default function EMICalculator({
     }
     const minDp = Math.round(price * 0.1);
     const maxLoan = Math.max(0, price - minDp);
-    setLoanAmount((prev) => clamp(prev, 0, maxLoan || 0));
+    setLoanAmount(prev => clamp(prev, 0, maxLoan || 0));
   }, [price]);
 
   const downPayment = useMemo(() => price - loanAmount, [price, loanAmount]);
@@ -62,12 +62,16 @@ export default function EMICalculator({
     const n = tenure;
     if (monthlyRate === 0) return Math.round(loanAmount / n);
     const v =
-      (loanAmount * monthlyRate * Math.pow(1 + monthlyRate, n)) / (Math.pow(1 + monthlyRate, n) - 1);
+      (loanAmount * monthlyRate * Math.pow(1 + monthlyRate, n)) /
+      (Math.pow(1 + monthlyRate, n) - 1);
     return Math.round(v);
   }, [loanAmount, interestRate, tenure]);
 
   const totalAmount = useMemo(() => emi * tenure, [emi, tenure]);
-  const totalInterest = useMemo(() => Math.max(0, totalAmount - loanAmount), [totalAmount, loanAmount]);
+  const totalInterest = useMemo(
+    () => Math.max(0, totalAmount - loanAmount),
+    [totalAmount, loanAmount]
+  );
 
   useEffect(() => {
     onEmiChange?.(emi, totalInterest);
@@ -110,11 +114,7 @@ export default function EMICalculator({
     : `emi-calc-root rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-lg ${className}`;
 
   return (
-    <div
-      className={rootClass}
-      role="region"
-      aria-label="EMI calculator"
-    >
+    <div className={rootClass} role="region" aria-label="EMI calculator">
       <style>{`
         .emi-calc-root input[type='range'] {
           -webkit-appearance: none;
@@ -160,10 +160,12 @@ export default function EMICalculator({
       `}</style>
 
       {!embedded ? (
-        <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4 mb-6">
+        <div className="mb-6 flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
-            <h3 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">EMI Calculator</h3>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+            <h3 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+              EMI Calculator
+            </h3>
+            <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
               Adjust loan, down payment, rate and tenure — estimates only.
             </p>
           </div>
@@ -171,45 +173,68 @@ export default function EMICalculator({
             <button
               type="button"
               onClick={onClose}
-              className="shrink-0 rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-colors"
+              className="shrink-0 rounded-full p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"
               aria-label="Close EMI calculator"
             >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <svg
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                aria-hidden
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           ) : null}
         </div>
       ) : null}
 
-      <div className={`flex flex-col gap-6 ${embedded ? '' : 'lg:flex-row-reverse lg:gap-8 lg:items-start'}`}>
+      <div
+        className={`flex flex-col gap-6 ${embedded ? '' : 'lg:flex-row-reverse lg:items-start lg:gap-8'}`}
+      >
         {/* Summary card — right on large screens */}
         <div className="w-full lg:max-w-sm lg:shrink-0">
-          <div className="rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 p-6 sm:p-7 text-white shadow-md">
-            <div className="text-center mb-4">
-              <p className="text-sm opacity-90 mb-1">{t('vehicle.detail.price.monthlyEmi')}</p>
-              <p className="text-3xl sm:text-4xl font-extrabold tracking-tight">{formatCurrency(emi)}</p>
+          <div className="rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 p-6 text-white shadow-md sm:p-7">
+            <div className="mb-4 text-center">
+              <p className="mb-1 text-sm opacity-90">{t('vehicle.detail.price.monthlyEmi')}</p>
+              <p className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+                {formatCurrency(emi)}
+              </p>
             </div>
             {embedded ? (
-              <div className="space-y-2.5 pt-4 border-t border-white/20">
-                <div className="flex items-baseline justify-between gap-3 min-w-0">
-                  <p className="text-xs opacity-90 shrink-0">Total amount</p>
-                  <p className="text-sm font-semibold tabular-nums text-right">{formatCurrency(totalAmount)}</p>
+              <div className="space-y-2.5 border-t border-white/20 pt-4">
+                <div className="flex min-w-0 items-baseline justify-between gap-3">
+                  <p className="shrink-0 text-xs opacity-90">Total amount</p>
+                  <p className="text-right text-sm font-semibold tabular-nums">
+                    {formatCurrency(totalAmount)}
+                  </p>
                 </div>
-                <div className="flex items-baseline justify-between gap-3 min-w-0">
-                  <p className="text-xs opacity-90 shrink-0">Total interest</p>
-                  <p className="text-sm font-semibold tabular-nums text-right">{formatCurrency(totalInterest)}</p>
+                <div className="flex min-w-0 items-baseline justify-between gap-3">
+                  <p className="shrink-0 text-xs opacity-90">Total interest</p>
+                  <p className="text-right text-sm font-semibold tabular-nums">
+                    {formatCurrency(totalInterest)}
+                  </p>
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-x-3 gap-y-2 pt-4 border-t border-white/20">
+              <div className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-white/20 pt-4">
                 <div className="min-w-0">
-                  <p className="text-xs opacity-90 mb-1">Total amount</p>
-                  <p className="text-base sm:text-lg font-semibold tabular-nums">{formatCurrency(totalAmount)}</p>
+                  <p className="mb-1 text-xs opacity-90">Total amount</p>
+                  <p className="text-base font-semibold tabular-nums sm:text-lg">
+                    {formatCurrency(totalAmount)}
+                  </p>
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs opacity-90 mb-1">Total interest</p>
-                  <p className="text-base sm:text-lg font-semibold tabular-nums">{formatCurrency(totalInterest)}</p>
+                  <p className="mb-1 text-xs opacity-90">Total interest</p>
+                  <p className="text-base font-semibold tabular-nums sm:text-lg">
+                    {formatCurrency(totalInterest)}
+                  </p>
                 </div>
               </div>
             )}
@@ -217,7 +242,7 @@ export default function EMICalculator({
         </div>
 
         {/* Controls — left / full width */}
-        <div className="flex-1 min-w-0 space-y-6 pb-2">
+        <div className="min-w-0 flex-1 space-y-6 pb-2">
           <SliderBlock
             compact={embedded}
             label="Loan amount"
@@ -226,12 +251,12 @@ export default function EMICalculator({
             max={maxLoanAmount}
             step={1000}
             value={loanAmount}
-            onChange={(v) => setLoanAmount(clamp(v, 0, maxLoanAmount))}
+            onChange={v => setLoanAmount(clamp(v, 0, maxLoanAmount))}
             fillPct={loanPct}
             minLabel={formatCurrency(0)}
             maxLabel={formatCurrency(maxLoanAmount)}
             inputValue={loanAmount}
-            onInputNumber={(v) => setLoanAmount(clamp(Math.round(v), 0, maxLoanAmount))}
+            onInputNumber={v => setLoanAmount(clamp(Math.round(v), 0, maxLoanAmount))}
           />
 
           <SliderBlock
@@ -242,12 +267,12 @@ export default function EMICalculator({
             max={price}
             step={1000}
             value={downPayment}
-            onChange={(v) => setLoanFromDownPayment(v)}
+            onChange={v => setLoanFromDownPayment(v)}
             fillPct={downPct}
             minLabel={formatCurrency(minDownPayment)}
             maxLabel={formatCurrency(price)}
             inputValue={downPayment}
-            onInputNumber={(v) => setLoanFromDownPayment(Math.round(v))}
+            onInputNumber={v => setLoanFromDownPayment(Math.round(v))}
           />
 
           <SliderBlock
@@ -258,12 +283,12 @@ export default function EMICalculator({
             max={INTEREST_MAX}
             step={0.1}
             value={interestRate}
-            onChange={(v) => setInterestRate(clamp(v, INTEREST_MIN, INTEREST_MAX))}
+            onChange={v => setInterestRate(clamp(v, INTEREST_MIN, INTEREST_MAX))}
             fillPct={ratePct}
             minLabel={`${INTEREST_MIN}%`}
             maxLabel={`${INTEREST_MAX}%`}
             inputValue={interestRate}
-            onInputNumber={(v) => setInterestRate(clamp(Number(v), INTEREST_MIN, INTEREST_MAX))}
+            onInputNumber={v => setInterestRate(clamp(Number(v), INTEREST_MIN, INTEREST_MAX))}
             inputStep={0.1}
           />
 
@@ -279,26 +304,26 @@ export default function EMICalculator({
             max={MAX_TENURE}
             step={6}
             value={tenure}
-            onChange={(v) => setTenure(clamp(v, 12, MAX_TENURE))}
+            onChange={v => setTenure(clamp(v, 12, MAX_TENURE))}
             fillPct={tenurePct}
             minLabel="1 year"
             maxLabel="7 years"
             inputValue={tenure}
-            onInputNumber={(v) => setTenure(clamp(Math.round(v / 6) * 6, 12, MAX_TENURE))}
+            onInputNumber={v => setTenure(clamp(Math.round(v / 6) * 6, 12, MAX_TENURE))}
             inputStep={6}
           />
 
-          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100">
+          <div className="grid grid-cols-3 gap-2 border-t border-slate-100 pt-2">
             {[
               { label: '70% loan', pct: 0.7 },
               { label: '80% loan', pct: 0.8 },
               { label: '90% loan', pct: 0.9 },
-            ].map((row) => (
+            ].map(row => (
               <button
                 key={row.label}
                 type="button"
                 onClick={() => setLoanAmount(clamp(Math.round(price * row.pct), 0, maxLoanAmount))}
-                className="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
+                className="rounded-xl bg-slate-100 px-2 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200 sm:text-sm"
               >
                 {row.label}
               </button>
@@ -350,14 +375,14 @@ function SliderBlock(props: {
       <div
         className={
           compact
-            ? 'flex flex-col gap-1 mb-3 sm:flex-row sm:items-center sm:justify-between sm:gap-2'
-            : 'flex flex-wrap items-center justify-between gap-2 mb-2'
+            ? 'mb-3 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2'
+            : 'mb-2 flex flex-wrap items-center justify-between gap-2'
         }
       >
         <span className="text-sm font-semibold text-slate-800">{label}</span>
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex min-w-0 items-center gap-2">
           <span
-            className={`font-bold text-slate-900 tabular-nums truncate ${
+            className={`truncate font-bold tabular-nums text-slate-900 ${
               compact ? 'text-base' : 'text-base sm:text-lg'
             }`}
           >
@@ -370,12 +395,12 @@ function SliderBlock(props: {
               max={max}
               step={inputStep}
               value={Number.isFinite(inputValue) ? inputValue : ''}
-              onChange={(e) => {
+              onChange={e => {
                 const raw = e.target.value === '' ? NaN : Number(e.target.value);
                 if (!Number.isFinite(raw)) return;
                 onInputNumber(raw);
               }}
-              className="w-24 sm:w-28 rounded-lg border border-slate-200 px-2 py-1 text-sm text-right font-semibold text-slate-900 tabular-nums focus:border-reride-orange focus:ring-1 focus:ring-orange-200 outline-none"
+              className="w-24 rounded-lg border border-slate-200 px-2 py-1 text-right text-sm font-semibold tabular-nums text-slate-900 outline-none focus:border-reride-orange focus:ring-1 focus:ring-orange-200 sm:w-28"
               aria-label={`${label} numeric`}
             />
           ) : null}
@@ -388,15 +413,15 @@ function SliderBlock(props: {
           max={max}
           step={step}
           value={value}
-          onChange={(e) => onChange(Number(e.target.value))}
-          className="w-full cursor-pointer block"
+          onChange={e => onChange(Number(e.target.value))}
+          className="block w-full cursor-pointer"
           style={{ ['--emi-track' as string]: track }}
           aria-valuemin={min}
           aria-valuemax={max}
           aria-valuenow={value}
         />
       </div>
-      <div className="flex justify-between gap-2 text-xs text-slate-500 tabular-nums">
+      <div className="flex justify-between gap-2 text-xs tabular-nums text-slate-500">
         <span className="min-w-0 truncate">{minLabel}</span>
         <span className="min-w-0 truncate text-right">{maxLabel}</span>
       </div>

@@ -80,12 +80,10 @@ export function getVehicleListingUrl(vehicleId: number, utm?: VehicleShareUtm): 
 
 export function buildVehicleShareMessage(
   vehicle: { make: string; model: string; year: number; price?: number },
-  pageUrl: string,
+  pageUrl: string
 ): string {
   const pricePart =
-    vehicle.price != null
-      ? ` — ₹${Number(vehicle.price).toLocaleString('en-IN')}`
-      : '';
+    vehicle.price != null ? ` — ₹${Number(vehicle.price).toLocaleString('en-IN')}` : '';
   return `Check out this ${vehicle.make} ${vehicle.model} (${vehicle.year})${pricePart} on ReRide:\n${pageUrl}`;
 }
 

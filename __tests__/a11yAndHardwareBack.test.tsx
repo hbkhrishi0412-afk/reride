@@ -46,7 +46,7 @@ describe('WCAG AA accessibility & MobileBottomNav badge', () => {
         onNavigate={() => {}}
         currentUser={customer}
         inboxCount={4}
-      />,
+      />
     );
 
     const dealsButton = screen.getByRole('button', { name: 'Deals, 4 unread' });
@@ -65,7 +65,7 @@ describe('WCAG AA accessibility & MobileBottomNav badge', () => {
         amount={999}
         sellerEmail="seller@example.com"
         onRequestSubmitted={() => {}}
-      />,
+      />
     );
 
     expect(screen.getByLabelText('Payment Method').tagName).toBe('SELECT');
@@ -119,7 +119,7 @@ describe('Hardware back LIFO overlay handling', () => {
         onSortChange={() => {}}
         options={{ newest: 'Newest' }}
         t={((k: string) => k) as never}
-      />,
+      />
     );
 
     expect(tryHardwareBack()).toBe(true);

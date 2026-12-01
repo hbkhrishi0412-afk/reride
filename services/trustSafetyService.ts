@@ -68,12 +68,9 @@ export function getVerificationCount(status: VerificationStatus): number {
 // ============================================
 
 // Calculate trust score (0-100)
-export function calculateTrustScore(
-  user: User,
-  conversations: Conversation[] = []
-): TrustScore {
+export function calculateTrustScore(user: User, conversations: Conversation[] = []): TrustScore {
   let score = 0;
-  
+
   // Verification points (max 30)
   const vs = user.verificationStatus || initVerificationStatus();
   const verificationCount = getVerificationCount({
@@ -83,18 +80,18 @@ export function calculateTrustScore(
     govtIdVerified: vs.govtIdVerified || Boolean(user.govtIdVerified),
   });
   score += verificationCount * 10; // 10 points per verification
-  
+
   // Response rate points (max 25)
   const responseRate = user.responseRate || 0;
   score += (responseRate / 100) * 25;
-  
+
   // Positive reviews points (max 20)
   const averageRating = user.sellerAverageRating ?? user.averageRating ?? 0;
   const ratingCount = user.sellerRatingCount ?? user.ratingCount ?? 0;
   if (ratingCount > 0) {
     score += (averageRating / 5) * 20;
   }
-  
+
   // Account age points (max 15)
   if (user.createdAt) {
     const accountAgeDays = Math.floor(
@@ -103,14 +100,14 @@ export function calculateTrustScore(
     // 1 point per month, max 15
     score += Math.min((accountAgeDays / 30) * 1, 15);
   }
-  
+
   // Successful deals points (max 10)
   const soldListings = user.soldListings || 0;
   score += Math.min(soldListings, 10);
-  
+
   // Cap at 100
   score = Math.min(Math.round(score), 100);
-  
+
   return {
     userId: user.email,
     score,
@@ -118,9 +115,9 @@ export function calculateTrustScore(
       verificationsComplete: verificationCount,
       responseRate: Math.round(responseRate),
       positiveReviews: ratingCount,
-      accountAge: user.createdAt ? Math.floor(
-        (Date.now() - new Date(user.createdAt).getTime()) / (1000 * 60 * 60 * 24)
-      ) : 0,
+      accountAge: user.createdAt
+        ? Math.floor((Date.now() - new Date(user.createdAt).getTime()) / (1000 * 60 * 60 * 24))
+        : 0,
       successfulDeals: soldListings,
     },
     lastCalculated: new Date().toISOString(),
@@ -156,55 +153,48 @@ export function calculateResponseStats(
   const userConversations = conversations.filter(
     c => c.sellerId === userId || c.customerId === userId
   );
-  
+
   let totalQueries = 0;
   let respondedQueries = 0;
   let totalResponseTime = 0;
   let responseCount = 0;
-  
+
   userConversations.forEach(conv => {
     const isSeller = conv.sellerId === userId;
     const messages = filterMessagesForViewer(conv, isSeller ? 'seller' : 'customer');
-    
+
     for (let i = 0; i < messages.length - 1; i++) {
       const currentMsg = messages[i];
       const nextMsg = messages[i + 1];
-      
+
       // Check if this is a query to the user
-      const isQuery = isSeller
-        ? currentMsg.sender === 'user'
-        : currentMsg.sender === 'seller';
-      
-      const isResponse = isSeller
-        ? nextMsg.sender === 'seller'
-        : nextMsg.sender === 'user';
-      
+      const isQuery = isSeller ? currentMsg.sender === 'user' : currentMsg.sender === 'seller';
+
+      const isResponse = isSeller ? nextMsg.sender === 'seller' : nextMsg.sender === 'user';
+
       if (isQuery) {
         totalQueries++;
-        
+
         if (isResponse) {
           respondedQueries++;
-          
+
           // Calculate response time in minutes
           const queryTime = new Date(currentMsg.timestamp).getTime();
           const responseTime = new Date(nextMsg.timestamp).getTime();
           const diffMinutes = (responseTime - queryTime) / (1000 * 60);
-          
+
           totalResponseTime += diffMinutes;
           responseCount++;
         }
       }
     }
   });
-  
-  const averageResponseMinutes = responseCount > 0
-    ? Math.round(totalResponseTime / responseCount)
-    : 0;
-  
-  const responseRate = totalQueries > 0
-    ? Math.round((respondedQueries / totalQueries) * 100)
-    : 0;
-  
+
+  const averageResponseMinutes =
+    responseCount > 0 ? Math.round(totalResponseTime / responseCount) : 0;
+
+  const responseRate = totalQueries > 0 ? Math.round((respondedQueries / totalQueries) * 100) : 0;
+
   return {
     userId,
     averageResponseMinutes,
@@ -269,7 +259,7 @@ export function createSafetyReport(
 export function getSafetyReports(status?: string): SafetyReport[] {
   try {
     if (status) {
-      return safetyReportsMemory.filter((r) => r.status === status);
+      return safetyReportsMemory.filter(r => r.status === status);
     }
     return [...safetyReportsMemory];
   } catch (error) {
@@ -285,7 +275,7 @@ export function updateSafetyReportStatus(
   action?: string
 ): void {
   try {
-    const index = safetyReportsMemory.findIndex((r) => r.id === reportId);
+    const index = safetyReportsMemory.findIndex(r => r.id === reportId);
     if (index === -1) return;
     const cur = safetyReportsMemory[index];
     const updated: SafetyReport = {
@@ -294,7 +284,7 @@ export function updateSafetyReportStatus(
       ...(action !== undefined ? { action } : {}),
       ...(status === 'resolved' ? { resolvedAt: new Date().toISOString() } : {}),
     };
-    safetyReportsMemory = safetyReportsMemory.map((r) => (r.id === reportId ? updated : r));
+    safetyReportsMemory = safetyReportsMemory.map(r => (r.id === reportId ? updated : r));
   } catch (error) {
     console.error('Error updating safety report:', error);
     throw error;
@@ -307,9 +297,7 @@ export function getReportsForTarget(
   targetId: string | number
 ): SafetyReport[] {
   try {
-    return safetyReportsMemory.filter(
-      (r) => r.targetType === targetType && r.targetId === targetId
-    );
+    return safetyReportsMemory.filter(r => r.targetType === targetType && r.targetId === targetId);
   } catch (error) {
     console.error('Error getting reports for target:', error);
     return [];
@@ -345,16 +333,16 @@ export function getSafetyTips(category?: string): string[] {
     ],
     seller: [
       'Verify buyer identity before meeting',
-      'Don\'t hand over vehicle until payment is confirmed',
+      "Don't hand over vehicle until payment is confirmed",
       'Keep all transaction records',
       'Be cautious of unusual payment requests',
     ],
   };
-  
+
   if (category && category in allTips) {
     return allTips[category as keyof typeof allTips];
   }
-  
+
   return [...allTips.general, ...allTips.buyer, ...allTips.seller];
 }
 
@@ -368,24 +356,26 @@ const BLOCKED_USERS_KEY = 'reride_blocked_users';
 export function blockUser(userId: string, blockedUserId: string, reason?: string): void {
   try {
     const stored = localStorage.getItem(BLOCKED_USERS_KEY);
-    const blocked: Record<string, Array<{ userId: string; reason?: string; blockedAt: string }>> = 
-      stored ? JSON.parse(stored) : {};
-    
+    const blocked: Record<
+      string,
+      Array<{ userId: string; reason?: string; blockedAt: string }>
+    > = stored ? JSON.parse(stored) : {};
+
     if (!blocked[userId]) {
       blocked[userId] = [];
     }
-    
+
     // Check if already blocked
     if (blocked[userId].some(b => b.userId === blockedUserId)) {
       return;
     }
-    
+
     blocked[userId].push({
       userId: blockedUserId,
       reason,
       blockedAt: new Date().toISOString(),
     });
-    
+
     localStorage.setItem(BLOCKED_USERS_KEY, JSON.stringify(blocked));
   } catch (error) {
     console.error('Error blocking user:', error);
@@ -398,10 +388,12 @@ export function unblockUser(userId: string, blockedUserId: string): void {
   try {
     const stored = localStorage.getItem(BLOCKED_USERS_KEY);
     if (!stored) return;
-    
-    const blocked: Record<string, Array<{ userId: string; reason?: string; blockedAt: string }>> = 
-      JSON.parse(stored);
-    
+
+    const blocked: Record<
+      string,
+      Array<{ userId: string; reason?: string; blockedAt: string }>
+    > = JSON.parse(stored);
+
     if (blocked[userId]) {
       blocked[userId] = blocked[userId].filter(b => b.userId !== blockedUserId);
       localStorage.setItem(BLOCKED_USERS_KEY, JSON.stringify(blocked));
@@ -417,14 +409,15 @@ export function isUserBlocked(userId: string, checkUserId: string): boolean {
   try {
     const stored = localStorage.getItem(BLOCKED_USERS_KEY);
     if (!stored) return false;
-    
-    const blocked: Record<string, Array<{ userId: string; reason?: string; blockedAt: string }>> = 
-      JSON.parse(stored);
-    
+
+    const blocked: Record<
+      string,
+      Array<{ userId: string; reason?: string; blockedAt: string }>
+    > = JSON.parse(stored);
+
     return blocked[userId]?.some(b => b.userId === checkUserId) || false;
   } catch (error) {
     console.error('Error checking if user is blocked:', error);
     return false;
   }
 }
-

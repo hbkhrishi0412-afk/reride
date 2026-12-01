@@ -24,7 +24,7 @@ function isOAuthDeepLink(urlString: string): boolean {
 function isProtectedAppPath(pathname: string): boolean {
   const normalized = pathname.toLowerCase().replace(/\/+$/, '') || '/';
   return PROTECTED_PATH_PREFIXES.some(
-    (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`),
+    prefix => normalized === prefix || normalized.startsWith(`${prefix}/`)
   );
 }
 
@@ -67,7 +67,7 @@ export function initUniversalLinksHandler(): void {
   if (!isCapacitorNative() || typeof window === 'undefined') return;
 
   void App.getLaunchUrl()
-    .then((result) => {
+    .then(result => {
       if (result?.url) applyUniversalLink(result.url);
     })
     .catch(() => {

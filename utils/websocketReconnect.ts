@@ -21,10 +21,7 @@ export class ResilientWebSocket {
   private options: Required<ReconnectOptions>;
   private messageQueue: string[] = [];
 
-  constructor(
-    url: string,
-    options: ReconnectOptions = {}
-  ) {
+  constructor(url: string, options: ReconnectOptions = {}) {
     this.url = url;
     this.options = {
       maxRetries: options.maxRetries ?? 10,
@@ -40,7 +37,7 @@ export class ResilientWebSocket {
     return new Promise((resolve, reject) => {
       try {
         this.socket = new WebSocket(this.url);
-        
+
         this.socket.onopen = () => {
           this.reconnectAttempts = 0;
           this.flushMessageQueue();
@@ -48,13 +45,13 @@ export class ResilientWebSocket {
           resolve(this.socket!);
         };
 
-        this.socket.onerror = (error) => {
+        this.socket.onerror = error => {
           if (this.reconnectAttempts === 0) {
             reject(error);
           }
         };
 
-        this.socket.onclose = (event) => {
+        this.socket.onclose = event => {
           if (!this.isManualClose && !event.wasClean) {
             this.scheduleReconnect();
           }
@@ -77,7 +74,7 @@ export class ResilientWebSocket {
     );
 
     this.reconnectAttempts++;
-    
+
     this.reconnectTimeout = setTimeout(() => {
       this.connect().catch(() => {
         // Connection failed, will retry on next attempt
@@ -129,17 +126,3 @@ export class ResilientWebSocket {
     return this.socket?.readyState === WebSocket.OPEN;
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-

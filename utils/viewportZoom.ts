@@ -27,18 +27,18 @@ export const resetViewportZoom = (): void => {
       viewport.setAttribute('name', 'viewport');
       document.head.appendChild(viewport);
     }
-    
+
     viewport.setAttribute(
       'content',
       'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover, interactive-widget=resizes-content'
     );
-    
+
     // Prevent text size adjustment that causes zooming
     const htmlElement = document.documentElement;
     if ('textSizeAdjust' in htmlElement.style) {
       (htmlElement.style as any).textSizeAdjust = '100%';
     }
-    
+
     // Set webkit text size adjust
     if ('webkitTextSizeAdjust' in htmlElement.style) {
       (htmlElement.style as any).webkitTextSizeAdjust = '100%';
@@ -59,21 +59,21 @@ export const initializeViewportZoom = (): void => {
     return;
   }
   resetViewportZoom();
-  
+
   // Reset zoom on window resize
   if (typeof window !== 'undefined') {
     let resizeTimeout: NodeJS.Timeout | null = null;
-    
+
     window.addEventListener('resize', () => {
       if (resizeTimeout) {
         clearTimeout(resizeTimeout);
       }
-      
+
       resizeTimeout = setTimeout(() => {
         resetViewportZoom();
       }, 100);
     });
-    
+
     // Reset zoom on route changes (for React apps)
     window.addEventListener('popstate', resetViewportZoom);
   }
@@ -89,34 +89,34 @@ export const useViewportZoomFix = (): void => {
     }
     // Reset zoom on mount
     resetViewportZoom();
-    
+
     // Reset zoom after a short delay to catch any dynamic changes
     const timeoutId = setTimeout(() => {
       resetViewportZoom();
     }, 100);
-    
+
     // Reset zoom when route changes (detected by pathname change)
     const handleRouteChange = () => {
       resetViewportZoom();
     };
-    
+
     // Listen for popstate events (browser back/forward)
     window.addEventListener('popstate', handleRouteChange);
-    
+
     // Listen for pushstate/replacestate (programmatic navigation)
     const originalPushState = window.history.pushState;
     const originalReplaceState = window.history.replaceState;
-    
-    window.history.pushState = function(...args) {
+
+    window.history.pushState = function (...args) {
       originalPushState.apply(window.history, args);
       setTimeout(handleRouteChange, 0);
     };
-    
-    window.history.replaceState = function(...args) {
+
+    window.history.replaceState = function (...args) {
       originalReplaceState.apply(window.history, args);
       setTimeout(handleRouteChange, 0);
     };
-    
+
     return () => {
       clearTimeout(timeoutId);
       window.removeEventListener('popstate', handleRouteChange);

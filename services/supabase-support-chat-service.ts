@@ -57,7 +57,7 @@ export const supabaseSupportChatService = {
         updated_at: now,
         metadata: input.metadata ?? {},
       },
-      { onConflict: 'session_id' },
+      { onConflict: 'session_id' }
     );
     if (error) throw new Error(error.message);
   },
@@ -135,7 +135,7 @@ export const supabaseSupportChatService = {
       .select('session_id')
       .eq('user_id', userId);
     if (sessionErr) throw new Error(sessionErr.message);
-    const sessionIds = (sessions ?? []).map((s) => s.session_id);
+    const sessionIds = (sessions ?? []).map(s => s.session_id);
     if (sessionIds.length === 0) return [];
 
     const { data, error } = await supabase
@@ -154,7 +154,10 @@ export const supabaseSupportChatService = {
     limit?: number;
   }): Promise<SupportChatSessionRow[]> {
     const supabase = requireAdmin();
-    let query = supabase.from('support_chat_sessions').select('*').order('last_message_at', { ascending: false });
+    let query = supabase
+      .from('support_chat_sessions')
+      .select('*')
+      .order('last_message_at', { ascending: false });
     if (filters.userId) query = query.eq('user_id', filters.userId);
     if (filters.status) query = query.eq('status', filters.status);
     query = query.limit(filters.limit ?? 50);

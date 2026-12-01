@@ -63,7 +63,7 @@ async function activeServiceWorker(): Promise<ServiceWorkerRegistration | null> 
     if (existing) return existing;
     return await Promise.race([
       navigator.serviceWorker.ready,
-      new Promise<null>((resolve) => {
+      new Promise<null>(resolve => {
         timer = setTimeout(() => resolve(null), SW_READY_MS);
       }),
     ]);
@@ -89,7 +89,7 @@ function showPageNotification(options: PushNotificationOptions): void {
  */
 export async function showNotification(options: PushNotificationOptions): Promise<void> {
   const permission = await requestNotificationPermission();
-  
+
   if (permission !== 'granted') {
     console.warn('Notification permission not granted');
     return;
@@ -98,13 +98,16 @@ export async function showNotification(options: PushNotificationOptions): Promis
   const registration = await activeServiceWorker();
   if (registration) {
     try {
-      const notificationOptions: NotificationOptions & { vibrate?: number[]; actions?: Array<{ action: string; title: string; icon?: string }> } = {
+      const notificationOptions: NotificationOptions & {
+        vibrate?: number[];
+        actions?: Array<{ action: string; title: string; icon?: string }>;
+      } = {
         body: options.body,
         icon: options.icon || '/icon-192.png',
         badge: options.badge || '/icon-192.png',
         tag: options.tag,
         data: options.data,
-        requireInteraction: options.requireInteraction || false
+        requireInteraction: options.requireInteraction || false,
       };
       // vibrate and actions are supported in service worker notifications but not in base NotificationOptions type
       if (options.vibrate) {
@@ -142,7 +145,7 @@ export async function subscribeToPushNotifications(): Promise<PushSubscription |
     }
     const subscription = await registration.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(vapidKey) as BufferSource
+      applicationServerKey: urlBase64ToUint8Array(vapidKey) as BufferSource,
     });
 
     return subscription;
@@ -189,10 +192,8 @@ export async function unsubscribeFromPushNotifications(): Promise<boolean> {
 
 // Helper function to convert VAPID key
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
-  const padding = '='.repeat((4 - base64String.length % 4) % 4);
-  const base64 = (base64String + padding)
-    .replace(/\-/g, '+')
-    .replace(/_/g, '/');
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
 
   const rawData = window.atob(base64);
   const outputArray = new Uint8Array(rawData.length);
@@ -215,9 +216,7 @@ function getVapidPublicKey(): string {
           .VITE_VAPID_PUBLIC_KEY
       : undefined;
   const fromProcessEnv =
-    typeof process !== 'undefined' && process.env
-      ? process.env.VITE_VAPID_PUBLIC_KEY
-      : undefined;
+    typeof process !== 'undefined' && process.env ? process.env.VITE_VAPID_PUBLIC_KEY : undefined;
   return (fromImportMeta || fromProcessEnv || '').trim();
 }
 
@@ -286,15 +285,15 @@ export async function capturePhoto(options: CameraOptions = {}): Promise<string 
     console.warn('[ReRide] Native camera unavailable, using file picker:', e);
   }
 
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
     if (options.sourceType === 'camera') {
       input.capture = 'environment';
     }
-    
-    input.onchange = (event) => {
+
+    input.onchange = event => {
       const file = (event.target as HTMLInputElement).files?.[0];
       if (!file) {
         resolve(null);
@@ -302,7 +301,7 @@ export async function capturePhoto(options: CameraOptions = {}): Promise<string 
       }
 
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = e => {
         const result = e.target?.result as string;
         resolve(result);
       };
@@ -318,7 +317,10 @@ export async function capturePhoto(options: CameraOptions = {}): Promise<string 
 /**
  * Capture multiple photos (native gallery picker on Capacitor, file input elsewhere).
  */
-export async function capturePhotos(count: number = 5, options: CameraOptions = {}): Promise<string[]> {
+export async function capturePhotos(
+  count: number = 5,
+  options: CameraOptions = {}
+): Promise<string[]> {
   try {
     const { Capacitor } = await import('@capacitor/core');
     if (Capacitor.isNativePlatform() && options.sourceType !== 'camera') {
@@ -340,7 +342,7 @@ export async function capturePhotos(count: number = 5, options: CameraOptions = 
     console.warn('[ReRide] Native pickImages unavailable, using file picker:', e);
   }
 
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
@@ -348,11 +350,11 @@ export async function capturePhotos(count: number = 5, options: CameraOptions = 
     if (options.sourceType === 'camera') {
       input.capture = 'environment';
     }
-    
+
     const photos: string[] = [];
     let loaded = 0;
 
-    input.onchange = (event) => {
+    input.onchange = event => {
       const files = (event.target as HTMLInputElement).files;
       if (!files || files.length === 0) {
         resolve([]);
@@ -360,10 +362,10 @@ export async function capturePhotos(count: number = 5, options: CameraOptions = 
       }
 
       const fileArray = Array.from(files).slice(0, count);
-      
-      fileArray.forEach((file) => {
+
+      fileArray.forEach(file => {
         const reader = new FileReader();
-        reader.onload = (e) => {
+        reader.onload = e => {
           const result = e.target?.result as string;
           photos.push(result);
           loaded++;
@@ -490,7 +492,7 @@ export function watchLocation(
   }
 
   const watchId = navigator.geolocation.watchPosition(
-    (position) => {
+    position => {
       callback({
         lat: position.coords.latitude,
         lng: position.coords.longitude,
@@ -498,16 +500,16 @@ export function watchLocation(
         altitude: position.coords.altitude || undefined,
         altitudeAccuracy: position.coords.altitudeAccuracy || undefined,
         heading: position.coords.heading || undefined,
-        speed: position.coords.speed || undefined
+        speed: position.coords.speed || undefined,
       });
     },
-    (error) => {
+    error => {
       console.error('Geolocation watch error:', error);
     },
     {
       enableHighAccuracy: options.enableHighAccuracy ?? true,
       timeout: options.timeout ?? 10000,
-      maximumAge: options.maximumAge ?? 60000
+      maximumAge: options.maximumAge ?? 60000,
     }
   );
 
@@ -571,7 +573,11 @@ export async function shareContent(data: ShareData): Promise<boolean> {
   if (typeof navigator === 'undefined' || !navigator.share) {
     if (data.text || data.url) {
       const text = `${data.title || ''}\n${data.text || ''}\n${data.url || ''}`.trim();
-      try { await navigator.clipboard?.writeText(text); } catch { /* clipboard unavailable */ }
+      try {
+        await navigator.clipboard?.writeText(text);
+      } catch {
+        /* clipboard unavailable */
+      }
       return true;
     }
     return false;
@@ -604,11 +610,11 @@ export async function shareVehicle(vehicle: {
   const origin = getPublicWebOriginForShareLinks();
   const url = `${origin}/?view=detail&id=${vehicle.id}`;
   const text = `Check out this ${vehicle.year} ${vehicle.make} ${vehicle.model} for ₹${vehicle.price.toLocaleString('en-IN')} on ReRide!`;
-  
+
   return shareContent({
     title: `${vehicle.year} ${vehicle.make} ${vehicle.model}`,
     text,
-    url
+    url,
   });
 }
 
@@ -627,13 +633,13 @@ export interface DeepLinkParams {
  */
 export function createDeepLink(params: DeepLinkParams): string {
   const url = new URL(getPublicWebOriginForShareLinks());
-  
+
   Object.entries(params).forEach(([key, value]) => {
     if (value !== undefined) {
       url.searchParams.set(key, String(value));
     }
   });
-  
+
   return url.toString();
 }
 
@@ -703,7 +709,11 @@ export function consumeDeepLinkParams(keys: readonly string[] = CONSUMED_DEEP_LI
     if (nextSearch === url.search && nextHash === url.hash) return;
     url.search = nextSearch;
     url.hash = nextHash;
-    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${url.pathname}${url.search}${url.hash}`
+    );
   } catch {
     /* ignore */
   }
@@ -737,11 +747,11 @@ export function getPendingDeepLinkVehicleId(): number | null {
 /** Share links use `view=detail`; the View enum value is `DETAIL`. */
 export function matchDeepLinkView<T extends string>(
   raw: string | undefined,
-  views: readonly T[],
+  views: readonly T[]
 ): T | undefined {
   if (!raw) return undefined;
   const needle = raw.toLowerCase();
-  return views.find((v) => String(v).toLowerCase() === needle);
+  return views.find(v => String(v).toLowerCase() === needle);
 }
 
 /**
@@ -770,15 +780,13 @@ export function isOnline(): boolean {
 /**
  * Listen to online/offline events
  */
-export function onOnlineStatusChange(
-  callback: (isOnline: boolean) => void
-): () => void {
+export function onOnlineStatusChange(callback: (isOnline: boolean) => void): () => void {
   const handleOnline = () => callback(true);
   const handleOffline = () => callback(false);
-  
+
   window.addEventListener('online', handleOnline);
   window.addEventListener('offline', handleOffline);
-  
+
   return () => {
     window.removeEventListener('online', handleOnline);
     window.removeEventListener('offline', handleOffline);
@@ -788,22 +796,20 @@ export function onOnlineStatusChange(
 /**
  * Queue action for offline sync
  */
-export async function queueOfflineAction(
-  action: {
-    type: string;
-    url: string;
-    method: string;
-    headers: Record<string, string>;
-    body?: any;
-  }
-): Promise<void> {
+export async function queueOfflineAction(action: {
+  type: string;
+  url: string;
+  method: string;
+  headers: Record<string, string>;
+  body?: any;
+}): Promise<void> {
   if (isOnline()) {
     // Try to execute immediately
     try {
       await fetch(action.url, {
         method: action.method,
         headers: action.headers,
-        body: action.body ? JSON.stringify(action.body) : undefined
+        body: action.body ? JSON.stringify(action.body) : undefined,
       });
       return;
     } catch (error) {
@@ -836,10 +842,10 @@ export async function queueOfflineAction(
 function openIndexedDB(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open('reride-offline', 1);
-    
+
     request.onerror = () => reject(request.error);
     request.onsuccess = () => resolve(request.result);
-    
+
     request.onupgradeneeded = (event: any) => {
       const db = event.target.result;
       if (!db.objectStoreNames.contains('pendingActions')) {
@@ -854,11 +860,8 @@ function saveToIndexedDB(db: IDBDatabase, storeName: string, data: any): Promise
     const transaction = db.transaction([storeName], 'readwrite');
     const store = transaction.objectStore(storeName);
     const request = store.put(data);
-    
+
     request.onsuccess = () => resolve();
     request.onerror = () => reject(request.error);
   });
 }
-
-
-

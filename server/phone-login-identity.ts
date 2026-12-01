@@ -14,12 +14,11 @@ export function phoneMatchTail(phone: string): string {
 }
 
 /** OTP may auto-link only to accounts that already verified this mobile tail. */
-export function filterVerifiedMobileMatches<T extends { mobile?: string | null; phone_verified?: boolean | null }>(
-  rows: T[],
-  tail: string,
-): T[] {
+export function filterVerifiedMobileMatches<
+  T extends { mobile?: string | null; phone_verified?: boolean | null },
+>(rows: T[], tail: string): T[] {
   if (!tail || tail.length < 10) return [];
-  return rows.filter((row) => {
+  return rows.filter(row => {
     const digits = phoneDigits(String(row.mobile || ''));
     return digits.endsWith(tail) && Boolean(row.phone_verified);
   });

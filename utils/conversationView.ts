@@ -6,7 +6,7 @@ import type { ChatMessage, Conversation } from '../types.js';
  */
 export function filterMessagesForViewer(
   conversation: Conversation | null | undefined,
-  viewerRole: 'customer' | 'seller',
+  viewerRole: 'customer' | 'seller'
 ): ChatMessage[] {
   const raw = conversation?.messages || [];
   const clearedAt =
@@ -20,12 +20,12 @@ export function filterMessagesForViewer(
   if (Number.isNaN(clearMs)) {
     return raw;
   }
-  return raw.filter((m) => new Date(m.timestamp).getTime() > clearMs);
+  return raw.filter(m => new Date(m.timestamp).getTime() > clearMs);
 }
 
 export function getLastVisibleMessageForViewer(
   conversation: Conversation | null | undefined,
-  viewerRole: 'customer' | 'seller',
+  viewerRole: 'customer' | 'seller'
 ): ChatMessage | undefined {
   const msgs = filterMessagesForViewer(conversation, viewerRole);
   return msgs.length ? msgs[msgs.length - 1] : undefined;
@@ -33,7 +33,7 @@ export function getLastVisibleMessageForViewer(
 
 /** True when the seller sent at least one message directly after a buyer message. */
 export function sellerRepliedInConversation(
-  conversation: Conversation | null | undefined,
+  conversation: Conversation | null | undefined
 ): boolean {
   const messages = filterMessagesForViewer(conversation, 'seller');
   for (let i = 0; i < messages.length - 1; i++) {

@@ -30,7 +30,9 @@ interface VehicleFeatureSpecsPanelProps {
 const SpecRow: React.FC<{ label: string; value: string }> = ({ label, value }) => (
   <div className="flex items-baseline justify-between gap-3 border-b border-slate-100 py-2.5 last:border-b-0">
     <dt className="shrink-0 text-sm text-slate-500">{label}</dt>
-    <dd className="min-w-0 text-right text-sm font-semibold tracking-tight text-slate-900">{value}</dd>
+    <dd className="min-w-0 text-right text-sm font-semibold tracking-tight text-slate-900">
+      {value}
+    </dd>
   </div>
 );
 
@@ -51,8 +53,16 @@ const VehicleFeatureSpecsPanel: React.FC<VehicleFeatureSpecsPanelProps> = ({
   const rows = useMemo(() => {
     const all: { key: keyof VehicleFeatureSpecsValues; label: string; value: string }[] = [
       { key: 'engine', label: t('compare.field.engine'), value: (specs.engine || '').trim() },
-      { key: 'displacement', label: t('compare.field.displacement'), value: (specs.displacement || '').trim() },
-      { key: 'transmission', label: t('vehicle.transmission'), value: (specs.transmission || '').trim() },
+      {
+        key: 'displacement',
+        label: t('compare.field.displacement'),
+        value: (specs.displacement || '').trim(),
+      },
+      {
+        key: 'transmission',
+        label: t('vehicle.transmission'),
+        value: (specs.transmission || '').trim(),
+      },
       { key: 'fuelType', label: t('vehicle.fuel'), value: (specs.fuelType || '').trim() },
       {
         key: 'fuelEfficiency',
@@ -64,11 +74,15 @@ const VehicleFeatureSpecsPanel: React.FC<VehicleFeatureSpecsPanelProps> = ({
         label: t('vehicle.detail.specs.groundClearance'),
         value: (specs.groundClearance || '').trim(),
       },
-      { key: 'bootSpace', label: t('vehicle.detail.specs.bootSpace'), value: (specs.bootSpace || '').trim() },
+      {
+        key: 'bootSpace',
+        label: t('vehicle.detail.specs.bootSpace'),
+        value: (specs.bootSpace || '').trim(),
+      },
       { key: 'color', label: t('compare.field.color'), value: (specs.color || '').trim() },
     ];
 
-    return all.filter((row) => {
+    return all.filter(row => {
       if (omitGlanceDuplicates && (row.key === 'transmission' || row.key === 'fuelType')) {
         return false;
       }
@@ -96,8 +110,12 @@ const VehicleFeatureSpecsPanel: React.FC<VehicleFeatureSpecsPanelProps> = ({
                 : 'grid grid-cols-1 gap-x-8 px-4 sm:grid-cols-2 sm:px-5'
             }`}
           >
-            {rows.map((row) => (
-              <SpecRow key={row.key} label={row.label} value={hideEmpty ? row.value : row.value || '—'} />
+            {rows.map(row => (
+              <SpecRow
+                key={row.key}
+                label={row.label}
+                value={hideEmpty ? row.value : row.value || '—'}
+              />
             ))}
           </dl>
         </div>
@@ -109,7 +127,9 @@ const VehicleFeatureSpecsPanel: React.FC<VehicleFeatureSpecsPanelProps> = ({
             {t('vehicle.detail.includedFeatures')}
           </h4>
           {features.length > 0 ? (
-            <ul className={`grid gap-2.5 ${compact ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'}`}>
+            <ul
+              className={`grid gap-2.5 ${compact ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'}`}
+            >
               {features.map((feature, idx) => (
                 <li
                   key={`${feature}-${idx}`}

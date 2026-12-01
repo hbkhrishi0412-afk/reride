@@ -10,8 +10,8 @@ export function parseChatSessionFromCookie(cookieHeader: string | undefined): st
   const prefix = `${COOKIE_NAME}=`;
   const match = cookieHeader
     .split(';')
-    .map((c) => c.trim())
-    .find((c) => c.startsWith(prefix));
+    .map(c => c.trim())
+    .find(c => c.startsWith(prefix));
   if (!match) return undefined;
   const value = match.slice(prefix.length).trim();
   return value || undefined;

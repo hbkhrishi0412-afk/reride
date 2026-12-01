@@ -4,7 +4,7 @@
  */
 export function formatInsuranceValidity(
   insurance: string | null | undefined,
-  vehicleYear?: number | null,
+  vehicleYear?: number | null
 ): string | null {
   const raw = (insurance || '').trim();
   if (!raw) return null;

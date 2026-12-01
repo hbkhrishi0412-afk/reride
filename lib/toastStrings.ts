@@ -14,13 +14,13 @@ export const toastEn: Record<string, string> = {
   'toast.registerInvalidRole': 'Registration failed: Invalid user role. Please try again.',
   'toast.welcomeNewUser': 'Welcome to ReRide, {{name}}!',
   'toast.loadedVehiclesCount': 'Loaded {{count}} vehicles',
-  'toast.serviceUnavailableAdmin':
-    'Service temporarily unavailable. Please try again later.',
+  'toast.serviceUnavailableAdmin': 'Service temporarily unavailable. Please try again later.',
   'toast.vehiclesLoadFailedShort': 'Could not load vehicles. Check your connection and try again.',
-  'toast.someDataFailedLoad': 'Some data failed to load. The app will continue with available data.',
-  'toast.listingsEmptyDbUnavailable':
-    'No listings available right now. Please check back later.',
-  'toast.vehiclesLoadFailed': 'Could not load vehicles. Please check your connection and try again.',
+  'toast.someDataFailedLoad':
+    'Some data failed to load. The app will continue with available data.',
+  'toast.listingsEmptyDbUnavailable': 'No listings available right now. Please check back later.',
+  'toast.vehiclesLoadFailed':
+    'Could not load vehicles. Please check your connection and try again.',
   'toast.dealersEmptyDbUnavailable':
     'Dealer information is currently unavailable. Please check back later.',
   'toast.usersLoadFailed': 'Could not load users. Please try again.',
@@ -44,7 +44,8 @@ export const toastEn: Record<string, string> = {
   'toast.userStatusToggleFailed': 'Failed to toggle user status',
   'toast.vehicleStatusUpdateFailed': 'Failed to update vehicle status',
   'toast.vehicleAlreadyFeatured': 'Vehicle is already featured.',
-  'toast.vehicleFeaturedWithCredits': 'Vehicle featured successfully. Credits remaining: {{credits}}',
+  'toast.vehicleFeaturedWithCredits':
+    'Vehicle featured successfully. Credits remaining: {{credits}}',
   'toast.featureVehicleFailed': 'Failed to feature vehicle. Please try again.',
   'toast.featureStatusFailed': 'Failed to update vehicle feature status',
   'toast.conversationNotFound': 'Conversation not found',
@@ -79,8 +80,10 @@ export const toastEn: Record<string, string> = {
   'toast.ratingAdded': 'Rating added successfully',
   'toast.sellerRatingAdded': 'Seller rating added successfully',
   'toast.loginRequiredMessages': 'Please log in to send messages.',
-  'toast.conversationNotFoundRefresh': 'This conversation is no longer available. Please refresh the page.',
-  'toast.failedSendMessageConnection': 'Could not send message. Please check your internet connection.',
+  'toast.conversationNotFoundRefresh':
+    'This conversation is no longer available. Please refresh the page.',
+  'toast.failedSendMessageConnection':
+    'Could not send message. Please check your internet connection.',
   'toast.failedSendMessageGeneric': 'Could not send message. Please try again.',
   'toast.messageQueuedOffline': 'Message saved — will send when you are back online.',
   'toast.contentFlagged': 'Content flagged for review{{reasonSuffix}}',
@@ -90,8 +93,10 @@ export const toastEn: Record<string, string> = {
   'toast.profileUpdateFailedReason': 'Profile update failed: {{reason}}',
   'toast.passwordUpdateFailedServer': 'Could not update password. Please try again later.',
   'toast.profileUpdateFailedServer': 'Could not update profile. Please try again later.',
-  'toast.passwordUpdateFailedSupabase': 'Could not update password. Please check your connection and try again.',
-  'toast.profileUpdateFailedSupabase': 'Could not update profile. Please check your connection and try again.',
+  'toast.passwordUpdateFailedSupabase':
+    'Could not update password. Please check your connection and try again.',
+  'toast.profileUpdateFailedSupabase':
+    'Could not update profile. Please check your connection and try again.',
   'toast.passwordUpdateFailedNetwork':
     'Could not update password. Please check your internet connection.',
   'toast.profileUpdateFailedNetwork':
@@ -117,7 +122,8 @@ export const toastEn: Record<string, string> = {
   'toast.testDrive.declined': 'Test drive request declined',
   'toast.testDrive.responseFailed': 'Failed to respond to test drive request. Please try again.',
   'toast.testDrive.loginRequired': 'Please login to book a test drive',
-  'toast.testDrive.sellerMissing': 'Unable to send test drive request: Seller information is missing',
+  'toast.testDrive.sellerMissing':
+    'Unable to send test drive request: Seller information is missing',
   'toast.unknownError': 'Unknown error',
   'vehicle.share.copyLink': 'Copy Link',
   'vehicle.share.whatsappAria': 'Share this listing on WhatsApp',
@@ -145,11 +151,9 @@ export const toastHi: Record<string, string> = {
     'सेवा अस्थायी रूप से अनुपलब्ध है। कृपया बाद में पुनः प्रयास करें।',
   'toast.vehiclesLoadFailedShort': 'वाहन लोड नहीं हो सके। कनेक्शन जांचें।',
   'toast.someDataFailedLoad': 'कुछ डेटा लोड नहीं हुआ। ऐप उपलब्ध डेटा के साथ चलेगा।',
-  'toast.listingsEmptyDbUnavailable':
-    'अभी कोई लिस्टिंग उपलब्ध नहीं है। कृपया बाद में देखें।',
+  'toast.listingsEmptyDbUnavailable': 'अभी कोई लिस्टिंग उपलब्ध नहीं है। कृपया बाद में देखें।',
   'toast.vehiclesLoadFailed': 'वाहन लोड नहीं हो सके। कनेक्शन जांचकर पुनः प्रयास करें।',
-  'toast.dealersEmptyDbUnavailable':
-    'डीलर जानकारी अभी उपलब्ध नहीं है। कृपया बाद में देखें।',
+  'toast.dealersEmptyDbUnavailable': 'डीलर जानकारी अभी उपलब्ध नहीं है। कृपया बाद में देखें।',
   'toast.usersLoadFailed': 'उपयोगकर्ता लोड नहीं हो सके। पुनः प्रयास करें।',
   'toast.syncedItemsCount': 'सर्वर पर {{count}} आइटम सिंक किए गए',
   'toast.dataSyncSuccess': 'डेटा सफलतापूर्वक सिंक हुआ',
@@ -161,7 +165,8 @@ export const toastHi: Record<string, string> = {
   'toast.vehicleFeaturedSuccess': 'वाहन फीचर्ड किया गया',
   'toast.vehicleUnfeaturedSuccess': 'वाहन अनफीचर्ड किया गया',
   'toast.vehicleUpdateFailed': 'वाहन अपडेट विफल। पुनः प्रयास करें।',
-  'toast.vehicleSyncFailedDetail': 'परिवर्तन स्थानीय रूप से सहेजे गए। कनेक्शन बहाल होने पर सिंक होगा।',
+  'toast.vehicleSyncFailedDetail':
+    'परिवर्तन स्थानीय रूप से सहेजे गए। कनेक्शन बहाल होने पर सिंक होगा।',
   'toast.userUpdated': 'उपयोगकर्ता {{email}} अपडेट हुआ',
   'toast.userCreateFailedDetail': 'उपयोगकर्ता बनाना विफल: {{reason}}',
   'toast.userCreated': 'उपयोगकर्ता {{name}} बनाया गया',
@@ -242,7 +247,8 @@ export const toastHi: Record<string, string> = {
   'toast.testDrive.declined': 'टेस्ट ड्राइव अनुरोध अस्वीकृत',
   'toast.testDrive.responseFailed': 'टेस्ट ड्राइव पर जवाब नहीं दिया जा सका। पुनः प्रयास करें।',
   'toast.testDrive.loginRequired': 'टेस्ट ड्राइव बुक करने के लिए लॉगिन करें',
-  'toast.testDrive.sellerMissing': 'टेस्ट ड्राइव अनुरोध नहीं भेजा जा सका: विक्रेता जानकारी उपलब्ध नहीं',
+  'toast.testDrive.sellerMissing':
+    'टेस्ट ड्राइव अनुरोध नहीं भेजा जा सका: विक्रेता जानकारी उपलब्ध नहीं',
   'toast.unknownError': 'अज्ञात त्रुटि',
   'vehicle.share.copyLink': 'लिंक कॉपी करें',
   'vehicle.share.whatsappAria': 'WhatsApp पर यह लिस्टिंग शेयर करें',
@@ -266,8 +272,7 @@ export const toastTe: Record<string, string> = {
   'toast.registerInvalidRole': 'నమోదు విఫలం: చెల్లని పాత్ర.',
   'toast.welcomeNewUser': 'ReRide కు స్వాగతం, {{name}}!',
   'toast.loadedVehiclesCount': '{{count}} వాహనాలు లోడ్ అయ్యాయి',
-  'toast.serviceUnavailableAdmin':
-    'సేవ తాత్కాలికంగా అందుబాటులో లేదు. దయచేసి తర్వాత ప్రయత్నించండి.',
+  'toast.serviceUnavailableAdmin': 'సేవ తాత్కాలికంగా అందుబాటులో లేదు. దయచేసి తర్వాత ప్రయత్నించండి.',
   'toast.vehiclesLoadFailedShort': 'వాహనాలు లోడ్ కాలేదు. కనెక్షన్ చూడండి.',
   'toast.someDataFailedLoad': 'కొంత డేటా లోడ్ కాలేదు. యాప్ కొనసాగుతుంది.',
   'toast.listingsEmptyDbUnavailable':
@@ -286,7 +291,8 @@ export const toastTe: Record<string, string> = {
   'toast.vehicleFeaturedSuccess': 'వాహనం ఫీచర్ చేయబడింది',
   'toast.vehicleUnfeaturedSuccess': 'ఫీచర్ తీసివేయబడింది',
   'toast.vehicleUpdateFailed': 'వాహనం నవీకరణ విఫలమైంది.',
-  'toast.vehicleSyncFailedDetail': 'మార్పులు స్థానికంగా సేవ్ చేయబడ్డాయి. కనెక్షన్ పునరుద్ధరించబడినప్పుడు సింక్ అవుతుంది.',
+  'toast.vehicleSyncFailedDetail':
+    'మార్పులు స్థానికంగా సేవ్ చేయబడ్డాయి. కనెక్షన్ పునరుద్ధరించబడినప్పుడు సింక్ అవుతుంది.',
   'toast.userUpdated': '{{email}} నవీకరించబడింది',
   'toast.userCreateFailedDetail': 'వినియోగదారు సృష్టి విఫలం: {{reason}}',
   'toast.userCreated': '{{name}} సృష్టించబడింది',
@@ -391,15 +397,12 @@ export const toastTa: Record<string, string> = {
   'toast.registerInvalidRole': 'பதிவு தோல்வி: தவறான பங்கு.',
   'toast.welcomeNewUser': 'ReRide க்கு வரவேற்கிறோம், {{name}}!',
   'toast.loadedVehiclesCount': '{{count}} வாகனங்கள் ஏற்றப்பட்டன',
-  'toast.serviceUnavailableAdmin':
-    'சேவை தற்காலிகமாக கிடைக்கவில்லை. பிறகு முயற்சிக்கவும்.',
+  'toast.serviceUnavailableAdmin': 'சேவை தற்காலிகமாக கிடைக்கவில்லை. பிறகு முயற்சிக்கவும்.',
   'toast.vehiclesLoadFailedShort': 'வாகனங்கள் ஏற்ற முடியவில்லை. இணைப்பைச் சரிபார்க்கவும்.',
   'toast.someDataFailedLoad': 'சில தரவு ஏற்றப்படவில்லை. பயன்பாடு தொடரும்.',
-  'toast.listingsEmptyDbUnavailable':
-    'தற்போது பட்டியல்கள் இல்லை. பிறகு பார்க்கவும்.',
+  'toast.listingsEmptyDbUnavailable': 'தற்போது பட்டியல்கள் இல்லை. பிறகு பார்க்கவும்.',
   'toast.vehiclesLoadFailed': 'வாகனங்கள் ஏற்ற முடியவில்லை. இணைப்பைச் சரிபார்த்து முயலவும்.',
-  'toast.dealersEmptyDbUnavailable':
-    'டீலர் தகவல் தற்போது கிடைக்கவில்லை. பிறகு பார்க்கவும்.',
+  'toast.dealersEmptyDbUnavailable': 'டீலர் தகவல் தற்போது கிடைக்கவில்லை. பிறகு பார்க்கவும்.',
   'toast.usersLoadFailed': 'பயனர்களை ஏற்ற முடியவில்லை.',
   'toast.syncedItemsCount': 'சர்வருக்கு {{count}} உருப்படிகள் ஒத்திசைக்கப்பட்டன',
   'toast.dataSyncSuccess': 'தரவு வெற்றிகரமாக ஒத்திசைக்கப்பட்டது',
@@ -411,7 +414,8 @@ export const toastTa: Record<string, string> = {
   'toast.vehicleFeaturedSuccess': 'வாகனம் சிறப்பிடப்பட்டது',
   'toast.vehicleUnfeaturedSuccess': 'சிறப்பு நீக்கப்பட்டது',
   'toast.vehicleUpdateFailed': 'வாகன புதுப்பித்தல் தோல்வி.',
-  'toast.vehicleSyncFailedDetail': 'மாற்றங்கள் உள்ளூரில் சேமிக்கப்பட்டன. இணைப்பு மீட்டெடுக்கப்பட்டவுடன் ஒத்திசைக்கப்படும்.',
+  'toast.vehicleSyncFailedDetail':
+    'மாற்றங்கள் உள்ளூரில் சேமிக்கப்பட்டன. இணைப்பு மீட்டெடுக்கப்பட்டவுடன் ஒத்திசைக்கப்படும்.',
   'toast.userUpdated': '{{email}} புதுப்பிக்கப்பட்டது',
   'toast.userCreateFailedDetail': 'பயனர் உருவாக்கம் தோல்வி: {{reason}}',
   'toast.userCreated': '{{name}} உருவாக்கப்பட்டார்',
@@ -459,7 +463,8 @@ export const toastTa: Record<string, string> = {
   'toast.conversationNotFoundRefresh': 'உரையாடல் இல்லை. புதுப்பிக்கவும்.',
   'toast.failedSendMessageConnection': 'செய்தி அனுப்புதல் தோல்வி. இணைப்பைச் சரிபார்க்கவும்.',
   'toast.failedSendMessageGeneric': 'செய்தி அனுப்புதல் தோல்வி.',
-  'toast.messageQueuedOffline': 'செய்தி சேமிக்கப்பட்டது — நீங்கள் ஆன்லைனில் வந்ததும் அனுப்பப்படும்.',
+  'toast.messageQueuedOffline':
+    'செய்தி சேமிக்கப்பட்டது — நீங்கள் ஆன்லைனில் வந்ததும் அனுப்பப்படும்.',
   'toast.contentFlagged': 'மதிப்பாய்வுக்கு குறிக்கப்பட்டது{{reasonSuffix}}',
   'toast.passwordUpdatedSuccess': 'கடவுச்சொல் புதுப்பிக்கப்பட்டது!',
   'toast.profileUpdatedSuccess': 'சுயவிவரம் புதுப்பிக்கப்பட்டது!',
@@ -467,7 +472,8 @@ export const toastTa: Record<string, string> = {
   'toast.profileUpdateFailedReason': 'சுயவிவரம் தோல்வி: {{reason}}',
   'toast.passwordUpdateFailedServer': 'கடவுச்சொல்: சர்வர் பிழை.',
   'toast.profileUpdateFailedServer': 'சுயவிவரம்: சர்வர் பிழை.',
-  'toast.passwordUpdateFailedSupabase': 'கடவுச்சொல் புதுப்பிக்க முடியவில்லை. இணைப்பை சரிபார்க்கவும்.',
+  'toast.passwordUpdateFailedSupabase':
+    'கடவுச்சொல் புதுப்பிக்க முடியவில்லை. இணைப்பை சரிபார்க்கவும்.',
   'toast.profileUpdateFailedSupabase': 'சுயவிவரம் புதுப்பிக்க முடியவில்லை. இணைப்பை சரிபார்க்கவும்.',
   'toast.passwordUpdateFailedNetwork': 'கடவுச்சொல்: நெட்வொர்க் பிழை.',
   'toast.profileUpdateFailedNetwork': 'சுயவிவரம்: நெட்வொர்க் பிழை.',
@@ -478,7 +484,8 @@ export const toastTa: Record<string, string> = {
   'toast.profileUpdateFailedServerRetry': 'சுயவிவரம்: சர்வர் பிழை.',
   'toast.passwordUpdateFailedDisplay': 'கடவுச்சொல் தோல்வி: {{error}}',
   'toast.profileUpdateFailedDisplay': 'சுயவிவரம் தோல்வி: {{error}}',
-  'toast.passwordUpdateFailedCheckLogs': 'கடவுச்சொல் புதுப்பிக்க முடியவில்லை. பிறகு முயற்சிக்கவும்.',
+  'toast.passwordUpdateFailedCheckLogs':
+    'கடவுச்சொல் புதுப்பிக்க முடியவில்லை. பிறகு முயற்சிக்கவும்.',
   'toast.profileUpdateFailedTryAgain': 'சுயவிவரம் தோல்வி. மீண்டும் முயலவும்.',
   'toast.userDeletedSuccess': 'பயனர் நீக்கப்பட்டார்',
   'toast.vehicleDeletedSuccess': 'வாகனம் நீக்கப்பட்டது',
@@ -490,9 +497,11 @@ export const toastTa: Record<string, string> = {
   'toast.testDrive.sent': 'டெஸ்ட் டிரைவ் கோரிக்கை விற்பனையாளருக்கு அனுப்பப்பட்டது',
   'toast.testDrive.confirmed': 'டெஸ்ட் டிரைவ் உறுதிப்படுத்தப்பட்டது',
   'toast.testDrive.declined': 'டெஸ்ட் டிரைவ் கோரிக்கை நிராகரிக்கப்பட்டது',
-  'toast.testDrive.responseFailed': 'டெஸ்ட் டிரைவுக்கு பதிலளிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+  'toast.testDrive.responseFailed':
+    'டெஸ்ட் டிரைவுக்கு பதிலளிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
   'toast.testDrive.loginRequired': 'டெஸ்ட் டிரைவ் புக் செய்ய உள்நுழையவும்',
-  'toast.testDrive.sellerMissing': 'டெஸ்ட் டிரைவ் கோரிக்கை அனுப்ப முடியவில்லை: விற்பனையாளர் தகவல் இல்லை',
+  'toast.testDrive.sellerMissing':
+    'டெஸ்ட் டிரைவ் கோரிக்கை அனுப்ப முடியவில்லை: விற்பனையாளர் தகவல் இல்லை',
   'toast.unknownError': 'தெரியாத பிழை',
   'vehicle.share.copyLink': 'இணைப்பை நகலெடு',
   'vehicle.share.whatsappAria': 'WhatsApp இல் இந்த பட்டியலைப் பகிரவும்',

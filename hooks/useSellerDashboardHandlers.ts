@@ -29,7 +29,7 @@ export type SellerDashboardLocals = {
   handleTestDriveResponse: (
     conversationId: string,
     messageId: number,
-    newStatus: 'confirmed' | 'rejected',
+    newStatus: 'confirmed' | 'rejected'
   ) => void | Promise<void>;
   handleSellerOpenChatFromDashboard: (conversation: Conversation) => void;
   markAllVisibleAsRead: (role: 'customer' | 'seller') => void | Promise<void>;
@@ -43,7 +43,11 @@ export type UseSellerDashboardHandlersArgs = {
   locals: SellerDashboardLocals;
 };
 
-export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSellerDashboardHandlersArgs) {
+export function useSellerDashboardHandlers({
+  app,
+  currentUser,
+  locals,
+}: UseSellerDashboardHandlersArgs) {
   const {
     users,
     vehicles,
@@ -81,56 +85,54 @@ export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSell
 
   const sellerVehiclesFiltered = useMemo(
     () => filterVehiclesBySellerEmail(sellerInventoryReady ? sellerInventory : [], sellerEmailNorm),
-    [sellerInventory, sellerInventoryReady, sellerEmailNorm],
+    [sellerInventory, sellerInventoryReady, sellerEmailNorm]
   );
 
   const findSellerVehicle = useCallback(
     (vehicleId: number, databaseId?: string) =>
       findVehicleByIdentity(sellerVehiclesFiltered, vehicleId, databaseId),
-    [sellerVehiclesFiltered],
+    [sellerVehiclesFiltered]
   );
 
   const enrichedSellerVehicles = useMemo(
     () => enrichVehiclesWithSellerInfo(sellerVehiclesFiltered, users || []),
-    [sellerVehiclesFiltered, users],
+    [sellerVehiclesFiltered, users]
   );
 
   const sellerReportedVehicles = useMemo(
-    () => (sellerVehiclesFiltered || []).filter((v) => v && v.isFlagged),
-    [sellerVehiclesFiltered],
+    () => (sellerVehiclesFiltered || []).filter(v => v && v.isFlagged),
+    [sellerVehiclesFiltered]
   );
 
   const sellerConversations = useMemo(
     () =>
       (conversations || []).filter(
-        (c) =>
+        c =>
           c &&
           currentUser?.email &&
-          conversationBelongsToSeller(c, currentUser.email, currentUser.id),
+          conversationBelongsToSeller(c, currentUser.email, currentUser.id)
       ),
-    [conversations, currentUser?.email, currentUser?.id],
+    [conversations, currentUser?.email, currentUser?.id]
   );
 
   const sellerNotifications = useMemo(
-    () => notifications.filter((n) => n.recipientEmail === currentUser.email),
-    [notifications, currentUser.email],
+    () => notifications.filter(n => n.recipientEmail === currentUser.email),
+    [notifications, currentUser.email]
   );
 
   const onDeleteVehicle = useCallback(
     async (vehicleId: number) => {
       const vehicle = findSellerVehicle(vehicleId);
-      const label = vehicle
-        ? `${vehicle.year} ${vehicle.make} ${vehicle.model}`
-        : 'this listing';
+      const label = vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : 'this listing';
       await runIfConfirmed(
         `Delete ${label}? This cannot be undone.`,
         async () => {
           await deleteVehicle(vehicleId);
         },
-        { variant: 'danger' },
+        { variant: 'danger' }
       );
     },
-    [findSellerVehicle, deleteVehicle, runIfConfirmed],
+    [findSellerVehicle, deleteVehicle, runIfConfirmed]
   );
 
   const onMarkAsSold = useCallback(
@@ -149,7 +151,7 @@ export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSell
         addToast(err instanceof Error ? err.message : 'Failed to mark vehicle as sold.', 'error');
       }
     },
-    [findSellerVehicle, sellerVehiclesFiltered, syncVehicleFromServer, addToast, currentUser.email],
+    [findSellerVehicle, sellerVehiclesFiltered, syncVehicleFromServer, addToast, currentUser.email]
   );
 
   const onMarkAsUnsold = useCallback(
@@ -176,10 +178,13 @@ export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSell
         syncVehicleFromServer(updated);
         addToast('Listing is active again.', 'success');
       } catch (err) {
-        addToast(err instanceof Error ? err.message : 'Failed to update vehicle. Please try again.', 'error');
+        addToast(
+          err instanceof Error ? err.message : 'Failed to update vehicle. Please try again.',
+          'error'
+        );
       }
     },
-    [findSellerVehicle, currentUser, sellerVehiclesFiltered, syncVehicleFromServer, addToast],
+    [findSellerVehicle, currentUser, sellerVehiclesFiltered, syncVehicleFromServer, addToast]
   );
 
   const onAddMultipleVehicles = useCallback(
@@ -204,14 +209,14 @@ export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSell
         sellerVehicles: sellerVehiclesFiltered || [],
       });
     },
-    [currentUser, addToast, setVehicles, setSellerInventory, sellerVehiclesFiltered],
+    [currentUser, addToast, setVehicles, setSellerInventory, sellerVehiclesFiltered]
   );
 
   const onAddVehicle = useCallback(
     (
       vehicleData: Parameters<typeof addSellerListing>[0]['vehicleData'],
       isFeaturing = false,
-      successMessage?: string,
+      successMessage?: string
     ) =>
       addSellerListing({
         currentUser,
@@ -221,13 +226,15 @@ export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSell
         setVehicles,
         setSellerInventory,
         nextNumericId: () => Date.now() + randomIntBelow(1000),
-        successMessage: successMessage ?? (isFeaturing ? 'Vehicle added successfully!' : 'Vehicle added successfully'),
+        successMessage:
+          successMessage ??
+          (isFeaturing ? 'Vehicle added successfully!' : 'Vehicle added successfully'),
         addToast,
         logError,
         errorMessage: 'Failed to add vehicle',
         sellerVehicles: sellerVehiclesFiltered || [],
       }),
-    [currentUser, addToast, setVehicles, setSellerInventory, sellerVehiclesFiltered],
+    [currentUser, addToast, setVehicles, setSellerInventory, sellerVehiclesFiltered]
   );
 
   const onBoostListing = useCallback(
@@ -257,12 +264,12 @@ export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSell
           }
           if (sellerEmail) {
             await runBackgroundSync('Boost credits sync', () =>
-              updateUser(sellerEmail, { featuredCredits: remainingCredits }, { skipToast: true }),
+              updateUser(sellerEmail, { featuredCredits: remainingCredits }, { skipToast: true })
             );
           }
           addToast(
             `Listing boosted for 7 days! You have ${remainingCredits} boost credit${remainingCredits === 1 ? '' : 's'} left.`,
-            'success',
+            'success'
           );
         } else {
           addToast('Your listing has been boosted! It will get more visibility.', 'success');
@@ -273,7 +280,7 @@ export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSell
         throw err;
       }
     },
-    [currentUser, sellerVehiclesFiltered, updateVehicle, setCurrentUser, updateUser, addToast],
+    [currentUser, sellerVehiclesFiltered, updateVehicle, setCurrentUser, updateUser, addToast]
   );
 
   const onUpdateVehicle = useCallback(
@@ -294,13 +301,7 @@ export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSell
       const payload = prepareSellerVehiclePublishUpdate(vehicleData, existing, currentUser);
       await updateVehicle(payload.id, payload, { databaseId: payload.databaseId });
     },
-    [
-      findSellerVehicle,
-      currentUser,
-      sellerVehiclesFiltered,
-      addToast,
-      updateVehicle,
-    ],
+    [findSellerVehicle, currentUser, sellerVehiclesFiltered, addToast, updateVehicle]
   );
 
   const onFeatureListing = useCallback(
@@ -324,7 +325,8 @@ export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSell
         }
 
         if (!response.ok) {
-          const errorMessage = result?.reason || result?.error || 'Could not feature vehicle. Please try again.';
+          const errorMessage =
+            result?.reason || result?.error || 'Could not feature vehicle. Please try again.';
           addToast(errorMessage, response.status === 403 ? 'warning' : 'error');
           return;
         }
@@ -352,11 +354,14 @@ export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSell
                 });
               }
               await runBackgroundSync('Featured credits sync', () =>
-                updateUser(sellerEmail, { featuredCredits: remainingCredits }, { skipToast: true }),
+                updateUser(sellerEmail, { featuredCredits: remainingCredits }, { skipToast: true })
               );
             }
 
-          addToast(`Listing featured! You have ${remainingCredits} boost credit${remainingCredits === 1 ? '' : 's'} left.`, 'success');
+            addToast(
+              `Listing featured! You have ${remainingCredits} boost credit${remainingCredits === 1 ? '' : 's'} left.`,
+              'success'
+            );
           } else {
             addToast('Listing featured successfully!', 'success');
           }
@@ -368,7 +373,7 @@ export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSell
         addToast('Could not feature this listing. Please try again.', 'error');
       }
     },
-    [vehicles, updateVehicle, currentUser, setCurrentUser, updateUser, addToast],
+    [vehicles, updateVehicle, currentUser, setCurrentUser, updateUser, addToast]
   );
 
   const onRequestCertification = useCallback(
@@ -378,7 +383,7 @@ export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSell
         const sellerEmail = vehicle?.sellerEmail || currentUser?.email;
         const normalizedSellerEmail = sellerEmail ? sellerEmail.toLowerCase().trim() : '';
         const seller = normalizedSellerEmail
-          ? users.find((u) => u && u.email && u.email.toLowerCase().trim() === normalizedSellerEmail)
+          ? users.find(u => u && u.email && u.email.toLowerCase().trim() === normalizedSellerEmail)
           : undefined;
 
         if (!seller) {
@@ -394,7 +399,7 @@ export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSell
         if (totalCertifications <= 0) {
           addToast(
             `The ${planDetails.name} plan does not include certification requests. Upgrade your plan to request certifications.`,
-            'warning',
+            'warning'
           );
           return;
         }
@@ -402,7 +407,7 @@ export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSell
         if (usedCertifications >= totalCertifications) {
           addToast(
             `You have used all ${totalCertifications} certification requests included in your ${planDetails.name} plan. Upgrade to request more.`,
-            'warning',
+            'warning'
           );
           return;
         }
@@ -442,7 +447,9 @@ export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSell
           successMessage: 'Certification request submitted for review',
         });
         const updatedUsedCertifications =
-          typeof result.usedCertifications === 'number' ? result.usedCertifications : usedCertifications + 1;
+          typeof result.usedCertifications === 'number'
+            ? result.usedCertifications
+            : usedCertifications + 1;
 
         setUsers((prevUsers: User[]) =>
           prevUsers.map((user: User) => {
@@ -450,10 +457,13 @@ export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSell
             return user.email.toLowerCase().trim() === normalizedSellerEmail
               ? { ...user, usedCertifications: updatedUsedCertifications }
               : user;
-          }),
+          })
         );
 
-        if (currentUser?.email && currentUser.email.toLowerCase().trim() === normalizedSellerEmail) {
+        if (
+          currentUser?.email &&
+          currentUser.email.toLowerCase().trim() === normalizedSellerEmail
+        ) {
           setCurrentUser({
             ...currentUser,
             usedCertifications: updatedUsedCertifications,
@@ -461,10 +471,17 @@ export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSell
         }
 
         await runBackgroundSync('Certification usage sync', () =>
-          updateUser(seller.email, { usedCertifications: updatedUsedCertifications }, { skipToast: true }),
+          updateUser(
+            seller.email,
+            { usedCertifications: updatedUsedCertifications },
+            { skipToast: true }
+          )
         );
 
-        if (typeof result.remainingCertifications === 'number' && process.env.NODE_ENV === 'development') {
+        if (
+          typeof result.remainingCertifications === 'number' &&
+          process.env.NODE_ENV === 'development'
+        ) {
           logInfo(`Certification requests remaining: ${result.remainingCertifications}`);
         }
       } catch (error) {
@@ -472,7 +489,17 @@ export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSell
         addToast('Could not submit certification request. Please try again.', 'error');
       }
     },
-    [findSellerVehicle, currentUser, users, vehicles, updateVehicle, setUsers, setCurrentUser, updateUser, addToast],
+    [
+      findSellerVehicle,
+      currentUser,
+      users,
+      vehicles,
+      updateVehicle,
+      setUsers,
+      setCurrentUser,
+      updateUser,
+      addToast,
+    ]
   );
 
   const onUpdateSellerProfile = useCallback(
@@ -481,7 +508,7 @@ export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSell
         await updateUser(currentUser.email, details);
       }
     },
-    [currentUser?.email, updateUser],
+    [currentUser?.email, updateUser]
   );
 
   const onUpdateProfile = useCallback(
@@ -491,7 +518,7 @@ export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSell
         setCurrentUser({ ...currentUser, ...profileData } as User);
       }
     },
-    [currentUser, updateUser, setCurrentUser],
+    [currentUser, updateUser, setCurrentUser]
   );
 
   return {
@@ -530,7 +557,7 @@ export function useSellerDashboardHandlers({ app, currentUser, locals }: UseSell
 }
 
 export function getSellerDashboardAccessState(
-  currentUser: User | null,
+  currentUser: User | null
 ): 'ok' | 'login-required' | 'seller-required' | 'invalid-user' {
   if (!currentUser) {
     return 'login-required';
@@ -547,7 +574,7 @@ export function getSellerDashboardAccessState(
 /** @deprecated Prefer getSellerDashboardAccessState + AccessDenied UI */
 export function validateSellerDashboardAccess(
   currentUser: User | null,
-  navigate: (view: ViewEnum) => void,
+  navigate: (view: ViewEnum) => void
 ): currentUser is User {
   const state = getSellerDashboardAccessState(currentUser);
   if (state === 'ok') {

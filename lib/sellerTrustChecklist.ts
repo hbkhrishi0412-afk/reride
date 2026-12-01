@@ -41,12 +41,11 @@ export function getSellerTrustChecklistItems(user: User | null | undefined): Tru
 
 export function getSellerTrustChecklistSummary(user: User | null | undefined) {
   const items = getSellerTrustChecklistItems(user);
-  const verifiedCount = items.filter((i) => i.verified).length;
+  const verifiedCount = items.filter(i => i.verified).length;
   const total = items.length;
   const pct = total ? Math.round((verifiedCount / total) * 100) : 0;
   /** `isVerified` set without any checklist flags — avoids "Verified" + 0% UI clash */
-  const isPlatformVerifiedOnly =
-    Boolean(user?.isVerified) && verifiedCount === 0;
+  const isPlatformVerifiedOnly = Boolean(user?.isVerified) && verifiedCount === 0;
 
   return { items, verifiedCount, total, pct, isPlatformVerifiedOnly };
 }

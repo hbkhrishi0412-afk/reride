@@ -37,7 +37,7 @@ const PageTransition = ({ children, currentView }: PageTransitionProps) => {
 
   useEffect(() => {
     import('framer-motion')
-      .then((fm) => {
+      .then(fm => {
         if (fm.motion && fm.AnimatePresence) {
           setMotionDiv(() => fm.motion.div);
           setAnimatePresence(() => fm.AnimatePresence);
@@ -46,7 +46,7 @@ const PageTransition = ({ children, currentView }: PageTransitionProps) => {
           setUseAnimations(false);
         }
       })
-      .catch((error) => {
+      .catch(error => {
         console.warn('Framer Motion not available, using fallback:', error);
         setUseAnimations(false);
       });
@@ -79,4 +79,3 @@ const PageTransition = ({ children, currentView }: PageTransitionProps) => {
 };
 
 export default PageTransition;
-

@@ -1,5 +1,9 @@
 import type { Vehicle } from '../types';
-import { analyzeVehiclePricing, estimateFairUsedPrice, getReferenceOnRoadPrice } from '../utils/vehiclePricing';
+import {
+  analyzeVehiclePricing,
+  estimateFairUsedPrice,
+  getReferenceOnRoadPrice,
+} from '../utils/vehiclePricing';
 
 const kicks: Vehicle = {
   id: 1,
@@ -116,13 +120,13 @@ describe('vehiclePricing sanity anchors', () => {
         noOfOwners: 1,
         fuelType: 'Petrol',
       },
-      [],
+      []
     );
     expect(analysis.marketAverage).toBeLessThan(800000);
     expect(analysis.buyerVisibleLabel).toBeNull();
-    expect(analysis.fairnessLabel === 'Above Market' || analysis.fairnessLabel === 'Overpriced').toBe(
-      true,
-    );
+    expect(
+      analysis.fairnessLabel === 'Above Market' || analysis.fairnessLabel === 'Overpriced'
+    ).toBe(true);
   });
 
   it('still rewards genuinely cheap listings against fair value', () => {

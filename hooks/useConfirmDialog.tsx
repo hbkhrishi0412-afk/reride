@@ -16,7 +16,7 @@ export function useConfirmDialog() {
 
   const askConfirm = useCallback(
     (message: string, opts?: AskConfirmOpts) =>
-      new Promise<boolean>((resolve) => {
+      new Promise<boolean>(resolve => {
         setConfirmState({
           title: opts?.title ?? 'Please confirm',
           message,
@@ -24,20 +24,16 @@ export function useConfirmDialog() {
           resolve,
         });
       }),
-    [],
+    []
   );
 
   const runIfConfirmed = useCallback(
-    async (
-      message: string,
-      action: () => void | Promise<void>,
-      opts?: AskConfirmOpts,
-    ) => {
+    async (message: string, action: () => void | Promise<void>, opts?: AskConfirmOpts) => {
       if (await askConfirm(message, opts)) {
         await action();
       }
     },
-    [askConfirm],
+    [askConfirm]
   );
 
   return { confirmState, setConfirmState, askConfirm, runIfConfirmed };

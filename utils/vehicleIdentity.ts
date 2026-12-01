@@ -74,15 +74,16 @@ export interface ParsedVehicleIdentity {
   databaseId: string;
 }
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export function isUuidPrimaryKey(pk: string): boolean {
   return UUID_RE.test(String(pk || '').trim());
 }
 
 /** Parse listing ids from API / dashboard request bodies. */
-export function parseVehicleIdentityFromBody(body: ParsedVehicleIdentityInput): ParsedVehicleIdentity {
+export function parseVehicleIdentityFromBody(
+  body: ParsedVehicleIdentityInput
+): ParsedVehicleIdentity {
   let databaseId =
     typeof body.databaseId === 'string' && body.databaseId.trim() !== ''
       ? body.databaseId.trim()
@@ -146,7 +147,9 @@ export function isHashedClientId(vehicle: { id: number; databaseId?: string }): 
  * Trim and preserve `databaseId` from API responses.
  * Never infer primary keys from numeric `id` alone (hashed UUID ids look like large numbers).
  */
-export function normalizeVehicleIdentity<T extends Pick<Vehicle, 'id' | 'databaseId'>>(vehicle: T): T {
+export function normalizeVehicleIdentity<T extends Pick<Vehicle, 'id' | 'databaseId'>>(
+  vehicle: T
+): T {
   if (!vehicle || vehicle.id == null) return vehicle;
 
   const trimmed = vehicle.databaseId?.trim();
@@ -164,24 +167,26 @@ export function normalizeVehicleIdentity<T extends Pick<Vehicle, 'id' | 'databas
   return vehicle;
 }
 
-export function normalizeVehiclesList<T extends Pick<Vehicle, 'id' | 'databaseId'>>(vehicles: T[]): T[] {
+export function normalizeVehiclesList<T extends Pick<Vehicle, 'id' | 'databaseId'>>(
+  vehicles: T[]
+): T[] {
   if (!Array.isArray(vehicles)) return [];
-  return vehicles.map((v) => normalizeVehicleIdentity(v));
+  return vehicles.map(v => normalizeVehicleIdentity(v));
 }
 
 /** Find a listing in client state by canonical primary key or numeric id (handles unsafe integers). */
 export function findVehicleByIdentity<T extends Pick<Vehicle, 'id' | 'databaseId'>>(
   vehicles: ReadonlyArray<T> | null | undefined,
   id: number,
-  databaseId?: string,
+  databaseId?: string
 ): T | undefined {
   if (!Array.isArray(vehicles)) return undefined;
   const pk = databaseId?.trim();
   if (pk) {
-    const byPk = vehicles.find((v) => v && getCanonicalPrimaryKey(v) === pk);
+    const byPk = vehicles.find(v => v && getCanonicalPrimaryKey(v) === pk);
     if (byPk) return byPk;
   }
-  return vehicles.find((v) => v && vehicleIdsEqual(v.id, id));
+  return vehicles.find(v => v && vehicleIdsEqual(v.id, id));
 }
 
 export function getCanonicalPrimaryKey(vehicle: Pick<Vehicle, 'id' | 'databaseId'>): string | null {
@@ -227,12 +232,15 @@ export function migrateVehicleListCache(): void {
 export function buildVehicleMutationBody(
   vehicleId: number,
   vehicles: ReadonlyArray<Pick<Vehicle, 'id' | 'databaseId'>>,
-  extra: Record<string, unknown> = {},
+  extra: Record<string, unknown> = {}
 ): Record<string, unknown> {
-  const vehicle = vehicles.find((v) => v && vehicleIdsEqual(v.id, vehicleId))
-    ?? findVehicleByIdentity(vehicles, vehicleId);
+  const vehicle =
+    vehicles.find(v => v && vehicleIdsEqual(v.id, vehicleId)) ??
+    findVehicleByIdentity(vehicles, vehicleId);
   if (!vehicle) {
-    throw new VehicleMutationIdentityError('Listing not found in your session. Refresh and try again.');
+    throw new VehicleMutationIdentityError(
+      'Listing not found in your session. Refresh and try again.'
+    );
   }
 
   const databaseId = getCanonicalPrimaryKey(vehicle);
@@ -253,7 +261,7 @@ export function buildVehicleMutationBody(
 }
 
 export function assertVehicleMutationPayload(
-  vehicle: Pick<Vehicle, 'id' | 'databaseId'>,
+  vehicle: Pick<Vehicle, 'id' | 'databaseId'>
 ): asserts vehicle is Vehicle & { databaseId: string } {
   const databaseId = getCanonicalPrimaryKey(vehicle);
   if (!databaseId) {
@@ -298,7 +306,7 @@ export function vehicleIdsEqual(a: unknown, b: unknown): boolean {
 
 export function vehicleMatchesRouteSegment(
   vehicle: Pick<Vehicle, 'id' | 'databaseId'>,
-  segment: string,
+  segment: string
 ): boolean {
   const resolved = resolveVehicleIdFromRouteSegment(segment);
   const pk = getCanonicalPrimaryKey(vehicle);
@@ -309,15 +317,15 @@ export function vehicleMatchesRouteSegment(
 
 export function findVehicleByRouteSegment<T extends Pick<Vehicle, 'id' | 'databaseId'>>(
   vehicles: T[],
-  segment: string,
+  segment: string
 ): T | undefined {
   const resolved = resolveVehicleIdFromRouteSegment(segment);
   if (resolved.databaseId) {
-    const byPk = vehicles.find((v) => getCanonicalPrimaryKey(v) === resolved.databaseId);
+    const byPk = vehicles.find(v => getCanonicalPrimaryKey(v) === resolved.databaseId);
     if (byPk) return byPk;
   }
   if (resolved.numericId != null) {
-    return vehicles.find((v) => vehicleIdsEqual(v.id, resolved.numericId));
+    return vehicles.find(v => vehicleIdsEqual(v.id, resolved.numericId));
   }
   return undefined;
 }
@@ -327,6 +335,6 @@ export function sanitizeVehicleMediaUrls(urls: unknown): string[] {
   if (!Array.isArray(urls)) return [];
   return urls
     .filter((u): u is string => typeof u === 'string' && u.trim() !== '')
-    .map((u) => u.trim())
-    .filter((u) => !u.startsWith('data:'));
+    .map(u => u.trim())
+    .filter(u => !u.startsWith('data:'));
 }

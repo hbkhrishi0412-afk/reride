@@ -41,7 +41,7 @@ export function toWhatsAppRecipient(e164: string): string {
 export function buildWhatsAppOtpBody(
   toDigits: string,
   otp: string,
-  config: Pick<WhatsAppOtpConfig, 'templateName' | 'templateLang' | 'copyCodeButton'>,
+  config: Pick<WhatsAppOtpConfig, 'templateName' | 'templateLang' | 'copyCodeButton'>
 ): Record<string, unknown> {
   const components: Array<Record<string, unknown>> = [
     { type: 'body', parameters: [{ type: 'text', text: otp }] },
@@ -69,7 +69,7 @@ export function buildWhatsAppOtpBody(
 export async function sendWhatsAppOTP(
   phoneE164: string,
   otp: string,
-  config: WhatsAppOtpConfig,
+  config: WhatsAppOtpConfig
 ): Promise<WhatsAppSendResult> {
   const url = `https://graph.facebook.com/${config.graphVersion}/${config.phoneNumberId}/messages`;
   const controller = new AbortController();
@@ -81,9 +81,7 @@ export async function sendWhatsAppOTP(
         Authorization: `Bearer ${config.token}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(
-        buildWhatsAppOtpBody(toWhatsAppRecipient(phoneE164), otp, config),
-      ),
+      body: JSON.stringify(buildWhatsAppOtpBody(toWhatsAppRecipient(phoneE164), otp, config)),
       signal: controller.signal,
     });
     const raw = await response.text();
@@ -100,7 +98,9 @@ export async function sendWhatsAppOTP(
     const metaError = json.error as { code?: number; message?: string } | undefined;
     return {
       success: false,
-      error: metaError ? `Meta ${metaError.code}: ${metaError.message}` : 'WhatsApp delivery failed',
+      error: metaError
+        ? `Meta ${metaError.code}: ${metaError.message}`
+        : 'WhatsApp delivery failed',
     };
   } catch {
     return { success: false, error: 'WhatsApp delivery failed' };

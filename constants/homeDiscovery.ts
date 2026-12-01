@@ -139,7 +139,10 @@ function cityAbbrFromName(cityName: string): string {
   const parts = cityName.trim().split(/\s+/).filter(Boolean);
   return (
     parts.length > 1
-      ? parts.map((part) => part[0]).join('').slice(0, 2)
+      ? parts
+          .map(part => part[0])
+          .join('')
+          .slice(0, 2)
       : parts[0]?.slice(0, 2) || cityName.slice(0, 2) || 'CI'
   ).toUpperCase();
 }

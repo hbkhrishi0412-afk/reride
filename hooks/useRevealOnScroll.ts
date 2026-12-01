@@ -31,8 +31,8 @@ export function useRevealOnScroll<T extends HTMLElement>(delayMs: number = 0) {
       if (node.classList.contains('is-visible')) return;
 
       const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
+        entries => {
+          entries.forEach(entry => {
             if (!entry.isIntersecting) return;
             timeoutRef.current = window.setTimeout(() => {
               entry.target.classList.add('is-visible');

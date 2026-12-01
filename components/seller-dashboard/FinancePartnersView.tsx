@@ -30,7 +30,7 @@ export const FinancePartnersView: React.FC<{
   const notify = useCallback(
     (message: string, type: 'success' | 'error' | 'info' | 'warning' = 'info') =>
       dashboardNotify(onNotify, message, type),
-    [onNotify],
+    [onNotify]
   );
 
   const [selectedBanks, setSelectedBanks] = useState<string[]>(seller?.partnerBanks || []);
@@ -42,8 +42,8 @@ export const FinancePartnersView: React.FC<{
   }, [seller?.partnerBanks]);
 
   const handleBankToggle = (bankName: string) => {
-    setSelectedBanks((prev) =>
-      prev.includes(bankName) ? prev.filter((b) => b !== bankName) : [...prev, bankName],
+    setSelectedBanks(prev =>
+      prev.includes(bankName) ? prev.filter(b => b !== bankName) : [...prev, bankName]
     );
   };
 
@@ -68,24 +68,35 @@ export const FinancePartnersView: React.FC<{
   };
 
   return (
-    <div className="bg-white p-6 sm:p-8 rounded-lg shadow-md border border-gray-200">
+    <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-md sm:p-8">
       <div className="mb-4">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+        <h3 className="mb-2 flex items-center gap-2 text-lg font-semibold text-gray-900">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-5 w-5 text-purple-600"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
+            />
           </svg>
           {t('sellerDashboard.financePartnerBanks')}
         </h3>
         <p className="text-sm text-gray-600">{t('sellerDashboard.financePartnerHint')}</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
-        {AVAILABLE_BANKS.map((bank) => {
+      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {AVAILABLE_BANKS.map(bank => {
           const isSelected = selectedBanks.includes(bank);
           return (
             <label
               key={bank}
-              className={`flex items-center p-3 rounded-lg border-2 cursor-pointer transition-all ${
+              className={`flex cursor-pointer items-center rounded-lg border-2 p-3 transition-all ${
                 isSelected
                   ? 'border-purple-600 bg-purple-50'
                   : 'border-gray-200 bg-white hover:border-gray-300'
@@ -98,12 +109,12 @@ export const FinancePartnersView: React.FC<{
                 className="sr-only"
               />
               <div
-                className={`flex-shrink-0 w-5 h-5 rounded border-2 mr-3 flex items-center justify-center ${
+                className={`mr-3 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded border-2 ${
                   isSelected ? 'border-purple-600 bg-purple-600' : 'border-gray-300'
                 }`}
               >
                 {isSelected && (
-                  <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <svg className="h-3 w-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path
                       fillRule="evenodd"
                       d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
@@ -112,7 +123,9 @@ export const FinancePartnersView: React.FC<{
                   </svg>
                 )}
               </div>
-              <span className={`text-sm font-medium ${isSelected ? 'text-purple-900' : 'text-gray-700'}`}>
+              <span
+                className={`text-sm font-medium ${isSelected ? 'text-purple-900' : 'text-gray-700'}`}
+              >
                 {bank}
               </span>
             </label>
@@ -121,15 +134,15 @@ export const FinancePartnersView: React.FC<{
       </div>
 
       {selectedBanks.length > 0 && (
-        <div className="mb-4 p-3 bg-purple-50 rounded-lg">
-          <p className="text-sm font-medium text-purple-900 mb-2">
+        <div className="mb-4 rounded-lg bg-purple-50 p-3">
+          <p className="mb-2 text-sm font-medium text-purple-900">
             {t('sellerDashboard.selectedPartners', { count: selectedBanks.length })}
           </p>
           <div className="flex flex-wrap gap-2">
-            {selectedBanks.map((bank) => (
+            {selectedBanks.map(bank => (
               <span
                 key={bank}
-                className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-700 border border-purple-200"
+                className="inline-flex items-center rounded-full border border-purple-200 bg-purple-100 px-3 py-1 text-xs font-medium text-purple-700"
               >
                 {bank}
                 <button
@@ -146,7 +159,7 @@ export const FinancePartnersView: React.FC<{
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-3 flex-wrap">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-gray-500">
           {selectedBanks.length === 0
             ? t('sellerDashboard.hintNoBanks')
@@ -156,9 +169,9 @@ export const FinancePartnersView: React.FC<{
           type="button"
           onClick={() => void handleSaveBanks()}
           disabled={isSavingBanks}
-          className={`px-6 py-2 rounded-lg font-semibold transition-all ${
+          className={`rounded-lg px-6 py-2 font-semibold transition-all ${
             isSavingBanks
-              ? 'bg-gray-400 text-white cursor-not-allowed'
+              ? 'cursor-not-allowed bg-gray-400 text-white'
               : banksSaved
                 ? 'bg-green-600 text-white'
                 : 'bg-purple-600 text-white hover:bg-purple-700'

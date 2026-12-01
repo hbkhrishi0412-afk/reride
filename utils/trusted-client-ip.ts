@@ -22,10 +22,10 @@ export function getTrustedClientIP(req: VercelRequest): string {
   const userAgentHeader = req.headers['user-agent'];
   const acceptLanguageHeader = req.headers['accept-language'];
   const userAgent = Array.isArray(userAgentHeader)
-    ? (userAgentHeader[0] || 'unknown')
-    : (userAgentHeader || 'unknown');
+    ? userAgentHeader[0] || 'unknown'
+    : userAgentHeader || 'unknown';
   const acceptLanguage = Array.isArray(acceptLanguageHeader)
-    ? (acceptLanguageHeader[0] || 'unknown')
-    : (acceptLanguageHeader || 'unknown');
+    ? acceptLanguageHeader[0] || 'unknown'
+    : acceptLanguageHeader || 'unknown';
   return `fallback-${socketIP || 'unknown'}-${String(userAgent).substring(0, 20)}-${String(acceptLanguage).substring(0, 10)}`;
 }

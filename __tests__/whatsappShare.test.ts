@@ -25,14 +25,14 @@ describe('getVehicleListingUrl', () => {
 
   it('places UTM query before hash segment', () => {
     expect(getVehicleListingUrl(5, { medium: 'whatsapp', campaign: 'card' })).toBe(
-      'https://example.com/?utm_source=share&utm_medium=whatsapp&utm_campaign=card#/vehicle/5',
+      'https://example.com/?utm_source=share&utm_medium=whatsapp&utm_campaign=card#/vehicle/5'
     );
   });
 
   it('uses path-style URL when not on hash router', () => {
     assignLocation({ hash: '', pathname: '/app' });
     expect(getVehicleListingUrl(9, { source: 'share' })).toBe(
-      'https://example.com/vehicle/9?utm_source=share&utm_medium=social&utm_campaign=listing',
+      'https://example.com/vehicle/9?utm_source=share&utm_medium=social&utm_campaign=listing'
     );
   });
 

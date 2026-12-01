@@ -3,13 +3,25 @@
  */
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import {
-  USE_SUPABASE, adminRead, adminReadAll, adminCreate, adminUpdate, adminDelete,
-  HandlerOptions, authenticateRequestDual, sanitizeString, type AuthResult,
+  USE_SUPABASE,
+  adminRead,
+  adminReadAll,
+  adminCreate,
+  adminUpdate,
+  adminDelete,
+  HandlerOptions,
+  authenticateRequestDual,
+  sanitizeString,
+  type AuthResult,
 } from '../handler-shared.js';
 import { normalizeUserRoleString } from '../../utils/user-role.js';
 import { supabaseUserService } from '../../services/supabase-user-service.js';
 
-export async function handleContent(req: VercelRequest, res: VercelResponse, _options: HandlerOptions) {
+export async function handleContent(
+  req: VercelRequest,
+  res: VercelResponse,
+  _options: HandlerOptions
+) {
   if (!USE_SUPABASE) {
     if (req.method === 'GET') {
       res.setHeader('X-Data-Fallback', 'true');
@@ -21,9 +33,14 @@ export async function handleContent(req: VercelRequest, res: VercelResponse, _op
   try {
     const { type } = req.query;
     switch (type) {
-      case 'faqs': return await handleFAQs(req, res);
-      case 'support-tickets': return await handleSupportTickets(req, res);
-      default: return res.status(400).json({ success: false, error: 'Use ?type=faqs or ?type=support-tickets' });
+      case 'faqs':
+        return await handleFAQs(req, res);
+      case 'support-tickets':
+        return await handleSupportTickets(req, res);
+      default:
+        return res
+          .status(400)
+          .json({ success: false, error: 'Use ?type=faqs or ?type=support-tickets' });
     }
   } catch (error) {
     console.error('content handler error:', error);
@@ -38,7 +55,7 @@ export async function handleContent(req: VercelRequest, res: VercelResponse, _op
 
 async function requireContentAdmin(
   req: VercelRequest,
-  res: VercelResponse,
+  res: VercelResponse
 ): Promise<AuthResult | null> {
   const auth = await authenticateRequestDual(req);
   if (!auth.isValid) {
@@ -86,9 +103,15 @@ async function handleFAQs(req: VercelRequest, res: VercelResponse) {
       const auth = await requireContentAdmin(req, res);
       if (!auth) return;
       const d = req.body;
-      if (!d.question || !d.answer || !d.category) return res.status(400).json({ success: false, error: 'Missing required fields' });
+      if (!d.question || !d.answer || !d.category)
+        return res.status(400).json({ success: false, error: 'Missing required fields' });
       const id = `faq_${Date.now()}`;
-      const faq = { ...d, id, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+      const faq = {
+        ...d,
+        id,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
       await adminCreate(path, faq, id);
       return res.status(201).json({ success: true, faq });
     }
@@ -110,7 +133,8 @@ async function handleFAQs(req: VercelRequest, res: VercelResponse) {
       await adminDelete(path, String(id));
       return res.status(200).json({ success: true, message: 'FAQ deleted' });
     }
-    default: return res.status(405).json({ error: 'Method not allowed' });
+    default:
+      return res.status(405).json({ error: 'Method not allowed' });
   }
 }
 
@@ -118,7 +142,7 @@ async function handleFAQs(req: VercelRequest, res: VercelResponse) {
 
 async function resolveSupportTicketAuth(
   req: VercelRequest,
-  res: VercelResponse,
+  res: VercelResponse
 ): Promise<AuthResult | null> {
   const auth = await authenticateRequestDual(req);
   if (!auth.isValid || !auth.user) {
@@ -161,24 +185,37 @@ async function handleSupportTickets(req: VercelRequest, res: VercelResponse) {
 
       if (userEmail && typeof userEmail === 'string') {
         const se = (await sanitizeString(userEmail)).toLowerCase().trim();
-        if (!isAdmin && email !== se) return res.status(403).json({ success: false, error: 'Unauthorized' });
-        tickets = tickets.filter(t => ((t as Record<string, unknown>).userEmail as string)?.toLowerCase().trim() === se);
+        if (!isAdmin && email !== se)
+          return res.status(403).json({ success: false, error: 'Unauthorized' });
+        tickets = tickets.filter(
+          t => ((t as Record<string, unknown>).userEmail as string)?.toLowerCase().trim() === se
+        );
       } else if (!isAdmin) {
         return res.status(403).json({ success: false, error: 'Unauthorized' });
       }
 
-      if (status && typeof status === 'string' && ['Open', 'In Progress', 'Resolved', 'Closed'].includes(status)) {
+      if (
+        status &&
+        typeof status === 'string' &&
+        ['Open', 'In Progress', 'Resolved', 'Closed'].includes(status)
+      ) {
         tickets = tickets.filter(t => (t as Record<string, unknown>).status === status);
       }
 
-      tickets.sort((a, b) => new Date(String((b as Record<string, unknown>).createdAt ?? 0)).getTime() - new Date(String((a as Record<string, unknown>).createdAt ?? 0)).getTime());
+      tickets.sort(
+        (a, b) =>
+          new Date(String((b as Record<string, unknown>).createdAt ?? 0)).getTime() -
+          new Date(String((a as Record<string, unknown>).createdAt ?? 0)).getTime()
+      );
       return res.status(200).json({ success: true, tickets, count: tickets.length });
     }
     case 'POST': {
       const d = req.body || {};
-      if (!d.userEmail || !d.userName || !d.subject || !d.message) return res.status(400).json({ success: false, error: 'Missing required fields' });
+      if (!d.userEmail || !d.userName || !d.subject || !d.message)
+        return res.status(400).json({ success: false, error: 'Missing required fields' });
       const se = (await sanitizeString(String(d.userEmail))).toLowerCase().trim();
-      if (!isAdmin && se !== email) return res.status(403).json({ success: false, error: 'Unauthorized' });
+      if (!isAdmin && se !== email)
+        return res.status(403).json({ success: false, error: 'Unauthorized' });
       const id = `ticket_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
       const ticket = {
         userEmail: isAdmin ? se : email,
@@ -200,8 +237,10 @@ async function handleSupportTickets(req: VercelRequest, res: VercelResponse) {
       if (!id) return res.status(400).json({ success: false, error: 'Ticket ID required' });
       const existing = await adminRead<Record<string, unknown>>(path, String(id));
       if (!existing) return res.status(404).json({ success: false, error: 'Ticket not found' });
-      const ownerEmail = ((existing as Record<string, unknown>).userEmail as string)?.toLowerCase().trim() ?? '';
-      if (!isAdmin && ownerEmail !== email) return res.status(403).json({ success: false, error: 'Unauthorized' });
+      const ownerEmail =
+        ((existing as Record<string, unknown>).userEmail as string)?.toLowerCase().trim() ?? '';
+      if (!isAdmin && ownerEmail !== email)
+        return res.status(403).json({ success: false, error: 'Unauthorized' });
 
       let update: Record<string, unknown> = {};
       if (isAdmin) {
@@ -264,11 +303,14 @@ async function handleSupportTickets(req: VercelRequest, res: VercelResponse) {
       if (!id) return res.status(400).json({ success: false, error: 'Ticket ID required' });
       const existing = await adminRead<Record<string, unknown>>(path, String(id));
       if (!existing) return res.status(404).json({ success: false, error: 'Ticket not found' });
-      const ownerEmail = ((existing as Record<string, unknown>).userEmail as string)?.toLowerCase().trim() ?? '';
-      if (!isAdmin && ownerEmail !== email) return res.status(403).json({ success: false, error: 'Unauthorized' });
+      const ownerEmail =
+        ((existing as Record<string, unknown>).userEmail as string)?.toLowerCase().trim() ?? '';
+      if (!isAdmin && ownerEmail !== email)
+        return res.status(403).json({ success: false, error: 'Unauthorized' });
       await adminDelete(path, String(id));
       return res.status(200).json({ success: true, message: 'Ticket deleted' });
     }
-    default: return res.status(405).json({ error: 'Method not allowed' });
+    default:
+      return res.status(405).json({ error: 'Method not allowed' });
   }
 }

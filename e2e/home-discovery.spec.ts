@@ -13,18 +13,21 @@ test.describe('Home discovery — geo & city chips', () => {
 
   test('shows popular city chips on desktop home', async ({ page }) => {
     await expect(
-      page.getByTestId('popular-cities-chips').getByRole('button', { name: 'All India', exact: true }),
+      page
+        .getByTestId('popular-cities-chips')
+        .getByRole('button', { name: 'All India', exact: true })
     ).toBeVisible();
   });
 
   test('All India chip navigates to used cars without locking a city', async ({ page }) => {
-    const allIndia = page.getByTestId('popular-cities-chips').getByRole('button', { name: 'All India', exact: true });
+    const allIndia = page
+      .getByTestId('popular-cities-chips')
+      .getByRole('button', { name: 'All India', exact: true });
     await expect(allIndia).toBeVisible();
-    await Promise.all([
-      page.waitForURL(/\/used-cars\/?$/, { timeout: 30_000 }),
-      allIndia.click(),
-    ]);
-    await expect(page.locator('[data-testid="vehicle-card"]').first()).toBeVisible({ timeout: 60_000 });
+    await Promise.all([page.waitForURL(/\/used-cars\/?$/, { timeout: 30_000 }), allIndia.click()]);
+    await expect(page.locator('[data-testid="vehicle-card"]').first()).toBeVisible({
+      timeout: 60_000,
+    });
   });
 
   test('shows location picker beside logo on desktop home', async ({ page }) => {
@@ -38,10 +41,7 @@ test.describe('Home discovery — geo & city chips', () => {
       .getByTestId('popular-cities-chips')
       .getByRole('button', { name: /^Mumbai/i });
     await expect(mumbaiChip).toBeVisible();
-    await Promise.all([
-      page.waitForURL(/\/used-cars/, { timeout: 30_000 }),
-      mumbaiChip.click(),
-    ]);
+    await Promise.all([page.waitForURL(/\/used-cars/, { timeout: 30_000 }), mumbaiChip.click()]);
     await expect
       .poll(async () => {
         return page.evaluate(() => localStorage.getItem('reRideSelectedCity'));
@@ -69,12 +69,19 @@ test.describe('Vehicle detail — stock & contact CTAs', () => {
 
   test('sold listing hides book test drive and marks stock sold', async ({ page, request }) => {
     const sold = await ensureSoldVehicleForE2E(request);
-    test.skip(!sold, 'No sold vehicle in catalog — need at least one published vehicle to mark sold');
+    test.skip(
+      !sold,
+      'No sold vehicle in catalog — need at least one published vehicle to mark sold'
+    );
 
     await page.goto(`/vehicle/${sold!.id}`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
-    await expect(page.getByTestId('listing-stock-badge').first()).toHaveAttribute('data-stock-status', 'sold', {
-      timeout: 20_000,
-    });
+    await expect(page.getByTestId('listing-stock-badge').first()).toHaveAttribute(
+      'data-stock-status',
+      'sold',
+      {
+        timeout: 20_000,
+      }
+    );
     await expect(page.getByRole('button', { name: 'Book test drive' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Chat with Seller' })).toBeVisible();
   });

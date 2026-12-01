@@ -4,17 +4,29 @@ import type { Vehicle } from '../types.js';
 export type ComparableVehiclePick = Pick<
   Vehicle,
   'id' | 'make' | 'model' | 'year' | 'mileage' | 'price' | 'status'
-> & Partial<Pick<Vehicle, 'city'>>;
+> &
+  Partial<Pick<Vehicle, 'city'>>;
 
 export type MarketPricingVehicleInput = ComparableVehiclePick &
   Partial<
     Pick<
       Vehicle,
-      'variant' | 'state' | 'fuelType' | 'transmission' | 'noOfOwners' | 'registrationNumber' | 'color'
+      | 'variant'
+      | 'state'
+      | 'fuelType'
+      | 'transmission'
+      | 'noOfOwners'
+      | 'registrationNumber'
+      | 'color'
     >
   >;
 
-export type DealRatingLabel = 'Great Deal' | 'Good Price' | 'Fair Price' | 'Above Market' | 'Overpriced';
+export type DealRatingLabel =
+  | 'Great Deal'
+  | 'Good Price'
+  | 'Fair Price'
+  | 'Above Market'
+  | 'Overpriced';
 
 /** Buyer-visible labels only — never show negative badges on public listings. */
 export type BuyerVisibleDealLabel = 'Great Deal' | 'Good Price' | 'Fair Price';
@@ -85,9 +97,9 @@ function retentionForAge(yearsOld: number): number {
 
 /** Year-specific on-road overrides for models with major generational price shifts. */
 const REFERENCE_ON_ROAD_BY_YEAR: Record<string, Record<number, number>> = {
-  'hyundai_verna': { 2023: 1680000, 2024: 1720000, 2025: 1750000, 2026: 1750000 },
-  'hyundai_creta': { 2024: 1750000, 2025: 1800000, 2026: 1800000 },
-  'hyundai_exter': { 2023: 1100000, 2024: 1150000, 2025: 1180000 },
+  hyundai_verna: { 2023: 1680000, 2024: 1720000, 2025: 1750000, 2026: 1750000 },
+  hyundai_creta: { 2024: 1750000, 2025: 1800000, 2026: 1800000 },
+  hyundai_exter: { 2023: 1100000, 2024: 1150000, 2025: 1180000 },
 };
 
 /**
@@ -96,7 +108,7 @@ const REFERENCE_ON_ROAD_BY_YEAR: Record<string, Record<number, number>> = {
  */
 const REFERENCE_ON_ROAD_BY_VARIANT: Record<string, Record<string, number>> = {
   // Last 2024 on-road band (petrol-leaning); diesel sits higher but trim rank still holds.
-  'mahindra_xuv300': { w2: 900000, w4: 1000000, w6: 1150000, w8: 1300000, w8o: 1450000 },
+  mahindra_xuv300: { w2: 900000, w4: 1000000, w6: 1150000, w8: 1300000, w8o: 1450000 },
 };
 
 const DEPRECIATION_PER_10K_KM = 0.012;
@@ -114,49 +126,49 @@ const REFERENCE_ON_ROAD: Record<string, number> = {
   'maruti suzuki_fronx': 1150000,
   'maruti suzuki_grand vitara': 1750000,
   'maruti suzuki_invicto': 2800000,
-  'hyundai_creta': 1650000,
-  'hyundai_venue': 1150000,
-  'hyundai_i20': 950000,
-  'hyundai_verna': 1580000,
-  'hyundai_exter': 1050000,
-  'hyundai_alcazar': 2100000,
-  'tata_nexon': 1250000,
+  hyundai_creta: 1650000,
+  hyundai_venue: 1150000,
+  hyundai_i20: 950000,
+  hyundai_verna: 1580000,
+  hyundai_exter: 1050000,
+  hyundai_alcazar: 2100000,
+  tata_nexon: 1250000,
   'tata_nexon ev': 1650000,
-  'tata_punch': 1050000,
-  'tata_harrier': 2250000,
-  'tata_safari': 2350000,
-  'tata_altroz': 950000,
-  'tata_tiago': 750000,
-  'mahindra_xuv700': 2250000,
+  tata_punch: 1050000,
+  tata_harrier: 2250000,
+  tata_safari: 2350000,
+  tata_altroz: 950000,
+  tata_tiago: 750000,
+  mahindra_xuv700: 2250000,
   'mahindra_scorpio-n': 1750000,
-  'mahindra_thar': 1650000,
-  'mahindra_xuv300': 1250000,
+  mahindra_thar: 1650000,
+  mahindra_xuv300: 1250000,
   'mahindra_xuv 3xo': 1150000,
-  'kia_seltos': 1750000,
-  'kia_sonet': 1250000,
-  'kia_carens': 1650000,
-  'honda_city': 1450000,
-  'honda_amaze': 950000,
-  'honda_elevate': 1650000,
-  'toyota_fortuner': 4200000,
+  kia_seltos: 1750000,
+  kia_sonet: 1250000,
+  kia_carens: 1650000,
+  honda_city: 1450000,
+  honda_amaze: 950000,
+  honda_elevate: 1650000,
+  toyota_fortuner: 4200000,
   'toyota_innova crysta': 2250000,
   'toyota_innova hycross': 2800000,
-  'toyota_glanza': 1050000,
+  toyota_glanza: 1050000,
   'toyota_urban cruiser hyryder': 1650000,
-  'nissan_magnite': 950000,
-  'nissan_kicks': 1150000,
-  'renault_kiger': 1050000,
-  'renault_kwid': 550000,
-  'renault_triber': 950000,
-  'mg_hector': 1750000,
-  'mg_astor': 1450000,
-  'mg_gloster': 4200000,
-  'volkswagen_taigun': 1450000,
-  'volkswagen_virtus': 1550000,
-  'skoda_kushaq': 1450000,
-  'skoda_slavia': 1550000,
-  'jeep_compass': 3200000,
-  'citroen_c3': 850000,
+  nissan_magnite: 950000,
+  nissan_kicks: 1150000,
+  renault_kiger: 1050000,
+  renault_kwid: 550000,
+  renault_triber: 950000,
+  mg_hector: 1750000,
+  mg_astor: 1450000,
+  mg_gloster: 4200000,
+  volkswagen_taigun: 1450000,
+  volkswagen_virtus: 1550000,
+  skoda_kushaq: 1450000,
+  skoda_slavia: 1550000,
+  jeep_compass: 3200000,
+  citroen_c3: 850000,
   'citroen_c3 aircross': 1250000,
 };
 
@@ -186,7 +198,7 @@ export function getReferenceOnRoadPrice(
   make: string,
   model: string,
   year?: number,
-  variant?: string | null,
+  variant?: string | null
 ): number | null {
   const key = lookupKey(make, model);
   const variantKey = normalizeVariantKey(variant);
@@ -225,10 +237,14 @@ export function getReferenceOnRoadPrice(
 }
 
 export function estimateFairUsedPrice(
-  vehicle: Pick<Vehicle, 'make' | 'model' | 'year' | 'mileage'> &
-    Partial<Pick<Vehicle, 'variant'>>,
+  vehicle: Pick<Vehicle, 'make' | 'model' | 'year' | 'mileage'> & Partial<Pick<Vehicle, 'variant'>>
 ): number | null {
-  const onRoad = getReferenceOnRoadPrice(vehicle.make, vehicle.model, vehicle.year, vehicle.variant);
+  const onRoad = getReferenceOnRoadPrice(
+    vehicle.make,
+    vehicle.model,
+    vehicle.year,
+    vehicle.variant
+  );
   if (!onRoad) return null;
 
   const yearsOld = Math.max(0, new Date().getFullYear() - vehicle.year);
@@ -254,8 +270,8 @@ export function parseKilometerRangeMidpoint(raw: string | number | undefined): n
   if (!text) return 35000;
   const nums = text
     .split(/[-–—to]+/i)
-    .map((part) => Number(part.replace(/[^\d]/g, '')))
-    .filter((n) => Number.isFinite(n) && n > 0 || partZeroMatch(text));
+    .map(part => Number(part.replace(/[^\d]/g, '')))
+    .filter(n => (Number.isFinite(n) && n > 0) || partZeroMatch(text));
   if (nums.length >= 2) {
     return Math.round((nums[0] + nums[1]) / 2);
   }
@@ -307,8 +323,8 @@ function percentile(sorted: number[], p: number): number {
 }
 
 function filterOutlierPrices(prices: number[], ceiling?: number): number[] {
-  let filtered = prices.filter((p) => p > 0);
-  if (ceiling) filtered = filtered.filter((p) => p <= ceiling);
+  let filtered = prices.filter(p => p > 0);
+  if (ceiling) filtered = filtered.filter(p => p <= ceiling);
   if (filtered.length < 3) return filtered;
 
   const sorted = [...filtered].sort((a, b) => a - b);
@@ -317,11 +333,15 @@ function filterOutlierPrices(prices: number[], ceiling?: number): number[] {
   const iqr = q3 - q1;
   const lo = q1 - 1.5 * iqr;
   const hi = q3 + 1.5 * iqr;
-  const iqrFiltered = filtered.filter((p) => p >= lo && p <= hi);
+  const iqrFiltered = filtered.filter(p => p >= lo && p <= hi);
   return iqrFiltered.length >= 3 ? iqrFiltered : filtered;
 }
 
-function marketStatsFromPrices(prices: number[]): { marketLow: number; marketHigh: number; marketAverage: number } {
+function marketStatsFromPrices(prices: number[]): {
+  marketLow: number;
+  marketHigh: number;
+  marketAverage: number;
+} {
   const sorted = [...prices].sort((a, b) => a - b);
   return {
     marketLow: percentile(sorted, 0.2),
@@ -333,20 +353,22 @@ function marketStatsFromPrices(prices: number[]): { marketLow: number; marketHig
 function saneComparablePrices(
   prices: number[],
   fairUsedPrice?: number,
-  referenceOnRoad?: number,
+  referenceOnRoad?: number
 ): number[] {
   if (prices.length === 0) return prices;
   const lo = fairUsedPrice ? fairUsedPrice * 0.65 : 0;
   const hi = referenceOnRoad ? referenceOnRoad * 1.08 : Infinity;
-  const sane = prices.filter((p) => p >= lo && p <= hi);
-  return sane.length >= 3 ? sane : prices.filter((p) => p > 0 && (!referenceOnRoad || p <= referenceOnRoad * 1.15));
+  const sane = prices.filter(p => p >= lo && p <= hi);
+  return sane.length >= 3
+    ? sane
+    : prices.filter(p => p > 0 && (!referenceOnRoad || p <= referenceOnRoad * 1.15));
 }
 
 function computeBenchmarkAverage(
   marketAverage: number,
   filteredPrices: number[],
   fairUsedPrice?: number,
-  referenceOnRoad?: number,
+  referenceOnRoad?: number
 ): number {
   const sane = saneComparablePrices(filteredPrices, fairUsedPrice, referenceOnRoad);
   if (sane.length >= 3) {
@@ -361,7 +383,11 @@ function computeBenchmarkAverage(
   return marketAverage;
 }
 
-function fairValueRange(fairUsedPrice: number): { marketLow: number; marketHigh: number; marketAverage: number } {
+function fairValueRange(fairUsedPrice: number): {
+  marketLow: number;
+  marketHigh: number;
+  marketAverage: number;
+} {
   return {
     marketLow: fairUsedPrice * 0.85,
     marketHigh: fairUsedPrice * 1.15,
@@ -392,7 +418,9 @@ function scoreFromPercentDiff(priceDifferencePercent: number): {
   else fairnessLabel = 'Overpriced';
 
   const buyerVisibleLabel: BuyerVisibleDealLabel | null =
-    fairnessLabel === 'Great Deal' || fairnessLabel === 'Good Price' || fairnessLabel === 'Fair Price'
+    fairnessLabel === 'Great Deal' ||
+    fairnessLabel === 'Good Price' ||
+    fairnessLabel === 'Fair Price'
       ? fairnessLabel
       : null;
 
@@ -404,11 +432,11 @@ function scoreFromPercentDiff(priceDifferencePercent: number): {
  */
 export function findSimilarVehicles(
   vehicle: Pick<Vehicle, 'id' | 'make' | 'model' | 'year' | 'mileage'>,
-  pool: ComparableVehiclePick[],
+  pool: ComparableVehiclePick[]
 ): Pick<Vehicle, 'price' | 'year' | 'mileage'>[] {
   const mileageLo = vehicle.mileage * 0.7;
   const mileageHi = vehicle.mileage * 1.3;
-  return pool.filter((v) => {
+  return pool.filter(v => {
     if (v.id === vehicle.id) return false;
     if (v.status && v.status !== 'published') return false;
     if (v.make !== vehicle.make || v.model !== vehicle.model) return false;
@@ -421,7 +449,7 @@ export function findSimilarVehicles(
 export function analyzeVehiclePricing(
   vehicle: Vehicle,
   similarVehicles: Pick<Vehicle, 'price' | 'year' | 'mileage'>[],
-  externalMarket?: ExternalMarketInput,
+  externalMarket?: ExternalMarketInput
 ): PriceAnalysis {
   const analysis = analyzeVehiclePricingInternal(vehicle, similarVehicles, externalMarket);
 
@@ -438,7 +466,7 @@ export function analyzeVehiclePricing(
 function analyzeVehiclePricingInternal(
   vehicle: Vehicle,
   similarVehicles: Pick<Vehicle, 'price' | 'year' | 'mileage'>[],
-  externalMarket?: ExternalMarketInput,
+  externalMarket?: ExternalMarketInput
 ): PriceAnalysis {
   const { price } = vehicle;
   const competitorCount = similarVehicles.length;
@@ -447,17 +475,14 @@ function analyzeVehiclePricingInternal(
     getReferenceOnRoadPrice(vehicle.make, vehicle.model, vehicle.year, vehicle.variant) ??
     undefined;
   const fairUsedPrice =
-    externalMarket?.usedFairAverage ??
-    estimateFairUsedPrice(vehicle) ??
-    undefined;
+    externalMarket?.usedFairAverage ?? estimateFairUsedPrice(vehicle) ?? undefined;
 
   const priceCeiling =
-    referenceOnRoadPrice ??
-    (fairUsedPrice ? Math.round(fairUsedPrice * 2) : undefined);
+    referenceOnRoadPrice ?? (fairUsedPrice ? Math.round(fairUsedPrice * 2) : undefined);
 
   const filteredPrices = filterOutlierPrices(
-    similarVehicles.map((v) => v.price),
-    priceCeiling,
+    similarVehicles.map(v => v.price),
+    priceCeiling
   );
 
   let marketLow: number;
@@ -466,7 +491,11 @@ function analyzeVehiclePricingInternal(
 
   if (filteredPrices.length >= 3) {
     ({ marketLow, marketHigh, marketAverage } = marketStatsFromPrices(filteredPrices));
-  } else if (externalMarket?.usedFairLow && externalMarket.usedFairHigh && externalMarket.usedFairAverage) {
+  } else if (
+    externalMarket?.usedFairLow &&
+    externalMarket.usedFairHigh &&
+    externalMarket.usedFairAverage
+  ) {
     marketLow = externalMarket.usedFairLow;
     marketHigh = externalMarket.usedFairHigh;
     marketAverage = externalMarket.usedFairAverage;
@@ -485,12 +514,14 @@ function analyzeVehiclePricingInternal(
     marketAverage,
     filteredPrices,
     fairUsedPrice,
-    referenceOnRoadPrice,
+    referenceOnRoadPrice
   );
 
   if (referenceOnRoadPrice && price >= referenceOnRoadPrice * 0.95) {
     const { fairnessScore, fairnessLabel, buyerVisibleLabel } = scoreFromPercentDiff(25);
-    const range = fairUsedPrice ? fairValueRange(fairUsedPrice) : { marketLow, marketHigh, marketAverage: benchmarkAverage };
+    const range = fairUsedPrice
+      ? fairValueRange(fairUsedPrice)
+      : { marketLow, marketHigh, marketAverage: benchmarkAverage };
     return {
       fairnessScore,
       fairnessLabel,
@@ -508,7 +539,7 @@ function analyzeVehiclePricingInternal(
 
   if (fairUsedPrice && price > fairUsedPrice * 1.25) {
     const { fairnessScore, fairnessLabel, buyerVisibleLabel } = scoreFromPercentDiff(
-      Math.round(((price - benchmarkAverage) / benchmarkAverage) * 100),
+      Math.round(((price - benchmarkAverage) / benchmarkAverage) * 100)
     );
     const range = fairValueRange(fairUsedPrice);
     return {
@@ -530,7 +561,8 @@ function analyzeVehiclePricingInternal(
   const priceDifferencePercent =
     benchmarkAverage > 0 ? Math.round(((price - benchmarkAverage) / benchmarkAverage) * 100) : 0;
 
-  const { fairnessScore, fairnessLabel, buyerVisibleLabel } = scoreFromPercentDiff(priceDifferencePercent);
+  const { fairnessScore, fairnessLabel, buyerVisibleLabel } =
+    scoreFromPercentDiff(priceDifferencePercent);
 
   return {
     fairnessScore,
@@ -557,17 +589,18 @@ export interface SellerPricingHint {
 /** Private seller-dashboard copy — opportunity framing, not public shaming. */
 export function buildSellerPricingHint(
   vehicle: Vehicle,
-  analysis: PriceAnalysis,
+  analysis: PriceAnalysis
 ): SellerPricingHint | null {
   if (analysis.competitorCount < 2 && !analysis.fairUsedPrice) {
     return {
       headline: 'Not enough similar listings yet',
-      detail: 'Add more photos and details — we will show market guidance once comparable cars are listed.',
+      detail:
+        'Add more photos and details — we will show market guidance once comparable cars are listed.',
     };
   }
 
   if (analysis.fairUsedPrice && vehicle.price > analysis.fairUsedPrice * 1.25) {
-    const suggested = Math.max(0, Math.round(analysis.fairUsedPrice * 1.05 / 5000) * 5000);
+    const suggested = Math.max(0, Math.round((analysis.fairUsedPrice * 1.05) / 5000) * 5000);
     return {
       headline: 'Price looks high for this model',
       detail: `Based on age and mileage, cars like this typically sell around ${formatIndianPrice(analysis.fairUsedPrice)}. Consider adjusting to attract more buyers.`,
@@ -577,7 +610,10 @@ export function buildSellerPricingHint(
   }
 
   if (analysis.priceDifferencePercent > 5) {
-    const lowerBy = Math.max(10000, Math.round(analysis.priceDifferenceAmount * 0.6 / 5000) * 5000);
+    const lowerBy = Math.max(
+      10000,
+      Math.round((analysis.priceDifferenceAmount * 0.6) / 5000) * 5000
+    );
     const suggested = Math.max(0, vehicle.price - lowerBy);
     return {
       headline: `${analysis.competitorCount} similar cars are priced lower`,

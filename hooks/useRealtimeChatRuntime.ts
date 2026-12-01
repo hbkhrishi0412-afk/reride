@@ -50,10 +50,10 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
     if (!currentUser || !realtimeChatService.isConnected()) {
       return;
     }
-    
+
     const currentUserEmail = currentUser.email;
     const currentUserRole = currentUser.role as 'customer' | 'seller';
-    
+
     // Collect all conversation IDs user is part of
     const conversationIds: string[] = [];
     conversations.forEach(conv => {
@@ -67,7 +67,7 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
         conversationIds.push(conv.id);
       }
     });
-    
+
     // Join all conversations at once
     if (conversationIds.length > 0) {
       logInfo('🔧 Joining conversation rooms:', { count: conversationIds.length, conversationIds });
@@ -89,7 +89,7 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
     const role = currentUser.role === 'seller' ? 'seller' : 'customer';
     const metas: ChatEphemeralThreadMeta[] = conversations
       .filter((c): c is Conversation => Boolean(c?.id))
-      .map((c) => {
+      .map(c => {
         const cid = String(c.customerId || '')
           .toLowerCase()
           .trim();
@@ -119,7 +119,7 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
           logInfo('✅ Buyer activity loaded from database:', {
             userId: activity.userId,
             recentlyViewedCount: activity.recentlyViewed.length,
-            savedSearchesCount: activity.savedSearches.length
+            savedSearchesCount: activity.savedSearches.length,
           });
         }
       } catch (error) {
@@ -143,23 +143,26 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
 
     // Connect to real-time chat service
     logInfo('🔧 AppProvider: Connecting to real-time chat service...', { userEmail, userRole });
-    realtimeChatService.connect(userEmail, userRole).then((connected) => {
-      if (connected) {
-        logInfo('✅ Real-time chat service connected successfully');
-      } else {
-        // Only show warning if connection actually failed (not just "not available")
-        // The service now returns true even if WebSocket isn't available (messages still work)
-        logInfo('ℹ️ Real-time chat: Using fallback mode (messages still work via API)');
-      }
-    }).catch((error) => {
-      // Don't show error toast - messages still work via API
-      logWarn('⚠️ Real-time chat connection issue (non-critical):', error);
-      // Messages will still work via Supabase API, just not real-time
-    });
-    
+    realtimeChatService
+      .connect(userEmail, userRole)
+      .then(connected => {
+        if (connected) {
+          logInfo('✅ Real-time chat service connected successfully');
+        } else {
+          // Only show warning if connection actually failed (not just "not available")
+          // The service now returns true even if WebSocket isn't available (messages still work)
+          logInfo('ℹ️ Real-time chat: Using fallback mode (messages still work via API)');
+        }
+      })
+      .catch(error => {
+        // Don't show error toast - messages still work via API
+        logWarn('⚠️ Real-time chat connection issue (non-critical):', error);
+        // Messages will still work via Supabase API, just not real-time
+      });
+
     // Setup connection status callback - only log, don't show error toasts
     // Messages still work via API even if real-time connection fails
-    realtimeChatService.onConnection((connected) => {
+    realtimeChatService.onConnection(connected => {
       if (connected) {
         logInfo('✅ Real-time chat connection established');
       } else {
@@ -170,13 +173,13 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
 
     // Setup message received callback
     realtimeChatService.onMessage((conversationId, message, conversationData) => {
-      logInfo('📨 AppProvider: Received real-time message:', { 
-        conversationId, 
-        messageId: message.id, 
+      logInfo('📨 AppProvider: Received real-time message:', {
+        conversationId,
+        messageId: message.id,
         sender: message.sender,
-        hasConversationData: !!conversationData
+        hasConversationData: !!conversationData,
       });
-      
+
       // Update conversations state with new message
       setConversations(prev => {
         const existingConv = prev.find(c => c.id === conversationId);
@@ -187,20 +190,30 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
             logInfo('⚠️ Message already exists, skipping duplicate:', message.id);
             return prev; // Message already exists, no update needed
           }
-          
+
           // Update conversation with new message
-          const updated = prev.map(conv => 
+          const updated = prev.map(conv =>
             conv.id === conversationId
               ? {
                   ...conv,
                   messages: [...conv.messages, message],
                   lastMessageAt: message.timestamp,
-                  isReadBySeller: message.sender === 'seller' ? true : (message.sender === 'user' ? false : conv.isReadBySeller),
-                  isReadByCustomer: message.sender === 'user' ? true : (message.sender === 'seller' ? false : conv.isReadByCustomer)
+                  isReadBySeller:
+                    message.sender === 'seller'
+                      ? true
+                      : message.sender === 'user'
+                        ? false
+                        : conv.isReadBySeller,
+                  isReadByCustomer:
+                    message.sender === 'user'
+                      ? true
+                      : message.sender === 'seller'
+                        ? false
+                        : conv.isReadByCustomer,
                 }
               : conv
           );
-          
+
           // Update activeChat if it's the same conversation
           if (activeChat?.id === conversationId) {
             const updatedConv = updated.find(c => c.id === conversationId);
@@ -208,14 +221,14 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
               setActiveChat(updatedConv);
             }
           }
-          
+
           // Save to localStorage
           try {
             saveConversations(updated);
           } catch (error) {
             logError('Failed to save conversations to localStorage:', error);
           }
-          
+
           logInfo('✅ Message added to conversation:', { conversationId, messageId: message.id });
           return updated;
         } else {
@@ -225,40 +238,46 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
             messageId: message.id,
             sender: message.sender,
             currentConversations: prev.length,
-            hasConversationData: !!conversationData
+            hasConversationData: !!conversationData,
           });
-          
+
           // If we have conversation data from WebSocket, use it to create the conversation in state
           if (conversationData && conversationData.id) {
             // sellerName may be in conversationData but not in Conversation type
             const sellerName = (conversationData as any).sellerName;
             const newConversation: Conversation = {
               id: conversationData.id,
-              customerId: conversationData.customerId ? conversationData.customerId.toLowerCase().trim() : '',
+              customerId: conversationData.customerId
+                ? conversationData.customerId.toLowerCase().trim()
+                : '',
               customerName: conversationData.customerName || 'Customer',
-              sellerId: conversationData.sellerId ? conversationData.sellerId.toLowerCase().trim() : '',
+              sellerId: conversationData.sellerId
+                ? conversationData.sellerId.toLowerCase().trim()
+                : '',
               vehicleId: conversationData.vehicleId || 0,
               vehicleName: conversationData.vehicleName || 'Vehicle',
               vehiclePrice: conversationData.vehiclePrice,
               messages: [message],
               lastMessageAt: message.timestamp,
-              isReadBySeller: message.sender === 'seller' ? true : (message.sender === 'user' ? false : false),
-              isReadByCustomer: message.sender === 'user' ? true : (message.sender === 'seller' ? false : false),
-              isFlagged: false
+              isReadBySeller:
+                message.sender === 'seller' ? true : message.sender === 'user' ? false : false,
+              isReadByCustomer:
+                message.sender === 'user' ? true : message.sender === 'seller' ? false : false,
+              isFlagged: false,
             };
-            
+
             logInfo('✅ Adding conversation to state from WebSocket data:', {
               conversationId,
               customerName: newConversation.customerName,
               sellerName: sellerName || 'N/A',
-              vehicleName: newConversation.vehicleName
+              vehicleName: newConversation.vehicleName,
             });
-            
+
             // Update activeChat if this is the active conversation
             if (activeChat?.id === conversationId) {
               setActiveChat(newConversation);
             }
-            
+
             // Save to localStorage
             try {
               const updated = [...prev, newConversation];
@@ -266,35 +285,38 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
             } catch (error) {
               logError('Failed to save conversations to localStorage:', error);
             }
-            
+
             return [...prev, newConversation];
           }
-          
+
           // Fallback: Try to load conversation from database
           // CRITICAL: For sellers, we need to ensure they see conversations even if not in their initial load
           logInfo('🔄 Attempting to load conversation from database:', conversationId);
           (async () => {
             try {
-              const { getConversationsFromSupabase } = await import('../services/conversationService');
-              const { supabaseConversationService } = await import('../services/supabase-conversation-service');
+              const { getConversationsFromSupabase } =
+                await import('../services/conversationService');
+              const { supabaseConversationService } =
+                await import('../services/supabase-conversation-service');
               const currentUserEmail = currentUser?.email;
               const currentUserRole = currentUser?.role;
-              
+
               if (!currentUserEmail || !currentUserRole) {
                 logWarn('⚠️ Cannot load conversation: missing user info');
                 return;
               }
-              
+
               // Prefer API list first: server hydrates users.id → email for seller/customer matching
               let foundConv: Conversation | null = null;
-              const bulkResult = currentUserRole === 'seller'
-                ? await getConversationsFromSupabase(undefined, currentUserEmail)
-                : currentUserRole === 'customer'
-                ? await getConversationsFromSupabase(currentUserEmail)
-                : await getConversationsFromSupabase();
+              const bulkResult =
+                currentUserRole === 'seller'
+                  ? await getConversationsFromSupabase(undefined, currentUserEmail)
+                  : currentUserRole === 'customer'
+                    ? await getConversationsFromSupabase(currentUserEmail)
+                    : await getConversationsFromSupabase();
 
               if (bulkResult.success && bulkResult.data) {
-                foundConv = bulkResult.data.find((c) => c.id === conversationId) || null;
+                foundConv = bulkResult.data.find(c => c.id === conversationId) || null;
               }
 
               if (!foundConv) {
@@ -311,7 +333,7 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
                   logWarn('⚠️ Direct lookup failed:', error);
                 }
               }
-              
+
               if (foundConv) {
                 // CRITICAL: For sellers, verify this conversation belongs to them
                 if (currentUserRole === 'seller') {
@@ -323,22 +345,24 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
                       convSellerId: foundConv.sellerId,
                       currentUserEmail,
                       normalizedConvSellerId,
-                      normalizedSellerEmail
+                      normalizedSellerEmail,
                     });
                     // Still add it - might be a case sensitivity issue
                   }
                 }
-                
+
                 // Check if message already exists
                 const messageExists = foundConv.messages.some(m => m.id === message.id);
                 const updatedConv = {
                   ...foundConv,
-                  messages: messageExists ? foundConv.messages : [...(foundConv.messages || []), message],
+                  messages: messageExists
+                    ? foundConv.messages
+                    : [...(foundConv.messages || []), message],
                   lastMessageAt: message.timestamp,
                   isReadBySeller: message.sender === 'seller' ? true : foundConv.isReadBySeller,
-                  isReadByCustomer: message.sender === 'user' ? true : foundConv.isReadByCustomer
+                  isReadByCustomer: message.sender === 'user' ? true : foundConv.isReadByCustomer,
                 };
-                
+
                 setConversations(prevState => {
                   // Check if it was added while we were loading
                   const alreadyExists = prevState.find(c => c.id === conversationId);
@@ -351,7 +375,7 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
                       return prevState;
                     }
                     // Update existing conversation with new message
-                    const updated = prevState.map(conv => 
+                    const updated = prevState.map(conv =>
                       conv.id === conversationId ? updatedConv : conv
                     );
                     try {
@@ -366,7 +390,7 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
                     conversationId,
                     sellerId: updatedConv.sellerId,
                     customerName: updatedConv.customerName,
-                    vehicleName: updatedConv.vehicleName
+                    vehicleName: updatedConv.vehicleName,
                   });
                   const updated = [...prevState, updatedConv];
                   try {
@@ -376,19 +400,19 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
                   }
                   return updated;
                 });
-                
+
                 // Update activeChat if this is the active conversation
                 if (activeChat?.id === conversationId) {
                   setActiveChat(updatedConv);
                 }
-                
+
                 logInfo('✅ Loaded and added conversation from database:', conversationId);
               } else {
                 logError('❌ Conversation not found in database:', {
                   conversationId,
                   currentUserEmail,
                   currentUserRole,
-                  searchedBySeller: currentUserRole === 'seller'
+                  searchedBySeller: currentUserRole === 'seller',
                 });
                 // For sellers, this might mean the conversation wasn't saved properly
                 // or the sellerId doesn't match - log for debugging
@@ -397,7 +421,7 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
               logError('❌ Failed to load conversation from database:', error);
             }
           })();
-          
+
           // Return previous state for now - will be updated when conversation loads
           return prev;
         }
@@ -405,28 +429,28 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
     });
 
     // Setup typing status callback
-    realtimeChatService.onTyping((typingStatus) => {
+    realtimeChatService.onTyping(typingStatus => {
       if (typingStatus.isTyping) {
         setTypingStatus({
           conversationId: typingStatus.conversationId,
           userRole: typingStatus.userRole,
         });
       } else {
-        setTypingStatus((prev) =>
+        setTypingStatus(prev =>
           prev?.conversationId === typingStatus.conversationId &&
           prev?.userRole === typingStatus.userRole
             ? null
-            : prev,
+            : prev
         );
       }
     });
 
     // Setup connection status callback (auto-subscribe on connect)
-    realtimeChatService.onConnection((connected) => {
+    realtimeChatService.onConnection(connected => {
       if (process.env.NODE_ENV === 'development') {
         logDebug(connected ? '✅ Real-time chat connected' : '⚠️ Real-time chat disconnected');
       }
-      
+
       // When connected, automatically join ALL conversation rooms
       if (connected) {
         // Add a small delay to ensure socket is fully ready
@@ -437,12 +461,14 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
     });
 
     // Setup presence callback (track online/offline status for chat header)
-    realtimeChatService.onPresence((presence) => {
+    realtimeChatService.onPresence(presence => {
       if (process.env.NODE_ENV === 'development') {
-        logDebug(`👤 Presence update: ${presence.userEmail} is ${presence.isOnline ? 'online' : 'offline'}`);
+        logDebug(
+          `👤 Presence update: ${presence.userEmail} is ${presence.isOnline ? 'online' : 'offline'}`
+        );
       }
       if (!presence.conversationId || !presence.userEmail) return;
-      setChatPeerOnlineByConversationId((prev) => ({
+      setChatPeerOnlineByConversationId(prev => ({
         ...prev,
         [presence.conversationId]: presence.isOnline,
       }));
@@ -451,11 +477,11 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
     // Setup read receipt callback (remote: mark listed message ids as read by recipient)
     realtimeChatService.onRead((conversationId, messageIds, _readBy) => {
       const idSet = new Set(messageIds.map(String));
-      setConversations((prev) => {
-        const next = prev.map((conv) => {
+      setConversations(prev => {
+        const next = prev.map(conv => {
           if (String(conv.id) !== String(conversationId)) return conv;
-          const updatedMessages = (conv.messages || []).map((msg) =>
-            idSet.has(String(msg.id)) ? { ...msg, isRead: true } : msg,
+          const updatedMessages = (conv.messages || []).map(msg =>
+            idSet.has(String(msg.id)) ? { ...msg, isRead: true } : msg
           );
           return { ...conv, messages: updatedMessages };
         });
@@ -466,19 +492,21 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
         }
         return next;
       });
-      setActiveChat((prev) => {
+      setActiveChat(prev => {
         if (!prev || String(prev.id) !== String(conversationId)) return prev;
-        const updatedMessages = (prev.messages || []).map((msg) =>
-          idSet.has(String(msg.id)) ? { ...msg, isRead: true } : msg,
+        const updatedMessages = (prev.messages || []).map(msg =>
+          idSet.has(String(msg.id)) ? { ...msg, isRead: true } : msg
         );
         return { ...prev, messages: updatedMessages };
       });
     });
 
     // Setup notification received callback for real-time notifications
-    realtimeChatService.onNotification((notification) => {
+    realtimeChatService.onNotification(notification => {
       // CRITICAL FIX: Normalize recipient email for comparison
-      const normalizedNotificationRecipient = (notification.recipientEmail || '').toLowerCase().trim();
+      const normalizedNotificationRecipient = (notification.recipientEmail || '')
+        .toLowerCase()
+        .trim();
       const normalizedCurrentUserEmail = (currentUser?.email || '').toLowerCase().trim();
 
       // Not signed in: never accept (empty === empty would wrongly match missing recipientEmail)
@@ -488,11 +516,11 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
 
       // Only add notification if it's for the current user
       if (normalizedNotificationRecipient === normalizedCurrentUserEmail) {
-        logInfo('📬 AppProvider: Received real-time notification:', { 
-          notificationId: notification.id, 
-          recipientEmail: notification.recipientEmail 
+        logInfo('📬 AppProvider: Received real-time notification:', {
+          notificationId: notification.id,
+          recipientEmail: notification.recipientEmail,
         });
-        
+
         setNotifications(prevNotifications => {
           // Check if notification already exists (prevent duplicates)
           const exists = prevNotifications.some(n => n.id === notification.id);
@@ -500,23 +528,23 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
             logInfo('⚠️ Notification already exists, skipping duplicate:', notification.id);
             return prevNotifications;
           }
-          
+
           const updatedNotifications = [notification, ...prevNotifications];
-          
+
           // Save to localStorage
           try {
             persistReRideNotifications(updatedNotifications);
           } catch (error) {
             logError('Failed to save notifications to localStorage:', error);
           }
-          
+
           logInfo('✅ Real-time notification added to state:', notification.id);
           return updatedNotifications;
         });
       } else {
         logInfo('⚠️ Notification not for current user, ignoring:', {
           notificationRecipient: notification.recipientEmail,
-          currentUserEmail: currentUser?.email
+          currentUserEmail: currentUser?.email,
         });
       }
     });
@@ -528,7 +556,7 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
       const timeoutId = setTimeout(() => {
         joinAllConversationRooms();
       }, 50);
-      
+
       return () => clearTimeout(timeoutId);
     }
   }, [conversations.length, currentUser?.email, joinAllConversationRooms]);
@@ -537,10 +565,10 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
   // This ensures sellers see new conversations even if WebSocket delivery fails
   useEffect(() => {
     if (!currentUser || currentUser.role !== 'seller' || !currentUser.email) return;
-    
+
     const normalizedSellerEmail = currentUser.email.toLowerCase().trim();
     let sellerPollInFlight = false;
-    
+
     // Load conversations immediately when seller logs in
     const loadSellerConversations = async () => {
       if (typeof document !== 'undefined' && document.hidden) return;
@@ -548,27 +576,27 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
       sellerPollInFlight = true;
       try {
         const { getConversationsFromSupabase } = await import('../services/conversationService');
-        
+
         // CRITICAL: Use normalized email for query, but also try original email as fallback
         const result = await getConversationsFromSupabase(undefined, normalizedSellerEmail);
-        
+
         if (process.env.NODE_ENV === 'development') {
           logInfo('🔍 Loading seller conversations:', {
             sellerEmail: currentUser.email,
             normalizedSellerEmail,
             resultSuccess: result.success,
-            conversationCount: result.data?.length || 0
+            conversationCount: result.data?.length || 0,
           });
         }
-        
+
         if (result.success && result.data) {
           const normalizedConversations = result.data.map(conv => ({
             ...conv,
             sellerId: conv.sellerId ? conv.sellerId.toLowerCase().trim() : conv.sellerId,
-            customerId: conv.customerId ? conv.customerId.toLowerCase().trim() : conv.customerId
+            customerId: conv.customerId ? conv.customerId.toLowerCase().trim() : conv.customerId,
           }));
 
-          setConversations((prev) => {
+          setConversations(prev => {
             const merged = mergeConversationLists(prev, normalizedConversations);
             try {
               saveConversations(merged);
@@ -581,7 +609,7 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
           logWarn('⚠️ Failed to load seller conversations:', {
             success: result.success,
             error: result.error,
-            sellerEmail: normalizedSellerEmail
+            sellerEmail: normalizedSellerEmail,
           });
         }
       } catch (error) {
@@ -593,13 +621,16 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
         sellerPollInFlight = false;
       }
     };
-    
+
     // Load immediately
     loadSellerConversations();
-    
+
     // Fallback sync if Realtime/WebSocket misses an update (30s — avoids API rate limits)
-    const refreshInterval = setInterval(loadSellerConversations, CLIENT_POLL_INTERVALS_MS.sellerConversations);
-    
+    const refreshInterval = setInterval(
+      loadSellerConversations,
+      CLIENT_POLL_INTERVALS_MS.sellerConversations
+    );
+
     return () => clearInterval(refreshInterval);
   }, [currentUser?.email, currentUser?.role, currentUser?.id]);
 
@@ -621,12 +652,12 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
         if (!result.success || !result.data) {
           return;
         }
-        const normalizedConversations = result.data.map((conv) => ({
+        const normalizedConversations = result.data.map(conv => ({
           ...conv,
           sellerId: conv.sellerId ? conv.sellerId.toLowerCase().trim() : conv.sellerId,
           customerId: conv.customerId ? conv.customerId.toLowerCase().trim() : conv.customerId,
         }));
-        setConversations((prev) => {
+        setConversations(prev => {
           const merged = mergeConversationLists(prev, normalizedConversations);
           try {
             saveConversations(merged);
@@ -645,14 +676,17 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
     };
 
     loadCustomerConversations();
-    const interval = setInterval(loadCustomerConversations, CLIENT_POLL_INTERVALS_MS.customerConversations);
+    const interval = setInterval(
+      loadCustomerConversations,
+      CLIENT_POLL_INTERVALS_MS.customerConversations
+    );
     return () => clearInterval(interval);
   }, [currentUser?.email, currentUser?.role]);
 
   // Keep activeChat in sync with the conversations array so polling updates appear instantly.
   useEffect(() => {
     if (!activeChat?.id) return;
-    const match = conversations.find((c) => c && String(c.id) === String(activeChat.id));
+    const match = conversations.find(c => c && String(c.id) === String(activeChat.id));
     if (!match) return;
     const localLen = activeChat.messages?.length ?? 0;
     const matchLen = match.messages?.length ?? 0;
@@ -692,8 +726,8 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
         }
         const fresh = result.data;
 
-        setConversations((prev) => {
-          const idx = prev.findIndex((c) => c && String(c.id) === String(convId));
+        setConversations(prev => {
+          const idx = prev.findIndex(c => c && String(c.id) === String(convId));
           const existing = idx >= 0 ? prev[idx] : null;
           const mergedMsgs = existing
             ? mergeConversationMessagesForRealtime(existing.messages || [], fresh.messages || [])
@@ -708,8 +742,7 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
               return prev;
             }
           }
-          const next =
-            idx >= 0 ? prev.map((c, i) => (i === idx ? merged : c)) : [...prev, merged];
+          const next = idx >= 0 ? prev.map((c, i) => (i === idx ? merged : c)) : [...prev, merged];
           try {
             saveConversations(next);
           } catch {
@@ -718,11 +751,14 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
           return next;
         });
 
-        setActiveChat((ac) => {
+        setActiveChat(ac => {
           if (!ac || String(ac.id) !== String(convId)) {
             return ac;
           }
-          const mergedMsgs = mergeConversationMessagesForRealtime(ac.messages || [], fresh.messages || []);
+          const mergedMsgs = mergeConversationMessagesForRealtime(
+            ac.messages || [],
+            fresh.messages || []
+          );
           const prevLen = ac.messages?.length ?? 0;
           if (mergedMsgs.length === prevLen && fresh.lastMessageAt === ac.lastMessageAt) {
             return ac;
@@ -745,11 +781,11 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
   // CRITICAL: Periodically refresh notifications for all users
   useEffect(() => {
     if (!currentUser || !currentUser.email) return;
-    
+
     const normalizedUserEmail = currentUser.email.toLowerCase().trim();
     let lastLoadedAt = 0;
     let inFlight = false;
-    
+
     // Load notifications immediately
     const loadNotifications = async (force = false) => {
       if (typeof document !== 'undefined' && document.hidden) return;
@@ -760,7 +796,7 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
       try {
         const { getNotificationsFromSupabase } = await import('../services/notificationService');
         const result = await getNotificationsFromSupabase(normalizedUserEmail);
-        
+
         if (result.success && result.data) {
           setNotifications(prev => {
             const prevIds = new Set(prev.map(n => n.id));
@@ -769,12 +805,16 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
               const oldNotif = prev.find(n => n.id === newNotif.id);
               return oldNotif && oldNotif.isRead !== newNotif.isRead;
             });
-            
-            if (hasNewNotifications || hasUpdatedNotifications || prev.length !== result.data!.length) {
+
+            if (
+              hasNewNotifications ||
+              hasUpdatedNotifications ||
+              prev.length !== result.data!.length
+            ) {
               logInfo('🔄 Refreshing notifications:', {
                 newCount: result.data!.length,
                 hasNew: hasNewNotifications,
-                hasUpdated: hasUpdatedNotifications
+                hasUpdated: hasUpdatedNotifications,
               });
               try {
                 persistReRideNotifications(result.data!);
@@ -783,7 +823,7 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
               }
               return result.data!;
             }
-            
+
             return prev;
           });
         }
@@ -793,10 +833,10 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
         inFlight = false;
       }
     };
-    
+
     // Load immediately
     void loadNotifications(true);
-    
+
     // Refresh when returning to the tab/window so new bookings/alerts show up right away
     const onVisibleOrFocus = () => {
       if (typeof document === 'undefined' || !document.hidden) {
@@ -809,10 +849,13 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
     if (typeof window !== 'undefined') {
       window.addEventListener('focus', onVisibleOrFocus);
     }
-    
+
     // Refresh periodically (dashboard polling must not exhaust API rate limits)
-    const refreshInterval = setInterval(() => void loadNotifications(true), CLIENT_POLL_INTERVALS_MS.notifications);
-    
+    const refreshInterval = setInterval(
+      () => void loadNotifications(true),
+      CLIENT_POLL_INTERVALS_MS.notifications
+    );
+
     return () => {
       clearInterval(refreshInterval);
       if (typeof document !== 'undefined') {
@@ -847,12 +890,12 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
         if (remoteMsgLen < localMsgLen) {
           return;
         }
-        const hasChanges = 
+        const hasChanges =
           remoteMsgLen !== localMsgLen ||
           updatedConversation.lastMessageAt !== activeChat.lastMessageAt ||
           updatedConversation.isReadBySeller !== activeChat.isReadBySeller ||
           updatedConversation.isReadByCustomer !== activeChat.isReadByCustomer;
-        
+
         if (hasChanges) {
           setActiveChat(updatedConversation);
         }

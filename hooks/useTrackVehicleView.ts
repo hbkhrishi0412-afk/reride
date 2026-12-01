@@ -7,7 +7,7 @@ import { trackEvent, trackVehicleView } from '../utils/analytics';
 type UpdateVehicleFn = (
   id: number,
   updates: Partial<Vehicle>,
-  options?: { skipToast?: boolean },
+  options?: { skipToast?: boolean }
 ) => Promise<void>;
 
 /** Track a single listing view when a buyer opens the detail page. */
@@ -16,7 +16,7 @@ export function useTrackVehicleView(
   options?: {
     currentUser?: User | null;
     updateVehicle?: UpdateVehicleFn;
-  },
+  }
 ): void {
   const trackedViewRef = useRef<Set<number>>(new Set());
 
@@ -48,7 +48,7 @@ export function useTrackVehicleView(
           }),
         });
         if (!res.ok) return;
-        const data = await res.json().catch((error) => {
+        const data = await res.json().catch(error => {
           logWarn('Failed to parse view count response:', error);
           return {};
         });
@@ -56,7 +56,7 @@ export function useTrackVehicleView(
 
         trackVehicleView(
           String(vehicleId),
-          `${vehicle.year ?? ''} ${vehicle.make ?? ''} ${vehicle.model ?? ''}`.trim(),
+          `${vehicle.year ?? ''} ${vehicle.make ?? ''} ${vehicle.model ?? ''}`.trim()
         );
         trackEvent('listing_viewed', {
           vehicle_id: vehicleId,
@@ -71,7 +71,10 @@ export function useTrackVehicleView(
             const parsed = JSON.parse(stored);
             if (parsed?.id === vehicleId) {
               parsed.views = data.views;
-              sessionStorage.setItem('selectedVehicle', stringifyVehicleForSession(parsed as Vehicle));
+              sessionStorage.setItem(
+                'selectedVehicle',
+                stringifyVehicleForSession(parsed as Vehicle)
+              );
             }
           }
         } catch (error) {

@@ -82,7 +82,11 @@ function appendSetCookie(res: VercelResponse, cookie: string): void {
   }
 }
 
-export function appendRefreshTokenCookie(res: VercelResponse, token: string, maxAgeSec: number): void {
+export function appendRefreshTokenCookie(
+  res: VercelResponse,
+  token: string,
+  maxAgeSec: number
+): void {
   const name = refreshCookieName();
   const secure =
     process.env.NODE_ENV === 'production' || String(process.env.VERCEL_ENV || '') === 'production';
@@ -96,9 +100,12 @@ export function clearRefreshTokenCookie(res: VercelResponse): void {
     process.env.NODE_ENV === 'production' || String(process.env.VERCEL_ENV || '') === 'production';
   // Clear both names so a leftover cookie cannot outlive logout.
   // __Host- cookies require Secure; clear the prod name with Secure always.
-  appendSetCookie(res, `${REFRESH_COOKIE_PROD}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`);
   appendSetCookie(
     res,
-    `${REFRESH_COOKIE_DEV}=; Path=/; HttpOnly; ${secure ? 'Secure; ' : ''}SameSite=Lax; Max-Age=0`,
+    `${REFRESH_COOKIE_PROD}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`
+  );
+  appendSetCookie(
+    res,
+    `${REFRESH_COOKIE_DEV}=; Path=/; HttpOnly; ${secure ? 'Secure; ' : ''}SameSite=Lax; Max-Age=0`
   );
 }

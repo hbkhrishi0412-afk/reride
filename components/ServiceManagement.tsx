@@ -34,14 +34,14 @@ const ServiceManagement: React.FC = () => {
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         const errorMessage = errorData.error || `Failed to load services: ${response.statusText}`;
-        
+
         if (response.status === 401) {
           throw new Error('Session expired. Please log in again.');
         }
         if (response.status === 403) {
           throw new Error('Admin access required. Please log in with an admin account.');
         }
-        
+
         throw new Error(errorMessage);
       }
 
@@ -83,7 +83,7 @@ const ServiceManagement: React.FC = () => {
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         const errorMessage = errorData.error || `Failed to update service: ${response.statusText}`;
-        
+
         // Provide more helpful error messages for common issues
         if (response.status === 401) {
           throw new Error('Session expired. Please log in again.');
@@ -91,7 +91,7 @@ const ServiceManagement: React.FC = () => {
         if (response.status === 403) {
           throw new Error('Admin access required. Please log in with an admin account.');
         }
-        
+
         throw new Error(errorMessage);
       }
 
@@ -131,14 +131,14 @@ const ServiceManagement: React.FC = () => {
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         const errorMessage = errorData.error || `Failed to update service: ${response.statusText}`;
-        
+
         if (response.status === 401) {
           throw new Error('Session expired. Please log in again.');
         }
         if (response.status === 403) {
           throw new Error('Admin access required. Please log in with an admin account.');
         }
-        
+
         throw new Error(errorMessage);
       }
 
@@ -159,9 +159,20 @@ const ServiceManagement: React.FC = () => {
     return (
       <div className="flex items-center justify-center py-12">
         <div className="flex items-center gap-3">
-          <svg className="animate-spin h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          <svg className="h-6 w-6 animate-spin text-blue-600" fill="none" viewBox="0 0 24 24">
+            <circle
+              className="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              strokeWidth="4"
+            ></circle>
+            <path
+              className="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            ></path>
           </svg>
           <span className="text-gray-600">Loading services...</span>
         </div>
@@ -174,83 +185,122 @@ const ServiceManagement: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold text-gray-900">Service Management</h2>
-          <p className="text-sm text-gray-600 mt-1">Manage service pricing and availability</p>
+          <p className="mt-1 text-sm text-gray-600">Manage service pricing and availability</p>
         </div>
         <button
           onClick={loadServices}
           disabled={loading}
-          className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2"
+          className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
         >
-          <svg className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          <svg
+            className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            />
           </svg>
           Refresh
         </button>
       </div>
 
       {error && (
-        <div className="p-4 rounded-lg bg-red-50 border border-red-200 text-red-700">
-          {error}
-        </div>
+        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">{error}</div>
       )}
 
       {/* Edit Modal */}
       {editingService && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl shadow-xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-            <h3 className="text-xl font-bold text-gray-900 mb-4">Edit Service: {editingService.display_name}</h3>
-            
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="mx-4 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
+            <h3 className="mb-4 text-xl font-bold text-gray-900">
+              Edit Service: {editingService.display_name}
+            </h3>
+
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Display Name</label>
+                <label className="mb-2 block text-sm font-semibold text-gray-700">
+                  Display Name
+                </label>
                 <input
                   type="text"
                   value={editingService.display_name}
-                  onChange={(e) => setEditingService({ ...editingService, display_name: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  onChange={e =>
+                    setEditingService({ ...editingService, display_name: e.target.value })
+                  }
+                  className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Description</label>
+                <label className="mb-2 block text-sm font-semibold text-gray-700">
+                  Description
+                </label>
                 <textarea
                   value={editingService.description || ''}
-                  onChange={(e) => setEditingService({ ...editingService, description: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  onChange={e =>
+                    setEditingService({ ...editingService, description: e.target.value })
+                  }
+                  className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   rows={3}
                 />
               </div>
 
               <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Base Price (₹)</label>
+                  <label className="mb-2 block text-sm font-semibold text-gray-700">
+                    Base Price (₹)
+                  </label>
                   <input
                     type="number"
                     value={editingService.base_price}
-                    onChange={(e) => setEditingService({ ...editingService, base_price: parseFloat(e.target.value) || 0 })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    onChange={e =>
+                      setEditingService({
+                        ...editingService,
+                        base_price: parseFloat(e.target.value) || 0,
+                      })
+                    }
+                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     min="0"
                     step="1"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Min Price (₹)</label>
+                  <label className="mb-2 block text-sm font-semibold text-gray-700">
+                    Min Price (₹)
+                  </label>
                   <input
                     type="number"
                     value={editingService.min_price}
-                    onChange={(e) => setEditingService({ ...editingService, min_price: parseFloat(e.target.value) || 0 })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    onChange={e =>
+                      setEditingService({
+                        ...editingService,
+                        min_price: parseFloat(e.target.value) || 0,
+                      })
+                    }
+                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     min="0"
                     step="1"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Max Price (₹)</label>
+                  <label className="mb-2 block text-sm font-semibold text-gray-700">
+                    Max Price (₹)
+                  </label>
                   <input
                     type="number"
                     value={editingService.max_price}
-                    onChange={(e) => setEditingService({ ...editingService, max_price: parseFloat(e.target.value) || 0 })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    onChange={e =>
+                      setEditingService({
+                        ...editingService,
+                        max_price: parseFloat(e.target.value) || 0,
+                      })
+                    }
+                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     min="0"
                     step="1"
                   />
@@ -258,13 +308,17 @@ const ServiceManagement: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Price Range (Display)</label>
+                <label className="mb-2 block text-sm font-semibold text-gray-700">
+                  Price Range (Display)
+                </label>
                 <input
                   type="text"
                   value={editingService.price_range || ''}
-                  onChange={(e) => setEditingService({ ...editingService, price_range: e.target.value })}
+                  onChange={e =>
+                    setEditingService({ ...editingService, price_range: e.target.value })
+                  }
                   placeholder="e.g., ₹2,499 - ₹4,999"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
@@ -272,31 +326,42 @@ const ServiceManagement: React.FC = () => {
                 <input
                   type="checkbox"
                   checked={editingService.active}
-                  onChange={(e) => setEditingService({ ...editingService, active: e.target.checked })}
+                  onChange={e => setEditingService({ ...editingService, active: e.target.checked })}
                   className="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-2 focus:ring-blue-500"
                 />
                 <label className="text-sm font-semibold text-gray-700">Active</label>
               </div>
             </div>
 
-            <div className="flex gap-3 mt-6">
+            <div className="mt-6 flex gap-3">
               <button
                 onClick={handleCancel}
                 disabled={saving}
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                className="flex-1 rounded-lg border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center gap-2"
+                className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
               >
                 {saving ? (
                   <>
-                    <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    <svg className="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      ></circle>
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      ></path>
                     </svg>
                     Saving...
                   </>
@@ -310,19 +375,29 @@ const ServiceManagement: React.FC = () => {
       )}
 
       {/* Services Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Service</th>
-                <th className="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Base Price</th>
-                <th className="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Price Range</th>
-                <th className="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Status</th>
-                <th className="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Actions</th>
+                <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider text-gray-700">
+                  Service
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider text-gray-700">
+                  Base Price
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider text-gray-700">
+                  Price Range
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider text-gray-700">
+                  Status
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider text-gray-700">
+                  Actions
+                </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="divide-y divide-gray-200 bg-white">
               {services.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-12 text-center text-gray-500">
@@ -330,27 +405,34 @@ const ServiceManagement: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                services.map((service) => (
+                services.map(service => (
                   <tr key={service.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td className="whitespace-nowrap px-6 py-4">
                       <div>
-                        <div className="text-sm font-semibold text-gray-900">{service.display_name}</div>
+                        <div className="text-sm font-semibold text-gray-900">
+                          {service.display_name}
+                        </div>
                         {service.description && (
-                          <div className="text-xs text-gray-500 mt-1">{service.description}</div>
+                          <div className="mt-1 text-xs text-gray-500">{service.description}</div>
                         )}
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm font-medium text-gray-900">₹{service.base_price.toLocaleString()}</div>
+                    <td className="whitespace-nowrap px-6 py-4">
+                      <div className="text-sm font-medium text-gray-900">
+                        ₹{service.base_price.toLocaleString()}
+                      </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-700">{service.price_range || `₹${service.min_price.toLocaleString()} - ₹${service.max_price.toLocaleString()}`}</div>
+                    <td className="whitespace-nowrap px-6 py-4">
+                      <div className="text-sm text-gray-700">
+                        {service.price_range ||
+                          `₹${service.min_price.toLocaleString()} - ₹${service.max_price.toLocaleString()}`}
+                      </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td className="whitespace-nowrap px-6 py-4">
                       <button
                         onClick={() => handleToggleActive(service)}
                         disabled={saving}
-                        className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
                           service.active
                             ? 'bg-green-100 text-green-800 hover:bg-green-200'
                             : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
@@ -359,10 +441,10 @@ const ServiceManagement: React.FC = () => {
                         {service.active ? 'Active' : 'Inactive'}
                       </button>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td className="whitespace-nowrap px-6 py-4">
                       <button
                         onClick={() => handleEdit(service)}
-                        className="px-4 py-2 text-sm font-semibold text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors"
+                        className="rounded-lg px-4 py-2 text-sm font-semibold text-blue-600 transition-colors hover:bg-blue-50 hover:text-blue-800"
                       >
                         Edit
                       </button>
@@ -379,4 +461,3 @@ const ServiceManagement: React.FC = () => {
 };
 
 export default ServiceManagement;
-

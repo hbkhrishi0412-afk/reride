@@ -29,7 +29,7 @@ function checkEnvFile() {
       console.log(`\n📄 Found ${envFile}`);
       const content = readFileSync(envPath, 'utf-8');
       const lines = content.split('\n');
-      
+
       lines.forEach(line => {
         const trimmed = line.trim();
         if (trimmed && !trimmed.startsWith('#')) {
@@ -58,7 +58,7 @@ function checkEnvironmentVariables() {
   requiredEnvVars.forEach(varName => {
     // Check in process.env (for runtime)
     const value = process.env[varName] || envFile[varName];
-    
+
     if (!value) {
       missing.push(varName);
       console.log(`❌ ${varName}: MISSING`);
@@ -68,9 +68,10 @@ function checkEnvironmentVariables() {
     } else {
       found.push(varName);
       // Mask sensitive values
-      const masked = varName.includes('KEY') || varName.includes('SECRET')
-        ? `${value.substring(0, 10)}...${value.substring(value.length - 4)}`
-        : value;
+      const masked =
+        varName.includes('KEY') || varName.includes('SECRET')
+          ? `${value.substring(0, 10)}...${value.substring(value.length - 4)}`
+          : value;
       console.log(`✅ ${varName}: ${masked}`);
     }
   });
@@ -108,7 +109,7 @@ function checkEnvironmentVariables() {
   console.log(`   2. Enable Google Sign-In method in Firebase Console`);
   console.log(`   3. Enable Phone Authentication in Firebase Console`);
   console.log(`   4. Test authentication in the application`);
-  
+
   return true;
 }
 
@@ -116,4 +117,3 @@ function checkEnvironmentVariables() {
 checkEnvironmentVariables();
 
 export { checkEnvironmentVariables, requiredEnvVars };
-

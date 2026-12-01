@@ -23,7 +23,7 @@ describe('universalLinks', () => {
   it('allows protected links when a session exists', () => {
     localStorage.setItem(
       'reRideCurrentUser',
-      JSON.stringify({ email: 'buyer@test.com', role: 'customer' }),
+      JSON.stringify({ email: 'buyer@test.com', role: 'customer' })
     );
     applyUniversalLink('https://www.reride.co.in/inbox');
     expect(window.location.hash).toBe('#/inbox');

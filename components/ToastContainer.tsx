@@ -18,14 +18,14 @@ const ToastContainer: React.FC = () => {
     <div
       aria-live="polite"
       aria-relevant="additions"
-      className="pointer-events-none fixed z-toast inset-x-4 bottom-20 sm:inset-x-auto sm:right-4 sm:top-4 sm:bottom-auto w-auto sm:max-w-sm space-y-2"
+      className="pointer-events-none fixed inset-x-4 bottom-20 z-toast w-auto space-y-2 sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-4 sm:max-w-sm"
       style={{ zIndex: Z_INDEX.toast }}
     >
-      {toasts.map((toast) => (
+      {toasts.map(toast => (
         <Toast key={toast.id} toast={toast} onRemove={removeToast} />
       ))}
     </div>,
-    document.body,
+    document.body
   );
 };
 

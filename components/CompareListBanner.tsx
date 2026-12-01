@@ -23,9 +23,7 @@ const CompareListBanner: React.FC<CompareListBannerProps> = ({
 
   if (count <= 0) return null;
 
-  const categoryLabel = comparisonCategory
-    ? getCategoryDisplayName(comparisonCategory)
-    : null;
+  const categoryLabel = comparisonCategory ? getCategoryDisplayName(comparisonCategory) : null;
 
   return (
     <div
@@ -40,11 +38,17 @@ const CompareListBanner: React.FC<CompareListBannerProps> = ({
       <button
         type="button"
         onClick={onOpenCompare}
-        className="pointer-events-auto mx-auto flex w-full max-w-lg items-center gap-3 rounded-2xl border border-blue-200/80 bg-white/95 px-4 py-3 text-left shadow-lg backdrop-blur-md active:scale-[0.99] transition-transform"
+        className="pointer-events-auto mx-auto flex w-full max-w-lg items-center gap-3 rounded-2xl border border-blue-200/80 bg-white/95 px-4 py-3 text-left shadow-lg backdrop-blur-md transition-transform active:scale-[0.99]"
         aria-label={t('compare.viewBanner', { count })}
       >
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500 text-white shadow-sm">
-          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+          <svg
+            className="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden
+          >
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -67,7 +71,13 @@ const CompareListBanner: React.FC<CompareListBannerProps> = ({
 
         <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-blue-600">
           {t('compare.viewBannerAction')}
-          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+          <svg
+            className="h-4 w-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden
+          >
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
           </svg>
         </span>

@@ -26,7 +26,11 @@ const validateSupabaseConfig = (config: { url: string; anonKey: string }) => {
     missingFields.push(isServerSide ? 'SUPABASE_URL' : 'VITE_SUPABASE_URL');
   }
 
-  if (!config.anonKey || config.anonKey.trim() === '' || config.anonKey.includes('your_supabase_anon_key')) {
+  if (
+    !config.anonKey ||
+    config.anonKey.trim() === '' ||
+    config.anonKey.includes('your_supabase_anon_key')
+  ) {
     missingFields.push(isServerSide ? 'SUPABASE_ANON_KEY' : 'VITE_SUPABASE_ANON_KEY');
   }
 

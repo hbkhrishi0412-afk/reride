@@ -22,7 +22,7 @@ const lines = content.split('\n');
 
 const requiredVars = {
   client: ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY'],
-  server: ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY']
+  server: ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY'],
 };
 
 const found = {};
@@ -46,21 +46,30 @@ lines.forEach(line => {
 const allVars = [...requiredVars.client, ...requiredVars.server];
 allVars.forEach(varName => {
   const value = found[varName];
-  
+
   if (!value) {
     missing.push(varName);
     console.log(`❌ ${varName}: MISSING`);
-  } else if (value.includes('your-') || value.includes('YOUR_') || value.includes('your-project-ref') || value.includes('your_anon_key') || value.includes('your_service_role')) {
+  } else if (
+    value.includes('your-') ||
+    value.includes('YOUR_') ||
+    value.includes('your-project-ref') ||
+    value.includes('your_anon_key') ||
+    value.includes('your_service_role')
+  ) {
     invalid.push(varName);
     console.log(`⚠️  ${varName}: PLACEHOLDER VALUE (not replaced)`);
-  } else if (varName.includes('URL') && (!value.startsWith('https://') || !value.includes('.supabase.co'))) {
+  } else if (
+    varName.includes('URL') &&
+    (!value.startsWith('https://') || !value.includes('.supabase.co'))
+  ) {
     invalid.push(varName);
     console.log(`⚠️  ${varName}: INVALID URL FORMAT`);
   } else if (varName.includes('KEY') && value.length < 50) {
     invalid.push(varName);
     console.log(`⚠️  ${varName}: KEY TOO SHORT (may be incomplete)`);
   } else {
-    const masked = varName.includes('KEY') 
+    const masked = varName.includes('KEY')
       ? `${value.substring(0, 20)}...${value.substring(value.length - 10)}`
       : value;
     console.log(`✅ ${varName}: VALID`);
@@ -97,4 +106,3 @@ if (missing.length === 0 && invalid.length === 0) {
   console.log('\n❌ Please fix the issues above.');
   process.exit(1);
 }
-

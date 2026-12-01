@@ -37,7 +37,7 @@ export const HomeLocationActionButtons: React.FC<HomeLocationActionButtonsProps>
           t('home.locationBanner.detectFailed', {
             defaultValue: 'Location not available. Please select a city or browse all of India.',
           }),
-          'error',
+          'error'
         );
         return;
       }
@@ -47,7 +47,7 @@ export const HomeLocationActionButtons: React.FC<HomeLocationActionButtonsProps>
           city: detected.city,
           defaultValue: `Showing cars in ${detected.city}`,
         }),
-        'success',
+        'success'
       );
       setDismissed(true);
     } finally {
@@ -72,14 +72,30 @@ export const HomeLocationActionButtons: React.FC<HomeLocationActionButtonsProps>
     return (
       <div
         className={`${rowClass} ${className}`}
-      data-testid={testId}
-      role="group"
-      aria-label={t('home.locationBanner.aria', { defaultValue: 'Choose how to browse cars' })}
-    >
+        data-testid={testId}
+        role="group"
+        aria-label={t('home.locationBanner.aria', { defaultValue: 'Choose how to browse cars' })}
+      >
         <span className={`${pillClass} bg-purple-50 text-purple-800`}>
-          <svg className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+          <svg
+            className="h-3.5 w-3.5 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+            />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+            />
           </svg>
           {selectedCity}
         </span>
@@ -108,11 +124,27 @@ export const HomeLocationActionButtons: React.FC<HomeLocationActionButtonsProps>
         type="button"
         disabled={detecting}
         onClick={() => void handleUseLocation()}
-        className={`${pillClass} bg-purple-600 text-white shadow-sm hover:bg-purple-700 disabled:opacity-60 transition-colors`}
+        className={`${pillClass} bg-purple-600 text-white shadow-sm transition-colors hover:bg-purple-700 disabled:opacity-60`}
       >
-        <svg className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+        <svg
+          className="h-3.5 w-3.5 shrink-0"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          aria-hidden
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+          />
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+          />
         </svg>
         {detecting
           ? t('home.locationBanner.detecting', { defaultValue: 'Detecting…' })

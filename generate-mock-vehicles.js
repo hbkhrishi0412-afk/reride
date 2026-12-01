@@ -12,28 +12,46 @@ function cryptoRandomInt(min, maxExclusive) {
   return min + (buf[0] % span);
 }
 
-const pick = (arr) => arr[cryptoRandomInt(0, arr.length)];
+const pick = arr => arr[cryptoRandomInt(0, arr.length)];
 
 const generateMockVehicles = (count = 20) => {
-  const makes = ['Maruti Suzuki', 'Hyundai', 'Tata', 'Honda', 'Toyota', 'Mahindra', 'Kia', 'Nissan'];
+  const makes = [
+    'Maruti Suzuki',
+    'Hyundai',
+    'Tata',
+    'Honda',
+    'Toyota',
+    'Mahindra',
+    'Kia',
+    'Nissan',
+  ];
   const models = {
     'Maruti Suzuki': ['Swift', 'Baleno', 'Brezza', 'Ertiga', 'WagonR', 'Alto'],
-    'Hyundai': ['Creta', 'Venue', 'i20', 'Verna', 'Aura', 'Grand i10'],
-    'Tata': ['Nexon', 'Harrier', 'Safari', 'Tiago', 'Tigor', 'Altroz'],
-    'Honda': ['City', 'Amaze', 'WR-V', 'Jazz', 'Civic'],
-    'Toyota': ['Innova', 'Fortuner', 'Glanza', 'Urban Cruiser', 'Camry'],
-    'Mahindra': ['XUV300', 'XUV700', 'Scorpio', 'Bolero', 'Thar'],
-    'Kia': ['Seltos', 'Sonet', 'Carnival', 'EV6'],
-    'Nissan': ['Magnite', 'Kicks', 'Micra']
+    Hyundai: ['Creta', 'Venue', 'i20', 'Verna', 'Aura', 'Grand i10'],
+    Tata: ['Nexon', 'Harrier', 'Safari', 'Tiago', 'Tigor', 'Altroz'],
+    Honda: ['City', 'Amaze', 'WR-V', 'Jazz', 'Civic'],
+    Toyota: ['Innova', 'Fortuner', 'Glanza', 'Urban Cruiser', 'Camry'],
+    Mahindra: ['XUV300', 'XUV700', 'Scorpio', 'Bolero', 'Thar'],
+    Kia: ['Seltos', 'Sonet', 'Carnival', 'EV6'],
+    Nissan: ['Magnite', 'Kicks', 'Micra'],
   };
-  
+
   const fuelTypes = ['Petrol', 'Diesel', 'CNG', 'Electric'];
   const transmissions = ['Manual', 'Automatic', 'CVT'];
   const colors = ['White', 'Black', 'Silver', 'Red', 'Blue', 'Grey'];
-  const cities = ['Mumbai', 'Delhi', 'Bangalore', 'Chennai', 'Kolkata', 'Pune', 'Hyderabad', 'Ahmedabad'];
-  
+  const cities = [
+    'Mumbai',
+    'Delhi',
+    'Bangalore',
+    'Chennai',
+    'Kolkata',
+    'Pune',
+    'Hyderabad',
+    'Ahmedabad',
+  ];
+
   const vehicles = [];
-  
+
   for (let i = 1; i <= count; i++) {
     const make = pick(makes);
     const model = pick(models[make]);
@@ -73,10 +91,10 @@ const generateMockVehicles = (count = 20) => {
       state: 'MH',
       displacement: `${1000 + cryptoRandomInt(0, 2000)} cc`,
       groundClearance: `${150 + cryptoRandomInt(0, 50)} mm`,
-      bootSpace: `${300 + cryptoRandomInt(0, 200)} litres`
+      bootSpace: `${300 + cryptoRandomInt(0, 200)} litres`,
     });
   }
-  
+
   return vehicles;
 };
 
@@ -86,7 +104,7 @@ if (typeof window !== 'undefined') {
   localStorage.setItem('reRideVehicles', JSON.stringify(mockVehicles));
   console.log(`✅ Generated and saved ${mockVehicles.length} mock vehicles to localStorage`);
   console.log('Sample vehicles:', mockVehicles.slice(0, 3));
-  
+
   // Also generate some mock users
   const mockUsers = [
     {
@@ -104,7 +122,7 @@ if (typeof window !== 'undefined') {
       isVerified: true,
       subscriptionPlan: 'premium',
       featuredCredits: 5,
-      usedCertifications: 1
+      usedCertifications: 1,
     },
     {
       name: 'Mock Customer',
@@ -114,7 +132,7 @@ if (typeof window !== 'undefined') {
       role: 'customer',
       status: 'active',
       createdAt: new Date().toISOString(),
-      avatarUrl: 'https://i.pravatar.cc/150?u=customer@test.com'
+      avatarUrl: 'https://i.pravatar.cc/150?u=customer@test.com',
     },
     {
       name: 'Mock Admin',
@@ -124,13 +142,13 @@ if (typeof window !== 'undefined') {
       role: 'admin',
       status: 'active',
       createdAt: new Date().toISOString(),
-      avatarUrl: 'https://i.pravatar.cc/150?u=admin@test.com'
-    }
+      avatarUrl: 'https://i.pravatar.cc/150?u=admin@test.com',
+    },
   ];
-  
+
   localStorage.setItem('reRideUsers', JSON.stringify(mockUsers));
   console.log(`✅ Generated and saved ${mockUsers.length} mock users to localStorage`);
-  
+
   console.log('\n🎉 Local storage populated successfully!');
   console.log('\n📋 Available test accounts:');
   console.log('   Admin: admin@test.com / password');

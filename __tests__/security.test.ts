@@ -1,5 +1,16 @@
 import bcrypt from 'bcryptjs';
-import { hashPassword, validatePassword, generateAccessToken, generateRefreshToken, verifyToken, sanitizeString, validateUserInput, generatePasswordResetToken, verifyPasswordResetToken, passwordFingerprint } from '../utils/security';
+import {
+  hashPassword,
+  validatePassword,
+  generateAccessToken,
+  generateRefreshToken,
+  verifyToken,
+  sanitizeString,
+  validateUserInput,
+  generatePasswordResetToken,
+  verifyPasswordResetToken,
+  passwordFingerprint,
+} from '../utils/security';
 import { jwt } from '../utils/jwt-loader';
 import type { User } from '../types';
 
@@ -8,7 +19,7 @@ describe('Security Utilities', () => {
     it('should hash passwords securely', async () => {
       const password = 'testPassword123';
       const hash = await hashPassword(password);
-      
+
       expect(hash).not.toBe(password);
       expect(hash).toMatch(/^\$2[abxy]\$/);
     });
@@ -17,7 +28,7 @@ describe('Security Utilities', () => {
       const password = 'testPassword123';
       const hash = await hashPassword(password);
       const isValid = await validatePassword(password, hash);
-      
+
       expect(isValid).toBe(true);
     });
 
@@ -26,7 +37,7 @@ describe('Security Utilities', () => {
       const wrongPassword = 'wrongPassword';
       const hash = await hashPassword(password);
       const isValid = await validatePassword(wrongPassword, hash);
-      
+
       expect(isValid).toBe(false);
     });
 
@@ -40,11 +51,11 @@ describe('Security Utilities', () => {
       // Test with missing hash - should return false
       const result1 = await validatePassword('test', '');
       expect(result1).toBe(false);
-      
+
       // Test with null/undefined hash - should return false
       const result2 = await validatePassword('test', null as any);
       expect(result2).toBe(false);
-      
+
       // Non-bcrypt stored value that does not match typed password
       const result3 = await validatePassword('test', 'invalid-hash-format');
       expect(result3).toBe(false);
@@ -64,7 +75,7 @@ describe('Security Utilities', () => {
       name: 'Test User',
       mobile: '9876543210',
       status: 'active',
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
 
     it('should generate valid access tokens', () => {
@@ -110,7 +121,7 @@ describe('Security Utilities', () => {
       expect(spy).toHaveBeenCalledWith(
         token,
         expect.anything(),
-        expect.objectContaining({ clockTolerance: expect.any(Number) }),
+        expect.objectContaining({ clockTolerance: expect.any(Number) })
       );
       spy.mockRestore();
     });
@@ -132,7 +143,7 @@ describe('Security Utilities', () => {
     it('should sanitize malicious HTML', async () => {
       const maliciousInput = '<script>alert("xss")</script>Hello World';
       const sanitized = await sanitizeString(maliciousInput);
-      
+
       expect(sanitized).not.toContain('<script>');
       expect(sanitized).toContain('Hello World');
     });
@@ -163,11 +174,11 @@ describe('Security Utilities', () => {
         password: 'SecurePass123!',
         name: 'John Doe',
         mobile: '9876543210',
-        role: 'customer'
+        role: 'customer',
       };
 
       const result = await validateUserInput(validInput);
-      
+
       expect(result.isValid).toBe(true);
       expect(result.errors).toHaveLength(0);
       expect(result.sanitizedData).toBeDefined();
@@ -179,11 +190,11 @@ describe('Security Utilities', () => {
         password: 'SecurePass123!',
         name: 'John Doe',
         mobile: '9876543210',
-        role: 'customer'
+        role: 'customer',
       };
 
       const result = await validateUserInput(invalidInput);
-      
+
       expect(result.isValid).toBe(false);
       expect(result.errors).toContain('Valid email address is required');
     });
@@ -194,13 +205,15 @@ describe('Security Utilities', () => {
         password: '123',
         name: 'John Doe',
         mobile: '9876543210',
-        role: 'customer'
+        role: 'customer',
       };
 
       const result = await validateUserInput(invalidInput);
-      
+
       expect(result.isValid).toBe(false);
-      expect(result.errors.some(error => error.includes('Password must be at least 8 characters'))).toBe(true);
+      expect(
+        result.errors.some(error => error.includes('Password must be at least 8 characters'))
+      ).toBe(true);
     });
 
     it('should reject invalid mobile numbers', async () => {
@@ -209,11 +222,11 @@ describe('Security Utilities', () => {
         password: 'SecurePass123!',
         name: 'John Doe',
         mobile: '123',
-        role: 'customer'
+        role: 'customer',
       };
 
       const result = await validateUserInput(invalidInput);
-      
+
       expect(result.isValid).toBe(false);
       expect(result.errors).toContain('Valid 10-digit mobile number is required');
     });
@@ -224,13 +237,15 @@ describe('Security Utilities', () => {
         password: 'SecurePass123!',
         name: 'John Doe',
         mobile: '9876543210',
-        role: 'hacker'
+        role: 'hacker',
       };
 
       const result = await validateUserInput(invalidInput);
-      
+
       expect(result.isValid).toBe(false);
-      expect(result.errors.some(e => e.includes('Valid role') && e.includes('customer'))).toBe(true);
+      expect(result.errors.some(e => e.includes('Valid role') && e.includes('customer'))).toBe(
+        true
+      );
     });
 
     it('should reject short names', async () => {
@@ -239,11 +254,11 @@ describe('Security Utilities', () => {
         password: 'SecurePass123!',
         name: 'A',
         mobile: '9876543210',
-        role: 'customer'
+        role: 'customer',
       };
 
       const result = await validateUserInput(invalidInput);
-      
+
       expect(result.isValid).toBe(false);
       expect(result.errors).toContain('Name must be at least 2 characters long');
     });
@@ -254,11 +269,11 @@ describe('Security Utilities', () => {
         password: 'SecurePass123!',
         name: 'A'.repeat(101),
         mobile: '9876543210',
-        role: 'customer'
+        role: 'customer',
       };
 
       const result = await validateUserInput(invalidInput);
-      
+
       expect(result.isValid).toBe(false);
       expect(result.errors).toContain('Name must be less than 100 characters');
     });
@@ -269,11 +284,11 @@ describe('Security Utilities', () => {
         password: 'password',
         name: 'John Doe',
         mobile: '9876543210',
-        role: 'customer'
+        role: 'customer',
       };
 
       const result = await validateUserInput(invalidInput);
-      
+
       expect(result.isValid).toBe(false);
       expect(result.errors).toContain('Password is too common, please choose a stronger password');
     });
@@ -284,11 +299,11 @@ describe('Security Utilities', () => {
         password: 'SecurePass123!',
         name: '<script>alert("xss")</script>John Doe',
         mobile: '9876543210',
-        role: 'customer'
+        role: 'customer',
       };
 
       const result = await validateUserInput(maliciousInput);
-      
+
       expect(result.isValid).toBe(true);
       expect(result.sanitizedData?.name).not.toContain('<script>');
     });
@@ -304,7 +319,7 @@ describe('Security Utilities', () => {
 
     it('should handle empty objects', async () => {
       const result = await validateUserInput({});
-      
+
       expect(result.isValid).toBe(false);
       expect(result.errors.length).toBeGreaterThan(0);
     });
@@ -315,11 +330,11 @@ describe('Security Utilities', () => {
         password: 'SecurePass123!',
         name: 'A'.repeat(1000),
         mobile: '9876543210',
-        role: 'customer'
+        role: 'customer',
       };
 
       const result = await validateUserInput(longInput);
-      
+
       expect(result.isValid).toBe(false);
       expect(result.errors).toContain('Name must be less than 100 characters');
     });
@@ -330,11 +345,11 @@ describe('Security Utilities', () => {
         password: 'SecurePass123!',
         name: "O'Connor-Smith",
         mobile: '9876543210',
-        role: 'customer'
+        role: 'customer',
       };
 
       const result = await validateUserInput(specialInput);
-      
+
       expect(result.isValid).toBe(true);
     });
   });

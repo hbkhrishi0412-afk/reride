@@ -15,11 +15,11 @@ const getDOMPurify = async () => {
   if (typeof window === 'undefined') {
     return null;
   }
-  
+
   if (!dompurifyPromise) {
     dompurifyPromise = import('dompurify').then(module => module.default).catch(() => null);
   }
-  
+
   return dompurifyPromise;
 };
 
@@ -92,14 +92,14 @@ export const generateAccessToken = (user: User): string => {
     userId: user.id || user.email,
     email: user.email,
     role: user.role,
-    type: 'access'
+    type: 'access',
   };
-  
+
   const secret = jwtConfig.SECRET;
   if (!secret) {
     throw new Error('CRITICAL: JWT_SECRET is not defined in environment variables');
   }
-  
+
   const expiresIn = jwtConfig.ACCESS_TOKEN_EXPIRES_IN || '24h';
   return jwt.sign(payload, secret, {
     expiresIn: expiresIn as any,
@@ -111,12 +111,16 @@ export const generateAccessToken = (user: User): string => {
 // Generate a cryptographically-random jti (JWT ID) used for refresh-token rotation + revocation.
 const generateJti = (): string => {
   try {
-    const g = globalThis as unknown as { crypto?: { randomUUID?: () => string; getRandomValues?: (buf: Uint8Array) => Uint8Array } };
+    const g = globalThis as unknown as {
+      crypto?: { randomUUID?: () => string; getRandomValues?: (buf: Uint8Array) => Uint8Array };
+    };
     if (g.crypto?.randomUUID) return g.crypto.randomUUID();
     if (g.crypto?.getRandomValues) {
       const buf = new Uint8Array(16);
       g.crypto.getRandomValues(buf);
-      return Array.from(buf).map(b => b.toString(16).padStart(2, '0')).join('');
+      return Array.from(buf)
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
     }
   } catch {
     /* fall through */
@@ -170,21 +174,31 @@ export const PASSWORD_RESET_JWT_AUDIENCE = 'reride-password-reset';
  */
 /** Binds a reset token to the current password hash, so it dies once the password changes (single use). */
 export const passwordFingerprint = (passwordHash: string | undefined | null): string =>
-  createHash('sha256').update(String(passwordHash || '')).digest('base64url').slice(0, 16);
+  createHash('sha256')
+    .update(String(passwordHash || ''))
+    .digest('base64url')
+    .slice(0, 16);
 
-export const generatePasswordResetToken = (email: string, currentPasswordHash?: string | null): string => {
+export const generatePasswordResetToken = (
+  email: string,
+  currentPasswordHash?: string | null
+): string => {
   const secret = config.JWT.SECRET;
   if (!secret) {
     throw new Error('CRITICAL: JWT_SECRET is not defined in environment variables');
   }
   return jwt.sign(
-    { email: email.toLowerCase().trim(), typ: 'pwd_reset', pf: passwordFingerprint(currentPasswordHash) },
+    {
+      email: email.toLowerCase().trim(),
+      typ: 'pwd_reset',
+      pf: passwordFingerprint(currentPasswordHash),
+    },
     secret,
     {
       expiresIn: '1h',
       issuer: config.JWT.ISSUER,
       audience: PASSWORD_RESET_JWT_AUDIENCE,
-    },
+    }
   );
 };
 
@@ -193,7 +207,10 @@ export const verifyPasswordResetToken = (token: string): { email: string; pf?: s
   if (!secret) {
     throw new Error('CRITICAL: JWT_SECRET is not defined in environment variables');
   }
-  const toleranceSeconds = Math.max(0, Number((config.JWT as { CLOCK_TOLERANCE_SECONDS?: number }).CLOCK_TOLERANCE_SECONDS ?? 0) || 0);
+  const toleranceSeconds = Math.max(
+    0,
+    Number((config.JWT as { CLOCK_TOLERANCE_SECONDS?: number }).CLOCK_TOLERANCE_SECONDS ?? 0) || 0
+  );
   const decoded = jwt.verify(token, secret, {
     issuer: config.JWT.ISSUER,
     audience: PASSWORD_RESET_JWT_AUDIENCE,
@@ -205,14 +222,20 @@ export const verifyPasswordResetToken = (token: string): { email: string; pf?: s
   return { email: decoded.email.toLowerCase().trim(), pf: decoded.pf };
 };
 
-export const verifyToken = (token: string, expectedType: 'access' | 'refresh' = 'access'): TokenPayload => {
+export const verifyToken = (
+  token: string,
+  expectedType: 'access' | 'refresh' = 'access'
+): TokenPayload => {
   try {
     const secret = config.JWT.SECRET;
     if (!secret) {
       throw new Error('CRITICAL: JWT_SECRET is not defined in environment variables');
     }
-    
-    const toleranceSeconds = Math.max(0, Number((config.JWT as any).CLOCK_TOLERANCE_SECONDS ?? 0) || 0);
+
+    const toleranceSeconds = Math.max(
+      0,
+      Number((config.JWT as any).CLOCK_TOLERANCE_SECONDS ?? 0) || 0
+    );
 
     try {
       const decoded = jwt.verify(token, secret, {
@@ -221,7 +244,7 @@ export const verifyToken = (token: string, expectedType: 'access' | 'refresh' = 
         clockTolerance: toleranceSeconds,
         algorithms: ['HS256'],
       });
-      
+
       if (typeof decoded === 'string' || !decoded) {
         throw new Error('Invalid token payload');
       }
@@ -229,7 +252,7 @@ export const verifyToken = (token: string, expectedType: 'access' | 'refresh' = 
       if ((decoded as TokenPayload).type === 'refresh' && expectedType !== 'refresh') {
         throw new Error('Invalid token type');
       }
-      
+
       return decoded as TokenPayload;
     } catch (jwtError: unknown) {
       // Preserve JWT-specific errors for better debugging
@@ -252,10 +275,12 @@ export const verifyToken = (token: string, expectedType: 'access' | 'refresh' = 
     // These are the specific error messages thrown from the inner catch block above
     if (error instanceof Error) {
       const errorMsg = error.message;
-      if (errorMsg === 'Token has expired' || 
-          errorMsg === 'Invalid token format' || 
-          errorMsg === 'Token not yet valid' ||
-          errorMsg.includes('JWT_SECRET')) {
+      if (
+        errorMsg === 'Token has expired' ||
+        errorMsg === 'Invalid token format' ||
+        errorMsg === 'Token not yet valid' ||
+        errorMsg.includes('JWT_SECRET')
+      ) {
         throw error; // Preserve JWT-specific errors
       }
     }
@@ -272,7 +297,7 @@ export const verifyToken = (token: string, expectedType: 'access' | 'refresh' = 
  */
 export const rotateRefreshToken = (
   oldRefreshToken: string,
-  currentRole: User['role'],
+  currentRole: User['role']
 ): { accessToken: string; refreshToken: string; oldJti?: string; oldTtlSeconds: number } => {
   const decoded = verifyToken(oldRefreshToken, 'refresh');
   if (decoded.type !== 'refresh') {
@@ -302,15 +327,15 @@ export const sanitizeObject = async <T>(obj: T): Promise<T> => {
   if (obj === null || obj === undefined) {
     return obj;
   }
-  
+
   if (typeof obj === 'string') {
     return (await sanitizeString(obj)) as T;
   }
-  
+
   if (Array.isArray(obj)) {
     return (await Promise.all(obj.map(item => sanitizeObject(item)))) as T;
   }
-  
+
   if (typeof obj === 'object') {
     const sanitized: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(obj)) {
@@ -324,7 +349,7 @@ export const sanitizeObject = async <T>(obj: T): Promise<T> => {
     }
     return sanitized as T;
   }
-  
+
   return obj;
 };
 
@@ -333,41 +358,49 @@ export const validateEmail = (email: string): boolean => {
   return validator.isEmail(email) && email.length <= config.VALIDATION.EMAIL_MAX_LENGTH;
 };
 
-export const validatePasswordStrength = (password: string): { isValid: boolean; errors: string[] } => {
+export const validatePasswordStrength = (
+  password: string
+): { isValid: boolean; errors: string[] } => {
   const errors: string[] = [];
-  
+
   if (password.length < config.PASSWORD.MIN_LENGTH) {
     errors.push(`Password must be at least ${config.PASSWORD.MIN_LENGTH} characters long`);
   }
-  
+
   if (password.length > config.PASSWORD.MAX_LENGTH) {
     errors.push(`Password must be less than ${config.PASSWORD.MAX_LENGTH} characters`);
   }
-  
+
   if (config.PASSWORD.REQUIRE_UPPERCASE && !/[A-Z]/.test(password)) {
     errors.push('Password must contain at least one uppercase letter');
   }
-  
+
   if (config.PASSWORD.REQUIRE_LOWERCASE && !/[a-z]/.test(password)) {
     errors.push('Password must contain at least one lowercase letter');
   }
-  
+
   if (config.PASSWORD.REQUIRE_NUMBERS && !/\d/.test(password)) {
     errors.push('Password must contain at least one number');
   }
-  
-  if (config.PASSWORD.REQUIRE_SPECIAL_CHARS && !/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
+
+  if (
+    config.PASSWORD.REQUIRE_SPECIAL_CHARS &&
+    !/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)
+  ) {
     errors.push('Password must contain at least one special character');
   }
-  
+
   // Check for common weak passwords (only if list is not empty)
-  if (config.PASSWORD.COMMON_PASSWORDS.length > 0 && config.PASSWORD.COMMON_PASSWORDS.includes(password.toLowerCase())) {
+  if (
+    config.PASSWORD.COMMON_PASSWORDS.length > 0 &&
+    config.PASSWORD.COMMON_PASSWORDS.includes(password.toLowerCase())
+  ) {
     errors.push('Password is too common, please choose a stronger password');
   }
-  
+
   return {
     isValid: errors.length === 0,
-    errors
+    errors,
   };
 };
 
@@ -395,24 +428,24 @@ interface ValidationResult {
 
 export const validateUserInput = async (userData: unknown): Promise<ValidationResult> => {
   const errors: string[] = [];
-  
+
   // Handle null/undefined input
   if (!userData || typeof userData !== 'object') {
     return {
       isValid: false,
       errors: ['Invalid input data'],
-      sanitizedData: undefined
+      sanitizedData: undefined,
     };
   }
-  
+
   // Sanitize input first
-  const sanitizedData = await sanitizeObject(userData as UserInputData) as UserInputData;
-  
+  const sanitizedData = (await sanitizeObject(userData as UserInputData)) as UserInputData;
+
   // Validate email
   if (!sanitizedData.email || !validateEmail(sanitizedData.email)) {
     errors.push('Valid email address is required');
   }
-  
+
   // Validate password if provided
   if (sanitizedData.password) {
     const passwordValidation = validatePasswordStrength(sanitizedData.password);
@@ -420,30 +453,30 @@ export const validateUserInput = async (userData: unknown): Promise<ValidationRe
       errors.push(...passwordValidation.errors);
     }
   }
-  
+
   // Validate name
   if (!sanitizedData.name || sanitizedData.name.trim().length < config.VALIDATION.NAME_MIN_LENGTH) {
     errors.push(`Name must be at least ${config.VALIDATION.NAME_MIN_LENGTH} characters long`);
   }
-  
+
   if (sanitizedData.name && sanitizedData.name.length > config.VALIDATION.NAME_MAX_LENGTH) {
     errors.push(`Name must be less than ${config.VALIDATION.NAME_MAX_LENGTH} characters`);
   }
-  
+
   // Validate mobile
   if (!sanitizedData.mobile || !validateMobile(sanitizedData.mobile)) {
     errors.push(`Valid 10-digit mobile number is required`);
   }
-  
+
   // Validate role
   if (!sanitizedData.role || !config.VALIDATION.ALLOWED_ROLES.includes(sanitizedData.role)) {
     errors.push(`Valid role (${config.VALIDATION.ALLOWED_ROLES.join(', ')}) is required`);
   }
-  
+
   return {
     isValid: errors.length === 0,
     errors,
-    sanitizedData: errors.length === 0 ? sanitizedData : undefined
+    sanitizedData: errors.length === 0 ? sanitizedData : undefined,
   };
 };
 
@@ -473,18 +506,21 @@ export const createSession = (user: User): SessionData => {
     email: user.email,
     role: user.role,
     loginTime: now,
-    lastActivity: now
+    lastActivity: now,
   };
 };
 
-export const isSessionValid = (session: SessionData, maxInactivity: number = 30 * 60 * 1000): boolean => {
+export const isSessionValid = (
+  session: SessionData,
+  maxInactivity: number = 30 * 60 * 1000
+): boolean => {
   const now = Date.now();
-  return (now - session.lastActivity) < maxInactivity;
+  return now - session.lastActivity < maxInactivity;
 };
 
 export const updateSessionActivity = (session: SessionData): SessionData => {
   return {
     ...session,
-    lastActivity: Date.now()
+    lastActivity: Date.now(),
   };
 };

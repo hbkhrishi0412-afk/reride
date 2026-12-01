@@ -27,7 +27,7 @@ export function getPublicAppOriginForPasswordReset(): string {
  */
 export async function sendPasswordResetEmail(
   toEmail: string,
-  resetUrl: string,
+  resetUrl: string
 ): Promise<{ sent: true; devLogged: boolean }> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from = process.env.RESEND_FROM_EMAIL?.trim() || 'ReRide <onboarding@resend.dev>';
@@ -66,6 +66,6 @@ export async function sendPasswordResetEmail(
   }
 
   throw new Error(
-    'Password reset email is not configured. Set RESEND_API_KEY and RESEND_FROM_EMAIL (verified domain) in the server environment.',
+    'Password reset email is not configured. Set RESEND_API_KEY and RESEND_FROM_EMAIL (verified domain) in the server environment.'
   );
 }

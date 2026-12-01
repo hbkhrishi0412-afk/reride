@@ -23,9 +23,7 @@ const parse = (raw: string | null): number[] => {
   try {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed
-      .map((v) => (typeof v === 'number' ? v : Number(v)))
-      .filter((n) => Number.isFinite(n));
+    return parsed.map(v => (typeof v === 'number' ? v : Number(v))).filter(n => Number.isFinite(n));
   } catch {
     return [];
   }
@@ -44,7 +42,7 @@ export const getLocalRecentIds = (): number[] => {
 export const addLocalRecentId = (vehicleId: number): void => {
   if (!Number.isFinite(vehicleId)) return;
   const current = parse(safeGetItem(KEY));
-  const filtered = current.filter((id) => id !== vehicleId);
+  const filtered = current.filter(id => id !== vehicleId);
   const next = [vehicleId, ...filtered].slice(0, MAX_IDS);
   safeSetItem(KEY, JSON.stringify(next));
   if (typeof window !== 'undefined') {
