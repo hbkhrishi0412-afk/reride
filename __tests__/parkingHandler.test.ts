@@ -173,9 +173,10 @@ describe('parking handler gatekeeping', () => {
   it('reserves a pay-at-spot booking immediately with access code and 1h deadline', async () => {
     mockState.user = { email: 'renter@x.in', role: 'customer' };
     const id = '11111111-1111-4111-8111-111111111111';
-    const start = new Date(
-      Math.ceil((Date.now() + 86_400_000) / 1_800_000) * 1_800_000
-    ).toISOString();
+    // 10:00 IST (04:30Z) tomorrow: a 2h stay must not cross IST midnight, which depends on wall-clock time.
+    const day = new Date(Date.now() + 86_400_000);
+    day.setUTCHours(4, 30, 0, 0);
+    const start = day.toISOString();
     mockState.row = {
       id,
       spot_id: id,
