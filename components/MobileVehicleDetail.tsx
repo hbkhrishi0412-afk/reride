@@ -855,7 +855,11 @@ export const MobileVehicleDetail: React.FC<MobileVehicleDetailProps> = ({
         {/* Additional Details Section */}
         <div className="bg-white rounded-2xl p-4 shadow-sm" ref={detailTabsRef}>
           <div className="-mx-4 px-4 mb-4 border-b border-gray-200 overflow-x-auto scrollbar-hide">
-            <div className="flex min-w-max gap-1">
+            <div
+              role="tablist"
+              aria-label={t('vehicle.detail.tabsAria', { defaultValue: 'Vehicle specifications and inspection' })}
+              className="flex min-w-max gap-1"
+            >
               {(['overview', 'disclosure', 'report', 'vahan', 'price'] as const)
                 .filter((tab) => {
                   if (tab === 'price') return PRICE_ANALYSIS_ENABLED;
@@ -881,6 +885,10 @@ export const MobileVehicleDetail: React.FC<MobileVehicleDetailProps> = ({
                       detailTabButtonRefs.current[tab] = el;
                     }}
                     type="button"
+                    role="tab"
+                    id={`mobile-vehicle-tab-${tab}`}
+                    aria-selected={activeTab === tab}
+                    aria-controls="mobile-vehicle-detail-tabpanel"
                     onClick={() => setActiveTab(tab)}
                     className={`relative flex-shrink-0 px-3 py-3 text-xs font-semibold uppercase whitespace-nowrap transition-colors ${
                       activeTab === tab ? 'text-orange-500' : 'text-gray-600'
@@ -896,7 +904,11 @@ export const MobileVehicleDetail: React.FC<MobileVehicleDetailProps> = ({
             </div>
           </div>
 
-          <div>
+          <div
+            id="mobile-vehicle-detail-tabpanel"
+            role="tabpanel"
+            aria-labelledby={`mobile-vehicle-tab-${activeTab}`}
+          >
             {activeTab === 'overview' && (
               <div className="space-y-5">
                 <MobileVehicleTrustStrip />

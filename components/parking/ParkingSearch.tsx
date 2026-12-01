@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { HOME_HERO_SURFACE } from '../../constants/homeDiscovery';
 import { geocodeAddress, searchSpots, type ParkingSearchHit } from '../../services/parkingService';
 import {
-  PARKING_MAX_HOURS,
   PARKING_MAX_MONTHS,
   formatMinuteOfDay,
   istDateTimeToIso,
@@ -39,11 +38,11 @@ import {
 /** Reads a bookable time window from the URL, or null when the visitor has not picked one yet. */
 export function windowFromParams(sp: URLSearchParams): QuoteInput | null {
   const mode = sp.get('mode');
-  if (mode === 'hourly' && sp.get('date') && sp.get('time')) {
+  if (mode === 'hourly' && sp.get('date') && sp.get('time') && sp.get('endDate') && sp.get('endTime')) {
     return {
       mode,
       start: new Date(istDateTimeToIso(String(sp.get('date')), Number(sp.get('time')))),
-      hours: Number(sp.get('hours') || 1),
+      end: new Date(istDateTimeToIso(String(sp.get('endDate')), Number(sp.get('endTime')))),
     };
   }
   if (mode === 'monthly' && sp.get('startDate')) {
@@ -83,7 +82,8 @@ const ParkingSearch: React.FC = () => {
   const [vehicle, setVehicle] = useState<ParkingVehicleType>(sp.get('vehicle') === 'bike' ? 'bike' : 'car');
   const [date, setDate] = useState(sp.get('date') || slot.date);
   const [time, setTime] = useState(Number(sp.get('time') ?? slot.minutes));
-  const [hours, setHours] = useState(Number(sp.get('hours') || 2));
+  const [endDate, setEndDate] = useState(sp.get('endDate') || date);
+  const [endTime, setEndTime] = useState(Number(sp.get('endTime') ?? Math.min(time + 120, 1410)));
   const [startDate, setStartDate] = useState(sp.get('startDate') || todayIst());
   const [months, setMonths] = useState(Number(sp.get('months') || 1));
   const [view, setView] = useState<'list' | 'map'>('list');
@@ -156,7 +156,8 @@ const ParkingSearch: React.FC = () => {
     if (mode === 'hourly') {
       next.set('date', date);
       next.set('time', String(time));
-      next.set('hours', String(hours));
+      next.set('endDate', endDate);
+      next.set('endTime', String(endTime));
     } else {
       next.set('startDate', startDate);
       next.set('months', String(months));
@@ -173,7 +174,7 @@ const ParkingSearch: React.FC = () => {
   // Drops only the date fields, so the booking type and vehicle stay in the URL and on screen.
   const clearDates = () => {
     const next = new URLSearchParams(spKey);
-    ['date', 'time', 'hours', 'startDate', 'months'].forEach((k) => next.delete(k));
+    ['date', 'time', 'endDate', 'endTime', 'startDate', 'months'].forEach((k) => next.delete(k));
     setSp(next);
   };
 
@@ -201,9 +202,10 @@ const ParkingSearch: React.FC = () => {
 
   const spotPath = (id: string) => `/parking/spot/${id}${spKey ? `?${spKey}` : ''}`;
 
+  const hrs = active?.mode === 'hourly' ? (active.end.getTime() - active.start.getTime()) / 3_600_000 : 0;
   const unitLabel = active
     ? active.mode === 'hourly'
-      ? `${active.hours} hr${active.hours > 1 ? 's' : ''}`
+      ? `${hrs} hr${hrs > 1 ? 's' : ''}`
       : `${active.months} month${active.months > 1 ? 's' : ''}`
     : undefined;
 
@@ -285,8 +287,8 @@ const ParkingSearch: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
-          <div className="md:col-span-3">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-12 md:gap-4">
+          <div className="col-span-2 md:col-span-3">
             <label htmlFor="pk-city" className={labelCls}>City</label>
             <input id="pk-city" list="pk-cities" className={field} placeholder="e.g. Hyderabad" value={city} onChange={(e) => setCity(e.target.value)} autoComplete="off" />
             <datalist id="pk-cities">
@@ -295,7 +297,7 @@ const ParkingSearch: React.FC = () => {
               ))}
             </datalist>
           </div>
-          <div className="md:col-span-3">
+          <div className="col-span-2 md:col-span-3">
             <label htmlFor="pk-area" className={labelCls}>Area (optional)</label>
             <input id="pk-area" list="pk-areas" className={field} placeholder="e.g. Banjara Hills" value={area} onChange={(e) => setArea(e.target.value)} autoComplete="off" />
             <datalist id="pk-areas">
@@ -307,23 +309,27 @@ const ParkingSearch: React.FC = () => {
 
           {mode === 'hourly' ? (
             <>
-              <div className="md:col-span-2">
-                <label htmlFor="pk-date" className={labelCls}>Date</label>
+              <div className="md:col-span-3">
+                <label htmlFor="pk-date" className={labelCls}>Start date</label>
                 <input id="pk-date" type="date" min={today} className={field} value={date} onChange={(e) => setDate(e.target.value)} required />
               </div>
-              <div className="md:col-span-2">
-                <label htmlFor="pk-time" className={labelCls}>Start</label>
+              <div className="md:col-span-3">
+                <label htmlFor="pk-time" className={labelCls}>Start time</label>
                 <select id="pk-time" className={field} value={time} onChange={(e) => setTime(Number(e.target.value))}>
                   {TIME_OPTIONS.map((m) => (
                     <option key={m} value={m}>{formatMinuteOfDay(m)}</option>
                   ))}
                 </select>
               </div>
-              <div className="md:col-span-2">
-                <label htmlFor="pk-hours" className={labelCls}>Hours</label>
-                <select id="pk-hours" className={field} value={hours} onChange={(e) => setHours(Number(e.target.value))}>
-                  {Array.from({ length: PARKING_MAX_HOURS }, (_, i) => i + 1).map((h) => (
-                    <option key={h} value={h}>{h}</option>
+              <div className="md:col-span-3">
+                <label htmlFor="pk-end-date" className={labelCls}>End date</label>
+                <input id="pk-end-date" type="date" min={date} className={field} value={endDate} onChange={(e) => setEndDate(e.target.value)} required />
+              </div>
+              <div className="md:col-span-3">
+                <label htmlFor="pk-end-time" className={labelCls}>End time</label>
+                <select id="pk-end-time" className={field} value={endTime} onChange={(e) => setEndTime(Number(e.target.value))}>
+                  {TIME_OPTIONS.map((m) => (
+                    <option key={m} value={m}>{formatMinuteOfDay(m)}</option>
                   ))}
                 </select>
               </div>
@@ -345,7 +351,7 @@ const ParkingSearch: React.FC = () => {
             </>
           )}
 
-          <div className="md:col-span-12">
+          <div className="col-span-2 md:col-span-12">
             <button type="submit" className={`${primaryBtn} w-full`}>Search</button>
           </div>
         </div>

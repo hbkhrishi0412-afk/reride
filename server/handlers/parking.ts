@@ -332,7 +332,7 @@ async function parseSpotInput(body: Row, isCreate: boolean): Promise<Parsed<Row>
 
 function parseQuoteInput(src: Row): QuoteInput | { error: string } {
   const mode = String(src.mode || '');
-  if (mode === 'hourly') return { mode, start: new Date(String(src.start || '')), hours: Number(src.hours) };
+  if (mode === 'hourly') return { mode, start: new Date(String(src.start || '')), end: new Date(String(src.end || '')) };
   if (mode === 'monthly') return { mode, startDate: String(src.startDate || ''), months: Number(src.months) };
   return { error: 'Choose hourly or monthly.' };
 }

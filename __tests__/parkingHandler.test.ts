@@ -130,7 +130,7 @@ describe('parking handler gatekeeping', () => {
     };
     // Note: status on spot check is 'active' for the real DB; our single-row stub returns the same row, so set status:'active' isn't needed because mockChain ignores .eq().
     const out = await call('POST', 'book', {
-      spotId: id, vehicleType: 'car', vehicleNumber: 'TS09AB1234', renterPhone: '9876543210', mode: 'hourly', start, hours: 2,
+      spotId: id, vehicleType: 'car', vehicleNumber: 'TS09AB1234', renterPhone: '9876543210', mode: 'hourly', start, end: new Date(new Date(start).getTime() + 7_200_000).toISOString(),
     });
     expect(out.status).toBe(201);
     expect(out.json.booking.accessCode).toBe('654321');

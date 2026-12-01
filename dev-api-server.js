@@ -3031,87 +3031,7 @@ let Conversation = null;
 //   }
 // })();
 
-// Conversations — Supabase persistence via production api/main.ts (same as Vercel)
-// Notifications endpoints (mock handlers for development)
-app.get('/api/notifications', (req, res) => {
-  try {
-    const { recipientEmail, isRead } = req.query;
-    // Return empty array - actual data comes from localStorage in dev
-    res.json({
-      success: true,
-      data: []
-    });
-  } catch (error) {
-    console.error('Error in GET /api/notifications:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Internal server error'
-    });
-  }
-});
-
-app.post('/api/notifications', (req, res) => {
-  try {
-    const notification = req.body;
-    // CRITICAL FIX: Emit real-time update to specific recipient only
-    if (io && notification.recipientEmail) {
-      // Normalize recipient email for matching
-      const normalizedRecipientEmail = (notification.recipientEmail || '').toLowerCase().trim();
-      
-      // Find and emit to specific recipient's socket(s)
-      let deliveredCount = 0;
-      io.sockets.sockets.forEach((socket) => {
-        const socketUserEmail = (socket.handshake.query?.userEmail || socket.handshake.auth?.userEmail || '').toLowerCase().trim();
-        
-        // If this socket belongs to the recipient, send them the notification
-        if (socketUserEmail === normalizedRecipientEmail) {
-          socket.emit('notifications:created', { notification });
-          deliveredCount++;
-          if (process.env.NODE_ENV === 'development') {
-            console.log(`🔔 Real-time notification delivered to: ${socketUserEmail}`);
-          }
-        }
-      });
-      
-      if (process.env.NODE_ENV === 'development') {
-        console.log(`✅ Notification broadcast: ${deliveredCount} recipient(s) notified`);
-      }
-      
-      // Fallback: If no matching socket found, broadcast to all (client will filter)
-      // This ensures delivery even if user hasn't connected yet
-      if (deliveredCount === 0) {
-        io.emit('notifications:created', { notification });
-        if (process.env.NODE_ENV === 'development') {
-          console.log('⚠️ No matching socket found, broadcasting to all (client will filter)');
-        }
-      }
-    }
-    // Accept and return the notification data (mock save)
-    res.json({
-      success: true,
-      data: notification
-    });
-  } catch (error) {
-    console.error('Error in POST /api/notifications:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Internal server error'
-    });
-  }
-});
-
-app.put('/api/notifications', (req, res) => {
-  const notification = req.body;
-  // Emit real-time update
-  if (io && notification.recipientEmail) {
-    io.emit('notifications:updated', { notification });
-  }
-  // Accept notification updates (mock update)
-  res.json({
-    success: true,
-    data: notification
-  });
-});
+// Conversations & notifications — Supabase persistence via api/platform.ts (PLATFORM_HANDLER_DELEGATED_PREFIXES)
 
 // Payments API endpoints (mock handlers for development)
 let mockPaymentRequests = [];
@@ -4230,9 +4150,7 @@ server.listen(PORT, DEV_API_BIND_HOST, () => {
   console.log(`   - PATCH /api/services - Update service (admin only)`);
   console.log(`   - DELETE /api/services?id=... - Delete service (admin only)`);
   console.log(`   - GET/POST/PUT/PATCH/DELETE /api/conversations - Supabase chat (via api/main.ts)`);
-  console.log(`   - GET  /api/notifications - Get notifications (returns empty in dev)`);
-  console.log(`   - POST /api/notifications - Save notification`);
-  console.log(`   - PUT  /api/notifications - Update notification`);
+  console.log(`   - GET/POST/PUT/DELETE /api/notifications - Supabase notifications (via api/platform.ts)`);
   console.log(`   - GET  /api/payments?action=status - Get payment status`);
   console.log(`   - GET  /api/payments?action=list - List payment requests`);
   console.log(`   - POST /api/payments?action=create - Create payment request`);

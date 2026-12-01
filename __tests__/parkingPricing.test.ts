@@ -20,14 +20,23 @@ const ALL_DAY: PricingSpot = {
 };
 const OFFICE_HOURS: PricingSpot = { ...ALL_DAY, availDays: [1, 2, 3, 4, 5], availStartMin: 9 * 60, availEndMin: 18 * 60 };
 
-const hourly = (iso: string, hours: number, spot = ALL_DAY) =>
-  quoteBooking(spot, { mode: 'hourly', start: new Date(iso), hours }, NOW);
+const hourly = (iso: string, hours: number, spot = ALL_DAY) => {
+  const start = new Date(iso);
+  return quoteBooking(spot, { mode: 'hourly', start, end: new Date(start.getTime() + hours * 3_600_000) }, NOW);
+};
 
 describe('hourly quotes', () => {
   it('prices in paise at the listed rate, with no platform fee', () => {
     const q = hourly('2026-12-01T06:30:00Z', 3);
     expect(q).toMatchObject({ ok: true, amountPaise: 12000 });
     if (q.ok) expect(q.endsAt.toISOString()).toBe('2026-12-01T09:30:00.000Z');
+    expect(hourly('2026-12-01T06:30:00Z', 1.5)).toMatchObject({ ok: true, amountPaise: 6000 }); // half-hour steps
+  });
+
+  it('rejects an end time at or before the start', () => {
+    const start = new Date('2026-12-01T06:30:00Z');
+    expect(quoteBooking(ALL_DAY, { mode: 'hourly', start, end: start }, NOW).ok).toBe(false);
+    expect(quoteBooking(ALL_DAY, { mode: 'hourly', start, end: new Date('2026-12-01T06:00:00Z') }, NOW).ok).toBe(false);
   });
 
   it('rejects past, off-grid, over-long and midnight-crossing bookings', () => {

@@ -1639,6 +1639,20 @@ const AppContent: React.FC = () => {
 
     if (!loginViews.includes(currentView)) return;
 
+    try {
+      const returnPath = sessionStorage.getItem('reride.postLoginPath');
+      if (returnPath) {
+        sessionStorage.removeItem('reride.postLoginPath');
+        if (/^\/parking(\/|\?|$)/.test(returnPath)) {
+          setCurrentView(ViewEnum.PARKING);
+          routerNavigate(returnPath, { replace: true });
+          return;
+        }
+      }
+    } catch {
+      /* ignore */
+    }
+
     switch (currentUser.role) {
       case 'seller':
         setCurrentView(ViewEnum.SELLER_DASHBOARD);
@@ -1667,7 +1681,7 @@ const AppContent: React.FC = () => {
         break;
       }
     }
-  }, [currentUser, currentView, setCurrentView]);
+  }, [currentUser, currentView, setCurrentView, routerNavigate]);
 
   // Redirect logged-in users to their appropriate dashboard
   useEffect(() => {

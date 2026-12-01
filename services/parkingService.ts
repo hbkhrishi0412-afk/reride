@@ -32,7 +32,7 @@ async function call<T>(action: string, opts: { query?: Params; body?: unknown } 
 /** Quote query params shared by search / quote endpoints. */
 export function quoteParams(input: QuoteInput): Params {
   return input.mode === 'hourly'
-    ? { mode: 'hourly', start: input.start.toISOString(), hours: input.hours }
+    ? { mode: 'hourly', start: input.start.toISOString(), end: input.end.toISOString() }
     : { mode: 'monthly', startDate: input.startDate, months: input.months };
 }
 

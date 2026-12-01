@@ -31,7 +31,7 @@ export interface PricingSpot {
 }
 
 export type QuoteInput =
-  | { mode: 'hourly'; start: Date; hours: number }
+  | { mode: 'hourly'; start: Date; end: Date }
   | { mode: 'monthly'; startDate: string; months: number };
 
 export type QuoteResult =
@@ -98,18 +98,22 @@ export function quoteBooking(spot: PricingSpot, input: QuoteInput, now: Date = n
 
   if (input.mode === 'hourly') {
     if (!spot.hourlyPrice || spot.hourlyPrice <= 0) return fail('This spot is not available by the hour.');
-    const { start, hours } = input;
-    if (!Number.isInteger(hours) || hours < 1 || hours > PARKING_MAX_HOURS) {
-      return fail(`Choose between 1 and ${PARKING_MAX_HOURS} hours.`);
-    }
+    const { start, end } = input;
     if (!(start instanceof Date) || Number.isNaN(start.getTime())) return fail('Choose a valid start time.');
-    if (start.getTime() % HALF_HOUR_MS !== 0) return fail('Start time must be on the hour or half hour.');
+    if (!(end instanceof Date) || Number.isNaN(end.getTime())) return fail('Choose a valid end time.');
+    if (start.getTime() % HALF_HOUR_MS !== 0 || end.getTime() % HALF_HOUR_MS !== 0) {
+      return fail('Start and end times must be on the hour or half hour.');
+    }
+    const durationMs = end.getTime() - start.getTime();
+    if (durationMs < HALF_HOUR_MS || durationMs > PARKING_MAX_HOURS * 60 * MIN_MS) {
+      return fail(`The end time must be 30 minutes to ${PARKING_MAX_HOURS} hours after the start.`);
+    }
     if (start.getTime() < now.getTime() - GRACE_PAST_START_MS) return fail('That start time has already passed.');
     if (start.getTime() > now.getTime() + PARKING_MAX_ADVANCE_DAYS * DAY_MS) {
       return fail(`You can book up to ${PARKING_MAX_ADVANCE_DAYS} days ahead.`);
     }
     const p = istParts(start);
-    const endMin = p.minutes + hours * 60;
+    const endMin = p.minutes + durationMs / MIN_MS;
     if (endMin > 1440) return fail('Hourly bookings must finish by midnight.');
     if (!spot.availDays.includes(p.dow)) return fail('The owner is not available on that day.');
     if (p.minutes < spot.availStartMin || endMin > spot.availEndMin) {
@@ -118,9 +122,10 @@ export function quoteBooking(spot: PricingSpot, input: QuoteInput, now: Date = n
       );
     }
     startsAt = start;
-    endsAt = new Date(start.getTime() + hours * 60 * MIN_MS);
-    amountPaise = spot.hourlyPrice * 100 * hours;
-    units = hours;
+    endsAt = end;
+    // Half-hour steps: durationMs / hour is a multiple of 0.5, so paise stay whole.
+    amountPaise = (spot.hourlyPrice * 100 * durationMs) / (60 * MIN_MS);
+    units = durationMs / (60 * MIN_MS);
   } else {
     if (!spot.monthlyPrice || spot.monthlyPrice <= 0) return fail('This spot is not available monthly.');
     const { months } = input;

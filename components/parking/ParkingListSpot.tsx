@@ -239,6 +239,7 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
   const fixedAreas = areasFor(form.city);
   const hourly = form.offerHourly ? Number(form.hourlyPrice) : null;
   const monthly = form.offerMonthly ? Number(form.monthlyPrice) : null;
+  const all24 = form.availStart === 0 && form.availEnd === 1440;
 
   const stepError = (s: number): string | null => {
     if (s === 0) {
@@ -258,7 +259,7 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
       if (form.offerHourly && !(Number.isInteger(hourly) && hourly! >= 5 && hourly! <= 5000)) return 'Hourly price must be a whole number from ₹5 to ₹5,000.';
       if (form.offerMonthly && !(Number.isInteger(monthly) && monthly! >= 100 && monthly! <= 100000)) return 'Monthly price must be a whole number from ₹100 to ₹1,00,000.';
       if (!form.availDays.length) return 'Choose at least one available day.';
-      if (form.availEnd <= form.availStart) return 'Closing time must be after opening time.';
+      if (form.offerHourly && form.availEnd <= form.availStart) return 'End time must be after start time.';
     }
     if (s === 3) {
       if (form.ownerPhone.replace(/\D/g, '').length < 10) return 'Enter a valid 10-digit mobile number.';
@@ -639,7 +640,8 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
             </div>
 
             <fieldset>
-              <legend className={labelCls}>Days available</legend>
+              <legend className={labelCls}>Days open</legend>
+              <p className="mb-2 text-sm text-gray-600">Tap a day to turn it on or off.</p>
               <div className="flex flex-wrap gap-2">
                 {DAY_LABELS.map((d, i) => (
                   <button key={d} type="button" aria-pressed={form.availDays.includes(i)} onClick={() => set('availDays', toggle(form.availDays, i).sort())} className={`h-11 w-14 rounded-xl border-2 text-sm font-semibold ${form.availDays.includes(i) ? 'border-orange-500 bg-orange-50 text-orange-700' : 'border-gray-200 text-gray-600'}`}>
@@ -648,21 +650,37 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
                 ))}
               </div>
             </fieldset>
-            <div className="grid grid-cols-2 gap-4">
+            {form.offerHourly ? (
               <div>
-                <label htmlFor="ls-from" className={labelCls}>Hourly bookings from</label>
-                <select id="ls-from" className={field} value={form.availStart} onChange={(e) => set('availStart', Number(e.target.value))}>
-                  {TIME_OPTIONS.map((m) => <option key={m} value={m}>{formatMinuteOfDay(m)}</option>)}
-                </select>
+                <p className="font-semibold text-gray-900">Hourly booking hours</p>
+                <div className="mt-2 grid grid-cols-2 gap-3">
+                  {([[true, 'Open 24 hours'], [false, 'Specific hours']] as const).map(([is24, text]) => (
+                    <button key={text} type="button" aria-pressed={all24 === is24} onClick={() => { if (all24 !== is24) setForm((f) => ({ ...f, availStart: is24 ? 0 : 360, availEnd: is24 ? 1440 : 1320 })); }} className={`rounded-xl border-2 px-3 py-2.5 text-sm font-semibold ${all24 === is24 ? 'border-orange-500 bg-orange-50 text-orange-700' : 'border-gray-200 text-gray-600'}`}>
+                      {text}
+                    </button>
+                  ))}
+                </div>
+                {!all24 && (
+                  <div className="mt-3 grid grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="ls-from" className={labelCls}>Start time</label>
+                      <select id="ls-from" className={field} value={form.availStart} onChange={(e) => set('availStart', Number(e.target.value))}>
+                        {TIME_OPTIONS.map((m) => <option key={m} value={m}>{formatMinuteOfDay(m)}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="ls-to" className={labelCls}>End time</label>
+                      <select id="ls-to" className={field} value={form.availEnd} onChange={(e) => set('availEnd', Number(e.target.value))}>
+                        {END_OPTIONS.map((m) => <option key={m} value={m}>{m === 1440 ? 'Midnight' : formatMinuteOfDay(m)}</option>)}
+                      </select>
+                    </div>
+                  </div>
+                )}
+                <p className="mt-2 text-sm text-gray-600">{all24 ? 'Hourly renters can book at any time of day.' : 'Hourly renters can only book within these hours.'}</p>
               </div>
-              <div>
-                <label htmlFor="ls-to" className={labelCls}>Until</label>
-                <select id="ls-to" className={field} value={form.availEnd} onChange={(e) => set('availEnd', Number(e.target.value))}>
-                  {END_OPTIONS.map((m) => <option key={m} value={m}>{formatMinuteOfDay(m)}</option>)}
-                </select>
-              </div>
-            </div>
-            <p className="text-sm text-gray-600">Hours apply to hourly bookings. A monthly booking reserves the spot for the full month.</p>
+            ) : (
+              <p className="text-sm text-gray-600">Monthly renters reserve the spot for the full month, so you don&apos;t need to set hours.</p>
+            )}
           </>
         )}
 

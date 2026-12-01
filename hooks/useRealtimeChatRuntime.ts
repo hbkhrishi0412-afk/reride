@@ -747,10 +747,16 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
     if (!currentUser || !currentUser.email) return;
     
     const normalizedUserEmail = currentUser.email.toLowerCase().trim();
+    let lastLoadedAt = 0;
+    let inFlight = false;
     
     // Load notifications immediately
-    const loadNotifications = async () => {
+    const loadNotifications = async (force = false) => {
       if (typeof document !== 'undefined' && document.hidden) return;
+      const now = Date.now();
+      if (inFlight || (!force && now - lastLoadedAt < 5_000)) return;
+      inFlight = true;
+      lastLoadedAt = now;
       try {
         const { getNotificationsFromSupabase } = await import('../services/notificationService');
         const result = await getNotificationsFromSupabase(normalizedUserEmail);
@@ -764,7 +770,7 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
               return oldNotif && oldNotif.isRead !== newNotif.isRead;
             });
             
-            if (hasNewNotifications || hasUpdatedNotifications || prev.length === 0) {
+            if (hasNewNotifications || hasUpdatedNotifications || prev.length !== result.data!.length) {
               logInfo('🔄 Refreshing notifications:', {
                 newCount: result.data!.length,
                 hasNew: hasNewNotifications,
@@ -783,16 +789,39 @@ export function useRealtimeChatRuntime(args: UseRealtimeChatRuntimeArgs) {
         }
       } catch (error) {
         logWarn('⚠️ Failed to refresh notifications:', error);
+      } finally {
+        inFlight = false;
       }
     };
     
     // Load immediately
-    loadNotifications();
+    void loadNotifications(true);
     
-    // Refresh periodically (45s — dashboard polling must not exhaust API rate limits)
-    const refreshInterval = setInterval(loadNotifications, CLIENT_POLL_INTERVALS_MS.notifications);
+    // Refresh when returning to the tab/window so new bookings/alerts show up right away
+    const onVisibleOrFocus = () => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        void loadNotifications();
+      }
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibleOrFocus);
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('focus', onVisibleOrFocus);
+    }
     
-    return () => clearInterval(refreshInterval);
+    // Refresh periodically (dashboard polling must not exhaust API rate limits)
+    const refreshInterval = setInterval(() => void loadNotifications(true), CLIENT_POLL_INTERVALS_MS.notifications);
+    
+    return () => {
+      clearInterval(refreshInterval);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibleOrFocus);
+      }
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('focus', onVisibleOrFocus);
+      }
+    };
   }, [currentUser?.email]);
 
   // CRITICAL: Join conversation room when activeChat changes (user opens a chat)

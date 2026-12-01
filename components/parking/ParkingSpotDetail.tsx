@@ -4,7 +4,6 @@ import type { User } from '../../types';
 import type { ParkingReview, ParkingSpotOwner, ParkingSpotPublic, ParkingVehicleType } from '../../types/parking';
 import { ParkingApiError, bookSpot, getQuote, getSpot } from '../../services/parkingService';
 import {
-  PARKING_MAX_HOURS,
   PARKING_MAX_MONTHS,
   describeCancellationPolicy,
   formatIst,
@@ -61,7 +60,8 @@ const ParkingSpotDetail: React.FC<Props> = ({ id, currentUser, onLogin }) => {
   const [mode, setMode] = useState<'hourly' | 'monthly'>(fromUrl?.mode ?? (sp.get('mode') === 'monthly' ? 'monthly' : 'hourly'));
   const [date, setDate] = useState(sp.get('date') || slot.date);
   const [time, setTime] = useState(Number(sp.get('time') ?? slot.minutes));
-  const [hours, setHours] = useState(Number(sp.get('hours') || 2));
+  const [endDate, setEndDate] = useState(sp.get('endDate') || date);
+  const [endTime, setEndTime] = useState(Number(sp.get('endTime') ?? Math.min(time + 120, 1410)));
   const [startDate, setStartDate] = useState(sp.get('startDate') || todayIst());
   const [months, setMonths] = useState(Number(sp.get('months') || 1));
   const [vehicle, setVehicle] = useState<ParkingVehicleType>(sp.get('vehicle') === 'bike' ? 'bike' : 'car');
@@ -97,13 +97,14 @@ const ParkingSpotDetail: React.FC<Props> = ({ id, currentUser, onLogin }) => {
     setSp(
       (prev) => {
         const next = new URLSearchParams(prev);
-        ['date', 'time', 'hours', 'startDate', 'months'].forEach((k) => next.delete(k));
+        ['date', 'time', 'endDate', 'endTime', 'startDate', 'months'].forEach((k) => next.delete(k));
         next.set('mode', mode);
         next.set('vehicle', vehicle);
         if (mode === 'hourly') {
           next.set('date', date);
           next.set('time', String(time));
-          next.set('hours', String(hours));
+          next.set('endDate', endDate);
+          next.set('endTime', String(endTime));
         } else {
           next.set('startDate', startDate);
           next.set('months', String(months));
@@ -112,14 +113,14 @@ const ParkingSpotDetail: React.FC<Props> = ({ id, currentUser, onLogin }) => {
       },
       { replace: true },
     );
-  }, [mode, vehicle, date, time, hours, startDate, months, setSp]);
+  }, [mode, vehicle, date, time, endDate, endTime, startDate, months, setSp]);
 
   const input: QuoteInput = useMemo(
     () =>
       mode === 'hourly'
-        ? { mode, start: new Date(istDateTimeToIso(date, time)), hours }
+        ? { mode, start: new Date(istDateTimeToIso(date, time)), end: new Date(istDateTimeToIso(endDate, endTime)) }
         : { mode, startDate, months },
-    [mode, date, time, hours, startDate, months],
+    [mode, date, time, endDate, endTime, startDate, months],
   );
   const quote = useMemo(() => (spot ? quoteBooking(spot, input) : null), [spot, input]);
 
@@ -328,20 +329,24 @@ const ParkingSpotDetail: React.FC<Props> = ({ id, currentUser, onLogin }) => {
 
                 {mode === 'hourly' ? (
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="col-span-2">
-                      <label htmlFor="bk-date" className={labelCls}>Date</label>
+                    <div>
+                      <label htmlFor="bk-date" className={labelCls}>Start date</label>
                       <input id="bk-date" type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} className={field} required />
                     </div>
                     <div>
-                      <label htmlFor="bk-time" className={labelCls}>Start</label>
+                      <label htmlFor="bk-time" className={labelCls}>Start time</label>
                       <select id="bk-time" value={time} onChange={(e) => setTime(Number(e.target.value))} className={field}>
                         {TIME_OPTIONS.map((m) => <option key={m} value={m}>{formatMinuteOfDay(m)}</option>)}
                       </select>
                     </div>
                     <div>
-                      <label htmlFor="bk-hours" className={labelCls}>Hours</label>
-                      <select id="bk-hours" value={hours} onChange={(e) => setHours(Number(e.target.value))} className={field}>
-                        {Array.from({ length: PARKING_MAX_HOURS }, (_, i) => i + 1).map((h) => <option key={h} value={h}>{h}</option>)}
+                      <label htmlFor="bk-end-date" className={labelCls}>End date</label>
+                      <input id="bk-end-date" type="date" min={date} value={endDate} onChange={(e) => setEndDate(e.target.value)} className={field} required />
+                    </div>
+                    <div>
+                      <label htmlFor="bk-end-time" className={labelCls}>End time</label>
+                      <select id="bk-end-time" value={endTime} onChange={(e) => setEndTime(Number(e.target.value))} className={field}>
+                        {TIME_OPTIONS.map((m) => <option key={m} value={m}>{formatMinuteOfDay(m)}</option>)}
                       </select>
                     </div>
                   </div>

@@ -52,7 +52,7 @@ describe('ParkingHub routes', () => {
   });
 
   it('shows the booking panel with a live total on a spot page', async () => {
-    await at(`/parking/spot/${mockSpot.id}?mode=hourly&date=${new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10)}&time=600&hours=2`);
+    await at(`/parking/spot/${mockSpot.id}?mode=hourly&date=${new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10)}&time=600&endDate=${new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10)}&endTime=720`);
     expect(await screen.findByRole('heading', { name: 'Covered slot near Metro' })).toBeTruthy();
     expect(screen.getByRole('link', { name: /view area on google maps/i }).getAttribute('href')).toContain('query=Banjara');
     expect(screen.getByRole('button', { name: /sign in to book/i })).toBeTruthy();
@@ -60,7 +60,7 @@ describe('ParkingHub routes', () => {
   });
 
   it('keeps the vehicle toggle when clearing dates', async () => {
-    await at(`/parking?vehicle=bike&mode=hourly&date=${new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10)}&time=600&hours=2`);
+    await at(`/parking?vehicle=bike&mode=hourly&date=${new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10)}&time=600&endDate=${new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10)}&endTime=720`);
     fireEvent.click(await screen.findByRole('button', { name: 'Clear dates' }));
     await waitFor(() => expect(mockSearch).toHaveBeenLastCalledWith(expect.objectContaining({ vehicle: 'bike' })));
   });
@@ -88,5 +88,22 @@ describe('ParkingHub routes', () => {
     expect(screen.getByText(/sign in to list your spot/i)).toBeTruthy();
     await at('/parking/my');
     await waitFor(() => expect(screen.getByText(/sign in to see your parking/i)).toBeTruthy());
+  });
+
+  it('handles Android hardware back from sub-routes and stashes post-login return path', async () => {
+    const { act } = await import('@testing-library/react');
+    const { tryHardwareBack } = await import('../utils/hardwareBackRegistry');
+    await at(`/parking/spot/${mockSpot.id}`);
+    expect(await screen.findByRole('heading', { name: 'Covered slot near Metro' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /sign in to book/i }));
+    expect(sessionStorage.getItem('reride.postLoginPath')).toContain(`/parking/spot/${mockSpot.id}`);
+
+    let handled = false;
+    act(() => {
+      handled = tryHardwareBack();
+    });
+    expect(handled).toBe(true);
+    expect(await screen.findByRole('form', { name: /search parking/i })).toBeTruthy();
   });
 });
