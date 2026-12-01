@@ -21,6 +21,8 @@ import {
 import { validateImageFile } from '../../services/imageUploadService';
 import { formatMinuteOfDay } from '../../utils/parkingPricing';
 import { areasFor } from '../../utils/parkingAreas';
+import { fetchReverseGeocodeAddress } from '../../utils/reverseGeocode';
+import ParkingMapPicker from './ParkingMapPicker';
 import {
   AMENITY_LABEL,
   DAY_LABELS,
@@ -274,11 +276,37 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
     setGeo(null);
   };
 
+  const pickCoords = (lat: number, lng: number) => {
+    setForm((f) => ({ ...f, lat, lng }));
+    void fetchReverseGeocodeAddress(lat, lng)
+      .then((addr) => {
+        if (!addr || !Object.keys(addr).length) return;
+        const detectedCity = addr.city || addr.town || addr.municipality || addr.state_district || '';
+        const detectedLocality = addr.suburb || addr.neighbourhood || addr.quarter || addr.locality || '';
+        const street = [addr.house_number, addr.road || addr.pedestrian || addr.residential, detectedLocality].filter(Boolean).join(', ');
+        const pin = (addr.postcode || '').replace(/\D/g, '').slice(0, 6);
+        setForm((f) => {
+          const nextCity = f.city || detectedCity;
+          const fixed = areasFor(nextCity);
+          const matchedFixed = fixed.find((a) => a.toLowerCase() === detectedLocality.toLowerCase());
+          return {
+            ...f,
+            city: nextCity,
+            state: f.state || addr.state || '',
+            pincode: f.pincode || (pin.length === 6 ? pin : ''),
+            locality: f.locality || (fixed.length ? matchedFixed || '' : detectedLocality),
+            addressLine: f.addressLine || street,
+          };
+        });
+      })
+      .catch(() => undefined);
+  };
+
   const useMyLocation = () => {
     if (!navigator.geolocation) return setError('Location is not available on this device.');
     navigator.geolocation.getCurrentPosition(
-      (pos) => setForm((f) => ({ ...f, lat: pos.coords.latitude, lng: pos.coords.longitude })),
-      () => setError('We could not read your location. Allow location access or search the address instead.'),
+      (pos) => pickCoords(pos.coords.latitude, pos.coords.longitude),
+      () => setError('We could not read your location. Allow location access, search, or drop a pin on the map.'),
       { enableHighAccuracy: true, timeout: 10_000 },
     );
   };
@@ -398,7 +426,7 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
                 <input id="ls-geo" role="combobox" aria-expanded={!!geo?.items.length} aria-controls="ls-geo-list" autoComplete="off" className={field} placeholder="Start typing your building, area or city" value={geoQuery} onChange={(e) => setGeoQuery(e.target.value)} />
                 {geoBusy && <Spinner className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2" />}
                 {geo && geo.q === geoQuery.trim() && (
-                  <ul id="ls-geo-list" role="listbox" className="absolute z-10 mt-1 max-h-72 w-full overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-lg">
+                  <ul id="ls-geo-list" role="listbox" className="absolute z-[1000] mt-1 max-h-72 w-full overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-lg">
                     {geo.items.map((r) => (
                       <li key={`${r.lat},${r.lon}`} role="option" aria-selected={false}>
                         <button type="button" className="w-full px-3 py-2.5 text-left text-sm text-gray-800 hover:bg-orange-50" onClick={() => pickHit(r)}>
@@ -406,11 +434,12 @@ const ParkingListSpot: React.FC<Props> = ({ currentUser, onLogin }) => {
                         </button>
                       </li>
                     ))}
-                    {!geo.items.length && <li className="px-3 py-2.5 text-sm text-gray-500">No matches. Try the area name or nearest landmark.</li>}
+                    {!geo.items.length && <li className="px-3 py-2.5 text-sm text-gray-500">No matches. Try a nearby area or drop a pin on the map below.</li>}
                   </ul>
                 )}
               </div>
               <button type="button" onClick={useMyLocation} className="mt-2 text-sm font-semibold text-orange-600 hover:underline">Use my current location</button>
+              <ParkingMapPicker lat={form.lat} lng={form.lng} city={form.city} onPick={pickCoords} />
               {form.lat != null && form.lng != null && (
                 <p className="mt-2 text-sm font-medium text-emerald-700">Location pinned ({form.lat.toFixed(4)}, {form.lng.toFixed(4)}). Renters only see an approximate area until they book.</p>
               )}

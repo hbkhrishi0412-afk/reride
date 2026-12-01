@@ -58,15 +58,79 @@ async function handleReverseGeocode(req: VercelRequest, res: VercelResponse) {
   }
 }
 
-async function handleForwardSearch(req: VercelRequest, res: VercelResponse) {
-  const q = (firstQueryParam(req.query.q) ?? '').trim();
-  if (!q || q.length < 2) {
-    return res.status(400).json({ success: false, reason: 'Query too short' });
+interface ForwardLocation {
+  placeId: number;
+  displayName: string;
+  city: string;
+  state: string;
+  district: string;
+  lat: number;
+  lon: number;
+  type: string;
+  importance: number;
+}
+
+const INDIA_BBOX = '68.1,6.5,97.4,37.1';
+
+async function searchPhoton(q: string, countryCode: string, limit: number): Promise<ForwardLocation[] | null> {
+  const cc = countryCode.trim().toLowerCase();
+  const url =
+    `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}` +
+    `&limit=${Math.min(limit * 2, 20)}&lang=en` +
+    (cc === 'in' ? `&bbox=${INDIA_BBOX}` : '');
+  try {
+    const upstream = await fetch(url, { headers: NOMINATIM_HEADERS, signal: AbortSignal.timeout?.(5000) });
+    if (!upstream.ok) return null;
+    type PhotonFeature = {
+      properties?: {
+        osm_id?: number;
+        name?: string;
+        street?: string;
+        locality?: string;
+        district?: string;
+        city?: string;
+        county?: string;
+        state?: string;
+        postcode?: string;
+        country?: string;
+        countrycode?: string;
+        type?: string;
+      };
+      geometry?: { coordinates?: [number, number] };
+    };
+    const data = (await upstream.json()) as { features?: PhotonFeature[] };
+    const out: ForwardLocation[] = [];
+    for (const f of data.features ?? []) {
+      const p = f.properties ?? {};
+      const coords = f.geometry?.coordinates;
+      if (!coords || coords.length < 2) continue;
+      if (cc && p.countrycode && p.countrycode.toLowerCase() !== cc) continue;
+      const parts: string[] = [];
+      for (const part of [p.name, p.street, p.locality, p.district, p.city, p.state, p.postcode]) {
+        const s = part?.trim();
+        if (s && !parts.some((x) => x.toLowerCase() === s.toLowerCase())) parts.push(s);
+      }
+      if (!parts.length) continue;
+      out.push({
+        placeId: Number(p.osm_id) || out.length + 1,
+        displayName: parts.join(', '),
+        city: p.city || p.district || p.county || '',
+        state: p.state || '',
+        district: p.district || p.county || '',
+        lat: Number(coords[1]),
+        lon: Number(coords[0]),
+        type: p.type || 'place',
+        importance: 0.5,
+      });
+      if (out.length >= limit) break;
+    }
+    return out;
+  } catch {
+    return null;
   }
+}
 
-  const limit = Math.min(parseInt(firstQueryParam(req.query.limit) ?? '8', 10) || 8, 15);
-  const countryCode = firstQueryParam(req.query.country) ?? 'in';
-
+async function searchNominatim(q: string, countryCode: string, limit: number): Promise<ForwardLocation[] | null> {
   const url =
     `https://nominatim.openstreetmap.org/search?format=json` +
     `&q=${encodeURIComponent(q)}` +
@@ -78,12 +142,9 @@ async function handleForwardSearch(req: VercelRequest, res: VercelResponse) {
   try {
     const upstream = await fetch(url, {
       headers: NOMINATIM_HEADERS,
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout?.(7000),
     });
-
-    if (!upstream.ok) {
-      return res.status(502).json({ success: false, reason: 'Search upstream failed' });
-    }
+    if (!upstream.ok) return null;
 
     type NominatimResult = {
       place_id: number;
@@ -97,8 +158,7 @@ async function handleForwardSearch(req: VercelRequest, res: VercelResponse) {
     };
 
     const results = (await upstream.json()) as NominatimResult[];
-
-    const locations = results.map((r) => {
+    return results.map((r) => {
       const addr = r.address ?? {};
       const city =
         addr.city || addr.town || addr.municipality || addr.village ||
@@ -118,11 +178,40 @@ async function handleForwardSearch(req: VercelRequest, res: VercelResponse) {
         importance: r.importance,
       };
     });
-
-    return res.status(200).json({ success: true, results: locations });
   } catch {
-    return res.status(502).json({ success: false, reason: 'Search failed' });
+    return null;
   }
+}
+
+async function handleForwardSearch(req: VercelRequest, res: VercelResponse) {
+  const q = (firstQueryParam(req.query.q) ?? '').trim();
+  if (!q || q.length < 2) {
+    return res.status(400).json({ success: false, reason: 'Query too short' });
+  }
+
+  const limit = Math.min(parseInt(firstQueryParam(req.query.limit) ?? '8', 10) || 8, 15);
+  const countryCode = firstQueryParam(req.query.country) ?? 'in';
+
+  // Photon handles partial/type-ahead queries (e.g. "hotel annapurna hyder"); fall back to Nominatim for exact addresses.
+  const photon = await searchPhoton(q, countryCode, limit);
+  const nominatim = !photon || photon.length < 3 ? await searchNominatim(q, countryCode, limit) : null;
+
+  if (photon === null && nominatim === null) {
+    return res.status(502).json({ success: false, reason: 'Search upstream failed' });
+  }
+
+  const seen = new Set<string>();
+  const merged: ForwardLocation[] = [];
+  for (const item of [...(photon ?? []), ...(nominatim ?? [])]) {
+    if (!Number.isFinite(item.lat) || !Number.isFinite(item.lon)) continue;
+    const key = `${Math.round(item.lat * 1000)},${Math.round(item.lon * 1000)}:${item.displayName.toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push(item);
+    if (merged.length >= limit) break;
+  }
+
+  return res.status(200).json({ success: true, results: merged });
 }
 
 export async function handleGeocode(req: VercelRequest, res: VercelResponse) {
